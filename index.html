@@ -544,6 +544,13 @@ var I18N = {
   "Harakat topilmadi":["Движений не найдено","No movements found"],
   "Tanlanmagan":["Не указан","Not set"],
   "Birga Hamyondan chiqasizmi?":["Выйти из Birga Hamyon?","Leave Birga Hamyon?"],
+  "Guruhdan tushum":["Доход от группы","Group income"],
+  "Guruh xarajati":["Расход группы","Group expense"],
+  "Pulni boshqa a‘zo to‘lagan — kassangizdagi pulga tegmaydi.":["Платил другой участник — на ваши наличные не влияет.","Another member paid — your cash is unaffected."],
+  "Faqat guruh hisobi: balanslar o‘zgaradi, kassangizdagi pulga tegmaydi.":["Только расчёт группы: меняются балансы, наличные не трогаются.","Group settlement only: balances change, your cash is untouched."],
+  "Summani kiriting — qancha yozilishi shu yerda ko‘rinadi.":["Введите сумму — здесь будет видно, сколько запишется.","Enter the amount — how much gets recorded shows here."],
+  "yoziladi — «Pulim» shuncha o‘zgaradi.":["будет записано — «Мои деньги» изменятся на столько же.","will be recorded — “My money” changes by the same amount."],
+  "Guruh amaliyoti naqd pulga faqat siz «Kassaga ham yozilsin» katakchasini belgilasangiz ta‘sir qiladi — pulni o‘zingiz to‘lagan bo‘lsangiz.":["Операция группы влияет на наличные только если вы отметили «Записать и в кассу» — и платили сами.","A group entry affects your cash only if you ticked “Record in the cash book too” — and paid yourself."],
   "Yozilgan narsalar saqlanib qoladi.":["Всё записанное сохранится.","Everything you entered stays saved."],
   "Ha, chiqaman":["Да, выйти","Yes, leave"],
   "Valyuta kursi":["Курс валют","Exchange rate"],
@@ -1634,6 +1641,7 @@ state.groups = state.groups || [];
 state.transactions = (state.transactions||[]).filter(function(t){ return !t.groupId; });
 state.items = state.items || [];
 state.stock = state.stock || [];
+state.entryTx = state.entryTx || {};   /* guruh amaliyoti → kassadagi pul harakati */
 
 /* ---------- Supabase bulut (guruhlar) ---------- */
 var SB=null, SB_UID=null, sbChannels=[], cloudErr=null;
@@ -2068,18 +2076,72 @@ function saveExpenseTo(g, existing, data, done){
   if(!canEdit(g)){ alert('Sizda tahrirlash huquqi yo‘q — guruh egasidan so‘rang.'); return; }
   var send=function(){
     var row=stampRow(entryToRow(g, data), existing);
-    return existing ? SB.from('entries').update(row).eq('id', existing.id) : SB.from('entries').insert(row);
+    return existing ? SB.from('entries').update(row).eq('id', existing.id)
+                    : SB.from('entries').insert(row).select().single();
   };
+  var newId = null;
   send().then(function(r){
     if(r.error && isMissingAudit(r.error)){ sbHasAudit=false; auditSqlHint(); return send(); }
     return r;
   }).then(function(r){
     if(r.error) throw r.error;
+    newId = existing ? existing.id : (r.data && r.data.id);
     return loadGroups();
-  }).then(function(){ done&&done(); }).catch(sbFail);
+  }).then(function(){ done && done(newId); }).catch(sbFail);
 }
 function deleteExpenseFrom(g, id){
-  SB.from('entries').delete().eq('id',id).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
+  SB.from('entries').delete().eq('id',id).then(function(r){
+    if(r.error) return sbFail(r.error);
+    dropEntryTx(id);                 /* kassadagi nusxasi ham ketsin */
+    loadGroups();
+  });
+}
+/* ---------- «Kassaga ham yozilsin» — guruh amaliyoti uchun ----------
+   Guruh amaliyoti serverda, hammaga umumiy; kassadagi pul harakati esa
+   SHAXSIY, faqat shu telefonda. Shuning uchun bog‘lanish ham mahalliy:
+   `state.entryTx[entryId] = txId`. Boshqa a‘zoda bu bog‘lanish yo‘q —
+   ya‘ni har kim o‘z kassasini o‘zi hal qiladi. */
+function entryTxMap(){ state.entryTx = state.entryTx || {}; return state.entryTx; }
+function entryTxOf(entryId){
+  var id = entryTxMap()[entryId];
+  return id ? state.transactions.filter(function(t){ return t.id===id; })[0] : null;
+}
+function dropEntryTx(entryId){
+  var m = entryTxMap(), id = m[entryId];
+  if(!id) return;
+  state.transactions = state.transactions.filter(function(t){ return t.id!==id; });
+  delete m[entryId];
+  save();
+}
+/* Kassaga aynan O‘ZIM to‘lagan (yoki o‘zim qabul qilgan) summa yoziladi —
+   ulush emas: pul qo‘ldan shuncha chiqqan. Qolganini a‘zolar qaytaradi,
+   buni «Menga qaytariladi» qatori ko‘rsatadi. */
+function syncEntryTx(g, entryId, data, want, accountId){
+  var m = entryTxMap(), old = entryTxOf(entryId);
+  var mine = (data.paidBy === meId(g));
+  var amt = Math.round(data.amount || 0);
+  if(!want || !mine || amt <= 0){
+    if(old) dropEntryTx(entryId);
+    return;
+  }
+  var inc = (data.type === 'income');
+  var d = {
+    accountId: accountId || (old && old.accountId) || firstAccountId(),
+    categoryId: inc ? ensureCat('c_guruh_in', 'Guruhdan tushum', 'income')
+                    : ensureCat('c_guruh_out', 'Guruh xarajati', 'expense'),
+    amount: amt,
+    type: inc ? 'income' : 'expense',
+    note: (data.title || 'Guruh amaliyoti') + ' · ' + g.name,
+    date: data.date
+  };
+  if(old){ for(var k in d){ if(d.hasOwnProperty(k)) old[k] = d[k]; } }
+  else {
+    var t = {id:uid(), accountId:d.accountId, categoryId:d.categoryId, amount:d.amount,
+             type:d.type, note:d.note, date:d.date};
+    state.transactions.push(t);
+    m[entryId] = t.id;
+  }
+  save();
 }
 function saveSettlementTo(g, existing, s, done){
   if(!canEdit(g)){ alert('Sizda tahrirlash huquqi yo‘q.'); return; }
@@ -2371,6 +2433,13 @@ function openRangeModal(){
 function cashOutside(p){
   var linked = {};
   state.stock.forEach(function(m){ if(m.txId) linked[m.txId]=1; });
+  /* Guruhga bog‘langan amaliyotlar bu yerdan CHIQARILMAYDI — ataylab.
+     Jami = sotuv + ombordan tashqari sof + guruh QARZI. Guruh qismi
+     jamiga faqat qarz bo‘lib kiradi (ulush emas), ya‘ni men to‘lagan
+     pul boshqa hech qayerda hisoblanmaydi. Chiqarib tashlasak, 69 000
+     to‘lab 51 750 qaytarib olinadigan kechki ovqat jamida +51 750
+     bo‘lib ko‘rinardi — aslida −17 250. Ombor esa boshqacha: u yerda
+     sotuvning o‘zi jamiga kiradi, shuning uchun u chiqariladi. */
   var inc=0, exp=0;
   state.transactions.forEach(function(t){
     if(!inPeriod(t.date, p)) return;
@@ -2418,7 +2487,7 @@ function pulimCard(){
        + '<div class="kv" style="border-top:1px solid var(--line);margin-top:2px">'
        + '<span><b>Sof boylik</b></span><b class="'+sgn(net)+'">'+fmtMoney(net,true)+'</b></div>';
     if(state.groups.length){
-      h += '<div class="note" style="margin-top:8px">Guruh amaliyotlari naqd pulga ta‘sir qilmaydi. Ishchiga bergan pul kassadan ham ayrilishi uchun uni «Amaliyotlar» ga chiqim qilib yozing.</div>';
+      h += '<div class="note" style="margin-top:8px">Guruh amaliyoti naqd pulga faqat siz «Kassaga ham yozilsin» katakchasini belgilasangiz ta‘sir qiladi — pulni o‘zingiz to‘lagan bo‘lsangiz.</div>';
     }
     h += '</div>';
   }
@@ -3308,6 +3377,7 @@ function openExpenseModal(groupId, existing){
   var e=existing||{type:'expense',title:'',amount:'',categoryId:fallbackCat('expense'),paidBy:meId(g),date:today(),splits:[]};
   var isEdit=!!existing;
   var etype=entryType(e);
+  var eLinked = isEdit ? entryTxOf(e.id) : null;   /* kassaga bog‘langanmi */
   var mode = (isEdit && e.splits && e.splits.length && !splitsLookEqual(e.splits)) ? 'exact' : 'equal';
 
   var body='<form>'
@@ -3328,6 +3398,11 @@ function openExpenseModal(groupId, existing){
     +'</div>'
     +'<div class="field" id="rcfield"'+(etype==='income'?' hidden':'')+'><label>Chek rasmi</label><div id="rzone">'+receiptZone(e.receipt)+'</div>'
     +'<input type="file" accept="image/*" capture="environment" id="efile" hidden></div>'
+    +'<div id="ekassa">'
+    +'<label class="chk"><input type="checkbox" name="kassa"'+(eLinked?' checked':'')+'> Kassaga ham yozilsin — pul harakati</label>'
+    +'<div class="field" id="eaccf"'+(eLinked?'':' hidden')+'><label>Hisob</label><select name="accountId">'
+    + accOptions(eLinked ? eLinked.accountId : firstAccountId())+'</select></div>'
+    +'<div class="note" id="ehint"></div></div>'
     +'<div class="field"><label id="splitlbl">'+(etype==='income'?'Kimlarga tegishli':'Qanday bo‘linadi')+'</label>'
     +'<div class="seg five" id="mseg">'
     +'<button type="button" data-m="equal" aria-pressed="'+(mode==='equal')+'">Teng</button>'
@@ -3363,6 +3438,37 @@ function openExpenseModal(groupId, existing){
         });
       });
       root._getEType=function(){ return etype; };
+
+      /* «Kassaga ham yozilsin» — faqat to‘lovchi O‘ZIM bo‘lganda mantiqli:
+         pul aynan mening qo‘limdan chiqadi yoki qo‘limga tushadi. */
+      var eform = root.querySelector('form');
+      var paintKassa = function(){
+        var meIsPayer = (eform.paidBy.value === meId(g));
+        var amt2 = amount();
+        root.querySelector('#eaccf').hidden = !(eform.kassa.checked && meIsPayer);
+        var hint;
+        if(!meIsPayer){
+          eform.kassa.disabled = true; eform.kassa.checked = false;
+          hint = 'Pulni boshqa a‘zo to‘lagan — kassangizdagi pulga tegmaydi.';
+        }else{
+          eform.kassa.disabled = false;
+          if(!eform.kassa.checked){
+            hint = 'Faqat guruh hisobi: balanslar o‘zgaradi, kassangizdagi pulga tegmaydi.';
+          }else if(amt2 > 0){
+            hint = 'Amaliyotlar bo‘limiga ' + fmtMoney(amt2)
+                 + (etype==='income' ? ' KIRIM' : ' CHIQIM')
+                 + ' yoziladi — «Pulim» shuncha o‘zgaradi.';
+          }else{
+            hint = 'Summani kiriting — qancha yozilishi shu yerda ko‘rinadi.';
+          }
+        }
+        root.querySelector('#ehint').textContent = tr(hint);
+      };
+      eform.kassa.addEventListener('change', paintKassa);
+      eform.paidBy.addEventListener('change', paintKassa);
+      amtInput.addEventListener('input', paintKassa);
+      root.querySelectorAll('#etseg button').forEach(function(b){ b.addEventListener('click', paintKassa); });
+      paintKassa();
 
       // receipt
       var receipt = e.receipt || null;
@@ -3692,8 +3798,14 @@ function openExpenseModal(groupId, existing){
         paidBy:form.paidBy.value, categoryId:form.categoryId.value,
         categoryName: selCat.name||'', splits:splits, receipt:receipt
       };
+      var wantKassa = !!(form.kassa && form.kassa.checked && !form.kassa.disabled);
+      var kassaAcc = form.accountId ? form.accountId.value : null;
       form.querySelector('button[type=submit]').textContent='Saqlanmoqda…';
-      saveExpenseTo(g, isEdit?e:null, data, function(){ closeModal(); });
+      saveExpenseTo(g, isEdit?e:null, data, function(savedId){
+        if(savedId) syncEntryTx(g, savedId, data, wantKassa, kassaAcc);
+        closeModal();
+        render();
+      });
     }
   });
 }

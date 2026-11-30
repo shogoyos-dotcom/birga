@@ -58,7 +58,8 @@ must(t.indexOf('Pulim') < t.indexOf('Bu oy sof natija'), 'Oylik natijadan TEPADA
 must(/Ombordagi tovar\s*400 000/.test(t),   'Ombordagi tovar 400 000 (40 kg × 10 000)');
 must(/Menga qaytariladi\s*614 763/.test(t), 'Menga qaytariladi 614 763');
 must(/Sof boylik\s*\+5 914 763/.test(t),    'Sof boylik 5 914 763 = 4 900 000 + 400 000 + 614 763');
-must(/naqd pulga ta‘sir qilmaydi/.test(t),  'Guruh pulining kassaga tegmasligi haqida eslatma bor');
+must(/«Kassaga ham yozilsin»/.test(t),
+     'Guruh puli kassaga qachon tegishi aytilgan (katakcha orqali)');
 await pg.screenshot({ path: (process.argv[2] || '.') + '/p-pulim.png' });
 
 // ---------- qarzdor tomon ham to'g'ri ishorada bo'lsin ----------

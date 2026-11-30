@@ -221,6 +221,42 @@ turi** («Chiqim» / «Tushum»). Amaliyot qatori, avatar harflari va
 
 Tekshiruvda faqat summa qoldi: `if(amt<=0){ form.amount.focus(); return; }`.
 
+## Guruh amaliyoti ↔ kassa («Kassaga ham yozilsin»)
+
+Guruh amaliyoti **serverda**, hammaga umumiy; kassadagi pul harakati esa
+**shaxsiy**, faqat shu telefonda. Shuning uchun bog‘lanish ham mahalliy:
+`state.entryTx[entryId] = txId`. Boshqa a‘zoda bu bog‘lanish yo‘q — har
+kim o‘z kassasini o‘zi hal qiladi.
+
+- `syncEntryTx(g, entryId, data, want, accountId)` — yozadi, yangilaydi
+  yoki o‘chiradi; `dropEntryTx(id)` amaliyot o‘chirilganda chaqiriladi
+- Kassaga **o‘zim to‘lagan to‘liq summa** yoziladi, ulush emas: pul
+  qo‘ldan shuncha chiqqan. Qolganini a‘zolar qaytaradi — buni «Menga
+  qaytariladi» qatori ko‘rsatadi
+- Katakcha faqat **to‘lovchi o‘zim** bo‘lganda ishlaydi
+  (`data.paidBy === meId(g)`), aks holda o‘chiq va sababi yoziladi
+- `saveExpenseTo` endi `insert(...).select().single()` qiladi va yangi
+  qatorning id sini `done(savedId)` ga beradi — bog‘lanish shu id ga
+
+**`cashOutside()` bu amaliyotlarni CHIQARIB TASHLAMAYDI** — ombor
+harakatlaridan farqi shu. Sabab: jami = `sotuv + ombordan tashqari sof +
+guruh QARZI`. Guruh qismi jamiga faqat qarz bo‘lib kiradi (ulush emas),
+ya‘ni men to‘lagan pul boshqa hech qayerda hisoblanmaydi. Chiqarib
+tashlasak, 69 000 to‘lab 51 750 qaytariladigan kechki ovqat jamida
+**+51 750** bo‘lib ko‘rinardi — aslida **−17 250**. Omborda esa sotuvning
+o‘zi jamiga kiradi, shuning uchun u chiqariladi.
+
+Tekshirilgan zanjir (69 000 ni o‘zim to‘ladim, to‘rtga teng):
+
+| | |
+|---|---|
+| Pulim — naqd | −69 000 |
+| Menga qaytariladi | +51 750 |
+| **Sof boylik** | **−17 250** |
+| Ombordan tashqari sof | −69 000 |
+| Guruh bo‘yicha sof | +51 750 |
+| **Umumiy natija** | **−17 250** |
+
 ## Guruh zametkalari
 
 Serverda alohida **`group_notes`** jadvali (`groups.note` ustuni emas:
@@ -480,10 +516,9 @@ Sof boylik          cash + goods + owedToMe − iOwe
 
 Nol bo‘lgan qatorlar chiqmaydi; hech biri bo‘lmasa faqat naqd raqami qoladi.
 
-**Hozircha naqd to‘liq emas:** guruh amaliyotlari kassaga tegmaydi (ishchiga
-berilgan pul `state.transactions` ga tushmaydi). Shuning uchun guruh bo‘lsa
-karta ostida shuni aytadigan eslatma chiqadi. Keyingi qadam — ishchilar
-daftarini kassaga bog‘lash; o‘shanda eslatma olib tashlanadi.
+**Guruh amaliyoti kassaga «Kassaga ham yozilsin» orqali tushadi** — pastga
+qarang. Belgilanmagan amaliyot naqd pulga tegmaydi, shuning uchun guruh
+bo‘lsa karta ostida shuni aytadigan eslatma turadi.
 
 ## Birlashgan hisobot (Asosiy ekran)
 
