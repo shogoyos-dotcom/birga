@@ -119,8 +119,11 @@ must(/Uning ulushi \(xarajat\)\s*550 000/.test(t), 'Uning ulushi 550 000 (400 00
 must(/U qabul qilgan \(tushum\)\s*500 000/.test(t), 'Tushumni u qabul qilgan');
 must(/Qog‘oz/.test(t) && /Ijara/.test(t) && /Buyurtma/.test(t), 'Uchala amaliyot ro‘yxatda');
 // qator ichida nom bilan sana orasida bo'sh joy yo'q — \s* bilan
-must(/Buyurtma\s*14-noy/.test(t) && t.indexOf('Buyurtma') < t.indexOf('Ijara')
-     && t.indexOf('Ijara') < t.indexOf('Qog‘oz'), 'Yangisidan eskisiga tartiblangan');
+// oy nomi joriy oyga qarab o'zgaradi — qotirib yozilmasin
+const UZM = ['yan','fev','mar','apr','may','iyn','iyl','avg','sen','okt','noy','dek'];
+const mon = UZM[now.getMonth()];
+must(new RegExp('Buyurtma\\s*14-' + mon).test(t) && t.indexOf('Buyurtma') < t.indexOf('Ijara')
+     && t.indexOf('Ijara') < t.indexOf('Qog‘oz'), 'Yangisidan eskisiga tartiblangan (14-' + mon + ')');
 must(/ulushi 400 000/.test(t), 'Har amaliyotda uning ulushi ko‘rinadi');
 await pg.screenshot({ path: (process.argv[2] || '.') + '/s-azo.png' });
 

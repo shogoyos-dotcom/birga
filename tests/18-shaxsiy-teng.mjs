@@ -134,7 +134,7 @@ await pg.fill('#modal input[name="title"]', 'Oq Saroy');
 await own.nth(0).fill('127325'); await pg.waitForTimeout(250);
 await own.nth(2).fill('89925');  await pg.waitForTimeout(400);
 const amtVal = () => pg.locator('#modal #eamt').inputValue();
-must(await amtVal() === '217250',
+must(await amtVal() === '217 250',
      'Summa o‘zi to‘ldi: 127 325 + 89 925 = 217 250 · chiqdi: ' + await amtVal());
 st = await stat();
 must(/Summa shaxsiy summalardan hisoblandi/.test(st) && /217 250/.test(st), 'Nima bo‘lgani aytiladi: ' + st);

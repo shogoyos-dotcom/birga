@@ -70,10 +70,10 @@ for (let i = 0; i < L.length; i++) {
   await pg.waitForTimeout(100);
 }
 must(await pg.locator('#modal .bill-line').count() === 8, '8 ta qator');
-must(await amtVal() === '360000', 'Xizmat haqisiz summa o‘zi to‘ldi: 360 000 · ' + await amtVal());
+must(await amtVal() === '360 000', 'Xizmat haqisiz summa o‘zi to‘ldi: 360 000 · ' + await amtVal());
 
 await pg.fill('#modal #bsvc', '10'); await pg.waitForTimeout(500);
-must(await amtVal() === '396000', 'Xizmat 10% bilan: 396 000 · ' + await amtVal());
+must(await amtVal() === '396 000', 'Xizmat 10% bilan: 396 000 · ' + await amtVal());
 let st = await stat();
 must(/8 ta qator/.test(st) && /360 000/.test(st) && /xizmat 10% = 396 000/.test(st), 'Holat qatori: ' + st);
 
@@ -90,7 +90,7 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/c-chek.png' });
 // ---- qatorni o'chirish ----
 await pg.click('#modal .bill-line >> nth=4 >> .bill-x'); await pg.waitForTimeout(400);
 must(await pg.locator('#modal .bill-line').count() === 7, 'Qator o‘chdi');
-must(await amtVal() === String(Math.round((360000 - 104000) * 1.1)), 'Summa qayta hisoblandi: ' + await amtVal());
+must(await amtVal() === '281 600', 'Summa qayta hisoblandi: ' + await amtVal());
 
 // ---- «hammasi» tugmasi ----
 await pg.click('#modal .bill-line >> nth=1 >> .bill-who .all'); await pg.waitForTimeout(300);
@@ -106,7 +106,7 @@ must(c.every(x => !/^0/.test(x)), 'Hech kim belgilanmagan qator hammaga teng bo�
 // ---- kalkulyator qator maydonida ----
 await pg.fill('#modal .bamt[data-i="0"]', '2*6000'); await pg.waitForTimeout(400);
 await pg.locator('#modal .bname[data-i="0"]').click(); await pg.waitForTimeout(300);
-must(await pg.locator('#modal .bamt[data-i="0"]').inputValue() === '12000',
+must(await pg.locator('#modal .bamt[data-i="0"]').inputValue() === '12 000',
      'Qator narxida ham kalkulyator: 2*6000 → 12000');
 
 // ---- summani qo'lda boshqacha yozsa — chek nisbatida bo'linadi ----

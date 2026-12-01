@@ -8,7 +8,9 @@ const pg = await b.newPage({ viewport: { width: 390, height: 900 } });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
-const D = '2026-11-24', D2 = '2026-11-20';
+// sanalar joriy oydan: qotirib yozilsa, oy almashganda kunlik grafik bo‘sh qolardi
+const YM = new Date().toISOString().slice(0, 7);
+const D = YM + '-24', D2 = YM + '-20';
 const items = [
   { id: 'i1', name: 'Shakar', unit: 'kg', min: 100 },
   { id: 'i2', name: 'Anor', unit: 'dona', min: 0 },
@@ -29,9 +31,9 @@ await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(d => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
   accounts: [{ id: 'a', name: 'Naqd', opening: 0 }], categories: [{ id: 'c1', name: 'Oylik', kind: 'income' }],
-  transactions: [{ id: 't1', accountId: 'a', categoryId: 'c1', amount: 1000000, type: 'income', note: '', date: '2026-11-05' }],
+  transactions: [{ id: 't1', accountId: 'a', categoryId: 'c1', amount: 1000000, type: 'income', note: '', date: d.ym + '-05' }],
   budget: { monthly: 0 }, groups: [], items: d.items, stock: d.stock
-})), { items, stock });
+})), { items, stock, ym: YM });
 await pg.reload({ waitUntil: 'domcontentloaded' });
 await pg.waitForTimeout(800);
 

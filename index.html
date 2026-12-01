@@ -543,6 +543,11 @@ var I18N = {
   "Hamma klient":["Все клиенты","All clients"],
   "Harakat topilmadi":["Движений не найдено","No movements found"],
   "Tanlanmagan":["Не указан","Not set"],
+  "ombor yopiq":["склад закрыт","inventory hidden"],
+  "guruhida ombor bor, lekin sizga ko‘rsatilmagan.":["в этой группе есть склад, но вам его не показали.","that group has an inventory, but it has not been shared with you."],
+  "Guruh egasidan so‘rang:":["Попросите владельца группы:","Ask the group owner:"],
+  "da sizning ismingiz yonidagi":["рядом с вашим именем нажать","to press, next to your name,"],
+  "tugmasini bossin.":["— кнопку.","."],
   "Birga Hamyondan chiqasizmi?":["Выйти из Birga Hamyon?","Leave Birga Hamyon?"],
   "Guruhdan tushum":["Доход от группы","Group income"],
   "Guruh xarajati":["Расход группы","Group expense"],
@@ -1825,6 +1830,11 @@ function canEdit(g){ var r=myRole(g); return r==='owner'||r==='editor'; }
 function isOwner(g){ return myRole(g)==='owner'; }
 /* ombor ko‘rish huquqi: egasi va tahrirlovchi doim ko‘radi,
    «faqat ko‘radi» roli esa guruh egasi ruxsat bergandagina (members.can_stock) */
+/* shu a‘zo omborni ko‘radimi — ro‘yxatda holatni yozish uchun */
+function canSeeStock2(g, m){
+  if(!m) return false;
+  return m.role==='owner' || m.role==='editor' || m.can_stock===true;
+}
 function canSeeStock(g){
   if(!g) return true;
   if(canEdit(g)) return true;
@@ -2833,7 +2843,8 @@ function viewGroup(){
       h+='<div class="row">'
         +'<div class="avatar" style="background:'+colorFor(m.id)+'">'+esc(initials(m.name))+'</div>'
         +'<div class="main"><div class="t">'+esc(m.name)+(isMe?' (siz)':'')+'</div>'
-        +'<div class="s">'+(pending?'taklif kutilyapti':roleLabel(m.role))+'</div></div>';
+        +'<div class="s">'+(pending ? 'taklif kutilyapti'
+             : (roleLabel(m.role) + (canSeeStock2(g, m) ? '' : ' · ombor yopiq')))+'</div></div>';
       var end='';
       if(owner && !isMe){
         end+='<select class="mrole" data-id="'+m.id+'" style="font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">'
@@ -3006,6 +3017,61 @@ function calcInsert(inp, ch){
 }
 /* Hamma raqam maydonini kalkulyatorga aylantiradi: amal tugmalari, yozayotganda
    natija, maydondan chiqqanda esa o‘rniga shu son yoziladi. */
+/* ---------- yozayotganda minglikni ajratish ----------
+   2500000 → «2 500 000». Faqat PUL maydonlarida (inputmode="numeric");
+   miqdor va foiz (`decimal`) tegilmaydi. Ifoda yozilgan bo‘lsa ham
+   tegilmaydi — kalkulyator o‘z ishini qilsin. */
+function fmtGroups(v){
+  var s = String(v == null ? '' : v);
+  var neg = (s.charAt(0) === '-') ? '-' : '';
+  var d = s.replace(/[^\d.,]/g, '');
+  var i = d.search(/[.,]/);
+  var head = (i < 0) ? d : d.slice(0, i);
+  var tail = (i < 0) ? '' : d.slice(i);
+  head = head.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return neg + head + tail;
+}
+function wireGroup(inp){
+  if(!inp || inp._grp) return;
+  inp._grp = true;
+  var put = function(nv, digitsBefore){
+    inp.value = nv;
+    var seen = 0, k = 0;
+    if(digitsBefore > 0){
+      for(; k < nv.length; k++){
+        if(/\d/.test(nv.charAt(k))) seen++;
+        if(seen >= digitsBefore){ k++; break; }
+      }
+    }
+    try{ inp.setSelectionRange(k, k); }catch(e){}
+  };
+  var apply = function(){
+    var v = inp.value;
+    if(!isPlainNum(v)) return;            /* ifoda — tegmaymiz */
+    var pos = inp.selectionStart;
+    if(pos === null || pos === undefined) pos = v.length;
+    var before = v.slice(0, pos).replace(/[^\d]/g, '').length;
+    var nv = fmtGroups(v);
+    if(nv === v) return;
+    put(nv, before);
+  };
+  /* probel ustida «o‘chirish» bosilsa — oldidagi RAQAM o‘chsin,
+     aks holda probel qayta paydo bo‘lib, hech narsa o‘chmagandek tuyuladi */
+  inp.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Backspace') return;
+    var v = inp.value, p = inp.selectionStart;
+    if(p !== inp.selectionEnd || !p) return;
+    if(/\d/.test(v.charAt(p - 1))) return;
+    if(p < 2) return;
+    ev.preventDefault();
+    var cut = v.slice(0, p - 2) + v.slice(p);
+    var before = cut.slice(0, p - 2).replace(/[^\d]/g, '').length;
+    put(fmtGroups(cut), before);
+    inp.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+  inp.addEventListener('input', apply);
+  apply();
+}
 function wireCalc(root){
   var qty = function(inp){ return (inp.getAttribute('inputmode')==='decimal'); };
   [].slice.call(root.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]')).forEach(function(inp){
@@ -3042,6 +3108,7 @@ function wireCalc(root){
       line.textContent='= ' + (qty(inp) ? fmtQty(Math.round(c*1000)/1000) : fmtMoney(Math.round(c)));
       line.hidden=false;
     };
+    if(!qty(inp)) wireGroup(inp);        /* pul maydoni — minglik ajratiladi */
     inp.addEventListener('input', paint);
     inp.addEventListener('focus', function(){ pad.hidden=false; });
     inp.addEventListener('blur', function(){
@@ -3425,7 +3492,7 @@ function openExpenseModal(groupId, existing){
          yozilgan shaxsiy summalar jamlanib SUMMA maydoniga tushadi —
          chek bo‘yicha har kimnikini yozib chiqsa, jami o‘zi chiqadi. */
       var amtTouched = !!(e && e.amount > 0);
-      function setAmt(v){ amtInput.value = v > 0 ? String(v) : ''; }
+      function setAmt(v){ amtInput.value = v > 0 ? fmtGroups(String(v)) : ''; }
 
       root.querySelectorAll('#etseg button').forEach(function(b){
         b.addEventListener('click',function(){
@@ -3530,6 +3597,7 @@ function openExpenseModal(groupId, existing){
         box.querySelectorAll('.bname').forEach(function(el){
           el.addEventListener('input', function(){ billLines[+el.dataset.i].name = el.value; });
         });
+        box.querySelectorAll('.bamt').forEach(wireGroup);
         box.querySelectorAll('.bamt').forEach(function(el){
           el.addEventListener('input', function(){
             billLines[+el.dataset.i].amt = parseAmount(el.value);
@@ -3538,7 +3606,7 @@ function openExpenseModal(groupId, existing){
           el.addEventListener('change', function(){
             /* ifoda yozilgan bo‘lsa — natijasini ko‘rsatamiz */
             var v = billLines[+el.dataset.i].amt;
-            el.value = v > 0 ? String(v) : '';
+            el.value = v > 0 ? fmtGroups(String(v)) : '';
           });
         });
         box.querySelectorAll('[data-bact]').forEach(function(b){
@@ -3698,6 +3766,9 @@ function openExpenseModal(groupId, existing){
           return;
         }
         box.innerHTML=buildSplitBody(mode,g,amount(),splitPrev);
+        /* pul maydonlarida minglik ajratiladi; foiz va ulushda — yo‘q */
+        if(mode==='exact') box.querySelectorAll('.sinput').forEach(wireGroup);
+        box.querySelectorAll('.xinput').forEach(wireGroup);
         box.querySelectorAll('.pcheck,.sinput,.xinput').forEach(function(el){
           var mark=function(){
             splitTouched=true;
@@ -4286,17 +4357,30 @@ function roleNote(){
    ko‘radi va guruhnikini topa olmaydi — shuni aytib, bir bosishda o‘tkazamiz. */
 function groupOmborHint(){
   if(omborScope()!=='local') return '';
-  var gs = state.groups.filter(function(g){ return g.id && canSeeStock(g); });
-  if(!gs.length) return '';
-  return '<div class="card"><div class="card-h"><h2>Guruh ombori</h2></div>'
-    + '<div class="note" style="margin-bottom:10px">Hozir <b>shaxsiy</b> omboringiz ochiq. '
-    + (gs.length===1 ? ('«'+esc(gs[0].name)+'» guruhida ham ombor bor.') : 'Guruhlaringizda ham ombor bor.')
-    + ' O‘tish uchun bosing; qaytish — Profil ▸ «Profil» dan.</div>'
-    + gs.map(function(g){
-        return '<button class="btn btn-block" data-act="oscope" data-s="'+g.id+'" style="margin-bottom:6px">'
-             + esc(g.name) + ' omboriga o‘tish</button>';
-      }).join('')
-    + '</div>';
+  var all = state.groups.filter(function(g){ return !!g.id; });
+  if(!all.length) return '';
+  var open = all.filter(function(g){ return canSeeStock(g); });
+  var shut = all.filter(function(g){ return !canSeeStock(g); });
+  var h = '<div class="card"><div class="card-h"><h2>Guruh ombori</h2></div>'
+        + '<div class="note" style="margin-bottom:10px">Hozir <b>shaxsiy</b> omboringiz ochiq.'
+        + (open.length ? ' Guruh omboriga o‘tish uchun bosing; qaytish — Profil ▸ «Profil» dan.' : '')
+        + '</div>';
+  h += open.map(function(g){
+    return '<button class="btn btn-block" data-act="oscope" data-s="'+g.id+'" style="margin-bottom:6px">'
+         + esc(g.name) + ' omboriga o‘tish</button>';
+  }).join('');
+  /* Ruxsati yo‘q a‘zoga ILGARI umuman hech narsa aytilmasdi: u Ombor ni
+     ochib, o‘zining bo‘sh shaxsiy omborini ko‘rardi va «ombor yo‘q» deb
+     o‘ylardi. Endi guruhda ombor borligi va nimani so‘rash kerakligi
+     aniq yoziladi. */
+  if(shut.length){
+    h += '<div class="note" style="margin-top:4px">🔒 '
+       + shut.map(function(g){ return '«'+esc(g.name)+'»'; }).join(', ')
+       + ' guruhida ombor bor, lekin sizga ko‘rsatilmagan.<br>'
+       + 'Guruh egasidan so‘rang: <b>Guruh ▸ Balanslar ▸ A‘zolar</b> da sizning '
+       + 'ismingiz yonidagi <b>«Omborni ko‘rsin»</b> yoki <b>«To‘liq huquq»</b> tugmasini bossin.</div>';
+  }
+  return h + '</div>';
 }
 function viewOmbor(){
   var canEd = omborCanEdit(), g = omborGroup();
@@ -4856,14 +4940,14 @@ function openStockModal(existing, presetItem, presetType){
       var form = root.querySelector('form');
       var isGroup = !!omborGroup();
       /* taklif qilingan narx — foydalanuvchi uni o‘zgartirmagan bo‘lsa, yangilaymiz */
-      var suggested = isEdit ? null : String(m.price || '');
+      var suggested = isEdit ? null : (m.price ? fmtGroups(String(m.price)) : '');
       var suggestPrice = function(){
         if(isEdit) return;
         /* bo‘sh bo‘lsa doim taklif qilamiz; aks holda faqat o‘zimiz qo‘ygan
            narx turgan bo‘lsa — foydalanuvchi yozganiga tegmaymiz */
         if(form.price.value !== '' && String(form.price.value) !== String(suggested)) return;
         var np = lastPriceOf(form.itemId.value, type) || '';
-        suggested = String(np);
+        suggested = np ? fmtGroups(String(np)) : '';
         form.price.value = suggested;
       };
       /* Kimdan / kimga — tanlanadi yoki yangisi yoziladi (tovarga o‘xshab).
@@ -4937,7 +5021,7 @@ function openStockModal(existing, presetItem, presetType){
       var totalInp = form.total, syncing = false;
       var setVal = function(inp, v){
         syncing = true;
-        inp.value = (v > 0) ? String(v) : '';
+        inp.value = (v > 0) ? fmtGroups(String(v)) : '';
         syncing = false;
       };
       var fromPrice = function(){
