@@ -283,11 +283,23 @@ A‘zolar ro‘yxatida ega va tahrirlovchida tugma emas, **«omborni ko‘radi»
 yozuvi turadi — `stock_visible()` ularni baribir kiritadi, shuning uchun
 tugma yolg‘on tanlov bo‘lib qolardi.
 
-**`groupOmborHint()`** — Ombor ekranida. Guruhga qo‘shilgan a‘zo Ombor ni
-ochsa o‘zining (bo‘sh) **shaxsiy** omborini ko‘radi va guruhnikini topa
-olmaydi. Shu karta nima ochiqligini aytadi va bir bosishda o‘tkazadi
-(`data-act="oscope"`). Faqat `omborScope()==='local'` bo‘lganda va
-`canSeeStock(g)` o‘tgan guruhlar uchun chiqadi.
+**`groupOmborHint()`** — Ombor ekranida, `omborScope()==='local'` bo‘lganda.
+Guruhga qo‘shilgan a‘zo Ombor ni ochsa o‘zining (bo‘sh) **shaxsiy**
+omborini ko‘radi va guruhnikini topa olmaydi.
+
+Karta **ikkala holatni ham** qamraydi:
+
+- ruxsati bor guruhlar — bir bosishda o‘tkazadigan tugma
+  (`data-act="oscope"`)
+- **ruxsati yo‘q guruhlar** — «ombor bor, lekin sizga ko‘rsatilmagan»
+  va egadan aynan qaysi tugmani so‘rash kerakligi
+
+Ilgari karta faqat `canSeeStock(g)` o‘tganlarga chiqardi, ya‘ni ruxsati
+yo‘q a‘zoga **hech narsa aytilmasdi** — u «guruhda ombor yo‘q» deb
+o‘ylardi. Aynan shu «Ismoilga ombor ko‘rinmayapti» bo‘lib qaytib kelgan.
+
+A‘zolar ro‘yxatida ham holat yoziladi: `canSeeStock2(g, m)` false bo‘lsa
+rol yonida **«· ombor yopiq»**.
 
 `signOutCloud()` **avval tasdiq so‘raydi** — chiqib ketish qaytarib
 bo‘lmaydigan ish emas, lekin guruhlar ko‘rinmay qoladi.
@@ -431,6 +443,30 @@ mavjud bo‘lmagan klaviaturani taqlid qiladi va kamchilik ko‘rinmay qoladi.
 - `wireCalc(root)` ni `openModal` chaqiradi; hamma raqam maydoni modal ichida.
   `.split-line` ichidagilar **chiqarib tashlanadi** — ularda natija yon
   tomondagi `.calc` ustunida ko‘rinadi, qo‘shimcha qator flex qatorini buzardi
+
+## Minglik ajratish (yozayotganda)
+
+`2500000` yozilsa maydonda **«2 500 000»** turadi — `fmtGroups()` va
+`wireGroup(inp)`.
+
+- Faqat **pul** maydonlarida: `inputmode="numeric"`. Miqdor va foiz
+  (`decimal`) tegilmaydi — `27,5` ni ajratib bo‘lmaydi
+- `wireCalc` o‘zi ulaydi; `.split-line` va `.bill-line` ichidagilar
+  wireCalc dan o‘tmaydi, shuning uchun `rebuild()` va `wireBill()` da
+  qo‘lda ulanadi (aniq rejimdagi `.sinput`, `.xinput`, `.bamt`)
+- **Ifodaga tegilmaydi**: `isPlainNum(v)` false bo‘lsa chetda turadi,
+  ya‘ni `3×45000` buzilmaydi. Kalkulyator natijani qaytarganda esa
+  `input` hodisasi yuboriladi va natija ajratilgan holda ko‘rinadi
+- Kursor joyida qoladi: qayta chizishdan oldin kursorgacha **nechta
+  raqam** borligi sanaladi, keyin yangi satrda o‘sha raqamdan keyinga
+  qo‘yiladi
+- Probel ustida **Backspace** bosilsa oldidagi **raqam** o‘chadi —
+  aks holda probel qayta paydo bo‘lib, hech narsa o‘chmagandek tuyulardi
+- O‘zimiz qo‘yadigan qiymatlar ham shu ko‘rinishda: `setAmt`,
+  stock modalidagi `setVal`, `suggestPrice` — aks holda taqqoslash
+  (`suggested`) mos kelmay qolardi
+- `parseAmount`/`parseQty` probelni baribir tashlab yuboradi, ya‘ni
+  **saqlanadigan son toza**
 
 ## Guruhda pulni bo‘lish — besh rejim
 

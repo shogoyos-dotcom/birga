@@ -82,6 +82,9 @@ must(await row('Ismoil').locator('[data-act="mfull"]').count() === 1, 'Ko‘ruvc
 must(await row('Ismoil').locator('[data-act="mstock"]').count() === 1, '«Omborni ko‘rsin» ham bor');
 must(await row('SHO').locator('[data-act="mfull"]').count() === 0, 'Tahrirlovchida tugma kerak emas');
 must(/omborni ko‘radi/.test(await row('SHO').textContent()), 'Tahrirlovchi omborni baribir ko‘radi deb yozilgan');
+must(/ombor yopiq/.test(await row('Ismoil').textContent()),
+     'Egada darrov ko‘rinadi: Ismoilga ombor yopiq');
+must(!/ombor yopiq/.test(await row('SHO').textContent()), 'Tahrirlovchida bunday yozuv yo‘q');
 // tasdiq so'raladi va rad etilsa hech narsa o'zgarmaydi
 let asked = '';
 pg.once('dialog', d => { asked = d.message(); d.dismiss(); });
@@ -99,6 +102,41 @@ if (await pg.locator('[data-act="sign-out"]').count()) {
 } else {
   must(true, 'Chiqish tugmasi yo‘q (bulut ulanmagan) — o‘tkazib yuborildi');
 }
+
+// ============ RUXSATSIZ A'ZO: OMBOR BORLIGINI BILSIN ============
+// Ilgari u Ombor ni ochib o'zining bo'sh shaxsiy omborini ko'rardi va
+// «guruhda ombor yo'q» deb o'ylardi.
+// endi Ismoilning o'zi bo'lib kiramiz
+const ctx2 = await b.newContext({ viewport: { width: 390, height: 1300 }, serviceWorkers: 'block' });
+const pg2 = await ctx2.newPage();
+await pg2.route('**/index.html*', async r0 => {
+  const res = await r0.fetch();
+  await r0.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u2',") });
+});
+await pg2.route('**/supabase*.js', r => r.abort());
+await pg2.route('**/cbu.uz/**', r => r.abort());
+await pg2.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+await pg2.evaluate(o => {
+  localStorage.setItem('birga_v1', JSON.stringify({
+    version: 1, currency: 'UZS', me: { id: 'me', name: 'Ismoil' },
+    accounts: [{ id: 'a', name: 'Kassa', opening: 0 }],
+    categories: [], transactions: [], budget: { monthly: 0 },
+    groups: [o.g], items: [], stock: [], entryTx: {}
+  }));
+  localStorage.setItem('birga_groups_cache', JSON.stringify([o.g]));
+}, { g: grp });
+await pg2.reload({ waitUntil: 'domcontentloaded' }); await pg2.waitForTimeout(900);
+await pg2.click('[data-screen="ombor"]'); await pg2.waitForTimeout(600);
+const t2 = (await pg2.locator('#screen').textContent()).replace(/\s+/g, ' ');
+must(/Guruh ombori/.test(t2), 'Ruxsatsiz a‘zoga ham «Guruh ombori» kartasi chiqadi');
+must(/«ETIKETKA» guruhida ombor bor, lekin sizga ko‘rsatilmagan/.test(t2),
+     'Ombor borligi, lekin yopiqligi aytiladi');
+must(/«Omborni ko‘rsin»/.test(t2) && /«To‘liq huquq»/.test(t2),
+     'Egadan nimani so‘rash kerakligi aniq yozilgan');
+must(await pg2.locator('[data-act="oscope"][data-s="g1"]').count() === 0,
+     'O‘tish tugmasi yo‘q — ruxsati yo‘q');
+await pg2.screenshot({ path: (process.argv[2] || '.') + '/h-ombor-yopiq.png' });
+await ctx2.close();
 
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
 await b.close();

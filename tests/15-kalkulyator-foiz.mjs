@@ -78,7 +78,7 @@ must(/135 500/.test(await pg.locator('#modal .calcline:not([hidden])').first().t
 must(await pg.evaluate(() => document.activeElement && document.activeElement.name) === 'amount',
      'Tugma bosilganda fokus maydonda qoladi (klaviatura yopilmaydi)');
 await pg.locator('#modal input[name="note"]').click(); await pg.waitForTimeout(400);
-must(await amt.inputValue() === '135500', 'Tugma bilan yozilgani ham songa aylanadi');
+must(await amt.inputValue() === '135 500', 'Tugma bilan yozilgani ham songa aylanadi (minglik ajratilgan)');
 must(await pg.locator('#modal .calcpad:not([hidden])').count() === 0, 'Maydondan chiqqanda tugmalar yashirinadi');
 
 await amt.click();
@@ -89,7 +89,7 @@ must(await line.count() === 1, 'Ifoda yozilsa natija ko‘rinadi');
 must(/135 000/.test(await line.textContent()), 'Jonli natija: 3 × 45 000 = 135 000');
 await pg.locator('#modal input[name="note"]').click();   // blur
 await pg.waitForTimeout(250);
-must(await amt.inputValue() === '135000', 'Klaviaturadan yozilgan ifoda ham ishlaydi');
+must(await amt.inputValue() === '135 000', 'Klaviaturadan yozilgan ifoda ham ishlaydi');
 must(await pg.locator('#modal .calcline:not([hidden])').count() === 0, 'Natija qatori yashirinadi');
 
 // oddiy son kalkulyator sifatida ko'rinmasin
@@ -102,6 +102,32 @@ must(await pg.locator('#modal .calcline:not([hidden])').count() === 0, 'Chala if
 await amt.fill('(100000+50000)/3'); await pg.waitForTimeout(250);
 must(/50 000/.test(await pg.locator('#modal .calcline:not([hidden])').first().textContent()),
      'Qavs va bo‘lish ham ishlaydi: (100 000 + 50 000) ÷ 3 = 50 000');
+// ================= MINGLIK AJRATISH =================
+// Pul maydonida yozayotganda 2500000 → «2 500 000».
+await amt.fill(''); await amt.click();
+await amt.type('2500000', { delay: 25 });
+must(await amt.inputValue() === '2 500 000', 'Yozayotganda minglik ajraladi: ' + await amt.inputValue());
+await amt.type('0', { delay: 25 });
+must(await amt.inputValue() === '25 000 000', 'Raqam qo‘shilsa qayta ajraladi: ' + await amt.inputValue());
+// probel ustida «o'chirish» bosilsa — oldidagi RAQAM o'chadi
+await pg.keyboard.press('Backspace');
+must(await amt.inputValue() === '2 500 000', 'Probel ustida o‘chirish raqamni o‘chiradi: ' + await amt.inputValue());
+// ifodaga tegilmaydi
+await amt.fill(''); await amt.type('3', { delay: 25 });
+await key('×').tap();
+await amt.type('45000', { delay: 25 });
+must(await amt.inputValue() === '3×45000', 'Ifodaga tegilmaydi: ' + await amt.inputValue());
+await pg.locator('#modal input[name="note"]').click(); await pg.waitForTimeout(350);
+must(await amt.inputValue() === '135 000', 'Kalkulyator natijasi ham ajratilgan holda yoziladi');
+// saqlanadigan son toza
+await amt.click(); await amt.fill(''); await amt.type('2500000', { delay: 25 });
+await pg.click('#modal button[type="submit"]'); await pg.waitForTimeout(700);
+must(await pg.evaluate(() => {
+  const s = JSON.parse(localStorage.getItem('birga_v1'));
+  return s.transactions[s.transactions.length - 1].amount;
+}) === 2500000, 'Saqlanadigan son toza: 2500000');
+await pg.screenshot({ path: (process.argv[2] || '.') + '/k-minglik.png' });
+await pg.click('#fab'); await pg.waitForTimeout(500);   // keyingi tekshiruvlar uchun oyna qayta ochiladi
 await pg.screenshot({ path: (process.argv[2] || '.') + '/k-calc.png' });
 await closeModal();
 

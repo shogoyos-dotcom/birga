@@ -50,22 +50,22 @@ await pg.click('[data-screen="ombor"]'); await pg.waitForTimeout(400);
 await pg.click('#fab'); await pg.waitForTimeout(600);
 
 const price = pg.locator('#modal input[name="price"]');
-must(await price.inputValue() === '8500', 'Yangi prihodda oxirgi kirim narxi o‘zi turadi (8500)');
+must(await price.inputValue() === '8 500', 'Yangi prihodda oxirgi kirim narxi o‘zi turadi (8 500)');
 must(await pg.locator('#modal input[name="qty"]').inputValue() === '', 'Miqdor esa bo‘sh qoladi');
 
 await pg.click('#modal #mseg button[data-t="out"]'); await pg.waitForTimeout(300);
-must(await price.inputValue() === '15000', 'Rasxodga o‘tilsa — oxirgi SOTISH narxi (15000)');
+must(await price.inputValue() === '15 000', 'Rasxodga o‘tilsa — oxirgi SOTISH narxi (15 000)');
 
 await pg.selectOption('#modal select[name="itemId"]', 'i2'); await pg.waitForTimeout(300);
 must(await price.inputValue() === '', 'Sotilmagan tovarda narx bo‘sh');
 
 await pg.click('#modal #mseg button[data-t="in"]'); await pg.waitForTimeout(300);
-must(await price.inputValue() === '3000', 'O‘sha tovarning kirim narxi (3000)');
+must(await price.inputValue() === '3 000', 'O‘sha tovarning kirim narxi (3 000)');
 
 // qo'lda yozilgan narxga tegilmasin
 await price.fill('9999');
 await pg.selectOption('#modal select[name="itemId"]', 'i1'); await pg.waitForTimeout(300);
-must(await price.inputValue() === '9999', 'Qo‘lda yozilgan narx saqlanadi — ustiga yozilmaydi');
+must(await price.inputValue() === '9 999', 'Qo‘lda yozilgan narx saqlanadi — ustiga yozilmaydi');
 
 // taklif qilingan narx bilan saqlansa ham to'g'ri yozilsin
 await price.fill(''); await pg.waitForTimeout(200);
