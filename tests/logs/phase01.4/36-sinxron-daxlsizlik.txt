@@ -11,7 +11,7 @@
 ✓ Oflaynda ham guruh joyida
 ✓ Oflaynda kesh o‘zgarmadi
    (console) auth Error: Sessiya vaqtincha o‘qilmadi — yangi hisob ochilmadi
-    at http://127.0.0.1:8099/index.html:2101:17
+    at http://127.0.0.1:8099/index.html:2102:17
 ✓ Sessiya vaqtincha o‘qilmaganda YANGI ANONIM HISOB ochilmadi
 ✓ Mavjud sessiya tokeni joyida qoldi
 ✓ Token umuman bo‘lmasa — birinchi o‘rnatish, anonim hisob ochiladi

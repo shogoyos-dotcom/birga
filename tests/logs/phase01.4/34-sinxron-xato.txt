@@ -1,6 +1,6 @@
 ✓ Bulut so‘rovi haqiqatan yuborildi
 ✓ Ulangach «Sinxron»: Sinxron
-✓ Oxirgi sinxronizatsiya vaqti yozilgan: Oxirgi sinxronizatsiya: 2-dek 16:36
+✓ Oxirgi sinxronizatsiya vaqti yozilgan: Oxirgi sinxronizatsiya: 2-dek 16:47
 ✓ Yashil holatda
 ✓ Bulut ulangan — «Yangilash» tugmasi bor
 ✓ Xatodan keyin «Sinxron xatosi»: Sinxron xatosi
