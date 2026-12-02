@@ -1,0 +1,83 @@
+name: Brauzer testlari
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sintaksisni tekshirish (HTML ichidagi JS)
+        run: |
+          python3 - <<'PY'
+          import io, re
+          s = io.open('index.html', encoding='utf-8').read()
+          parts = re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', s, re.S)
+          io.open('/tmp/app.js', 'w', encoding='utf-8').write('\n;\n'.join(parts))
+          PY
+          node --check /tmp/app.js
+
+      - name: Lug‘atda takroriy kalit yo‘qligini tekshirish
+        run: |
+          python3 - <<'PY'
+          import io, re, sys
+          from collections import Counter
+          s = io.open('index.html', encoding='utf-8').read()
+          a = s.index('var I18N = {')
+          b = a + re.search(r'\n\s*\};', s[a:]).start()
+          keys = re.findall(r'^\s*"((?:[^"\\]|\\.)*)":\s*\[', s[a:b], re.M)
+          dup = sorted(k for k, c in Counter(keys).items() if c > 1)
+          known = {'ombor yopiq', 'Tovar', 'Oziq-ovqat'}      # eskidan qolgan, zararsiz
+          new = [k for k in dup if k not in known]
+          print('kalitlar:', len(keys), '| takroriy:', dup)
+          if new:
+              print('YANGI TAKRORIY KALIT:', new); sys.exit(1)
+          PY
+
+      - name: Playwright va server
+        run: |
+          npm init -y >/dev/null
+          npm i -D playwright@1.49.1 http-server@14.1.1
+          npx playwright install --with-deps chromium
+
+      - name: Serverni ishga tushirish
+        run: |
+          npx http-server -p 8099 -s . > /tmp/http.log 2>&1 &
+          for i in $(seq 1 20); do
+            curl -sf -o /dev/null http://127.0.0.1:8099/index.html && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:8099/index.html
+
+      - name: Testlar
+        working-directory: tests
+        env:
+          PLAYWRIGHT_PATH: ${{ github.workspace }}/node_modules/playwright/index.mjs
+          BIRGA_URL: http://127.0.0.1:8099
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/test-output"
+          fail=0
+          for f in [0-9]*.mjs; do
+            echo "── $f"
+            node "$f" "$GITHUB_WORKSPACE/test-output" 2>&1 | tee "$GITHUB_WORKSPACE/test-output/$f.log"
+            [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
+          done
+          exit $fail
+
+      - name: Natijalarni saqlash
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: test-output/
+          retention-days: 14

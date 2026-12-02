@@ -46,6 +46,9 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 | `26-dashboard.mjs` | Dashboard: har bir ko‘rsatkichning summasi va qayerga olib borishi |
 | `27-hisobotlar.mjs` | Hisobotlar: oltita davr filtri, oy/yil chegaralari, beshta kesim, ruxsat |
 | `28-mavzu-ekran.mjs` | Mavzular va ranglar, 320–460 px ekranlar, navigatsiya, oflayn |
+| `29-regressiya-oqim.mjs` | PHASE 01.1: guruh amaliyoti ikki marta sanalmasligi (400 000 / 100 000 / 300 000), kirim va chiqim, kartochka → to‘g‘ri oy, birlashgan hisobotda aylanma va qarz ajratilgani |
+| `30-grafik-davr.mjs` | PHASE 01.1: grafik va karta bir manbadan, grafik davr filtriga mos, tarix grafigi mustaqil |
+| `31-sinxron-oy.mjs` | PHASE 01.1: sinxronizatsiya holati (internet uzilsa «Sinxron» demaydi), tanlangan oy ekranlar orasida saqlanishi |
 
 ## Yozish qoidalari
 
@@ -63,6 +66,13 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 - Dashboarddagi ko‘rsatkichlar `.kv` emas, `.tile`: yorliq `.tl span` da,
   qiymat `.tv` da. `25-guruh-kassa.mjs` dagi `kv()` ikkalasini ham o‘qiydi
 - Davr filtri sahifa tepasida: `.perbar [data-act="repper"][data-p="today|yesterday|week|month|year|range"]`
+- **Hisobotlar ▸ Kassa da ikkita grafik bor**: davrga mos `.pchart` va
+  mustaqil davrli `.hchart`. `#screen svg` bo‘yicha qidirmang — ikkalasini
+  birga topadi; aniq kartani ko‘rsating
+- Dashboarddagi raqamlar `myFlow()` dan (ulush bo‘yicha), Kassa hisoboti
+  `cashAll()` dan (haqiqiy pul). Bitta stsenariyda ikkalasi **har xil**
+  raqam berishi normal — test shuni tekshiradi, tenglashtirmang
+- Loglar `tests/logs/<bosqich>/` da saqlanadi, `00-xulosa.txt` — jadval
 
 ## Guruhning «ega» oynalarini sinash
 

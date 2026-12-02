@@ -637,6 +637,29 @@ qatori umuman chiqmaydi (u naqd pulning takrori bo‘lib qolardi).
 qarang. Belgilanmagan amaliyot naqd pulga tegmaydi, shuning uchun guruh
 bo‘lsa karta ostida shuni aytadigan eslatma turadi.
 
+## Pul oqimi — uchta alohida o‘lchov (ikki marta sanamaslik)
+
+Guruh amaliyoti «Kassaga ham yozilsin» bilan belgilansa, kassaga **to‘liq
+summa** yoziladi (400 000), guruhda esa **ulushim** (100 000) turadi.
+Ikkalasini qo‘shgan joy darhol **500 000** chiqaradi — aslida men 400 000
+to‘ladim, 300 000 qaytariladi, iqtisodiy xarajatim 100 000.
+
+Shuning uchun uchta funksiya bor va ular **hech qachon aralashtirilmaydi**:
+
+| Funksiya | Nima | Kim ishlatadi |
+|---|---|---|
+| `cashAll(p)` | **haqiqiy kassa harakati** — hamma shaxsiy amaliyot, to‘liq summa | Kassa hisoboti va uning grafiklari |
+| `myFlow(p)` | **iqtisodiy natija** — bog‘langan amaliyot chiqarilib, o‘rniga ulush | dashboard kartochkalari, kategoriyalar, `dayTotals` |
+| `debtNow()` | **qarzlar** — hozirgi holat, davrga bog‘liq emas | «Menga qaytariladi» / «Men qaytaraman» |
+
+`entryLinkedTx()` — `state.entryTx` dagi bog‘lanishlar, `stockLinkedTx()` —
+`state.stock[].txId`. `cashPure(p)` ikkalasini ham chiqarib tashlaydi va
+faqat «Davr natijasi (foyda)» qatorida ishlatiladi.
+
+**Yangi joyda `state.transactions` ni to‘g‘ridan-to‘g‘ri yig‘manG** —
+yuqoridagi uchtadan birini tanlang. `29-regressiya-oqim.mjs` aynan shu
+qoidani qo‘riqlaydi (400 000 / 100 000 / 300 000 zanjiri, kirim ham, chiqim ham).
+
 ## Asosiy ekran — dashboard
 
 Asosiy ekranda endi faqat **qisqa moliyaviy xulosa** turadi; batafsil
@@ -709,16 +732,66 @@ bo‘lmasa qulf ekranini qaytaradi. Dashboard ham, `nowCard()` ham
 `omborCanSee()` dan o‘tadi — ya‘ni **hisobot orqali ham yopiq ombor
 raqamlari sizmaydi** (`27-hisobotlar.mjs` shuni tekshiradi).
 
-### Grafiklar qayerda
+### Grafiklar — ikkitasi, ikkalasi ham aniq belgilangan
 
-Oylik/kunlik grafik va `chmon` tugmalari (1/3/6/12) **Hisobotlar ▸ Kassa**
-da. Kunlik grafikdan kun ochilsa, `viewDay()` dagi orqaga tugmasi ham
+Hisobotlar ▸ Kassa da **ikkita** grafik bor va ularning davri boshqa-boshqa:
+
+| Karta | Sinf | Davri | Nima |
+|---|---|---|---|
+| **Davr grafigi** | `.pchart` | tepadagi **filtrga bo‘ysunadi** | `periodChart(R, ym)` — ≤ 92 kun bo‘lsa kunlar, aks holda oylar |
+| **Tarix · Oxirgi N oy** | `.hchart` | **mustaqil** (3/6/12 oy) | `monthChart(ym, n)`; mustaqilligi karta ostida yozilgan |
+
+Ikkala grafik ham `cashSeries()` orqali **faqat `state.transactions`** dan
+oziqlanadi — ya‘ni `cashAll()` bilan aynan bir xil manba. Avval grafik
+guruh ulushini ham qo‘shardi, kartadagi «Kirim va chiqim» esa qo‘shmasdi:
+bitta ekranda ikki xil raqam chiqardi. **Grafikka guruh ulushini
+qo‘shmang** — u Kassa hisoboti, iqtisodiy natija emas.
+
+`dayChartRange(from, to)` istalgan sana oralig‘i uchun ishlaydi; kun kam
+bo‘lsa ustunlar kengayadi. `dayChart(ym)` — shunchaki o‘rab qo‘yilgan
+chaqiruv. Kunlik grafikdan kun ochilsa, `viewDay()` dagi orqaga tugmasi
 `reports` ga qaytaradi.
+
+**Testda:** grafikni `#screen svg` bo‘yicha emas, `.pchart` yoki `.hchart`
+ichidan qidiring — ekranda ikkita grafik bor.
+
+### Sinxronizatsiya holati
+
+`syncChip()` endi faqat `cloudOn()` ga qaramaydi (u shunchaki
+«avtorizatsiya bormi» degani edi va internet uzilganda ham «Sinxron» deb
+turardi). `syncState()` to‘rt narsani tekshiradi:
+
+1. `navigator.onLine` — **Internet yo‘q** (qizil)
+2. `SYNC.busy` — **Sinxronlanmoqda** (sariq, pulsatsiya)
+3. `SYNC.lastErr` — **Sinxron xatosi** (qizil, sababi `title` da)
+4. `SYNC.lastOk` — **Sinxron** (+ 5 daqiqadan oshsa «· N daqiqa oldin»)
+
+`loadGroups()` `syncStart` / `syncOk` / `syncErr` ni chaqiradi, `sbFail()`
+ham xatoni yozib qo‘yadi. Oxirgi muvaffaqiyatli vaqt
+`localStorage['birga_sync']` da saqlanadi. `online` / `offline` hodisalari
+`render()` chaqiradi, ya‘ni holat darhol yangilanadi.
 
 ## Birlashgan hisobot (Hisobotlar ▸ Umumiy)
 
-`combinedCard(ym)` — Hisobotlar ▸ Umumiy bo‘limida. Davr tugmalari endi
-kartaning ichida emas, sahifa tepasidagi yagona filtrda:
+`combinedCard(ym)` — Hisobotlar ▸ Umumiy bo‘limida. Davr tugmalari
+sahifa tepasidagi yagona filtrda. Karta **ikkita aniq bo‘limga** bo‘lingan,
+chunki aylanma bilan qarzni bir joyda ko‘rsatish chalkashtirardi:
+
+**Aylanma (davr ichida)** — ombor sotuv/tannarx/foyda, ombordan tashqari
+kassa, guruh ulushi, «Sof pul harakati» va **«Davr natijasi (foyda)»**.
+
+**Aktiv va majburiyat (hozirgi holat)** — ombordagi tovar va qarzlar;
+ular davr filtriga bog‘liq emas va shu izoh bilan turadi.
+
+**Ikkita jami bor va ikkalasi ham ataylab:**
+
+| Qator | Formula | Nega |
+|---|---|---|
+| **Umumiy natija** | `sotuv + ombordan tashqari sof + guruh bo‘yicha sof` | Egasi aynan shuni so‘ragan. Ichida aylanma ham, hozirgi qarz ham bor — «qancha pul harakatlandi va qancha qarz qoldi» degan savolga javob. **O‘zgartirilmadi**: 13- va 25-testlar shu raqamni qo‘riqlaydi |
+| **Davr natijasi (foyda)** | `FIFO foyda + cashPure sofi + guruh ulush sofi` | Toza iqtisodiy natija: aylanma ham, qarz ham kirmaydi, hech narsa ikki marta sanalmaydi |
+
+Eski formulani o‘zgartirmoqchi bo‘lsangiz, avval shu jadvalni o‘qing —
+ikkalasi har xil savolga javob beradi.
 
 - **Ombor** (joriy profilniki): sotuv, tannarx, FIFO foyda — tanlangan davr
   uchun; va **«Hozir ombordagi tovar»** (`stockTotal()`, davrga bog‘liq emas)
@@ -846,6 +919,17 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
     oching — aks holda ikkinchi `reload` dan keyin SW index.html ni keshdan
     beradi, yamoq yo‘qoladi va test «ruxsat bor» holatiga tushib qoladi.
 
+11. **Bitta raqamni ikki manbadan yig‘manG.** Guruh amaliyoti kassaga
+    to‘liq summa bo‘lib tushadi, guruhda esa ulush bo‘lib qoladi. Ikkalasini
+    qo‘shgan joy (dashboard, kategoriyalar, grafiklar, `dayTotals`) 400 000
+    o‘rniga 500 000 ko‘rsatardi. «Pul oqimi — uchta alohida o‘lchov»
+    bo‘limiga qarang.
+
+12. **Grafik va uning ustidagi karta bitta funksiyadan oziqlansin.**
+    Grafik guruh ulushini qo‘shib, karta qo‘shmay qolgan edi — bitta
+    ekranda ikki xil raqam turardi. Endi ikkalasi ham `cashAll` /
+    `cashSeries` dan.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -857,8 +941,8 @@ Har bir PHASE bosqichida quyidagilar **shart**:
   **o‘z papkasida**
 - **Yorug‘ va qorong‘i rejim alohida** saqlanadi
   (`yorug/` va `qorongi/` ichki papkalari)
-- **Mobil ekran o‘lchamlarida** ham olinadi (`mobil/` — kamida 320 px va
-  460 px, ya‘ni eng tor va eng keng holat)
+- **Uchta kenglikda**: 320 px (eng tor), 390 px (odatiy) va 460 px (eng keng).
+  Fayl nomi `<kenglik>px-<raqam>-<ekran>.png`
 - Dizayn tuzatilganda **oldingi va yangi variant ikkalasi ham** saqlanadi
   (`oldin-yangi/` — `oldin-*.png` va `yangi-*.png` juftligi)
 - Skrinshotlarda **haqiqiy shaxsiy yoki moliyaviy ma‘lumot bo‘lmasin**:
@@ -875,8 +959,27 @@ Ishga tushirish:
 
 ```bash
 npx http-server -p 8099 -s .
-cd tests && PHASE=phase01 node shots.mjs
+cd tests && PHASE=phase01.1 node shots.mjs
+# oldin/yangi juftligi uchun eski variantni alohida portda bering:
+# OLD_URL=http://127.0.0.1:8097 PHASE=phase01.1 node shots.mjs
 ```
+
+Rasmlarni repoga qo‘shishdan oldin **siqing** (PNG8, 256 rang — uch barobar
+kichrayadi, ko‘z bilan farqi bilinmaydi):
+
+```bash
+find screenshots/phaseNN -name '*.png' -print0 \
+  | xargs -0 -I{} convert {} -strip -colors 256 -define png:compression-level=9 PNG8:{}
+```
+
+## Avtomatik testlar (CI)
+
+`.github/workflows/tests.yml` — har push va har PR da ishlaydi:
+sintaksis tekshiruvi, lug‘atda takroriy kalit bor-yo‘qligi, keyin
+Chromium da 31 ta to‘plam. Natija `test-output` artefaktida.
+
+Oxirgi mahalliy yurgizish loglari `tests/logs/` da saqlanadi
+(`00-xulosa.txt` — qisqacha jadval).
 
 ## Ishni tekshirish
 

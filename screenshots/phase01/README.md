@@ -1,5 +1,9 @@
 # PHASE 01 — Dashboard va Hisobotlar
 
+> **Diqqat:** bu papkadagi rasmlar — mustaqil AUDIT paytidagi holat.
+> Audit topilmalari tuzatilgandan keyingi ko‘rinish
+> [`screenshots/phase01.1/`](../phase01.1/README.md) da.
+
 Hammasi **ishlayotgan ilovadan**, 390 px kenglikda (mobil papkasi bundan
 mustasno), `tests/shots.mjs` orqali olingan. Ma‘lumot — **faqat test
 ma‘lumoti**: «Demo foydalanuvchi», «Demo jamoa», «Hamkor A/B», shartli

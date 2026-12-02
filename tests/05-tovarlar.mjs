@@ -102,9 +102,10 @@ must(/‹ Tovarlar/.test(await pg.locator('.back-btn').textContent()), 'Tovar ek
 // ---------- 1 oylik grafik (Hisobotlar ▸ Kassa) ----------
 await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
 await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
-must(await pg.locator('[data-act="chmon"][data-n="1"]').count() > 0, 'Hisobotlarda «1 oy» tugmachasi bor');
-await pg.click('[data-act="chmon"][data-n="1"]'); await pg.waitForTimeout(400);
-must(/— kunlar/.test(await pg.locator('#screen').textContent()), '1 oyga o‘tdi — kunlik grafik chiqdi');
+// davr filtri «Oy» bo'lganda davr grafigi KUNLAR bo'yicha chiziladi
+must(await pg.locator('.pchart').count() === 1, 'Davr grafigi kartasi bor');
+must(await pg.locator('.pchart #chscroll').count() === 1, 'Oy tanlansa davr grafigi kunlik bo‘ladi');
+must(await pg.locator('.hchart [data-act="chmon"]').count() === 3, 'Tarix grafigida 3 ta davr tugmasi (3/6/12)');
 
 // ---------- o'rnatish tugmasi ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);

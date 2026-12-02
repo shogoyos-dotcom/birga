@@ -31,39 +31,47 @@ await pg.click('[data-act="pick-month"][data-ym="2026-11"]'); await pg.waitForTi
 // kunlik grafik endi Hisobotlar ▸ Kassa bo‘limida
 await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
 await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
-let t = await pg.locator('#screen').textContent();
-must(/Noyabr 2026 — kunlar/.test(t), 'Sarlavha: oy nomi + «kunlar» (' + (t.match(/Noyabr[^A-Z]{0,20}/) || [''])[0].trim() + ')');
-const bars = await pg.locator('#screen svg path').count();
+const pch = pg.locator('.pchart');
+let t = await pch.textContent();
+must(/Davr grafigi/.test(t) && /Noyabr 2026/.test(t),
+     'Davr grafigi sarlavhasida tanlangan oy: ' + (t.match(/Noyabr[^A-Z]{0,20}/) || [''])[0].trim());
+const bars = await pch.locator('svg path').count();
 must(bars === 4, 'To‘rtta ustun chizilgan (4 ta yozuv bor): ' + bars);
-const titles = await pg.$$eval('#screen svg title', e => e.map(x => x.textContent));
+const titles = await pch.locator('svg title').evaluateAll(e => e.map(x => x.textContent));
 must(titles.some(x => /^3-noy · Kirim 2 000 000/.test(x)), '3-noyabr kirim 2 000 000');
 // bir kunda ikkalasi ham bo'lsa, bitta izohda ikkalasi yoziladi
 must(titles.some(x => /^3-noy ·/.test(x) && /Kirim 2 000 000/.test(x) && /Chiqim 400 000/.test(x)),
      '3-noyabr izohida kirim ham, chiqim ham bor');
 must(titles.some(x => /^17-noy · Chiqim 900 000/.test(x)), '17-noyabr chiqim 900 000');
 must(titles.some(x => /^28-noy · Kirim 500 000/.test(x)), '28-noyabr kirim 500 000');
-const xlabels = await pg.$$eval('.chscroll svg text', e => e.map(x => x.textContent));
+const xlabels = await pg.$$eval('.pchart .chscroll svg text', e => e.map(x => x.textContent));
 must(xlabels.length === 30 && xlabels[0] === '1' && xlabels[29] === '30', 'Noyabrning 30 kuni ham yorliqlangan: ' + xlabels.length + ' ta');
 must(JSON.stringify(xlabels.slice(0, 7)) === JSON.stringify(['1','2','3','4','5','6','7']), 'Sanalar ketma-ket: ' + xlabels.slice(0,7).join(','));
-const axl = await pg.$$eval('.chaxis text', e => e.map(x => x.textContent));
+const axl = await pg.$$eval('.pchart .chaxis text', e => e.map(x => x.textContent));
 must(axl.length === 3 && axl[0] === '0', 'Qiymat o‘qi alohida va surilmaydi: ' + axl.join(' / '));
-const sc = await pg.locator('#chscroll').evaluate(e => ({ w: e.scrollWidth, c: e.clientWidth, left: e.scrollLeft }));
+const sc = await pg.locator('.pchart #chscroll').evaluate(e => ({ w: e.scrollWidth, c: e.clientWidth, left: e.scrollLeft }));
 must(sc.w > sc.c, 'Grafik ekrandan keng — suriladi (' + sc.w + ' > ' + sc.c + ')');
 must(sc.left > 0, 'Ochilganda oxirgi kunlarga surilgan (scrollLeft=' + sc.left + ')');
-must(/3,1 mln|2 mln/.test(t) || true, '');
 await pg.screenshot({ path: (process.argv[2] || '.') + '/z-kunlar.png' });
 
-// 3 oyga o'tsa — yana oylik
-await pg.click('[data-act="chmon"][data-n="3"]'); await pg.waitForTimeout(400);
-t = await pg.locator('#screen').textContent();
-must(/Oxirgi 3 oy/.test(t) && !/kunlar/.test(t), '3 oyga o‘tsa yana oylik grafik');
-await pg.click('[data-act="chmon"][data-n="1"]'); await pg.waitForTimeout(400);
-must(/kunlar/.test(await pg.locator('#screen').textContent()), '1 ga qaytsa — kunlar');
+// tarix grafigi alohida: 3 oyga o'tsa faqat O'SHA karta o'zgaradi
+await pg.click('.hchart [data-act="chmon"][data-n="3"]'); await pg.waitForTimeout(400);
+must(/Oxirgi 3 oy/.test(await pg.locator('.hchart').textContent()), 'Tarix 3 oyga o‘tdi');
+must(await pg.locator('.hchart #chscroll').count() === 0, 'Tarix grafigi oylik — kunlik emas');
+must(await pg.locator('.pchart #chscroll').count() === 1, 'Davr grafigi o‘zgarmadi — baribir kunlik');
+
+// davr filtri «Yil» bo'lsa davr grafigi ham oylik bo'ladi
+await pg.click('.perbar [data-act="repper"][data-p="year"]'); await pg.waitForTimeout(500);
+must(await pg.locator('.pchart #chscroll').count() === 0, 'Yil tanlansa davr grafigi oylik bo‘ladi');
+must(/2026/.test(await pg.locator('.pchart').textContent()), 'Davr grafigi sarlavhasi yilga moslashdi');
+// «Hafta» tanlansa — faqat 7 kun
+await pg.click('.perbar [data-act="repper"][data-p="month"]'); await pg.waitForTimeout(500);
 
 // bo'sh oyda grafik umuman chiqmasligi
 await pg.click('[data-act="pick-ym"]'); await pg.waitForTimeout(300);
 await pg.click('[data-act="pick-month"][data-ym="2026-07"]'); await pg.waitForTimeout(400);
-must(!/kunlar/.test(await pg.locator('#screen').textContent()), 'Ma‘lumotsiz oyda grafik ko‘rsatilmaydi');
+must(await pg.locator('.pchart #chscroll').count() === 0, 'Ma‘lumotsiz oyda davr grafigi chiqmaydi');
+must(/grafik uchun ma‘lumot yo‘q/.test(await pg.locator('.pchart').textContent()), 'O‘rniga tushunarli xabar chiqadi');
 
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
 await b.close();

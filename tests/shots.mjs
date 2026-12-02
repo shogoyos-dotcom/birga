@@ -3,6 +3,8 @@
  *   npx http-server -p 8099 -s ..
  *   PHASE=phase01 node shots.mjs
  *
+ * Ixtiyoriy: WIDTHS=320,390,460  (sukut bo'yicha shu uchtasi)
+ *
  * Ixtiyoriy:
  *   OLD_URL=http://127.0.0.1:8098   oldingi variant ham suratga olinadi
  *   BIRGA_URL=...                   joriy variant manzili
@@ -17,8 +19,9 @@ import { join } from 'node:path';
 const BASE = process.env.BIRGA_URL || 'http://127.0.0.1:8099';
 const OLD = process.env.OLD_URL || '';
 const PHASE = process.env.PHASE || 'phase01';
+const WIDTHS = (process.env.WIDTHS || '320,390,460').split(',').map(Number);
 const ROOT = join(process.cwd(), '..', 'screenshots', PHASE);
-for (const d of ['yorug', 'qorongi', 'mobil', 'oldin-yangi']) mkdirSync(join(ROOT, d), { recursive: true });
+for (const d of ['yorug', 'qorongi', 'oldin-yangi']) mkdirSync(join(ROOT, d), { recursive: true });
 
 const ym = new Date().toISOString().slice(0, 7);
 const dd = n => ym + '-' + String(n).padStart(2, '0');
@@ -70,8 +73,8 @@ const SEED = {
 };
 
 const b = await chromium.launch();
-async function openApp(url, w = 390, scale = 2) {
-  const pg = await b.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: scale, serviceWorkers: 'block' });
+async function openApp(url, w, scale) {
+  const pg = await b.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: scale || 2, serviceWorkers: 'block' });
   await pg.route('**/index.html*', async route => {
     const res = await route.fetch();
     const body = (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
@@ -94,11 +97,14 @@ const setTheme = async (pg, t) => {
 };
 const nav = async (pg, screen, tab) => {
   await pg.click('[data-act="nav"][data-screen="' + screen + '"]'); await pg.waitForTimeout(450);
-  if (tab) { await pg.click('[data-act="reptab"][data-t="' + tab + '"]'); await pg.waitForTimeout(500); }
+  if (tab) {
+    const b2 = pg.locator('[data-act="reptab"][data-t="' + tab + '"]');
+    if (await b2.count()) { await b2.click(); await pg.waitForTimeout(500); }
+  }
 };
 const shot = (pg, dir, name) => pg.screenshot({ path: join(ROOT, dir, name + '.png'), fullPage: true });
 
-/* ---------- 1. Yorug' va qorong'i: har bir o'zgargan ekran ---------- */
+/* o'zgargan ekranlar */
 const SCREENS = [
   ['01-asosiy-dashboard', 'home', null],
   ['02-hisobot-umumiy', 'reports', 'all'],
@@ -107,48 +113,36 @@ const SCREENS = [
   ['05-hisobot-guruhlar', 'reports', 'grp'],
   ['06-hisobot-kategoriyalar', 'reports', 'cat']
 ];
-const pg = await openApp(BASE);
-for (const [theme, dir] of [['light', 'yorug'], ['dark', 'qorongi']]) {
-  await setTheme(pg, theme);
-  for (const [name, screen, tab] of SCREENS) {
-    await nav(pg, screen, tab);
-    await shot(pg, dir, name);
-    console.log(dir + '/' + name + '.png');
+
+/* ---------- har kenglik × har mavzu × har ekran ---------- */
+for (const w of WIDTHS) {
+  const pg = await openApp(BASE, w, 2);
+  for (const [theme, dir] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+    await setTheme(pg, theme);
+    for (const [name, screen, tab] of SCREENS) {
+      await nav(pg, screen, tab);
+      await shot(pg, dir, w + 'px-' + name);
+    }
+    console.log(dir + '/' + w + 'px-*.png  (' + SCREENS.length + ' ta)');
   }
-}
-await pg.close();
-
-/* ---------- 2. Mobil o'lchamlar: eng tor va eng keng ---------- */
-for (const w of [320, 460]) {
-  const m = await openApp(BASE, w, 2);
-  await setTheme(m, 'light');
-  await nav(m, 'home');       await shot(m, 'mobil', w + 'px-asosiy-yorug');
-  await nav(m, 'reports', 'cash'); await shot(m, 'mobil', w + 'px-hisobot-yorug');
-  await setTheme(m, 'dark');
-  await nav(m, 'home');       await shot(m, 'mobil', w + 'px-asosiy-qorongi');
-  await nav(m, 'reports', 'stock'); await shot(m, 'mobil', w + 'px-hisobot-qorongi');
-  console.log('mobil/' + w + 'px-*.png');
-  await m.close();
+  await pg.close();
 }
 
-/* ---------- 3. Oldin / yangi ---------- */
+/* ---------- oldin / yangi ---------- */
 if (OLD) {
-  const o = await openApp(OLD);
-  for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
-    await setTheme(o, theme);
-    await nav(o, 'home');
-    await shot(o, 'oldin-yangi', 'oldin-asosiy-' + suf);
-    console.log('oldin-yangi/oldin-asosiy-' + suf + '.png');
+  const pairs = [['oldin', OLD], ['yangi', BASE]];
+  for (const [tag, url] of pairs) {
+    const pg = await openApp(url, 390, 2);
+    for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+      await setTheme(pg, theme);
+      await nav(pg, 'home');
+      await shot(pg, 'oldin-yangi', tag + '-asosiy-' + suf);
+      await nav(pg, 'reports', 'cash');
+      await shot(pg, 'oldin-yangi', tag + '-hisobot-kassa-' + suf);
+    }
+    console.log('oldin-yangi/' + tag + '-*.png');
+    await pg.close();
   }
-  await o.close();
-  const n = await openApp(BASE);
-  for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
-    await setTheme(n, theme);
-    await nav(n, 'home');
-    await shot(n, 'oldin-yangi', 'yangi-asosiy-' + suf);
-    console.log('oldin-yangi/yangi-asosiy-' + suf + '.png');
-  }
-  await n.close();
 } else {
   console.log('OLD_URL berilmadi — oldin/yangi juftligi olinmadi');
 }

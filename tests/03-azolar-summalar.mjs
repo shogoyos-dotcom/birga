@@ -53,11 +53,16 @@ await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(50
 
 // ---------- GRAFIKA ----------
 t = await pg.locator('#screen').textContent();
-must(/Oxirgi 6 oy/.test(t), 'Asosiyda «Oxirgi 6 oy» grafigi bor');
-must(await pg.locator('#screen svg path').count() >= 3, 'Grafikda ustunlar chizilgan: ' + await pg.locator('#screen svg path').count() + ' ta');
-must(/Kirim/.test(await pg.locator('.chleg').textContent()) && /Chiqim/.test(await pg.locator('.chleg').textContent()), 'Grafikda izoh (legend) bor');
-const fills = await pg.$$eval('#screen svg path', els => [...new Set(els.map(e => getComputedStyle(e).fill))]);
+must(/Oxirgi 6 oy/.test(t), 'Hisobotlarda «Oxirgi 6 oy» tarix grafigi bor');
+const hist = pg.locator('.hchart');
+must(await hist.locator('svg path').count() >= 3, 'Grafikda ustunlar chizilgan: ' + await hist.locator('svg path').count() + ' ta');
+const leg = await hist.locator('.chleg').textContent();
+must(/Kirim/.test(leg) && /Chiqim/.test(leg), 'Grafikda izoh (legend) bor');
+const fills = await hist.locator('svg path').evaluateAll(els => [...new Set(els.map(e => getComputedStyle(e).fill))]);
 must(fills.length === 2, 'Ikki xil rang ishlatilgan: ' + fills.join(' / '));
+// davr grafigi ham bor va o'z sarlavhasi bilan ajratilgan
+must(await pg.locator('.pchart').count() === 1, 'Davr grafigi alohida kartada');
+must(/o‘z davri bor/.test(await hist.textContent()), 'Tarix grafigi mustaqil davrga egaligi yozilgan');
 await pg.screenshot({ path: (process.argv[2] || '.') + '/g-asosiy.png' });
 
 await pg.click('[data-screen="tx"]'); await pg.waitForTimeout(400);
