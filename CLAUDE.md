@@ -304,6 +304,82 @@ rol yonida **«· ombor yopiq»**.
 `signOutCloud()` **avval tasdiq so‘raydi** — chiqib ketish qaytarib
 bo‘lmaydigan ish emas, lekin guruhlar ko‘rinmay qoladi.
 
+### «Huquqlar» oynasi
+
+A‘zolar ro‘yxatidagi tugmalar to‘dasi («Omborni ko‘rsin», «To‘liq huquq»,
+rol tanlagichi) **bitta «Huquqlar» tugmasiga** yig‘ildi — `data-act="mperm"`
+→ `openPermModal(g, m)`. Oynada galochkali ro‘yxat va «Saqlash»:
+
+| Galochka | Nima beradi |
+|---|---|
+| **Guruhni ko‘radi** | har doim yoqiq va o‘chirib bo‘lmaydi — a‘zolikning o‘zi |
+| **Yozadi va tahrirlaydi** | `role='editor'` |
+| **Omborni ko‘radi** | `can_stock=true` |
+| **Egalik** | `role='owner'` — tasdiq so‘raladi |
+
+`sync()` bog‘liqlikni o‘zi hal qiladi: egalik belgilansa yozish ham, ombor
+ham **yoqiladi va o‘chirib bo‘lmaydi** (ega baribir hammasini ko‘radi);
+yozish belgilansa ombor shunday bo‘ladi. Oxirgi egadan egalikni olib
+bo‘lmaydi (`lastOwner`).
+
+Saqlash — `savePerm(g, memberId, role, stock)`. Eski serverda `can_stock`
+ustuni bo‘lmasa, **rol baribir yoziladi** va SQL yangilash kerakligi
+aytiladi (`sqlNeeded`) — `setMemberFull` dagidek.
+
+## Sozlamalar bitta ekranda
+
+Avval sozlamalar Profil ekraniga sochilib ketgan edi. Endi ular
+**`viewSettings()`** (marshrut `settings`) ichida: Mavzu, Til, Qulf,
+Valyuta kursi, Ilovani o‘rnatish, Hisob, Ma‘lumot (zaxira / tiklash /
+SQL) va «Ilovadan chiqish».
+
+Profil ekranida faqat **profil**ning o‘zi qoladi (foydalanuvchi, profil
+tanlash, hisoblar, kategoriyalar), tepasida esa **«Sozlamalar ›»** tugmasi
+(`data-act="nav" data-screen="settings"`). Shu tugma pastda ham takrorlanadi.
+
+`settings` ekrani tab emas — `navMap` da `settings:'profil'`, ya‘ni pastdagi
+menyuda Profil yonib turadi; FAB ham chiqmaydi.
+
+**Testda:** Profilga o‘tgandan keyin sozlamani qidirsangiz avval
+`[data-screen="settings"]` ni bosing — aks holda karta topilmaydi.
+
+## Mavzular (tema)
+
+`THEMES` — `auto` / `light` / `dark`; `ACCENTS` — oltita rang (yashil,
+ko‘k, siyoh, g‘ishtrang, oltin, olxo‘ri). Tanlov
+`state.settings.theme` va `state.settings.accent` da.
+
+`applyTheme()` `<html>` ga `data-theme` va `data-accent` qo‘yadi, CSS esa
+shu atributlar bo‘yicha o‘zgaruvchilarni qayta e‘lon qiladi. U **ilova
+boshlanishida ham** chaqiriladi (qulfdan oldin), shuning uchun qulf ekrani
+ham to‘g‘ri rangda chiqadi.
+
+`applyTheme()` yana `<meta name="theme-color">` ni ham yangilaydi —
+telefondagi tizim paneli ilova foni bilan bir xil bo‘lsin. `media`
+atributi olib tashlanadi, aks holda brauzer o‘zining yorug‘/qorong‘i
+tanlovini ustun qo‘yardi.
+
+`themeCard()` — Sozlamalardagi karta: `.thgrid` (mavzu tugmalari,
+`data-act="set-theme"`) va `.acgrid` (rang doirachalari,
+`data-act="set-accent"`).
+
+## Pastga tortish (pull-to-refresh) o‘chirilgan
+
+Androidda ro‘yxatni pastga tortsa brauzer sahifani qayta yuklardi —
+ilova qaytadan ochilib **qulf kodini qayta so‘rardi**. Shuning uchun
+`html` va `body` da **`overscroll-behavior-y: contain`**.
+
+O‘rniga **tugma**: Guruhlar ekrani sarlavhasida «⟳ Yangilash»
+(`data-act="cloud-refresh"` → `loadGroups().then(render)`), bulut ulangan
+bo‘lsagina chiqadi.
+
+## Chiqish tugmasi
+
+Orqaga tugmasidan tashqari **ko‘rinadigan tugma** ham bor:
+Profil va Sozlamalar ekranlarining pastida «Ilovadan chiqish»
+(`data-act="app-exit"` → `askExit()`). Ya‘ni chiqish uchun telefonning
+o‘z tugmasini qidirish shart emas, va baribir **avval so‘raydi**.
+
 ## Valyuta kursi
 
 **Valyuta tanlagichi summani o‘girmaydi** — u faqat raqam yonidagi belgi

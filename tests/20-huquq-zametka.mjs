@@ -78,19 +78,40 @@ await pg.locator('#modal .close-x').evaluate(e => e.click()); await pg.waitForTi
 // ============ TO'LIQ HUQUQ ============
 await pg.click('[data-act="gtab"][data-tab="balances"]'); await pg.waitForTimeout(500);
 const row = nm => pg.locator('.card', { hasText: 'A‘zolar' }).locator('.row', { hasText: nm }).last();
-must(await row('Ismoil').locator('[data-act="mfull"]').count() === 1, 'Ko‘ruvchida «To‘liq huquq» tugmasi bor');
-must(await row('Ismoil').locator('[data-act="mstock"]').count() === 1, '«Omborni ko‘rsin» ham bor');
-must(await row('SHO').locator('[data-act="mfull"]').count() === 0, 'Tahrirlovchida tugma kerak emas');
-must(/omborni ko‘radi/.test(await row('SHO').textContent()), 'Tahrirlovchi omborni baribir ko‘radi deb yozilgan');
+// Endi qatorda bitta tugma: «Huquqlar» — hammasi bitta oynada
+must(await row('Ismoil').locator('[data-act="mperm"]').count() === 1, 'Har a‘zoda «Huquqlar» tugmasi');
+must(await row('SHO').locator('[data-act="mperm"]').count() === 1, 'Tahrirlovchida ham bor');
 must(/ombor yopiq/.test(await row('Ismoil').textContent()),
-     'Egada darrov ko‘rinadi: Ismoilga ombor yopiq');
+     'Qatorda holat ko‘rinadi: Ismoilga ombor yopiq');
 must(!/ombor yopiq/.test(await row('SHO').textContent()), 'Tahrirlovchida bunday yozuv yo‘q');
-// tasdiq so'raladi va rad etilsa hech narsa o'zgarmaydi
+
+await row('Ismoil').locator('[data-act="mperm"]').click(); await pg.waitForTimeout(600);
+must(await pg.locator('#modal .permrow').count() === 4, 'To‘rtta huquq qatori');
+const chk = id => pg.locator('#modal #' + id);
+must(await chk('pSee').isChecked() && await chk('pSee').isDisabled(),
+     '«Amaliyotlarni ko‘radi» doim yoqiq va o‘zgarmas');
+must(!(await chk('pEdit').isChecked()), 'Ko‘ruvchida «yozadi» yoqilmagan');
+must(!(await chk('pStock').isChecked()), 'Ombor ham yopiq');
+must(!(await chk('pOwner').isChecked()), 'Ega emas');
+await pg.screenshot({ path: (process.argv[2] || '.') + '/h-huquqlar.png' });
+
+// «yozadi» yoqilsa ombor ham yoqiladi va o'zgarmas bo'ladi
+await chk('pEdit').check(); await pg.waitForTimeout(300);
+must(await chk('pStock').isChecked() && await chk('pStock').isDisabled(),
+     'Yozuvchida ombor baribir ochiq — galochka o‘zgarmas');
+// «ega» yoqilsa hammasi yoqiladi
+await chk('pOwner').check(); await pg.waitForTimeout(300);
+must(await chk('pEdit').isChecked() && await chk('pEdit').isDisabled(), 'Egada «yozadi» ham yoqiq va o‘zgarmas');
+// egalik berishdan oldin tasdiq so'raladi
 let asked = '';
 pg.once('dialog', d => { asked = d.message(); d.dismiss(); });
-await row('Ismoil').locator('[data-act="mfull"]').click(); await pg.waitForTimeout(500);
-must(/to‘liq huquq/i.test(asked), 'To‘liq huquqdan oldin tasdiq so‘raladi: ' + asked.split('\n')[0]);
-must(await row('Ismoil').locator('[data-act="mfull"]').count() === 1, 'Rad etilsa hech narsa o‘zgarmaydi');
+await pg.click('#modal #permsave'); await pg.waitForTimeout(500);
+must(/guruh egasi bo‘lsinmi/i.test(asked), 'Egalik berishdan oldin so‘raladi: ' + asked.split('\n')[0]);
+must(await pg.locator('#modal .permrow').count() === 4, 'Rad etilsa oyna yopilmaydi');
+must(await pg.locator('#modal [data-act="del-member"]').count() === 1, 'Oynada «Guruhdan chiqarish» ham bor');
+await pg.locator('#modal .close-x').evaluate(e => e.click()); await pg.waitForTimeout(300);
+
+
 
 // ============ CHIQISHDA TASDIQ ============
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(500);

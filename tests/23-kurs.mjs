@@ -31,7 +31,8 @@ must(cache && cache.list.USD === 12002.1, 'Markaziy bank kursi olindi va keshlan
 must(cache.date === '27.11.2026', 'Sanasi ham saqlanadi');
 must(cache.list.JPY === undefined, 'Faqat kerakli valyutalar (USD/EUR/RUB)');
 
-await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(600);
+await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(600);
 const card = pg.locator('.card').filter({ has: pg.locator('h2', { hasText: 'Valyuta kursi' }) });
 let t = (await card.textContent()).replace(/\s+/g, ' ');
 must(/Markaziy bank · 27.11.2026/.test(t), 'Kartada MB va sana');
@@ -59,7 +60,8 @@ const usd = parseInt((hero.match(/≈ \$([\d ]+)/) || [0, '0'])[1].replace(/\s/g
 must(usd === Math.round(cash / 12050), 'Bank sotish kursi bo‘yicha hisoblanadi: ' + cash + ' / 12050 = ' + usd);
 
 // bank kursi o'chirilsa — MB kursiga qaytadi
-await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(500);
+await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 await pg.click('[data-act="rates-bank"]'); await pg.waitForTimeout(400);
 await pg.click('#modal [data-act="rates-bank-off"]'); await pg.waitForTimeout(600);
 await pg.click('[data-screen="home"]'); await pg.waitForTimeout(600);
@@ -67,7 +69,8 @@ hero = (await pg.locator('.balance-hero').first().textContent()).replace(/\s+/g,
 must(/Markaziy bank kursi bo‘yicha/.test(hero), 'Bank kursi o‘chsa — Markaziy bankniki: ' + hero);
 
 // ---- valyuta tanlagichi nima qilishi aytilgan ----
-await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(500);
+await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 t = (await pg.locator('#screen').textContent()).replace(/\s+/g, ' ');
 must(/Bu faqat summalar yonida yoziladigan belgi/.test(t), 'Valyuta tanlagichi summani o‘girmasligi yozilgan');
 

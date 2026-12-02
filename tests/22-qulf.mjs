@@ -20,6 +20,7 @@ must(!(await locked()), 'Qulf qo‘yilmagan — ilova darrov ochiladi');
 
 // ================= PIN =================
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(500);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 must(await pg.locator('[data-act="lock-set"]').count() === 1, 'Profilda «Qulf» kartasi bor');
 await pg.click('[data-act="lock-set"]'); await pg.waitForTimeout(400);
 must((await pg.locator('#modal [data-lk]').allTextContents()).join('|') === 'PIN kod|Grafik kalit',
@@ -65,6 +66,7 @@ must(await pg.locator('#screen .card').count() > 0, 'Ilova ishlayapti');
 await pg.evaluate(() => localStorage.removeItem('birga_lock'));
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700);
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 await pg.click('[data-act="lock-set"]'); await pg.waitForTimeout(400);
 await pg.click('#modal [data-lk="pattern"]'); await pg.waitForTimeout(400);
 must(await pg.locator('#modal .lk-grid circle.d').count() === 9, '3×3 nuqta');
@@ -103,6 +105,7 @@ must(!(await locked()), 'Birma-bir bosib ham ochiladi («Tayyor»)');
 
 // ================= O'CHIRISH =================
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 must(await pg.locator('[data-act="lock-off"]').count() === 1, 'Qulfni o‘chirish tugmasi bor');
 pg.once('dialog', d => d.accept());
 await pg.click('[data-act="lock-off"]'); await pg.waitForTimeout(500);

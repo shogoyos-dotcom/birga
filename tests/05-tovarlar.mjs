@@ -107,10 +107,12 @@ must(/— kunlar/.test(await pg.locator('#screen').textContent()), '1 oyga o‘t
 
 // ---------- o'rnatish tugmasi ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
-must(await pg.locator('[data-act="install-app"]').count() > 0, 'Profilda «Telefonga o‘rnatish» TUGMASI bor (matn emas)');
+must(await pg.locator('[data-screen="settings"]').count() > 0, 'Profil tepasida «Sozlamalar» tugmasi bor');
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
+must(await pg.locator('[data-act="install-app"]').count() > 0, 'Sozlamalarda «Telefonga o‘rnatish» TUGMASI bor (matn emas)');
 const order = await pg.$$eval('.card h2', e => e.map(x => x.textContent));
 const ix = order.indexOf('Ilovani o‘rnatish');
-must(ix >= 0 && ix <= 3, 'Karta yuqorida turibdi (' + (ix + 1) + '-o‘rin: ' + order.slice(0, 3).join(', ') + ')');
+must(ix >= 0, 'O‘rnatish kartasi Sozlamalarda (' + (ix + 1) + '-o‘rin: ' + order.slice(0, 3).join(', ') + ')');
 await pg.click('[data-act="install-app"]'); await pg.waitForTimeout(400);
 must(/Qanday o‘rnatiladi/.test(await pg.locator('#modal').textContent()), 'Brauzer taklif qilmasa — ko‘rsatma oynasi ochiladi');
 must(/Ilovani o‘rnatish|Bosh ekranga qo‘shish/.test(await pg.locator('#modal').textContent()), 'Ko‘rsatmada qadamlar bor');

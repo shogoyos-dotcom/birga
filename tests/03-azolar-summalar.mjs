@@ -125,6 +125,7 @@ await pg.click('.close-x'); await pg.waitForTimeout(300);
 
 // ---------- hisobni noldan boshlash ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 must(/Hisobni noldan boshlash/.test(await pg.locator('#screen').textContent()), 'Profilda «Hisobni noldan boshlash» tugmasi bor');
 const gBefore = await pg.evaluate(() => (JSON.parse(localStorage.getItem('birga_v1')).groups || []).length);
 pg.once('dialog', dl => dl.accept());
