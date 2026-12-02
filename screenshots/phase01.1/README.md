@@ -1,5 +1,9 @@
 # PHASE 01.1 — mustaqil audit natijalarini tuzatgandan keyin
 
+> **Diqqat:** bu papkadagi rasmlar — ikkinchi AUDIT paytidagi holat.
+> Yakuniy sayqaldan keyingi ko‘rinish
+> [`screenshots/phase01.2/`](../phase01.2/README.md) da.
+
 Hammasi **ishlayotgan ilovadan**, `tests/shots.mjs` orqali olingan.
 Ma‘lumot — **faqat test ma‘lumoti**: «Demo foydalanuvchi», «Demo jamoa»,
 «Hamkor A/B», shartli summalar. Haqiqiy shaxsiy yoki moliyaviy raqam yo‘q.

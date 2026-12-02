@@ -11,6 +11,7 @@ pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to l
 const now = new Date(), ym = now.toISOString().slice(0, 7);
 const back = k => { const d = new Date(now.getFullYear(), now.getMonth() - k, 10); return d.toISOString().slice(0, 10); };
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(d => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },

@@ -11,6 +11,7 @@ const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 const ym = new Date().toISOString().slice(0, 7);
 const d = n => ym + '-' + String(n).padStart(2, '0');
 

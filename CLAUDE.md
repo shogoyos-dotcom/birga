@@ -683,8 +683,19 @@ Ombordagi tovar · Bu oy sotuv · Foyda (FIFO) · Menga qaytariladi ·
 Men qaytaraman. Nol yoki ruxsat yo‘q bo‘lsa kartochka **umuman chiqmaydi**
 (`canStock = omborCanSee() && curItems().length`).
 
-`syncChip()` — «Sinxron»/«Oflayn», `profileChip()` — joriy profil nomi.
+`syncChip()` — bulut holati, `profileChip()` — joriy profil nomi.
 Ikkalasi Hisobotlar ekranida ham ishlatiladi.
+
+**Ixchamlik qoidasi (PHASE 01.2):** bir xil ma‘lumot ikki joyda
+turmaydi — byudjet faqat kartochkada (progress chizig‘i kartochka
+ichida), pul qoldig‘i va sof boylik **bitta** `balance-hero` da.
+Uzun izohlar ekranda emas, `infoBtn('kalit')` orqali oynada: matnlar
+`INFO` lug‘atida. Ekranda bir-ikki satrdan ortiq izoh qoldirmang —
+`.tiles` to‘ri birinchi ekranga sig‘ishi kerak (`33-ixcham-ui.mjs`
+buni o‘lchaydi).
+
+`infoBtn()` belgisi **harf emas, SVG**: harf bo‘lsa element matniga
+qo‘shilib, «Pulim — naqd» «Pulim — naqdi» bo‘lib o‘qiladi.
 
 **Testda:** dashboard raqamlari `.kv` emas, `.tile` ichida — yorliq
 `.tl span` da, qiymat `.tv` da.
@@ -752,8 +763,40 @@ bo‘lsa ustunlar kengayadi. `dayChart(ym)` — shunchaki o‘rab qo‘yilgan
 chaqiruv. Kunlik grafikdan kun ochilsa, `viewDay()` dagi orqaga tugmasi
 `reports` ga qaytaradi.
 
-**Testda:** grafikni `#screen svg` bo‘yicha emas, `.pchart` yoki `.hchart`
-ichidan qidiring — ekranda ikkita grafik bor.
+**92 kundan uzun oraliqda oylik ustunlarga o‘tiladi va chegaradagi oylar
+TO‘LIQ sanalmaydi**: `cashSeries(keyOf, slots, from, to)` ga oraliq
+beriladi, `monthChartList(months, from, to)` uni uzatadi. Aks holda
+93 kunlik oraliqda birinchi va oxirgi oy butunlay qo‘shilib, grafik jami
+kartadagi jamidan katta chiqardi. To‘liq emas oy izohida «(to‘liq emas)»
+deb yoziladi. `32-uzun-davr.mjs` 93 / 180 / 365 kun va bir necha yillik
+oraliqlarni tekshiradi.
+
+**Boshlang‘ich surilish** — `scrollChartToDay()`: bugungi kun davr ichida
+bo‘lsa o‘shanga, bo‘lmasa oxirgi amaliyot bo‘lgan kunga suriladi. Avval
+shunchaki oxiriga surilib, oy oxiridagi bo‘sh kunlar ko‘rinardi.
+
+**Kunlik hisobot (`viewDay`)** bosh raqam sifatida `cashAll({from:d,to:d})`
+ni ko‘rsatadi — grafikdagi ustun bilan bir xil. Iqtisodiy ulush
+(`dayTotals`) farq qilsa, alohida «Iqtisodiy ulush» kartasida chiqadi.
+
+**Testda:** grafikni `#screen svg` bo‘yicha emas, `.pchart .chscroll svg`
+yoki `.hchart .chart svg` ichidan qidiring — ekranda ikkita grafik bor,
+ustiga kartalardagi (i) tugmalari ham SVG.
+
+### Tor ekranda filtrlar
+
+Davr filtri va ichki bo‘limlar gorizontal suriladi. Tuzilishi **aniq
+shunday** bo‘lishi kerak:
+
+```html
+<div class="subwrap"><div class="hscroll"><div class="perbar">…</div></div></div>
+```
+
+Soya (`.subwrap::before/::after`) **surilmaydigan** o‘ramda turadi — agar
+u scroller ichida bo‘lsa, kontent bilan birga surilib ketadi va chetda
+ko‘rinmaydi. `wireScrollers()` har `render()` da ishlaydi: tanlangan
+tugmani ko‘rinadigan joyga suradi va `more-l` / `more-r` sinflarini
+qo‘yadi.
 
 ### Sinxronizatsiya holati
 
@@ -770,6 +813,19 @@ turardi). `syncState()` to‘rt narsani tekshiradi:
 ham xatoni yozib qo‘yadi. Oxirgi muvaffaqiyatli vaqt
 `localStorage['birga_sync']` da saqlanadi. `online` / `offline` hodisalari
 `render()` chaqiradi, ya‘ni holat darhol yangilanadi.
+
+`syncStart()` **darhol `render()` qiladi** — aks holda «Sinxronlanmoqda»
+holati hech qachon ekranga chiqmasdi (javob kelgandan keyingina chizilardi).
+Parallel so‘rovda ikki marta chizmaslik uchun `if(SYNC.busy) return`.
+
+Holat chizig‘i Asosiy, Hisobotlar **va Guruhlar** ekranlarida bor —
+«⟳ Yangilash» tugmasi o‘sha yerda, natijasi ham o‘sha yerda ko‘rinishi
+kerak.
+
+**Testda:** `34-sinxron-xato.mjs` `addInitScript` bilan Supabase mijozining
+dublyorini qo‘yadi (`window.__SB` orqali boshqariladi: `err`, `delay`,
+`uid`). Shunda `loadGroups()` ning haqiqiy kodi ishlaydi va RLS xatosi,
+parallel so‘rov hamda foydalanuvchi almashishi tekshiriladi.
 
 ## Birlashgan hisobot (Hisobotlar ▸ Umumiy)
 
@@ -862,6 +918,11 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
   suriladi (`.chscroll`), qiymat o‘qi alohida SVG da (`.chaxis`)
 - `barList(rows, cssVar)` — nomlangan gorizontal ustunlar; `cssVar` berilmasa
   ishoraga qarab rang (foyda/zarar)
+- **Kategoriya ranglari** `--cat-1 … --cat-6` (yorug‘ va qorong‘i uchun
+  alohida). `catColor(i)` ularni **tartib bo‘yicha** beradi, hash bo‘yicha
+  emas — shunda eng katta ikki kategoriya hech qachon o‘xshash rangga
+  tushmaydi. Hue ham, yorqinlik ham farq qiladi; `33-ixcham-ui.mjs`
+  eng yaqin juftlik uchun ΔE ≥ 25 ni talab qiladi
 - `balanceChart(g, net)` — guruh ekranidagi a‘zolar balansi: nol chizig‘idan
   **yuqorida yashil** (puli bor), **pastda qizil** (qarzdor). Ikkala tomon
   **bitta o‘lchovda** (`maxAbs`). Pastga o‘sadigan ustun uchun `colPathDown()`
@@ -930,6 +991,14 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
     ekranda ikki xil raqam turardi. Endi ikkalasi ham `cashAll` /
     `cashSeries` dan.
 
+13. **To‘liq sahifa skrinshotida fixed pastki menyu ma‘lumotni berkitadi.**
+    `shots.mjs` suratga olishdan oldin `.tabbar` va `.fab-wrap` ni
+    vaqtincha yashiradi, menyuning o‘zi esa `viewport/` papkasidagi
+    haqiqiy telefon ko‘rinishida qoladi.
+
+14. **Scroller ichidagi `::before/::after` kontent bilan suriladi.**
+    Chetdagi soya surilmaydigan o‘ramga qo‘yiladi.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -943,6 +1012,10 @@ Har bir PHASE bosqichida quyidagilar **shart**:
   (`yorug/` va `qorongi/` ichki papkalari)
 - **Uchta kenglikda**: 320 px (eng tor), 390 px (odatiy) va 460 px (eng keng).
   Fayl nomi `<kenglik>px-<raqam>-<ekran>.png`
+- **To‘liq sahifa** skrinshotida fixed pastki menyu va + tugmasi vaqtincha
+  yashiriladi (aks holda ular sahifa o‘rtasida ma‘lumotni berkitadi), va
+  **alohida `viewport/` papkasida** haqiqiy telefon ko‘rinishi — menyu
+  bilan, sahifa cho‘zilmagan holda — saqlanadi
 - Dizayn tuzatilganda **oldingi va yangi variant ikkalasi ham** saqlanadi
   (`oldin-yangi/` — `oldin-*.png` va `yangi-*.png` juftligi)
 - Skrinshotlarda **haqiqiy shaxsiy yoki moliyaviy ma‘lumot bo‘lmasin**:

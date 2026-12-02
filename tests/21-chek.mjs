@@ -14,6 +14,7 @@ await pg.route('**/index.html*', async r0 => {
   await r0.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1'," )});
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const ME = '__me__';
 const grp = {

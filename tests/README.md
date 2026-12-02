@@ -49,6 +49,9 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 | `29-regressiya-oqim.mjs` | PHASE 01.1: guruh amaliyoti ikki marta sanalmasligi (400 000 / 100 000 / 300 000), kirim va chiqim, kartochka → to‘g‘ri oy, birlashgan hisobotda aylanma va qarz ajratilgani |
 | `30-grafik-davr.mjs` | PHASE 01.1: grafik va karta bir manbadan, grafik davr filtriga mos, tarix grafigi mustaqil |
 | `31-sinxron-oy.mjs` | PHASE 01.1: sinxronizatsiya holati (internet uzilsa «Sinxron» demaydi), tanlangan oy ekranlar orasida saqlanishi |
+| `32-uzun-davr.mjs` | PHASE 01.2: 93/180/365 kunlik va bir necha yillik oraliqlarda grafik jami kartaga teng, chegaradagi oylar to‘liq sanalmaydi |
+| `33-ixcham-ui.mjs` | PHASE 01.2: dashboard ixchamligi, kunlik hisobot kassa bilan mos, grafik surilishi, kategoriya ranglari (ΔE), tor ekranda filtrlar |
+| `34-sinxron-xato.mjs` | PHASE 01.2: Supabase dublyori bilan — RLS xatosi, parallel so‘rovlar, foydalanuvchi almashishi, tarmoq uzilishi |
 
 ## Yozish qoidalari
 
@@ -73,6 +76,13 @@ Bitta faylni alohida: `node 02-fifo.mjs`
   `cashAll()` dan (haqiqiy pul). Bitta stsenariyda ikkalasi **har xil**
   raqam berishi normal — test shuni tekshiradi, tenglashtirmang
 - Loglar `tests/logs/<bosqich>/` da saqlanadi, `00-xulosa.txt` — jadval
+- Grafikni aniq nishondan qidiring: `.pchart .chscroll svg` (kunlik),
+  `.hchart .chart svg` (oylik). Kartalardagi (i) tugmasi ham SVG —
+  `#screen svg path` uni ham sanaydi
+- Bulut yo‘lini sinash uchun `addInitScript` bilan Supabase dublyorini
+  qo‘ying (`34-sinxron-xato.mjs` ga qarang): `window.__SB.err`,
+  `.delay`, `.uid` orqali boshqariladi, `config.js` esa `pg.route` bilan
+  almashtiriladi
 
 ## Guruhning «ega» oynalarini sinash
 

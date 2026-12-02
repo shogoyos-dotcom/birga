@@ -33,6 +33,7 @@ const seeded = {
 // Supabase CDN sini bloklaymiz: ilova «bulut sozlanmagan» rejimiga o'tadi,
 // guruhlar keshdan tiklanadi va test takrorlanuvchi bo'ladi
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(s => {
   localStorage.setItem('birga_v1', JSON.stringify(s));
@@ -55,10 +56,12 @@ await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(50
 t = await pg.locator('#screen').textContent();
 must(/Oxirgi 6 oy/.test(t), 'Hisobotlarda «Oxirgi 6 oy» tarix grafigi bor');
 const hist = pg.locator('.hchart');
-must(await hist.locator('svg path').count() >= 3, 'Grafikda ustunlar chizilgan: ' + await hist.locator('svg path').count() + ' ta');
+// faqat grafikning o'zi: kartadagi (i) tugmasi ham SVG, u sanalmasin
+const hbars = hist.locator('.chart svg path');
+must(await hbars.count() >= 3, 'Grafikda ustunlar chizilgan: ' + await hbars.count() + ' ta');
 const leg = await hist.locator('.chleg').textContent();
 must(/Kirim/.test(leg) && /Chiqim/.test(leg), 'Grafikda izoh (legend) bor');
-const fills = await hist.locator('svg path').evaluateAll(els => [...new Set(els.map(e => getComputedStyle(e).fill))]);
+const fills = await hbars.evaluateAll(els => [...new Set(els.map(e => getComputedStyle(e).fill))]);
 must(fills.length === 2, 'Ikki xil rang ishlatilgan: ' + fills.join(' / '));
 // davr grafigi ham bor va o'z sarlavhasi bilan ajratilgan
 must(await pg.locator('.pchart').count() === 1, 'Davr grafigi alohida kartada');

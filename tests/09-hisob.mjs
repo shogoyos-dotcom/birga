@@ -11,6 +11,7 @@ pg.on('dialog', async d => { dialogs.push(d.message()); await d.accept(); });
 
 // bulutsiz holat: Supabase kutubxonasi yuklanmaydi
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.waitForTimeout(900);
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);

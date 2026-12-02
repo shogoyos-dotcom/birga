@@ -1,5 +1,5 @@
 // Birga Hamyon — service worker (oflayn qobiq)
-const CACHE = 'birga-cloud-v10';
+const CACHE = 'birga-cloud-v11';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-180.png'];
 

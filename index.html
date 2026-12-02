@@ -33,6 +33,15 @@
     --warn:#B4832B;
     --ch-in:#07897A;   /* grafikdagi kirim  */
     --ch-out:#B84B30;  /* grafikdagi chiqim */
+    /* Kategoriya ranglari: hue ham, yorqinlik ham farq qiladi — shuning
+       uchun rang ko‘rligida ham ajralib turadi (PHASE 01.2 auditi).
+       Tartib muhim: eng katta kategoriya 1-rangni oladi. */
+    --cat-1:#136F62;   /* to‘q feruza  */
+    --cat-2:#6AA3DC;   /* och ko‘k     */
+    --cat-3:#BE6A28;   /* to‘q sariq   */
+    --cat-4:#6A4A99;   /* siyoh        */
+    --cat-5:#D7B13C;   /* oltin        */
+    --cat-6:#A23350;   /* olxo‘ri      */
     --shadow:0 8px 30px rgba(22,32,26,.14);
     --radius:14px;
     --font-display:'Fraunces',Georgia,'Times New Roman',serif;
@@ -56,6 +65,12 @@
       --warn:#DDAE5C;
       --ch-in:#2FA891;
       --ch-out:#CF6245;
+      --cat-1:#35A28F;
+      --cat-2:#7FB7EC;
+      --cat-3:#DE8B42;
+      --cat-4:#9A7BD0;
+      --cat-5:#E7C65A;
+      --cat-6:#D4647F;
       --shadow:0 10px 34px rgba(0,0,0,.55);
     }
   }
@@ -75,6 +90,12 @@
     --warn:#DDAE5C;
     --ch-in:#2FA891;
     --ch-out:#CF6245;
+    --cat-1:#35A28F;
+    --cat-2:#7FB7EC;
+    --cat-3:#DE8B42;
+    --cat-4:#9A7BD0;
+    --cat-5:#E7C65A;
+    --cat-6:#D4647F;
     --shadow:0 10px 34px rgba(0,0,0,.55);
   }
 
@@ -240,22 +261,36 @@
   @media (max-width:359px){ .tile .tv{font-size:13.8px} .tile{padding:11px} }
 
   /* ---- Hisobotlar ---- */
+  /* surilavchi qator: chetlarida soya — yana tanlov borligi bilinsin */
+  .hscroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .hscroll::-webkit-scrollbar{display:none}
   .subwrap{position:relative}
-  /* o‘ngda yana bo‘lim borligi ko‘rinib tursin */
-  .subwrap::after{
-    content:'';position:absolute;right:0;top:0;bottom:8px;width:28px;pointer-events:none;
-    background:linear-gradient(90deg,transparent,var(--ground))
+  .subwrap::before,.subwrap::after{
+    content:'';position:absolute;top:0;bottom:8px;width:30px;pointer-events:none;z-index:2;
+    opacity:0;transition:opacity .15s ease
   }
-  .subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .subtabs::-webkit-scrollbar{display:none}
+  .subwrap::before{left:0;background:linear-gradient(270deg,transparent,var(--ground))}
+  .subwrap::after{right:0;background:linear-gradient(90deg,transparent,var(--ground))}
+  .subwrap.more-l::before{opacity:1}
+  .subwrap.more-r::after{opacity:1}
+  .subtabs{display:flex;gap:6px;padding:2px 0 8px}
   .subtab{
     flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
     padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap
   }
   .subtab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-  .perbar{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
-  .perbar::-webkit-scrollbar{display:none}
+  .perbar{display:flex;gap:6px;padding:0 0 8px}
   .perbar .chip{flex:none;padding:6px 12px;font-size:12.5px}
+  @media (max-width:359px){
+    .perbar .chip{padding:6px 10px;font-size:12px}
+    .subtab{padding:6px 11px;font-size:12.5px}
+  }
+  .infobtn{
+    width:21px;height:21px;flex:none;border-radius:50%;border:0;padding:0;
+    background:transparent;color:var(--ink-3);cursor:pointer;display:inline-grid;place-items:center
+  }
+  .infobtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+  .infobtn:active{transform:scale(.9)}
   .rep-h{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-3);font-weight:600;margin:2px 0 6px}
   .synced{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink-3)}
   .synced i{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:none}
@@ -2677,17 +2712,60 @@ function render(){
     else if(route.name==='settings') html=viewSettings();
     screenEl.innerHTML=tr(html);
     if(mountFns[route.name]) mountFns[route.name]();
-    scrollChartToEnd();
+    scrollChartToDay();
+    wireScrollers();
   }catch(err){
     screenEl.innerHTML='<div class="empty">Xatolik: '+esc(err.message)+'</div>';
     console.error(err);
   }
 }
 var mountFns={};
-/* kunlik grafik ochilganda oxiriga (bugunga) suriladi */
-function scrollChartToEnd(){
-  var el=document.getElementById('chscroll');
-  if(el) el.scrollLeft = el.scrollWidth;
+/* Gorizontal surilavchi qatorlar (davr filtri, ichki bo‘limlar):
+   chetlarida soya — yana tanlov borligi ko‘rinib tursin; tanlangan
+   element esa ochilishda o‘zi ko‘rinadigan joyga suriladi. */
+function wireScrollers(){
+  [].slice.call(document.querySelectorAll('.hscroll')).forEach(function(el){
+    /* soya SURILMAYDIGAN o‘ramda (.subwrap) turadi: agar u scroller
+       ichida bo‘lsa, kontent bilan birga surilib ketadi va chetda
+       ko‘rinmaydi (PHASE 01.2 auditi). */
+    var box = el.parentNode;
+    var paint = function(){
+      var max = el.scrollWidth - el.clientWidth;
+      box.classList.toggle('more-l', el.scrollLeft > 2);
+      box.classList.toggle('more-r', max > 2 && el.scrollLeft < max - 2);
+    };
+    if(!el._wired){ el.addEventListener('scroll', paint, {passive:true}); el._wired = 1; }
+    var on = el.querySelector('[aria-pressed="true"]');
+    if(on){
+      var want = on.offsetLeft - (el.clientWidth - on.offsetWidth)/2;
+      el.scrollLeft = Math.max(0, Math.min(want, el.scrollWidth - el.clientWidth));
+    }
+    paint();
+  });
+}
+/* Kunlik grafik ochilganda BUGUNGI kunga, u davrda bo‘lmasa oxirgi
+   amaliyot bo‘lgan kunga suriladi. Avval shunchaki oxiriga surilardi va
+   oy oxiridagi bo‘sh kunlar ko‘rinardi (PHASE 01.2 auditi). */
+function scrollChartToDay(){
+  var el = document.getElementById('chscroll');
+  if(!el) return;
+  var svg = el.querySelector('svg');
+  var rects = svg ? [].slice.call(svg.querySelectorAll('rect[data-act="open-day"]')) : [];
+  if(!rects.length){ el.scrollLeft = 0; return; }
+  var td = today(), target = null, i, t;
+  for(i=0;i<rects.length;i++){ if(rects[i].getAttribute('data-d')===td){ target=rects[i]; break; } }
+  if(!target){
+    for(i=rects.length-1;i>=0;i--){
+      t = rects[i].querySelector('title');
+      if(t && /Kirim|Chiqim/.test(t.textContent)){ target = rects[i]; break; }
+    }
+  }
+  if(!target){ el.scrollLeft = 0; return; }
+  var vb = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 1;
+  var k = (svg.getBoundingClientRect().width || vb) / vb;
+  var x = parseFloat(target.getAttribute('x')) * k;
+  var w = parseFloat(target.getAttribute('width')) * k;
+  el.scrollLeft = Math.max(0, Math.round(x + w/2 - el.clientWidth/2));
 }
 
 /* ---------- HOME: DASHBOARD ---------- */
@@ -2701,7 +2779,14 @@ function scrollChartToEnd(){
 var SYNC_KEY = 'birga_sync';
 var SYNC = {busy:false, lastOk:0, lastErr:'', errAt:0};
 try{ SYNC.lastOk = parseInt(localStorage.getItem(SYNC_KEY), 10) || 0; }catch(e){}
-function syncStart(){ SYNC.busy = true; }
+/* Jarayonni KO‘RSATISH uchun darhol qayta chizamiz — aks holda
+   «Sinxronlanmoqda» holati hech qachon ekranga chiqmasdi: javob kelgandan
+   keyingina render bo‘lardi (PHASE 01.2 auditi). */
+function syncStart(){
+  if(SYNC.busy) return;            /* parallel so‘rovda ikki marta chizmaymiz */
+  SYNC.busy = true;
+  if(typeof render === 'function' && document.getElementById('screen')) render();
+}
 function syncOk(){
   SYNC.busy = false; SYNC.lastErr = ''; SYNC.errAt = 0; SYNC.lastOk = Date.now();
   try{ localStorage.setItem(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
@@ -2726,6 +2811,38 @@ function syncState(){
   }
   return {cls:'busy', t:'Ulanmoqda', sub:''};
 }
+/* ================= UZUN IZOHLAR — (i) TUGMASI ORTIDA =================
+   Ekranda bir-ikki satr qoladi, batafsili oynada. Shunda asosiy
+   ko‘rsatkichlar birinchi ekranga sig‘adi (PHASE 01.2 auditi). */
+var INFO = {
+  pulim: ['Guruh amaliyoti va naqd pul',
+    'Guruh amaliyoti naqd pulga faqat siz «Kassaga ham yozilsin» katakchasini belgilasangiz ta‘sir qiladi — pulni o‘zingiz to‘lagan bo‘lsangiz. Belgilanmagan amaliyot faqat guruh balansini o‘zgartiradi.'],
+  sofboylik: ['Sof boylik nimadan yig‘iladi',
+    'Sof boylik = naqd pul + ombordagi tovar qiymati + menga qaytariladigan qarz − men qaytaradigan qarz. Naqd pul — hisoblaringizdagi qoldiq; tovar pul emas, lekin boylik.'],
+  kunulush: ['Kassa va ulush nega farq qiladi?',
+    'Yuqoridagi raqam — shu kuni kassangizdan haqiqatan kirgan va chiqqan pul; grafikdagi ustun ham shu. «Iqtisodiy ulush» esa guruh amaliyotidagi o‘z ulushingizni ko‘rsatadi: 400 000 to‘lab 300 000 qaytariladigan bo‘lsa, kassadan 400 000 chiqqan, ulushingiz esa 100 000.'],
+  jami: ['Ikkita jami nega bor?',
+    '«Davr natijasi (foyda)» — toza iqtisodiy natija: FIFO foyda + toza kassa sofi + guruh ulushi sofi. Aylanma ham, qarz ham unga kirmaydi.\n\n«Umumiy natija» — qo‘shimcha hisob: sotuv + ombordan tashqari sof + guruh bo‘yicha sof. Ichida aylanma (sotuv) va hozirgi qarz bor, shuning uchun u foyda emas — «qancha pul harakatlandi va qancha qarz qoldi» degan savolga javob.'],
+  aktiv: ['Aktiv va majburiyat',
+    'Bu qatorlar hozirgi holatni ko‘rsatadi va davr filtriga bog‘liq emas: ombordagi tovar qiymati hamda guruhlardagi qarzlar. Davr ichidagi aylanma yuqoridagi bo‘limda.'],
+  tarix: ['Tarix grafigi',
+    'Bu grafikning o‘z davri bor: u yuqoridagi filtrga bo‘ysunmaydi va har doim tanlangan oydan orqaga qarab oxirgi oylarni ko‘rsatadi. Tanlangan davrga mos grafik — yuqoridagi «Davr grafigi» kartasida.'],
+  kassamanba: ['Grafik qaysi raqamlardan chiziladi',
+    'Grafik yuqoridagi «Kirim va chiqim» kartasi bilan bitta manbadan oziqlanadi: faqat kassangizdagi amaliyotlar, to‘liq summada. Guruhdagi ulushingiz bu grafikka qo‘shilmaydi — u iqtisodiy hisob, kassa harakati emas.']
+};
+function openInfo(k){
+  var x = INFO[k];
+  if(!x) return;
+  openModal(x[0], '<div class="note" style="font-size:13.5px;white-space:pre-line">'+esc(x[1])+'</div>');
+}
+/* Belgisi HARF emas, SVG: aks holda u elementning matniga qo‘shilib,
+   «Pulim — naqd» «Pulim — naqdi» bo‘lib o‘qilardi (testlar ham shuni
+   ko‘rsatdi). */
+function infoBtn(k){
+  return '<button class="infobtn" data-act="info" data-k="'+k+'" aria-label="Batafsil" title="Batafsil">'
+       + '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5"/><path d="M12 7.6h.01"/></svg>'
+       + '</button>';
+}
 function syncChip(){
   var S = syncState();
   return '<span class="synced '+S.cls+'"'+(S.sub ? (' title="'+esc(S.sub)+'"') : '')+'><i></i>'+S.t+'</span>';
@@ -2748,11 +2865,12 @@ var TILE_IC = {
   wallet:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><path d="M3 7.5V17a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5.2"/><circle cx="16.5" cy="13" r="1.2"/>'
 };
 /* ixcham kartochka: yorliq + raqam, bosilsa tegishli bo‘limga olib boradi */
-function tile(ic, label, value, cls, sub, act){
+function tile(ic, label, value, cls, sub, act, extra){
   return '<button class="tile" '+(act||'')+'>'
     + '<span class="tl"><svg viewBox="0 0 24 24">'+(TILE_IC[ic]||'')+'</svg><span>'+label+'</span></span>'
     + '<span class="tv '+(cls||'')+'">'+value+'</span>'
     + (sub ? '<span class="ts">'+sub+'</span>' : '')
+    + (extra || '')
     + '</button>';
 }
 var sgn3 = function(v){ return v<0 ? 'neg' : v>0 ? 'pos' : ''; };
@@ -2800,7 +2918,10 @@ function viewHome(){
   t+=tile('net','Bu oy sof natija', fmtMoney(net,true), sgn3(net), null, 'data-act="reports-go" data-t="cash"');
   if(bud>0){
     t+=tile('wallet','Oylik byudjet', fmtMoney(bud-exp>0?bud-exp:exp-bud),
-            over?'neg':'pos', over?'byudjetdan oshdi':'byudjetdan qoldi', 'data-act="set-budget"');
+            over?'neg':'pos', over?'byudjetdan oshdi':'byudjetdan qoldi', 'data-act="set-budget"',
+            '<span class="progress" style="margin-top:6px;height:5px"><span style="width:'+pct.toFixed(1)+'%;background:'+budColor+'"></span></span>');
+  }else{
+    t+=tile('wallet','Oylik byudjet', '—', '', 'belgilanmagan', 'data-act="set-budget"');
   }
   if(canStock){
     t+=tile('box','Ombordagi tovar', fmtMoney(goods), '', esc(omborName()), 'data-act="nav" data-screen="ombor"');
@@ -2811,18 +2932,10 @@ function viewHome(){
   if(iOwe)     t+=tile('owe','Men qaytaraman', fmtMoney(-iOwe,true), 'neg', null, 'data-act="nav" data-screen="groups"');
   h+='<div class="tiles">'+t+'</div>';
   if(state.groups.length){
-    h+='<div class="note">Guruh amaliyoti naqd pulga faqat siz «Kassaga ham yozilsin» katakchasini belgilasangiz ta‘sir qiladi — pulni o‘zingiz to‘lagan bo‘lsangiz.</div>';
+    h+='<div class="note" style="display:flex;align-items:center;gap:8px">'
+      +'<span style="flex:1">Guruh amaliyoti naqd pulga «Kassaga ham yozilsin» orqali tushadi.</span>'
+      + infoBtn('pulim') + '</div>';
   }
-
-  /* ---- byudjet holati ---- */
-  h+='<div class="card"><div class="card-h"><h2>Oylik byudjet</h2><button class="link" data-act="set-budget">Tahrirlash</button></div>'
-    +(bud>0
-      ? '<div class="progress"><span style="width:'+pct.toFixed(1)+'%;background:'+budColor+'"></span></div>'
-        +'<div class="bud-row"><span>Sarflandi: <b>'+fmtMoney(exp)+'</b></span><span>'
-        +(over?('<b class="neg">'+fmtMoney(exp-bud)+' oshib ketdi</b>'):('Qoldi: <b class="pos">'+fmtMoney(bud-exp)+'</b>'))
-        +'</span></div>'
-      : emptyBox('Byudjet belgilanmagan','Oylik chegara qo‘ysangiz, sarf qancha qolganini shu yerda ko‘rasiz.'))
-    +'</div>';
 
   /* ---- so‘nggi 5 amaliyot ---- */
   h+='<div class="card"><div class="card-h"><h2>So‘nggi amaliyotlar</h2><button class="link" data-act="nav" data-screen="tx">Barchasi</button></div><div class="list">';
@@ -2954,7 +3067,9 @@ function repCash(ym, R){
   h += '<div class="card pchart"><div class="card-h"><h2>Davr grafigi</h2>'
      + '<span class="eyebrow">'+esc(R.label)+'</span></div>';
   h += pch || emptyBox('Bu davrda grafik uchun ma‘lumot yo‘q','Boshqa davrni tanlang.');
-  h += '<div class="note" style="margin-top:8px">Grafik yuqoridagi «Kirim va chiqim» raqamlaridan chiziladi — bir xil manba, bir xil davr.</div>';
+  h += '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
+     + '<span style="flex:1">«Kirim va chiqim» bilan bir xil manba va davr.</span>'
+     + infoBtn('kassamanba') + '</div>';
   h += '</div>';
 
   /* ---- 2. TARIX: o‘z davri bor, shuning uchun aniq ajratib yozilgan ---- */
@@ -2967,7 +3082,9 @@ function repCash(ym, R){
        }).join('')
      + '</span></div>';
   h += (hch || emptyBox('Tarix uchun ma‘lumot yetarli emas','Kirim yoki chiqim yozilgach grafik o‘zi paydo bo‘ladi.'));
-  h += '<div class="note" style="margin-top:8px">Bu grafikning o‘z davri bor: u yuqoridagi filtrga bo‘ysunmaydi, har doim tanlangan oydan orqaga qarab oxirgi oylarni ko‘rsatadi.</div>';
+  h += '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
+     + '<span style="flex:1">Bu grafikning o‘z davri bor — yuqoridagi filtrga bo‘ysunmaydi.</span>'
+     + infoBtn('tarix') + '</div>';
   h += '</div>';
   return h;
 }
@@ -3051,6 +3168,10 @@ function repGroups(ym, R){
 }
 
 /* ---- Kategoriyalar ---- */
+/* Kategoriya rangi TARTIB bo‘yicha beriladi (hash bo‘yicha emas) —
+   shunda eng katta ikki kategoriya hech qachon o‘xshash rangga
+   tushmaydi. Yettinchisidan keyingisi «Boshqa» ga yig‘iladi. */
+function catColor(i){ return 'var(--cat-' + ((i % 6) + 1) + ')'; }
 function repCats(ym, R){
   /* kategoriyalar ham myFlow dan — bog‘langan amaliyot ulush bilan
      birga sanalib ketmasin */
@@ -3070,10 +3191,10 @@ function repCats(ym, R){
   if(!ex.length){
     h += emptyBox('Bu davrda xarajat yo‘q','Boshqa davrni tanlang.');
   }else{
-    var seg='', leg='', shown=ex.slice(0,5);
-    var rest=ex.slice(5).reduce(function(a,r){ return a+r.value; }, 0);
-    shown.forEach(function(r){
-      var col=colorFor(r.id), pc=(r.value/totExp*100);
+    var seg='', leg='', shown=ex.slice(0,6);
+    var rest=ex.slice(6).reduce(function(a,r){ return a+r.value; }, 0);
+    shown.forEach(function(r, i){
+      var col=catColor(i), pc=(r.value/totExp*100);
       seg+='<span style="width:'+pc.toFixed(1)+'%;background:'+col+'"></span>';
       leg+='<div class="li"><span class="dot" style="background:'+col+'"></span>'+esc(r.name)
          + '<span class="amt">'+fmtMoney(r.value)+' · '+pc.toFixed(1).replace('.',',')+'%</span></div>';
@@ -3121,9 +3242,9 @@ function viewReports(){
         + profileChip() + syncChip() + '</div></div>' + nav + '</div>';
   h += periodBar(R.per);
   h += '<div class="rep-h rep-period">'+esc(R.label)+'</div>';
-  h += '<div class="subwrap"><div class="subtabs">' + REP_TABS.map(function(x){
+  h += '<div class="subwrap"><div class="hscroll"><div class="subtabs">' + REP_TABS.map(function(x){
          return '<button class="subtab" data-act="reptab" data-t="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>';
-       }).join('') + '</div></div>';
+       }).join('') + '</div></div></div>';
   h += '<div class="stack">';
   if(tab==='cash')       h += repCash(ym, R);
   else if(tab==='stock') h += repStock(ym, R);
@@ -3176,9 +3297,9 @@ function repSel(ym){
 }
 /* yagona davr filtri — hamma hisobot shu tugmalardan boshqariladi */
 function periodBar(per){
-  return '<div class="perbar">' + REP_PERIODS.map(function(x){
+  return '<div class="subwrap"><div class="hscroll"><div class="perbar">' + REP_PERIODS.map(function(x){
     return '<button class="chip" data-act="repper" data-p="'+x[0]+'" aria-pressed="'+(per===x[0])+'">'+x[1]+'</button>';
-  }).join('') + '</div>';
+  }).join('') + '</div></div></div>';
 }
 /* bo‘sh hisobot uchun bir xil ko‘rinish */
 function emptyBox(title, sub){
@@ -3258,35 +3379,34 @@ function walletTotal(){
 function pulimCard(){
   var cash  = walletTotal();
   var goods = omborCanSee() ? stockTotal() : 0;
-  var owedToMe=0, iOwe=0;
-  state.groups.forEach(function(g){ var n=meNetForGroup(g); if(n>0) owedToMe+=n; else iOwe+=-n; });
-  var net = cash + goods + owedToMe - iOwe;
-  var sgn = function(v){ return v<0 ? 'neg' : v>0 ? 'pos' : ''; };
-  /* Tafsilot (ombor, qarzlar) dashboard kartochkalarida ko‘rinadi — bu yerda
-     takrorlanmaydi. Kartada faqat ularning yig‘indisi: sof boylik. */
-  var rows = (goods || owedToMe || iOwe) ? '1' : '';
+  var D = debtNow();
+  var net = cash + goods + D.owed - D.owe;
+  var hasMore = !!(goods || D.owed || D.owe);
 
   /* dollardagi qiymati — o‘z bankining kursi bo‘lsa o‘shaniki, bo‘lmasa MB */
   var ur = (state.currency==='UZS') ? usdRate() : null;
   var usdLine = '';
   if(ur && Math.abs(cash) >= ur.v){
     var d = Math.round(cash/ur.v);
-    usdLine = '<div class="sub" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">≈ $'
-            + Math.abs(d).toLocaleString('en-US').replace(/,/g,' ')
-            + ' · ' + esc(ur.src) + ' kursi bo‘yicha</div>';
+    usdLine = ' · ≈ $' + Math.abs(d).toLocaleString('en-US').replace(/,/g,' ')
+            + ' · ' + esc(ur.src) + ' kursi bo‘yicha';
   }
-  var h = '<div class="balance-hero" style="padding:14px 16px">'
-        + '<span class="eyebrow">Pulim — naqd</span>'
-        + '<span class="big '+sgn(cash)+'" style="font-size:27px">'+fmtMoney(cash)+'</span>'
-        + '<div class="sub" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">Hisoblaringizdagi qoldiq</div>'
-        + usdLine
-        + '</div>';
-  if(rows){
-    h += '<div class="card" style="margin-top:10px;padding:4px 16px">'
-       + '<div class="kv"><span><b>Sof boylik</b></span>'
-       + '<b class="'+sgn(net)+'">'+fmtMoney(net,true)+'</b></div>';
-    h += '</div>';
+
+  /* Pul qoldig‘i va sof boylik BITTA kartada — avval ikki kartada edi va
+     birinchi ekranni egallab qo‘yardi (PHASE 01.2 auditi). */
+  var h = '<div class="balance-hero" style="padding:14px 16px 10px">'
+        + '<div style="display:flex;align-items:center;gap:7px">'
+        +   '<span class="eyebrow">Pulim — naqd</span>'
+        +   (hasMore ? infoBtn('sofboylik') : '')
+        + '</div>'
+        + '<span class="big '+sgn3(cash)+'" style="font-size:27px">'+fmtMoney(cash)+'</span>'
+        + '<div class="sub" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">Hisoblaringizdagi qoldiq'+usdLine+'</div>';
+  if(hasMore){
+    h += '<div class="kv" style="border-top:1px solid var(--line);margin-top:10px;padding:9px 0 2px">'
+       + '<span><b>Sof boylik</b></span>'
+       + '<b class="'+sgn3(net)+'">'+fmtMoney(net,true)+'</b></div>';
   }
+  h += '</div>';
   return h;
 }
 function combinedCard(ym){
@@ -3346,7 +3466,9 @@ function combinedCard(ym){
   h += '<div style="height:6px"></div>'
      + kvRow('Sof pul harakati', fmtMoney(cashNet,true), sgn(cashNet))
      + kvTot('Davr natijasi (foyda)', fmtMoney(econ,true), sgn(econ))
-     + '<div class="note" style="margin-top:8px">Davr natijasi = FIFO foyda + toza kassa sofi + guruh ulushi sofi. Sotuv aylanmasi ham, qarzlar ham bu qatorga kirmaydi — shuning uchun hech narsa ikki marta sanalmaydi.</div>';
+     + '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
+     + '<span style="flex:1">FIFO foyda + toza kassa + guruh ulushi. Aylanma ham, qarz ham kirmaydi.</span>'
+     + infoBtn('jami') + '</div>';
 
   /* ---------- AKTIV VA MAJBURIYAT ---------- */
   if(S.has || hasG){
@@ -3357,13 +3479,19 @@ function combinedCard(ym){
          + kvRow('Men qaytaraman', fmtMoney(iOwe), 'neg')
          + kvRow('Guruh bo‘yicha sof', fmtMoney(gDebt,true), sgn(gDebt));
     }
-    h += '<div class="note" style="margin-top:8px">Bu qatorlar hozirgi holatni ko‘rsatadi — davr filtriga bog‘liq emas.</div>';
+    h += '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
+       + '<span style="flex:1">Hozirgi holat — davr filtriga bog‘liq emas.</span>'
+       + infoBtn('aktiv') + '</div>';
   }
 
-  /* kamida ikkita manba bo‘lsa eski jami ham chiqadi */
+  /* Eski formula saqlanadi, lekin ALOHIDA bo‘limda: u foyda emas, shuning
+     uchun «Davr natijasi» bilan yonma-yon turmasligi kerak. */
   if([S.has, C.has, hasG].filter(Boolean).length > 1){
-    h += kvTot('Umumiy natija', fmtMoney(total,true), sgn(total));
-    h += '<div class="note" style="margin-top:8px">Umumiy natija = sotuv + ombordan tashqari sof + guruh bo‘yicha sof. Sotuv — aylanma, ichida tovarning tannarxi ham bor; sof foydani «Foyda (FIFO)» qatoridan ko‘ring. Faqat «Hozir ombordagi tovar» jamiga qo‘shilmaydi — u pul emas, tovar.</div>';
+    h += '<div class="rep-h" style="margin:14px 0 2px">Qo‘shimcha hisob (foyda emas)</div>'
+       + kvTot('Umumiy natija', fmtMoney(total,true), sgn(total))
+       + '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
+       + '<span style="flex:1">Sotuv + ombordan tashqari sof + guruh bo‘yicha sof. Ichida aylanma va qarz bor.</span>'
+       + infoBtn('jami') + '</div>';
   }
 
   h += '<div style="height:8px"></div>'
@@ -3502,7 +3630,8 @@ function viewGroups(){
   /* Pastga tortib yangilash o‘chirilgan (ilova qaytadan ochilib, qulf
      so‘rardi) — o‘rniga shu tugma. U sahifani qayta yuklamaydi,
      faqat bulutdan ma‘lumotni oladi. */
-  var h='<div class="topbar"><h1>Guruhlar</h1>'
+  var h='<div class="topbar"><div><h1>Guruhlar</h1>'
+       +'<div class="sub" style="margin-top:3px">'+syncChip()+'</div></div>'
        +(cloudOn() ? '<button class="link" data-act="cloud-refresh">⟳ Yangilash</button>' : '')
        +'</div><div class="stack">';
   if(cloudErr==='config'){
@@ -5961,11 +6090,17 @@ function balanceChart(g, net){
    kartadagi «Kirim va chiqim» esa qo‘shmasdi — bitta ekranda ikki xil
    raqam chiqardi (PHASE 01.1 auditi). Endi ikkalasi bitta funksiyadan
    oziqlanadi: `cashSeries()`. */
-function cashSeries(keyOf, slots){
+/* from/to — ixtiyoriy qattiq chegara. Oylik ustunlarda bu SHART:
+   93 kunlik oraliqda birinchi va oxirgi oy TO‘LIQ sanalib ketardi,
+   natijada grafik jami kartadagi jamidan katta chiqardi (PHASE 01.2 auditi). */
+function cashSeries(keyOf, slots, from, to){
   var inc = {}, exp = {};
   slots.forEach(function(k){ inc[k]=0; exp[k]=0; });
   state.transactions.forEach(function(t){
-    var k = keyOf(t.date||'');
+    var d = t.date || '';
+    if(from && d < from) return;
+    if(to   && d > to)   return;
+    var k = keyOf(d);
     if(!(k in inc)) return;
     if(t.type==='income') inc[k]+=t.amount;
     else if(t.type==='expense') exp[k]+=t.amount;
@@ -5986,8 +6121,8 @@ function monthsBetween(fromYM, toYM){
 }
 
 /* ---- oylik ustunlar ---- */
-function monthChartList(months){
-  var S = cashSeries(function(d){ return d.slice(0,7); }, months);
+function monthChartList(months, from, to){
+  var S = cashSeries(function(d){ return d.slice(0,7); }, months, from, to);
   var data = months.map(function(m){ return {ym:m, inc:S.inc[m], exp:S.exp[m]}; });
   var max=0;
   data.forEach(function(d){ if(d.inc>max) max=d.inc; if(d.exp>max) max=d.exp; });
@@ -6007,6 +6142,8 @@ function monthChartList(months){
     var x=L+i*band+off;
     var hi=d.inc/max*ph, he=d.exp/max*ph;
     var lab=monthLabel(d.ym);
+    var part = (i===0 && from && from > d.ym+'-01') || (i===n-1 && to && to < d.ym+'-31');
+    if(part) lab += ' (to‘liq emas)';
     if(hi>0) svg+='<path d="'+colPath(x,base-hi,bw,hi,4)+'" style="fill:var(--ch-in)">'
                 + '<title>'+esc(lab)+' · Kirim '+esc(fmtMoney(d.inc))+'</title></path>';
     if(he>0) svg+='<path d="'+colPath(x+bw+gap,base-he,bw,he,4)+'" style="fill:var(--ch-out)">'
@@ -6090,12 +6227,13 @@ function dayChart(ym){ return dayChartRange(ym+'-01', ym+'-'+String(daysIn(ym)).
 function periodChart(R, ym){
   var p = R.p;
   if(typeof p === 'string'){
-    if(p.length <= 4) return monthChartList(monthsBetween(p+'-01', p+'-12'));
+    if(p.length <= 4) return monthChartList(monthsBetween(p+'-01', p+'-12'), p+'-01-01', p+'-12-31');
     return dayChartRange(p+'-01', p+'-'+String(daysIn(p)).padStart(2,'0'));
   }
   var n = daysBetween(p.from, p.to).length;
   if(n <= 92) return dayChartRange(p.from, p.to);
-  return monthChartList(monthsBetween(p.from.slice(0,7), p.to.slice(0,7)));
+  /* chegaradagi oylar to‘liq sanalmasin — from/to beriladi */
+  return monthChartList(monthsBetween(p.from.slice(0,7), p.to.slice(0,7)), p.from, p.to);
 }
 
 /* ---------- KUNLIK HISOBOT ---------- */
@@ -6114,6 +6252,11 @@ function dayName(d){ return UZWEEK[new Date(d+'T00:00:00').getDay()]; }
 /* ---------- bitta kunning hisoboti ---------- */
 function viewDay(){
   var d = route.d || today();
+  /* Kunlik hisobot KASSA grafigidan ochiladi, shuning uchun bosh raqam ham
+     HAQIQIY kassa harakati bo‘lishi kerak — grafikdagi ustun bilan bir xil.
+     Iqtisodiy ulush (guruh amaliyotidagi o‘z ulushim) alohida kartada
+     ko‘rsatiladi, aks holda ikkalasi chalkashadi (PHASE 01.2 auditi). */
+  var C = cashAll({from:d, to:d});
   var T = dayTotals(d);
   var ym = d.slice(0,7);
   var prev = shiftDay(d,-1), next = shiftDay(d,1);
@@ -6129,11 +6272,22 @@ function viewDay(){
   h += '<div class="stack">';
   h += '<div class="balance-hero">'
      + '<span class="eyebrow">'+esc(fmtDateLong(d))+' · '+esc(dayName(d))+'</span>'
-     + '<span class="big '+(T.net<0?'neg':T.net>0?'pos':'')+'">'+fmtMoney(T.net,true)+'</span>'
+     + '<span class="big '+sgn3(C.net)+'">'+fmtMoney(C.net,true)+'</span>'
+     + '<div class="sub" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">Kassa harakati — grafikdagi ustun bilan bir xil</div>'
      + '<div class="flowrow">'
-     + '<div class="flowbox"><div class="k">Kirim</div><div class="v pos">'+fmtMoney(T.inc)+'</div></div>'
-     + '<div class="flowbox"><div class="k">Chiqim</div><div class="v neg">'+fmtMoney(T.exp)+'</div></div>'
+     + '<div class="flowbox"><div class="k">Kirim</div><div class="v pos">'+fmtMoney(C.inc)+'</div></div>'
+     + '<div class="flowbox"><div class="k">Chiqim</div><div class="v neg">'+fmtMoney(C.exp)+'</div></div>'
      + '</div></div>';
+
+  /* iqtisodiy ulush kassadan farq qilsa — alohida karta, farqi izohlangan */
+  if(T.inc !== C.inc || T.exp !== C.exp){
+    h += '<div class="card"><div class="card-h"><h2>Iqtisodiy ulush</h2>'
+       + '<button class="link" data-act="info" data-k="kunulush">Nega farq qiladi?</button></div>'
+       + kvRow('Kirim (ulush bo‘yicha)', fmtMoney(T.inc), 'pos')
+       + kvRow('Chiqim (ulush bo‘yicha)', fmtMoney(T.exp), 'neg')
+       + kvTot('Sof (ulush bo‘yicha)', fmtMoney(T.net,true), sgn3(T.net))
+       + '</div>';
+  }
 
   var rows = activityList().filter(function(r){ return r.date===d; })
     .sort(function(a,b){ return b.amount-a.amount; });
@@ -6456,6 +6610,7 @@ document.addEventListener('click', function(e){
 
   if(a==='close-modal'){ closeModal(); return; }
   if(a==='nav'){ go(el.dataset.screen); return; }
+  if(a==='info'){ openInfo(el.dataset.k); return; }
   if(a==='reports-go'){
     /* Dashboard kartochkalari OYLIK raqamni ko‘rsatadi — shuning uchun
        hisobot ham aynan o‘sha oyda ochiladi. Avval oxirgi tanlangan davr

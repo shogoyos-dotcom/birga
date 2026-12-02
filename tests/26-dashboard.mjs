@@ -19,6 +19,7 @@ await pg.route('**/index.html*', async route => {
   await route.fulfill({ response: res, body });
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const ym = new Date().toISOString().slice(0, 7);
 const d = n => ym + '-' + String(n).padStart(2, '0');

@@ -20,6 +20,7 @@ await pg.route('**/index.html*', async route => {
   await route.fulfill({ response: res, body, headers });
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 // modal yopilishini kutamiz — aks holda scrim keyingi bosishni to'sadi
 const closeSheet = async () => {

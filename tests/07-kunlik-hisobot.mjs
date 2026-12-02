@@ -14,6 +14,7 @@ const ym = now.toISOString().slice(0, 7);
 const dd = n => ym + '-' + String(n).padStart(2, '0');
 const D3 = dd(3), D7 = dd(7);
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(d => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },

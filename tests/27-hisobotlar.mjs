@@ -20,6 +20,7 @@ await pg.route('**/index.html*', async route => {
   await route.fulfill({ response: res, body });
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 /* ---- sanalar ---- */
 const z = n => String(n).padStart(2, '0');

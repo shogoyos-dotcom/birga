@@ -21,7 +21,7 @@ const OLD = process.env.OLD_URL || '';
 const PHASE = process.env.PHASE || 'phase01';
 const WIDTHS = (process.env.WIDTHS || '320,390,460').split(',').map(Number);
 const ROOT = join(process.cwd(), '..', 'screenshots', PHASE);
-for (const d of ['yorug', 'qorongi', 'oldin-yangi']) mkdirSync(join(ROOT, d), { recursive: true });
+for (const d of ['yorug', 'qorongi', 'viewport', 'oldin-yangi']) mkdirSync(join(ROOT, d), { recursive: true });
 
 const ym = new Date().toISOString().slice(0, 7);
 const dd = n => ym + '-' + String(n).padStart(2, '0');
@@ -102,7 +102,19 @@ const nav = async (pg, screen, tab) => {
     if (await b2.count()) { await b2.click(); await pg.waitForTimeout(500); }
   }
 };
-const shot = (pg, dir, name) => pg.screenshot({ path: join(ROOT, dir, name + '.png'), fullPage: true });
+/* To'liq sahifa: fixed pastki menyu va + tugmasi VAQTINCHA yashiriladi,
+   aks holda ular sahifaning o'rtasida turib ma'lumotni berkitadi. */
+const shot = async (pg, dir, name) => {
+  const tag = await pg.addStyleTag({ content:
+    '.tabbar,.fab-wrap{display:none!important}#screen{padding-bottom:24px!important}' });
+  await pg.waitForTimeout(150);
+  await pg.screenshot({ path: join(ROOT, dir, name + '.png'), fullPage: true });
+  await tag.evaluate(e => e.remove());
+  await pg.waitForTimeout(80);
+};
+/* Haqiqiy telefon ko'rinishi: hech narsa yashirilmaydi, faqat ekranning o'zi */
+const shotView = (pg, name) =>
+  pg.screenshot({ path: join(ROOT, 'viewport', name + '.png'), fullPage: false });
 
 /* o'zgargan ekranlar */
 const SCREENS = [
@@ -118,10 +130,16 @@ const SCREENS = [
 for (const w of WIDTHS) {
   const pg = await openApp(BASE, w, 2);
   for (const [theme, dir] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+    const suf = (theme === 'light') ? 'yorug' : 'qorongi';
     await setTheme(pg, theme);
     for (const [name, screen, tab] of SCREENS) {
       await nav(pg, screen, tab);
       await shot(pg, dir, w + 'px-' + name);
+      /* telefon ko'rinishi: 390 px da hamma ekran, chetki kengliklarda
+         eng muhim ikkitasi — pastki menyu va + tugmasi bilan birga */
+      if (w === 390 || /01-asosiy|03-hisobot-kassa/.test(name)) {
+        await shotView(pg, w + 'px-' + name + '-' + suf);
+      }
     }
     console.log(dir + '/' + w + 'px-*.png  (' + SCREENS.length + ' ta)');
   }
@@ -139,6 +157,8 @@ if (OLD) {
       await shot(pg, 'oldin-yangi', tag + '-asosiy-' + suf);
       await nav(pg, 'reports', 'cash');
       await shot(pg, 'oldin-yangi', tag + '-hisobot-kassa-' + suf);
+      await nav(pg, 'reports', 'cat');
+      await shot(pg, 'oldin-yangi', tag + '-hisobot-kategoriyalar-' + suf);
     }
     console.log('oldin-yangi/' + tag + '-*.png');
     await pg.close();

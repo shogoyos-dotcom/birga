@@ -11,6 +11,7 @@ pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to l
 const ym = '2026-11';
 const tx = (id, d, type, amount) => ({ id, accountId: 'a', categoryId: type === 'income' ? 'c2' : 'c1', amount, type, note: '', date: ym + '-' + String(d).padStart(2, '0') });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(t => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
@@ -35,9 +36,9 @@ const pch = pg.locator('.pchart');
 let t = await pch.textContent();
 must(/Davr grafigi/.test(t) && /Noyabr 2026/.test(t),
      'Davr grafigi sarlavhasida tanlangan oy: ' + (t.match(/Noyabr[^A-Z]{0,20}/) || [''])[0].trim());
-const bars = await pch.locator('svg path').count();
+const bars = await pch.locator('.chscroll svg path').count();
 must(bars === 4, 'To‘rtta ustun chizilgan (4 ta yozuv bor): ' + bars);
-const titles = await pch.locator('svg title').evaluateAll(e => e.map(x => x.textContent));
+const titles = await pch.locator('.chscroll svg title').evaluateAll(e => e.map(x => x.textContent));
 must(titles.some(x => /^3-noy · Kirim 2 000 000/.test(x)), '3-noyabr kirim 2 000 000');
 // bir kunda ikkalasi ham bo'lsa, bitta izohda ikkalasi yoziladi
 must(titles.some(x => /^3-noy ·/.test(x) && /Kirim 2 000 000/.test(x) && /Chiqim 400 000/.test(x)),

@@ -7,9 +7,14 @@ Qisqasi:
 
 | Papka | Nima |
 |---|---|
-| `yorug/` | yorug‘ rejimdagi har bir o‘zgargan ekran |
+| `yorug/` | yorug‘ rejimdagi har bir o‘zgargan ekran (to‘liq sahifa) |
 | `qorongi/` | o‘sha ekranlar qorong‘i rejimda |
+| `viewport/` | haqiqiy telefon ko‘rinishi — pastki menyu bilan, sahifa cho‘zilmagan |
 | `oldin-yangi/` | dizayn o‘zgargan ekranning eski va yangi varianti |
+
+**To‘liq sahifa skrinshotida fixed pastki menyu vaqtincha yashiriladi** —
+aks holda u sahifaning o‘rtasida turib ma‘lumotni berkitadi. Menyuning
+o‘zi `viewport/` papkasida ko‘rinadi.
 
 Fayl nomi `<kenglik>px-<raqam>-<ekran>.png` ko‘rinishida: har ekran
 **320, 390 va 460 px** da olinadi (eng tor, odatiy va eng keng holat).
