@@ -846,6 +846,38 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
     oching — aks holda ikkinchi `reload` dan keyin SW index.html ni keshdan
     beradi, yamoq yo‘qoladi va test «ruxsat bor» holatiga tushib qoladi.
 
+## Skrinshotlar — har bosqichda majburiy
+
+Har bir PHASE bosqichida quyidagilar **shart**:
+
+- O‘zgartirilgan **har bir ekrandan haqiqiy skrinshot** olinadi (qo‘lda
+  chizilgan maket emas — brauzerda ishlayotgan ilovadan)
+- Rasmlar **PNG** formatida, repoga qo‘shiladi va GitHub ga push qilinadi
+- Joyi: `screenshots/phase01/`, `screenshots/phase02/` — har bosqich
+  **o‘z papkasida**
+- **Yorug‘ va qorong‘i rejim alohida** saqlanadi
+  (`yorug/` va `qorongi/` ichki papkalari)
+- **Mobil ekran o‘lchamlarida** ham olinadi (`mobil/` — kamida 320 px va
+  460 px, ya‘ni eng tor va eng keng holat)
+- Dizayn tuzatilganda **oldingi va yangi variant ikkalasi ham** saqlanadi
+  (`oldin-yangi/` — `oldin-*.png` va `yangi-*.png` juftligi)
+- Skrinshotlarda **haqiqiy shaxsiy yoki moliyaviy ma‘lumot bo‘lmasin**:
+  faqat o‘ylab topilgan test ma‘lumotlari (ismlar, summalar, guruh nomlari
+  — hammasi shartli). Foydalanuvchining o‘z `localStorage` idan olingan
+  nusxa **yaramaydi**
+- Har bosqich yakunida **skrinshotlar, test natijalari va kod** birga
+  push qilinadi
+- Yakuniy hisobotda skrinshotlarning **GitHub havolalari** ham beriladi
+
+Skrinshotlar `tests/shots.mjs` bilan olinadi — u test ma‘lumotini
+`localStorage` ga joylaydi, mavzularni almashtirib har ekranni suratga oladi.
+Ishga tushirish:
+
+```bash
+npx http-server -p 8099 -s .
+cd tests && PHASE=phase01 node shots.mjs
+```
+
 ## Ishni tekshirish
 
 ```bash
