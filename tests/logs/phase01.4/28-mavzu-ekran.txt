@@ -62,3 +62,14 @@
 ✓ Orqaga — Amaliyotlar
 ✓ Yana orqaga — Asosiy
 ✓ Asosiyda orqaga bosilsa chiqish so‘raladi
+✓ Mavzu va navigatsiyadan keyin ma‘lumot joyida: {"tx":2,"items":1,"stock":2,"theme":"light","open":987654321098}
+✓ Hisob ochilish qoldig‘i o‘zgarmagan
+✓ Mavzu tanlovi saqlanadi
+✓ Service worker ro‘yxatdan o‘tdi
+✓ Oflayn rejimda ilova ochiladi
+✓ Oflayn rejimda asosiy ekran chiziladi
+✓ Oflayn rejimda hisobotlar ham ishlaydi
+✓ Oflaynda JS xatosi yo‘q
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

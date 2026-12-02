@@ -241,6 +241,28 @@ if (process.env.EXTRA === 'himoya') {
   }
 }
 
+/* ---------- oldin / yangi: buzilgan ma'lumot kartasi (PHASE 01.4) ----------
+   Eski variantda karta faqat «nusxa oling» deyardi; yangisida sabab
+   aytiladi va «faqat o'qish rejimi» ekanligi yoziladi. */
+if (process.env.EXTRA === 'himoya' && OLD) {
+  const PARSE = '{"version":1,"transactions":[{"id":"t1","amount":320000';
+  for (const [tag, url] of [['oldin', OLD], ['yangi', BASE]]) {
+    for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+      const pg = await openApp(url, 390, 2);
+      pg.on('dialog', d => d.dismiss().catch(() => {}));
+      await pg.evaluate(v => { localStorage.clear(); localStorage.setItem('birga_v1', v); }, PARSE);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await pg.waitForTimeout(900);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await pg.screenshot({ path: join(ROOT, 'oldin-yangi', tag + '-buzilgan-malumot-' + suf + '.png'),
+                            fullPage: false });
+      console.log('oldin-yangi/' + tag + '-buzilgan-malumot-' + suf + '.png');
+      await pg.close();
+    }
+  }
+}
+
 /* ---------- oldin / yangi ---------- */
 if (OLD) {
   const pairs = [['oldin', OLD], ['yangi', BASE]];
