@@ -1225,6 +1225,7 @@ var I18N = {
   "Sof (ulush bo‘yicha)":["Чистый (по доле)","Net (your share)"],
   "Oylik chegara qo‘ysangiz, sarf qancha qolganini shu yerda ko‘rasiz.":["Поставьте месячный лимит — и увидите здесь, сколько осталось.","Set a monthly limit and you will see how much is left here."],
   "Pastdagi + tugmasi bilan birinchi kirim yoki chiqimni yozing.":["Запишите первый приход или расход кнопкой + внизу.","Add your first income or expense with the + button below."],
+  "Ma‘lumot tiklanmaguncha yangi yozuv kiritib bo‘lmaydi.":["Пока данные не восстановлены, новые записи недоступны.","New entries are blocked until the data is restored."],
   "Bu to‘rt qator hozirgi holatni ko‘rsatadi — davr filtriga bog‘liq emas. Davr ichidagi aylanma pastdagi hisobotlarda.":["Эти строки показывают текущее состояние и не зависят от выбранного периода. Обороты за период — в отчётах ниже.","These rows show the current position and do not depend on the selected period. Period turnover is in the reports below."],
   "Bu davrda amaliyot yo‘q":["За этот период операций нет","No transactions in this period"],
   "Boshqa davrni tanlang yoki pastdagi + tugmasi bilan amaliyot yozing.":["Выберите другой период или запишите операцию кнопкой + внизу.","Pick another period or add a transaction with the + button below."],
@@ -3238,7 +3239,10 @@ function viewHome(){
 
   /* ---- so‘nggi 5 amaliyot ---- */
   h+='<div class="card"><div class="card-h"><h2>So‘nggi amaliyotlar</h2><button class="link" data-act="nav" data-screen="tx">Barchasi</button></div><div class="list">';
-  if(!recent.length) h+=emptyBox('Hali amaliyot yo‘q','Pastdagi + tugmasi bilan birinchi kirim yoki chiqimni yozing.');
+  /* Faqat o‘qish rejimida «+» tugmasi yo‘q — unga ishora qilmaymiz */
+  if(!recent.length) h+=emptyBox('Hali amaliyot yo‘q', bootIssue
+      ? 'Ma‘lumot tiklanmaguncha yangi yozuv kiritib bo‘lmaydi.'
+      : 'Pastdagi + tugmasi bilan birinchi kirim yoki chiqimni yozing.');
   recent.forEach(function(r){ h+=actRow(r); });
   h+='</div></div>';
 
