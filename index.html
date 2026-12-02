@@ -136,23 +136,29 @@
 
   .topbar{
     position:sticky;top:0;z-index:20;background:var(--ground);
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:18px 0 12px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:18px 0 12px;flex-wrap:wrap
   }
-  .topbar h1{font-size:23px}
+  .topbar > div{min-width:0}
+  .topbar h1{font-size:23px;overflow-wrap:anywhere}
   .topbar .sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
   .back-btn{
     display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;
     color:var(--accent);font-weight:600;font-size:14px;padding:6px 0;cursor:pointer
   }
 
-  .monthnav{display:flex;align-items:center;gap:4px}
+  .monthnav{display:flex;align-items:center;gap:4px;flex:none}
+  @media (max-width:339px){
+    .topbar h1{font-size:20px}
+    .month-label{min-width:78px;font-size:12.5px}
+    .icon-btn{width:30px;height:30px}
+  }
   .icon-btn{
     display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
     border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer
   }
   .icon-btn:active{transform:scale(.94)}
-  .month-label{font-weight:600;font-size:13.5px;min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+  .month-label{font-weight:600;font-size:13.5px;min-width:96px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 
   .stack{display:flex;flex-direction:column;gap:14px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
@@ -214,6 +220,53 @@
   }
   .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 
+  /* ---- Dashboard kartochkalari ---- */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:12px 13px;display:flex;flex-direction:column;gap:3px;min-width:0;
+    text-align:left;font:inherit;color:inherit;cursor:pointer;
+    transition:transform .13s ease,border-color .13s ease
+  }
+  .tile:active{transform:scale(.975);border-color:var(--accent)}
+  .tile .tl{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);font-weight:600;line-height:1.25;min-width:0}
+  .tile .tl svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tile .tl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tile .tv{
+    font-family:var(--font-mono);font-size:15.5px;font-weight:600;line-height:1.2;
+    font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+  }
+  .tile .ts{font-size:10.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (max-width:359px){ .tile .tv{font-size:13.8px} .tile{padding:11px} }
+
+  /* ---- Hisobotlar ---- */
+  .subwrap{position:relative}
+  /* o‘ngda yana bo‘lim borligi ko‘rinib tursin */
+  .subwrap::after{
+    content:'';position:absolute;right:0;top:0;bottom:8px;width:28px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--ground))
+  }
+  .subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .subtabs::-webkit-scrollbar{display:none}
+  .subtab{
+    flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+    padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap
+  }
+  .subtab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .perbar{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+  .perbar::-webkit-scrollbar{display:none}
+  .perbar .chip{flex:none;padding:6px 12px;font-size:12.5px}
+  .rep-h{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-3);font-weight:600;margin:2px 0 6px}
+  .synced{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+  .synced i{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:none}
+  .synced.on{color:var(--pos)} .synced.on i{background:var(--pos)}
+  .emptybox{
+    display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;
+    color:var(--ink-3);padding:26px 14px;font-size:13.5px
+  }
+  .emptybox svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.65}
+  .emptybox b{color:var(--ink-2);font-size:14px;font-weight:600}
+
   .search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;margin-bottom:4px}
 
   .filters{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
@@ -235,14 +288,17 @@
   .tabbar{
     position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:460px;z-index:30;
     background:var(--surface);border-top:1px solid var(--line);
-    display:grid;grid-template-columns:repeat(5,1fr);
+    display:grid;grid-template-columns:repeat(6,1fr);
     padding-bottom:env(safe-area-inset-bottom)
   }
   .tab{
-    display:flex;flex-direction:column;align-items:center;gap:3px;
-    background:0;border:0;padding:9px 0 10px;color:var(--ink-3);font-size:10.5px;font-weight:600;cursor:pointer
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
+    background:0;border:0;padding:9px 1px 10px;color:var(--ink-3);
+    font-size:9.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
   }
-  .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  @media (max-width:349px){ .tab{font-size:8.6px} .tab svg{width:19px;height:19px} }
   .tab[aria-current="page"]{color:var(--accent)}
 
   .fab-wrap{
@@ -438,6 +494,10 @@
   <button class="tab" data-act="nav" data-screen="groups">
     <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.2 20c0-3.3 2.6-5 5.8-5s5.8 1.7 5.8 5"/><path d="M16.5 6.4a3 3 0 0 1 0 5.7M20.8 20c0-2.5-1.4-4-3.3-4.6"/></svg>
     Guruhlar
+  </button>
+  <button class="tab" data-act="nav" data-screen="reports">
+    <svg viewBox="0 0 24 24"><path d="M4 20.2V3.8"/><path d="M4 20.2h16"/><path d="M8 20V13"/><path d="M12.7 20V8.5"/><path d="M17.4 20v-5"/></svg>
+    Hisobotlar
   </button>
   <button class="tab" data-act="nav" data-screen="profil">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6 7-6s7 2.1 7 6"/></svg>
@@ -1086,7 +1146,66 @@ var I18N = {
   "Ism":["Имя","Name"],
   "May":["Май","May"],
   "Men":["Я","Me"],
-  "qop":["мешок","sack"]
+  "qop":["мешок","sack"],
+  /* ---- Dashboard va hisobotlar ---- */
+  "Hisobotlar":["Отчёты","Reports"],
+  "Sinxron":["Синхрон.","Synced"],
+  "Oflayn":["Офлайн","Offline"],
+  "Bu oy kirim":["Приход за месяц","Income this month"],
+  "Bu oy chiqim":["Расход за месяц","Expenses this month"],
+  "Bu oy sotuv":["Продажи за месяц","Sales this month"],
+  "byudjetdan qoldi":["осталось в бюджете","left in budget"],
+  "byudjetdan oshdi":["перерасход бюджета","over budget"],
+  "Batafsil hisobotlar":["Подробные отчёты","Detailed reports"],
+  "Umumiy":["Общий","Overview"],
+  "Kassa":["Касса","Cash"],
+  "Hafta":["Неделя","Week"],
+  "Oxirgi 7 kun":["Последние 7 дней","Last 7 days"],
+  "Hozirgi holat":["Текущее состояние","Current position"],
+  "Pul qoldig‘i":["Остаток денег","Cash balance"],
+  "Kirim va chiqim":["Приход и расход","Income and expenses"],
+  "Sof pul harakati":["Чистое движение денег","Net cash flow"],
+  "Hisoblar kesimida":["По счетам","By account"],
+  "Hisob yo‘q":["Нет счетов","No accounts"],
+  "Davr ichida (ulushingiz)":["За период (ваша доля)","In the period (your share)"],
+  "Davr ichida":["За период","In the period"],
+  "Hozirgi qoldiq":["Текущий остаток","Current stock"],
+  "Ombordagi qoldiq qiymati":["Стоимость остатка на складе","Value of stock on hand"],
+  "Turkumlar bo‘yicha":["По категориям товаров","By item category"],
+  "Guruh yo‘q":["Нет групп","No groups"],
+  "Qarzlar":["Долги","Debts"],
+  "Xarajatlar ulushi":["Доля расходов","Expense share"],
+  "Chiqim kategoriyalari":["Категории расходов","Expense categories"],
+  "Kirim kategoriyalari":["Категории доходов","Income categories"],
+  "Chiqim yo‘q":["Расходов нет","No expenses"],
+  "Kirim yo‘q":["Доходов нет","No income"],
+  "Shu davrda:":["За период:","In this period:"],
+  "Prihod:":["Приход:","Stock in:"],
+  "Rasxod:":["Расход:","Stock out:"],
+  "Tovar kirimi (prihod)":["Приход товара","Goods received"],
+  "Tovar chiqimi (sotuv)":["Расход товара (продажи)","Goods sold"],
+  "Sof (ulush bo‘yicha)":["Чистый (по доле)","Net (your share)"],
+  "Oylik chegara qo‘ysangiz, sarf qancha qolganini shu yerda ko‘rasiz.":["Поставьте месячный лимит — и увидите здесь, сколько осталось.","Set a monthly limit and you will see how much is left here."],
+  "Pastdagi + tugmasi bilan birinchi kirim yoki chiqimni yozing.":["Запишите первый приход или расход кнопкой + внизу.","Add your first income or expense with the + button below."],
+  "Bu to‘rt qator hozirgi holatni ko‘rsatadi — davr filtriga bog‘liq emas. Davr ichidagi aylanma pastdagi hisobotlarda.":["Эти строки показывают текущее состояние и не зависят от выбранного периода. Обороты за период — в отчётах ниже.","These rows show the current position and do not depend on the selected period. Period turnover is in the reports below."],
+  "Bu davrda amaliyot yo‘q":["За этот период операций нет","No transactions in this period"],
+  "Boshqa davrni tanlang yoki pastdagi + tugmasi bilan amaliyot yozing.":["Выберите другой период или запишите операцию кнопкой + внизу.","Pick another period or add a transaction with the + button below."],
+  "Boshqa davrni tanlang.":["Выберите другой период.","Pick another period."],
+  "ombor harakatiga bog‘langani:":["связано с движением склада:","linked to stock moves:"],
+  "Bu — kassadan haqiqatan kirgan va chiqqan pul.":["Это деньги, которые реально пришли в кассу и ушли из неё.","This is the money that actually moved in and out of your cash."],
+  "Profil ▸ Hisoblar bo‘limidan hisob qo‘shing.":["Добавьте счёт в разделе Профиль ▸ Счета.","Add an account in Profile ▸ Accounts."],
+  "Hisoblardagi qoldiq — hozirgi holat, davrga bog‘liq emas.":["Остаток на счетах — текущее состояние, от периода не зависит.","Account balances show the current position; they do not depend on the period."],
+  "Grafik uchun ma‘lumot yetarli emas":["Недостаточно данных для графика","Not enough data for a chart"],
+  "Kirim yoki chiqim yozilgach grafik o‘zi paydo bo‘ladi.":["График появится сам, как только будет приход или расход.","The chart appears on its own once there is income or an expense."],
+  "Sotuv — aylanma, ichida tannarx ham bor; sof foyda «Foyda (FIFO)» qatorida.":["Продажи — это оборот, в нём есть и себестоимость; чистая прибыль — в строке «Прибыль (FIFO)».","Sales are turnover and include the cost of goods; net profit is in the “Profit (FIFO)” row."],
+  "Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.":["Стоимость остатка по FIFO: оставшиеся партии по своей цене. От периода не зависит.","Stock value is FIFO: remaining batches at their own cost. It does not depend on the period."],
+  "Turkum bo‘yicha qiymat yo‘q":["Нет стоимости по категориям","No value by category"],
+  "Tovarlarga turkum yozsangiz, shu yerda kesim chiqadi.":["Укажите категории у товаров — и здесь появится разрез.","Give items a category and the breakdown appears here."],
+  "🔒 Ombor sizga ochilmagan":["🔒 Склад вам не открыт","🔒 The warehouse is not open to you"],
+  "ombori yopiq. Guruh egasi «Huquqlar» oynasidan «Omborni ko‘radi» ruxsatini bersa ko‘rasiz.":["склад закрыт. Владелец группы даёт доступ в окне «Права» галочкой «Видит склад».","warehouse is closed. The group owner grants access in the “Permissions” dialog with “Sees the warehouse”."],
+  "Guruhlar bo‘limidan guruh ochsangiz, a‘zolar balansi shu yerda chiqadi.":["Создайте группу в разделе «Группы» — и баланс участников появится здесь.","Create a group in Groups and member balances will appear here."],
+  "Qarzlar butun tarix bo‘yicha hisoblanadi — davr filtriga bog‘liq emas.":["Долги считаются по всей истории и не зависят от выбранного периода.","Debts are computed over the whole history and do not depend on the period."],
+  "Bu davrda xarajat yo‘q":["За этот период расходов нет","No expenses in this period"],
 };
 
 /* ---------- TIL ---------- */
@@ -1679,13 +1798,14 @@ function inPeriod(d, p){
   return (!p.from || d >= p.from) && (!p.to || d <= p.to);
 }
 function groupMonthShares(p){
-  var r={inc:0, exp:0, byCat:{}};
+  var r={inc:0, exp:0, byCat:{}, byCatInc:{}};
   state.groups.forEach(function(g){
     (g.expenses||[]).forEach(function(e){
       if(!inPeriod(e.date, p)) return;
       var sh=myShareIn(g,e); if(sh<=0) return;
-      if(entryType(e)==='income') r.inc+=sh;
-      else { r.exp+=sh; var cid=entryCatId(e); r.byCat[cid]=(r.byCat[cid]||0)+sh; }
+      var cid=entryCatId(e);
+      if(entryType(e)==='income'){ r.inc+=sh; r.byCatInc[cid]=(r.byCatInc[cid]||0)+sh; }
+      else { r.exp+=sh; r.byCat[cid]=(r.byCat[cid]||0)+sh; }
     });
   });
   return r;
@@ -2398,12 +2518,15 @@ var route = { name:'home', ym: today().slice(0,7) };
 /* Orqaga tugmasi uchun kichik tarix: qaysi ekrandan kelgani */
 var navStack = [];
 function go(name, extra){
+  var prevYm = route && route.ym;
   if(route && route.name && route.name !== name){
     navStack.push(route);
     if(navStack.length > 20) navStack.shift();
   }
   route = Object.assign({name:name}, extra||{});
-  if(name==='home' && !route.ym) route.ym = today().slice(0,7);
+  /* tanlangan oy ekranlar orasida saqlanadi — Asosiydan Hisobotlarga
+     o‘tganda yana bugungi oyga qaytib qolmasin */
+  if((name==='home' || name==='reports') && !route.ym) route.ym = prevYm || today().slice(0,7);
   if(typeof navEnsure==='function') navEnsure();
   window.scrollTo(0,0);
   render();
@@ -2445,14 +2568,14 @@ function meNetForGroup(g){ return computeBalances(g)[meId(g)]||0; }
 /* ---------- render ---------- */
 function render(){
   try{
-    var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',profil:'profil',settings:'profil'};
+    var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil'};
     tabbar.innerHTML = tr(NAV_HTML);
     Array.prototype.forEach.call(tabbar.children, function(btn){
       btn.setAttribute('aria-current', btn.dataset.screen===map[route.name] ? 'page':'false');
     });
     /* yopiq guruh omborida qo‘shish tugmasi ham ko‘rinmasin */
     var lockedStock = (route.name==='ombor'||route.name==='items'||route.name==='item'||route.name==='moves') && !omborCanSee();
-    fabWrap.hidden = (route.name==='profil') || (route.name==='settings') || lockedStock;
+    fabWrap.hidden = (route.name==='profil') || (route.name==='settings') || (route.name==='reports') || lockedStock;
     var html='';
     if(route.name==='home') html=viewHome();
     else if(route.name==='tx') html=viewTx();
@@ -2463,6 +2586,7 @@ function render(){
     else if(route.name==='items') html=viewItems();
     else if(route.name==='item') html=viewItem();
     else if(route.name==='moves') html=viewMoves();
+    else if(route.name==='reports') html=viewReports();
     else if(route.name==='profil') html=viewProfil();
     else if(route.name==='settings') html=viewSettings();
     screenEl.innerHTML=tr(html);
@@ -2480,7 +2604,39 @@ function scrollChartToEnd(){
   if(el) el.scrollLeft = el.scrollWidth;
 }
 
-/* ---------- HOME ---------- */
+/* ---------- HOME: DASHBOARD ---------- */
+/* bulut holati — bitta joydan, dashboard ham, hisobotlar ham shuni ishlatadi */
+function syncChip(){
+  var on = cloudOn();
+  return '<span class="synced'+(on?' on':'')+'"><i></i>'+(on?'Sinxron':'Oflayn')+'</span>';
+}
+/* joriy profil nomi: shaxsiy hamyon yoki guruh ombori */
+function profileChip(){
+  var g = omborGroup();
+  return '<span class="eyebrow tap" data-act="nav" data-screen="profil" style="cursor:pointer">'
+       + (g ? '☁ ' : '') + esc(omborName()) + ' ›</span>';
+}
+var TILE_IC = {
+  in:    '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+  out:   '<path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>',
+  net:   '<path d="M3 7h18"/><path d="M6.5 7 4 13h5z"/><path d="M17.5 7 15 13h5z"/><path d="M12 4v16"/><path d="M8.5 20h7"/>',
+  box:   '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+  sale:  '<path d="M3.5 12.5 11 5h8v8l-7.5 7.5z"/><circle cx="15.5" cy="8.5" r="1.3"/>',
+  prof:  '<path d="m3.5 15.5 5-5 3.5 3.5 6-6.5"/><path d="M14.5 7.5h4v4"/>',
+  owed:  '<path d="M4 12h12"/><path d="m12 7 5 5-5 5"/><path d="M20 4v16"/>',
+  owe:   '<path d="M20 12H8"/><path d="m12 7-5 5 5 5"/><path d="M4 4v16"/>',
+  wallet:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v3"/><path d="M3 7.5V17a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5.2"/><circle cx="16.5" cy="13" r="1.2"/>'
+};
+/* ixcham kartochka: yorliq + raqam, bosilsa tegishli bo‘limga olib boradi */
+function tile(ic, label, value, cls, sub, act){
+  return '<button class="tile" '+(act||'')+'>'
+    + '<span class="tl"><svg viewBox="0 0 24 24">'+(TILE_IC[ic]||'')+'</svg><span>'+label+'</span></span>'
+    + '<span class="tv '+(cls||'')+'">'+value+'</span>'
+    + (sub ? '<span class="ts">'+sub+'</span>' : '')
+    + '</button>';
+}
+var sgn3 = function(v){ return v<0 ? 'neg' : v>0 ? 'pos' : ''; };
+
 function viewHome(){
   var ym=route.ym, tx=monthTx(ym);
   var gShare=groupMonthShares(ym);
@@ -2488,37 +2644,27 @@ function viewHome(){
   tx.forEach(function(t){ if(t.type==='income') inc+=t.amount; else if(t.type==='expense') exp+=t.amount; });
   var net=inc-exp;
 
-  // budget
+  /* byudjet */
   var bud=state.budget.monthly||0;
   var pct = bud>0 ? Math.min(exp/bud,1)*100 : 0;
   var over = bud>0 && exp>bud;
   var budColor = !bud ? 'var(--ink-3)' : over ? 'var(--neg)' : (exp/bud>0.85 ? 'var(--warn)' : 'var(--pos)');
 
-  // category breakdown (shaxsiy + guruh ulushi)
-  var byCat={};
-  tx.forEach(function(t){ if(t.type!=='expense') return; byCat[t.categoryId]=(byCat[t.categoryId]||0)+t.amount; });
-  Object.keys(gShare.byCat).forEach(function(cid){ byCat[cid]=(byCat[cid]||0)+gShare.byCat[cid]; });
-  var rows=Object.keys(byCat).map(function(id){ return {id:id,amt:byCat[id]}; }).sort(function(a,b){return b.amt-a.amt;});
-  var top=rows.slice(0,5);
-  var restAmt=rows.slice(5).reduce(function(s,r){return s+r.amt;},0);
-  var catSeg='', catLeg='';
-  var totalExp=exp||1;
-  top.forEach(function(r){
-    var c=cat(r.id)||{name:'—'}, col=colorFor(r.id), p=(r.amt/totalExp*100);
-    catSeg+='<span style="width:'+p.toFixed(1)+'%;background:'+col+'"></span>';
-    catLeg+='<div class="li"><span class="dot" style="background:'+col+'"></span>'+esc(c.name)+'<span class="amt">'+fmtMoney(r.amt)+'</span></div>';
-  });
-  if(restAmt>0){
-    var p=(restAmt/totalExp*100);
-    catSeg+='<span style="width:'+p.toFixed(1)+'%;background:var(--ink-3)"></span>';
-    catLeg+='<div class="li"><span class="dot" style="background:var(--ink-3)"></span>Boshqa<span class="amt">'+fmtMoney(restAmt)+'</span></div>';
-  }
+  /* ombor va qarzlar — ruxsat tekshirilgan holda */
+  var canStock = omborCanSee() && curItems().length>0;
+  var S = canStock ? monthStock(ym) : {sale:0, cogs:0, profit:0, has:false};
+  var goods = canStock ? stockTotal() : 0;
+  var owedToMe=0, iOwe=0;
+  state.groups.forEach(function(g){ var n=meNetForGroup(g); if(n>0) owedToMe+=n; else iOwe+=-n; });
 
-  // recent (shaxsiy + guruh)
   var recent=activityList().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,5);
 
   var h='';
-  h+='<div class="topbar"><div><h1>Asosiy</h1>'+(state.isSample?'<div class="sub"><span class="sample-tag">Namuna ma‘lumot</span></div>':'')+'</div>'
+  h+='<div class="topbar"><div><h1>Asosiy</h1>'
+    +'<div class="sub" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
+    + profileChip() + syncChip()
+    + (state.isSample?'<span class="sample-tag">Namuna ma‘lumot</span>':'')
+    +'</div></div>'
     +'<div class="monthnav">'
     +'<button class="icon-btn" data-act="month" data-d="-1" aria-label="Oldingi oy">‹</button>'
     +'<button class="month-label" data-act="pick-ym" style="background:0;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px">'+monthLabel(ym)+' ▾</button>'
@@ -2529,65 +2675,397 @@ function viewHome(){
 
   h+=pulimCard();
 
-  h+='<div class="balance-hero" style="margin-top:14px">'
-    +'<span class="eyebrow">Bu oy sof natija</span>'
-    +'<span class="big '+(net<0?'neg':net>0?'pos':'')+'">'+fmtMoney(net,true)+'</span>'
-    +'<div class="flowrow">'
-    +'<div class="flowbox"><div class="k">Kirim</div><div class="v pos">'+fmtMoney(inc)+'</div></div>'
-    +'<div class="flowbox"><div class="k">Chiqim</div><div class="v neg">'+fmtMoney(exp)+'</div></div>'
-    +'</div></div>';
+  /* ---- ixcham ko‘rsatkichlar ---- */
+  var t='';
+  t+=tile('in','Bu oy kirim', fmtMoney(inc), 'pos', null, 'data-act="nav" data-screen="tx"');
+  t+=tile('out','Bu oy chiqim', fmtMoney(exp), 'neg', null, 'data-act="nav" data-screen="tx"');
+  t+=tile('net','Bu oy sof natija', fmtMoney(net,true), sgn3(net), null, 'data-act="reports-go" data-t="cash"');
+  if(bud>0){
+    t+=tile('wallet','Oylik byudjet', fmtMoney(bud-exp>0?bud-exp:exp-bud),
+            over?'neg':'pos', over?'byudjetdan oshdi':'byudjetdan qoldi', 'data-act="set-budget"');
+  }
+  if(canStock){
+    t+=tile('box','Ombordagi tovar', fmtMoney(goods), '', esc(omborName()), 'data-act="nav" data-screen="ombor"');
+    t+=tile('sale','Bu oy sotuv', fmtMoney(S.sale), 'pos', null, 'data-act="reports-go" data-t="stock"');
+    t+=tile('prof','Foyda (FIFO)', fmtMoney(S.profit,true), sgn3(S.profit), null, 'data-act="reports-go" data-t="stock"');
+  }
+  if(owedToMe) t+=tile('owed','Menga qaytariladi', fmtMoney(owedToMe), 'pos', null, 'data-act="nav" data-screen="groups"');
+  if(iOwe)     t+=tile('owe','Men qaytaraman', fmtMoney(-iOwe,true), 'neg', null, 'data-act="nav" data-screen="groups"');
+  h+='<div class="tiles">'+t+'</div>';
+  if(state.groups.length){
+    h+='<div class="note">Guruh amaliyoti naqd pulga faqat siz «Kassaga ham yozilsin» katakchasini belgilasangiz ta‘sir qiladi — pulni o‘zingiz to‘lagan bo‘lsangiz.</div>';
+  }
 
-  h += combinedCard(ym);
-
-  var nMon = state.settings && state.settings.chartMonths ? state.settings.chartMonths : 6;
-  var mch = nMon===1 ? dayChart(ym) : monthChart(ym, nMon);
-  var chTitle = nMon===1 ? (monthLabel(ym)+' — kunlar') : ('Oxirgi '+nMon+' oy');
-  if(mch) h+='<div class="card"><div class="card-h"><h2>'+esc(chTitle)+'</h2>'
-    + '<span class="chips" style="padding:0;gap:5px">'
-    + [1,3,6,12].map(function(n){
-        return '<button class="chip" style="padding:4px 10px;font-size:12px" data-act="chmon" data-n="'+n+'" aria-pressed="'+(n===nMon)+'">'+n+'</button>';
-      }).join('')
-    + '</span></div>'+mch+'</div>';
-
+  /* ---- byudjet holati ---- */
   h+='<div class="card"><div class="card-h"><h2>Oylik byudjet</h2><button class="link" data-act="set-budget">Tahrirlash</button></div>'
     +(bud>0
       ? '<div class="progress"><span style="width:'+pct.toFixed(1)+'%;background:'+budColor+'"></span></div>'
         +'<div class="bud-row"><span>Sarflandi: <b>'+fmtMoney(exp)+'</b></span><span>'
         +(over?('<b class="neg">'+fmtMoney(exp-bud)+' oshib ketdi</b>'):('Qoldi: <b class="pos">'+fmtMoney(bud-exp)+'</b>'))
         +'</span></div>'
-      : '<div class="empty" style="padding:14px 0">Byudjet belgilanmagan</div>')
+      : emptyBox('Byudjet belgilanmagan','Oylik chegara qo‘ysangiz, sarf qancha qolganini shu yerda ko‘rasiz.'))
     +'</div>';
 
-  if(top.length){
-    h+='<div class="card"><div class="card-h"><h2>Kategoriyalar bo‘yicha</h2></div>'
-      +'<div class="segbar">'+catSeg+'</div><div class="legend">'+catLeg+'</div></div>';
-  }
-
+  /* ---- so‘nggi 5 amaliyot ---- */
   h+='<div class="card"><div class="card-h"><h2>So‘nggi amaliyotlar</h2><button class="link" data-act="nav" data-screen="tx">Barchasi</button></div><div class="list">';
-  if(!recent.length) h+='<div class="empty" style="padding:14px 0">Hali amaliyot yo‘q</div>';
+  if(!recent.length) h+=emptyBox('Hali amaliyot yo‘q','Pastdagi + tugmasi bilan birinchi kirim yoki chiqimni yozing.');
   recent.forEach(function(r){ h+=actRow(r); });
   h+='</div></div>';
+
+  h+='<button class="btn btn-block" data-act="nav" data-screen="reports">Batafsil hisobotlar ›</button>';
 
   h+='</div>';
   return h;
 }
 mountFns.home=function(){};
 
+/* ================= HISOBOTLAR =================
+   Yagona davr filtri (Bugun/Kecha/Hafta/Oy/Yil/Davr) + beshta bo‘lim.
+   MUHIM: «hozirgi holat» ko‘rsatkichlari (pul qoldig‘i, ombor qoldig‘i,
+   qarzlar) davriy aylanmalardan ataylab ajratilgan — ular sanaga emas,
+   hozirgi holatga tegishli va alohida kartada, alohida izoh bilan turadi. */
+var REP_TABS = [
+  ['all',   'Umumiy'],
+  ['cash',  'Kassa'],
+  ['stock', 'Ombor'],
+  ['grp',   'Guruhlar'],
+  ['cat',   'Kategoriyalar']
+];
+function repTab(){
+  var v = route.rt || (state.settings && state.settings.repTab) || 'all';
+  for(var i=0;i<REP_TABS.length;i++) if(REP_TABS[i][0]===v) return v;
+  return 'all';
+}
+/* grafik uchun oy: davr qaysi oyga tegishli bo‘lsa o‘sha */
+function repMonth(R, ym){
+  if(R.per==='month') return ym;
+  if(typeof R.p === 'string') return (R.p.length>=7) ? R.p.slice(0,7) : ym;
+  return (R.p && R.p.to) ? R.p.to.slice(0,7) : ym;
+}
+/* kassadagi HAQIQIY pul harakati: shu davrdagi hamma shaxsiy amaliyot.
+   cashOutside() dan farqi — bu yerda ombor bilan bog‘langanlari ham bor,
+   chunki pul kassadan haqiqatan chiqqan. Bu hisobot hech narsa bilan
+   qo‘shilmaydi, shuning uchun ikki marta sanash xavfi yo‘q. */
+function cashAll(p){
+  var inc=0, exp=0, n=0, linked=0;
+  var isLinked={};
+  state.stock.forEach(function(m){ if(m.txId) isLinked[m.txId]=1; });
+  state.transactions.forEach(function(t){
+    if(!inPeriod(t.date, p)) return;
+    n++;
+    if(isLinked[t.id]) linked++;
+    if(t.type==='income') inc+=t.amount;
+    else if(t.type==='expense') exp+=t.amount;
+  });
+  return {inc:inc, exp:exp, net:inc-exp, n:n, linked:linked, has:(n>0)};
+}
+/* ombor harakatlarining davr ichidagi pul summasi */
+function moveSumP(type, p){
+  return curStock().reduce(function(a,m){
+    if(m.type!==type || !inPeriod(m.date, p)) return a;
+    return a + m.qty*(m.price||0);
+  }, 0);
+}
+function moveCountP(type, p){
+  return curStock().filter(function(m){ return m.type===type && inPeriod(m.date, p); }).length;
+}
+function kvRow(label, val, cls){
+  return '<div class="kv"><span>'+label+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+val+'</b></div>';
+}
+function kvTot(label, val, cls){
+  return '<div class="kv" style="border-top:1px solid var(--line);margin-top:4px">'
+       + '<span><b>'+label+'</b></span><b'+(cls?' class="'+cls+'"':'')+'>'+val+'</b></div>';
+}
+
+/* ---- hozirgi holat: davrga bog‘liq EMAS ---- */
+function nowCard(){
+  var cash = walletTotal();
+  var canStock = omborCanSee() && curItems().length>0;
+  var goods = canStock ? stockTotal() : 0;
+  var owedToMe=0, iOwe=0;
+  state.groups.forEach(function(g){ var n=meNetForGroup(g); if(n>0) owedToMe+=n; else iOwe+=-n; });
+  var net = cash + goods + owedToMe - iOwe;
+  var h = '<div class="card"><div class="card-h"><h2>Hozirgi holat</h2></div>'
+        + kvRow('Pul qoldig‘i', fmtMoney(cash), sgn3(cash));
+  if(canStock) h += kvRow('Ombor qiymati', fmtMoney(goods));
+  if(owedToMe) h += kvRow('Menga qaytariladi', fmtMoney(owedToMe), 'pos');
+  if(iOwe)     h += kvRow('Men qaytaraman', fmtMoney(iOwe), 'neg');
+  h += kvTot('Sof boylik', fmtMoney(net,true), sgn3(net));
+  h += '<div class="note" style="margin-top:8px">Bu to‘rt qator hozirgi holatni ko‘rsatadi — davr filtriga bog‘liq emas. Davr ichidagi aylanma pastdagi hisobotlarda.</div>';
+  return h + '</div>';
+}
+
+/* ---- Umumiy ---- */
+function repAll(ym, R){
+  return nowCard() + combinedCard(ym);
+}
+
+/* ---- Kassa ---- */
+function repCash(ym, R){
+  var p = R.p, C = cashAll(p), h = '';
+  h += '<div class="card"><div class="card-h"><h2>Kirim va chiqim</h2></div>';
+  if(!C.has){
+    h += emptyBox('Bu davrda amaliyot yo‘q','Boshqa davrni tanlang yoki pastdagi + tugmasi bilan amaliyot yozing.');
+  }else{
+    h += kvRow('Kirim', fmtMoney(C.inc), 'pos')
+       + kvRow('Chiqim', fmtMoney(C.exp), 'neg')
+       + kvTot('Sof pul harakati', fmtMoney(C.net,true), sgn3(C.net))
+       + '<div class="note" style="margin-top:8px">Shu davrda: '+C.n+' '
+       + (C.linked ? ('· ombor harakatiga bog‘langani: '+C.linked+' ') : '')
+       + '· Bu — kassadan haqiqatan kirgan va chiqqan pul.</div>';
+  }
+  h += '</div>';
+
+  /* hisoblar kesimi — hozirgi qoldiq */
+  h += '<div class="card"><div class="card-h"><h2>Hisoblar kesimida</h2></div>';
+  if(!state.accounts.length){
+    h += emptyBox('Hisob yo‘q','Profil ▸ Hisoblar bo‘limidan hisob qo‘shing.');
+  }else{
+    state.accounts.forEach(function(acnt){
+      var b = accBalance(acnt.id);
+      h += kvRow(esc(acnt.name), fmtMoney(b), sgn3(b));
+    });
+    h += kvTot('Jami', fmtMoney(walletTotal()), sgn3(walletTotal()));
+    h += '<div class="note" style="margin-top:8px">Hisoblardagi qoldiq — hozirgi holat, davrga bog‘liq emas.</div>';
+  }
+  h += '</div>';
+
+  /* grafiklar — 1 oy tanlansa kunlik, aks holda oylik ustunlar */
+  var mon = repMonth(R, ym);
+  var nMon = (state.settings && state.settings.chartMonths) ? state.settings.chartMonths : 6;
+  var mch = nMon===1 ? dayChart(mon) : monthChart(ym, nMon);
+  var chTitle = nMon===1 ? (monthLabel(mon)+' — kunlar') : ('Oxirgi '+nMon+' oy');
+  if(mch){
+    h += '<div class="card"><div class="card-h"><h2>'+esc(chTitle)+'</h2>'
+       + '<span class="chips" style="padding:0;gap:5px">'
+       + [1,3,6,12].map(function(n){
+           return '<button class="chip" style="padding:4px 10px;font-size:12px" data-act="chmon" data-n="'+n+'" aria-pressed="'+(n===nMon)+'">'+n+'</button>';
+         }).join('')
+       + '</span></div>' + mch + '</div>';
+  }else{
+    h += '<div class="card">'+emptyBox('Grafik uchun ma‘lumot yetarli emas','Kirim yoki chiqim yozilgach grafik o‘zi paydo bo‘ladi.')+'</div>';
+  }
+  return h;
+}
+
+/* ---- Ombor ---- */
+function repStock(ym, R){
+  var g = omborGroup();
+  if(g && !canSeeStock(g)){
+    return '<div class="card">' + emptyBox('🔒 Ombor sizga ochilmagan',
+      '«'+g.name+'» ombori yopiq. Guruh egasi «Huquqlar» oynasidan «Omborni ko‘radi» ruxsatini bersa ko‘rasiz.') + '</div>';
+  }
+  if(!curItems().length){
+    return '<div class="card">' + emptyBox('Ombor bo‘sh','Avval tovar qo‘shing — keyin prihod va rasxod yozasiz.') + '</div>';
+  }
+  var p = R.p, S = monthStock(p);
+  var tIn = moveSumP('in', p), nIn = moveCountP('in', p), nOut = moveCountP('out', p);
+  var h = '<div class="card"><div class="card-h"><h2>Davr ichida</h2>'
+        + '<span class="eyebrow">'+esc(omborName())+'</span></div>'
+        + kvRow('Tovar kirimi (prihod)', fmtMoney(tIn), 'neg')
+        + kvRow('Tovar chiqimi (sotuv)', fmtMoney(S.sale), 'pos')
+        + kvRow('Sotilganning tannarxi', fmtMoney(S.cogs))
+        + kvTot('Foyda (FIFO)', fmtMoney(S.profit,true), sgn3(S.profit))
+        + '<div class="note" style="margin-top:8px">Prihod: '+nIn+' · Rasxod: '+nOut
+        + ' · Sotuv — aylanma, ichida tannarx ham bor; sof foyda «Foyda (FIFO)» qatorida.</div>'
+        + '</div>';
+
+  h += '<div class="card"><div class="card-h"><h2>Hozirgi qoldiq</h2></div>'
+     + kvRow('Tovar turi', String(curItems().length))
+     + kvRow('Kam qolgan', String(curItems().filter(isLow).length)+' ta')
+     + kvTot('Ombordagi qoldiq qiymati', fmtMoney(stockTotal()))
+     + '<div class="note" style="margin-top:8px">Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.</div>'
+     + '</div>';
+
+  var cats = catTotals().sort(function(a,b){ return b.value-a.value; });
+  var cbars = barList(cats.map(function(c){ return {name:c.name+' · '+c.n+' ta', value:c.value}; }), '--ch-in');
+  h += '<div class="card"><div class="card-h"><h2>Turkumlar bo‘yicha</h2></div>';
+  h += cbars
+     ? (cbars + kvTot('Jami (hammasi birga)', fmtMoney(stockTotal())))
+     : emptyBox('Turkum bo‘yicha qiymat yo‘q','Tovarlarga turkum yozsangiz, shu yerda kesim chiqadi.');
+  h += '</div>';
+  return h;
+}
+
+/* ---- Guruhlar ---- */
+function repGroups(ym, R){
+  if(!state.groups.length){
+    return '<div class="card">' + emptyBox('Guruh yo‘q','Guruhlar bo‘limidan guruh ochsangiz, a‘zolar balansi shu yerda chiqadi.') + '</div>';
+  }
+  var p = R.p, G = groupMonthShares(p);
+  var owedToMe=0, iOwe=0;
+  state.groups.forEach(function(g){ var n=meNetForGroup(g); if(n>0) owedToMe+=n; else iOwe+=-n; });
+
+  var h = '<div class="card"><div class="card-h"><h2>Davr ichida (ulushingiz)</h2></div>'
+        + kvRow('Tushum (ulushingiz)', fmtMoney(G.inc), 'pos')
+        + kvRow('Xarajat (ulushingiz)', fmtMoney(G.exp), 'neg')
+        + kvTot('Sof (ulush bo‘yicha)', fmtMoney(G.inc-G.exp,true), sgn3(G.inc-G.exp))
+        + '</div>';
+
+  h += '<div class="card"><div class="card-h"><h2>Qarzlar</h2></div>'
+     + kvRow('Menga qaytariladi', fmtMoney(owedToMe), 'pos')
+     + kvRow('Men qaytaraman', fmtMoney(iOwe), 'neg')
+     + kvTot('Guruh bo‘yicha sof', fmtMoney(owedToMe-iOwe,true), sgn3(owedToMe-iOwe))
+     + '<div class="note" style="margin-top:8px">Qarzlar butun tarix bo‘yicha hisoblanadi — davr filtriga bog‘liq emas.</div>'
+     + '</div>';
+
+  state.groups.forEach(function(g){
+    var net = computeBalances(g);
+    var ch = balanceChart(g, net);
+    h += '<div class="card"><div class="card-h"><h2>'+esc(g.name)+'</h2>'
+       + '<button class="link" data-act="open-group" data-id="'+g.id+'">Ochish ›</button></div>';
+    if(ch) h += ch;
+    (g.members||[]).forEach(function(m){
+      var v = net[m.id]||0;
+      h += '<div class="kv tap" data-act="member-view" data-gid="'+g.id+'" data-id="'+m.id+'">'
+         + '<span>'+esc(m.name)+(m.id===meId(g)?' (siz)':'')+'</span>'
+         + '<b class="'+sgn3(v)+'">'+fmtMoney(v,true)+'</b></div>';
+    });
+    h += '</div>';
+  });
+  return h;
+}
+
+/* ---- Kategoriyalar ---- */
+function repCats(ym, R){
+  var p = R.p, G = groupMonthShares(p);
+  var byExp={}, byInc={};
+  state.transactions.forEach(function(t){
+    if(!inPeriod(t.date, p)) return;
+    if(t.type==='expense') byExp[t.categoryId]=(byExp[t.categoryId]||0)+t.amount;
+    else if(t.type==='income') byInc[t.categoryId]=(byInc[t.categoryId]||0)+t.amount;
+  });
+  Object.keys(G.byCat).forEach(function(c){ byExp[c]=(byExp[c]||0)+G.byCat[c]; });
+  Object.keys(G.byCatInc).forEach(function(c){ byInc[c]=(byInc[c]||0)+G.byCatInc[c]; });
+
+  var mk = function(by){
+    return Object.keys(by).map(function(id){
+      return {id:id, name:((cat(id)||{}).name || 'Boshqa'), value:by[id]};
+    }).filter(function(r){ return r.value>0; }).sort(function(a,b){ return b.value-a.value; });
+  };
+  var ex = mk(byExp), ic = mk(byInc);
+  var totExp = ex.reduce(function(a,r){ return a+r.value; }, 0);
+
+  var h = '';
+  h += '<div class="card"><div class="card-h"><h2>Xarajatlar ulushi</h2></div>';
+  if(!ex.length){
+    h += emptyBox('Bu davrda xarajat yo‘q','Boshqa davrni tanlang.');
+  }else{
+    var seg='', leg='', shown=ex.slice(0,5);
+    var rest=ex.slice(5).reduce(function(a,r){ return a+r.value; }, 0);
+    shown.forEach(function(r){
+      var col=colorFor(r.id), pc=(r.value/totExp*100);
+      seg+='<span style="width:'+pc.toFixed(1)+'%;background:'+col+'"></span>';
+      leg+='<div class="li"><span class="dot" style="background:'+col+'"></span>'+esc(r.name)
+         + '<span class="amt">'+fmtMoney(r.value)+' · '+pc.toFixed(1).replace('.',',')+'%</span></div>';
+    });
+    if(rest>0){
+      var pr=(rest/totExp*100);
+      seg+='<span style="width:'+pr.toFixed(1)+'%;background:var(--ink-3)"></span>';
+      leg+='<div class="li"><span class="dot" style="background:var(--ink-3)"></span>Boshqa'
+         + '<span class="amt">'+fmtMoney(rest)+' · '+pr.toFixed(1).replace('.',',')+'%</span></div>';
+    }
+    h += '<div class="segbar">'+seg+'</div><div class="legend">'+leg+'</div>'
+       + kvTot('Jami xarajat', fmtMoney(totExp), 'neg');
+  }
+  h += '</div>';
+
+  h += '<div class="card"><div class="card-h"><h2>Chiqim kategoriyalari</h2></div>';
+  h += ex.length ? barList(ex, '--ch-out') : emptyBox('Chiqim yo‘q');
+  h += '</div>';
+
+  h += '<div class="card"><div class="card-h"><h2>Kirim kategoriyalari</h2></div>';
+  h += ic.length ? barList(ic, '--ch-in') : emptyBox('Kirim yo‘q');
+  h += '</div>';
+  return h;
+}
+
+function viewReports(){
+  var ym = route.ym || today().slice(0,7);
+  var R = repSel(ym), tab = repTab();
+  var nav = '';
+  if(R.per==='month'){
+    nav = '<div class="monthnav">'
+        + '<button class="icon-btn" data-act="month" data-d="-1" aria-label="Oldingi oy">‹</button>'
+        + '<button class="month-label" data-act="pick-ym" style="background:0;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px">'+monthLabel(ym)+' ▾</button>'
+        + '<button class="icon-btn" data-act="month" data-d="1" aria-label="Keyingi oy">›</button>'
+        + '</div>';
+  }else if(R.per==='year'){
+    nav = '<div class="monthnav">'
+        + '<button class="icon-btn" data-act="month" data-d="-12" aria-label="Oldingi yil">‹</button>'
+        + '<span class="month-label">'+ym.slice(0,4)+'</span>'
+        + '<button class="icon-btn" data-act="month" data-d="12" aria-label="Keyingi yil">›</button>'
+        + '</div>';
+  }
+  var h = '<div class="topbar"><div><h1>Hisobotlar</h1>'
+        + '<div class="sub" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
+        + profileChip() + syncChip() + '</div></div>' + nav + '</div>';
+  h += periodBar(R.per);
+  h += '<div class="rep-h">'+esc(R.label)+'</div>';
+  h += '<div class="subwrap"><div class="subtabs">' + REP_TABS.map(function(x){
+         return '<button class="subtab" data-act="reptab" data-t="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>';
+       }).join('') + '</div></div>';
+  h += '<div class="stack">';
+  if(tab==='cash')       h += repCash(ym, R);
+  else if(tab==='stock') h += repStock(ym, R);
+  else if(tab==='grp')   h += repGroups(ym, R);
+  else if(tab==='cat')   h += repCats(ym, R);
+  else                   h += repAll(ym, R);
+  h += '</div>';
+  return h;
+}
+mountFns.reports = function(){};
+
 /* Asosiy ekrandagi birlashgan hisobot: ombor + guruh, pastida umumiy natija */
+var REP_PERIODS = [
+  ['today',     'Bugun'],
+  ['yesterday', 'Kecha'],
+  ['week',      'Hafta'],
+  ['month',     'Oy'],
+  ['year',      'Yil'],
+  ['range',     'Davr']
+];
+/* sanaga kun qo‘shish/ayirish — 'YYYY-MM-DD' ichida qoladi */
+function dateShift(d, n){
+  var p = String(d||today()).split('-');
+  var dt = new Date(Date.UTC(+p[0], (+p[1])-1, +p[2]));
+  dt.setUTCDate(dt.getUTCDate() + n);
+  var z = function(x){ return String(x).padStart(2,'0'); };
+  return dt.getUTCFullYear()+'-'+z(dt.getUTCMonth()+1)+'-'+z(dt.getUTCDate());
+}
 function repPeriod(){
   var v = (state.settings && state.settings.repPeriod) || 'month';
   if(v==='range' && !(state.settings.repFrom && state.settings.repTo)) return 'month';
-  return (v==='year' || v==='range') ? v : 'month';
+  for(var i=0;i<REP_PERIODS.length;i++) if(REP_PERIODS[i][0]===v) return v;
+  return 'month';
 }
-/* joriy davr: solishtirish uchun qiymat va ekranda ko‘rinadigan yorliq */
+/* joriy davr: solishtirish uchun qiymat va ekranda ko‘rinadigan yorliq.
+   Satr qaytsa — prefiks ('2026-11'), obyekt qaytsa — {from,to} (ikkala kun ham ichida). */
 function repSel(ym){
-  var per = repPeriod();
+  var per = repPeriod(), td = today();
+  if(per==='today')     return {per:per, p:{from:td, to:td}, label:'Bugun · '+fmtDateLong(td)};
+  if(per==='yesterday'){ var y=dateShift(td,-1);
+                        return {per:per, p:{from:y, to:y}, label:'Kecha · '+fmtDateLong(y)}; }
+  if(per==='week'){ var w=dateShift(td,-6);
+                        return {per:per, p:{from:w, to:td}, label:'Oxirgi 7 kun · '+fmtDateLong(w)+' — '+fmtDateLong(td)}; }
   if(per==='year'){ var yr=ym.slice(0,4); return {per:per, p:yr, label:'Yil '+yr}; }
   if(per==='range'){
     var f=state.settings.repFrom, t=state.settings.repTo;
     return {per:per, p:{from:f, to:t}, label:fmtDateLong(f)+' — '+fmtDateLong(t)};
   }
   return {per:'month', p:ym, label:monthLabel(ym)};
+}
+/* yagona davr filtri — hamma hisobot shu tugmalardan boshqariladi */
+function periodBar(per){
+  return '<div class="perbar">' + REP_PERIODS.map(function(x){
+    return '<button class="chip" data-act="repper" data-p="'+x[0]+'" aria-pressed="'+(per===x[0])+'">'+x[1]+'</button>';
+  }).join('') + '</div>';
+}
+/* bo‘sh hisobot uchun bir xil ko‘rinish */
+function emptyBox(title, sub){
+  return '<div class="emptybox">'
+    + '<svg viewBox="0 0 24 24"><path d="M4 19.5V5.2"/><path d="M4 19.5h16"/><path d="M8 19v-4.4"/><path d="M12.7 19v-7.6"/><path d="M17.4 19v-2.6"/></svg>'
+    + '<b>'+esc(title)+'</b>' + (sub ? '<span>'+esc(sub)+'</span>' : '') + '</div>';
 }
 /* «Davr» — istalgan sanadan istalgan sanagacha */
 function openRangeModal(){
@@ -2651,10 +3129,9 @@ function pulimCard(){
   state.groups.forEach(function(g){ var n=meNetForGroup(g); if(n>0) owedToMe+=n; else iOwe+=-n; });
   var net = cash + goods + owedToMe - iOwe;
   var sgn = function(v){ return v<0 ? 'neg' : v>0 ? 'pos' : ''; };
-  var rows = '';
-  if(goods)     rows += '<div class="kv"><span>Ombordagi tovar</span><b>'+fmtMoney(goods)+'</b></div>';
-  if(owedToMe)  rows += '<div class="kv"><span>Menga qaytariladi</span><b class="pos">'+fmtMoney(owedToMe)+'</b></div>';
-  if(iOwe)      rows += '<div class="kv"><span>Men qaytaraman</span><b class="neg">'+fmtMoney(-iOwe,true)+'</b></div>';
+  /* Tafsilot (ombor, qarzlar) dashboard kartochkalarida ko‘rinadi — bu yerda
+     takrorlanmaydi. Kartada faqat ularning yig‘indisi: sof boylik. */
+  var rows = (goods || owedToMe || iOwe) ? '1' : '';
 
   /* dollardagi qiymati — o‘z bankining kursi bo‘lsa o‘shaniki, bo‘lmasa MB */
   var ur = (state.currency==='UZS') ? usdRate() : null;
@@ -2672,12 +3149,9 @@ function pulimCard(){
         + usdLine
         + '</div>';
   if(rows){
-    h += '<div class="card" style="margin-top:10px">' + rows
-       + '<div class="kv" style="border-top:1px solid var(--line);margin-top:2px">'
-       + '<span><b>Sof boylik</b></span><b class="'+sgn(net)+'">'+fmtMoney(net,true)+'</b></div>';
-    if(state.groups.length){
-      h += '<div class="note" style="margin-top:8px">Guruh amaliyoti naqd pulga faqat siz «Kassaga ham yozilsin» katakchasini belgilasangiz ta‘sir qiladi — pulni o‘zingiz to‘lagan bo‘lsangiz.</div>';
-    }
+    h += '<div class="card" style="margin-top:10px;padding:4px 16px">'
+       + '<div class="kv"><span><b>Sof boylik</b></span>'
+       + '<b class="'+sgn(net)+'">'+fmtMoney(net,true)+'</b></div>';
     h += '</div>';
   }
   return h;
@@ -2701,12 +3175,7 @@ function combinedCard(ym){
   var total = S.sale + C.net + gDebt;
   var sgn = function(v){ return v<0 ? 'neg' : v>0 ? 'pos' : ''; };
 
-  var h = '<div class="card"><div class="card-h"><h2>Birlashgan hisobot</h2>'
-        + '<span class="chips" style="padding:0;gap:5px">'
-        + '<button class="chip" style="padding:4px 11px;font-size:12px" data-act="repper" data-p="month" aria-pressed="'+(per==='month')+'">Oy</button>'
-        + '<button class="chip" style="padding:4px 11px;font-size:12px" data-act="repper" data-p="year" aria-pressed="'+(per==='year')+'">Yil</button>'
-        + '<button class="chip" style="padding:4px 11px;font-size:12px" data-act="repper" data-p="range" aria-pressed="'+(per==='range')+'">Davr</button>'
-        + '</span></div>'
+  var h = '<div class="card"><div class="card-h"><h2>Birlashgan hisobot</h2></div>'
         + '<div class="eyebrow" style="margin:2px 0 6px">'+esc(R.label)+'</div>';
 
   if(S.has){
@@ -5476,7 +5945,8 @@ function viewDay(){
   var ym = d.slice(0,7);
   var prev = shiftDay(d,-1), next = shiftDay(d,1);
 
-  var h = '<div class="topbar"><button class="back-btn" data-act="nav" data-screen="home">‹ Asosiy</button>'
+  /* kunlik grafik endi Hisobotlar ▸ Kassa da, shuning uchun orqaga o‘sha yerga */
+  var h = '<div class="topbar"><button class="back-btn" data-act="nav" data-screen="reports">‹ Hisobotlar</button>'
         + '<div class="monthnav">'
         + '<button class="icon-btn" data-act="open-day" data-d="'+prev+'" aria-label="Oldingi kun">‹</button>'
         + '<span class="month-label">'+fmtDateShort(d)+'</span>'
@@ -5813,6 +6283,12 @@ document.addEventListener('click', function(e){
 
   if(a==='close-modal'){ closeModal(); return; }
   if(a==='nav'){ go(el.dataset.screen); return; }
+  if(a==='reports-go'){
+    state.settings = state.settings || {};
+    state.settings.repTab = el.dataset.t;
+    go('reports', {rt: el.dataset.t, ym: route.ym});
+    return;
+  }
   if(a==='fab'){
     if(route.name==='groups') openGroupModal();
     else if(route.name==='group') openExpenseModal(route.id);
@@ -5974,7 +6450,13 @@ document.addEventListener('click', function(e){
     var pp = el.dataset.p;
     if(pp==='range'){ openRangeModal(); return; }
     state.settings = state.settings || {};
-    state.settings.repPeriod = pp==='year' ? 'year' : 'month';
+    state.settings.repPeriod = pp;
+    commit(); return;
+  }
+  if(a==='reptab'){
+    route.rt = el.dataset.t;
+    state.settings = state.settings || {};
+    state.settings.repTab = el.dataset.t;
     commit(); return;
   }
   if(a==='icat'){ route.cat = el.dataset.c || ''; render(); return; }

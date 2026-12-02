@@ -63,8 +63,17 @@ await pg.evaluate(o => {
 }, { g: grp, cIn: dd(3), cOut: dd(7), oIn: od(5), oOut: od(10), prevY: PREVY });
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(1000);
 
+// Birlashgan hisobot endi Hisobotlar ▸ Umumiy bo‘limida
+const toRep = async () => {
+  await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+  await pg.click('[data-act="reptab"][data-t="all"]'); await pg.waitForTimeout(500);
+};
+await toRep();
 const card = () => pg.locator('.card', { hasText: 'Birlashgan hisobot' });
+// davr tugmalari endi sahifa tepasidagi yagona filtrda
+const per = p => pg.locator('.perbar [data-act="repper"][data-p="' + p + '"]');
 must(await card().count() === 1, '«Birlashgan hisobot» kartasi bor');
+must(await pg.locator('.perbar [data-act="repper"]').count() === 6, 'Yagona davr filtrida 6 ta tugma');
 let t = (await card().textContent()).replace(/\s+/g, ' ');
 
 // ---------- OY: 60 × 15 000 = 900 000 ; tannarx 60 × 10 000 = 600 000 ----------
@@ -100,7 +109,7 @@ must(await card().locator('.kv', { hasText: 'Umumiy natija' }).count() === 1, 'J
 await pg.screenshot({ path: (process.argv[2] || '.') + '/h-oy.png' });
 
 // ---------- YIL ----------
-await card().locator('[data-act="repper"][data-p="year"]').click(); await pg.waitForTimeout(500);
+await per('year').click(); await pg.waitForTimeout(500);
 t = (await card().textContent()).replace(/\s+/g, ' ');
 // yil: 900 000 + 750 000 = 1 650 000 ; tannarx 1 100 000 ; foyda 550 000
 must(/Yil\s*/.test(t) && new RegExp('Yil ' + Y).test(t), 'Sarlavhada yil: Yil ' + Y);
@@ -114,9 +123,10 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/h-yil.png' });
 
 // tanlov saqlanadimi
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
+await toRep();
 must(/Sotuv\s*1 650 000/.test((await card().textContent()).replace(/\s+/g, ' ')),
      'Yillik tanlov qayta yuklangandan keyin ham saqlanadi');
-await card().locator('[data-act="repper"][data-p="month"]').click(); await pg.waitForTimeout(500);
+await per('month').click(); await pg.waitForTimeout(500);
 must(/Sotuv\s*900 000/.test((await card().textContent()).replace(/\s+/g, ' ')), 'Oyga qaytdi');
 
 // ---------- DAVR: istalgan sanadan istalgan sanagacha ----------
@@ -133,8 +143,9 @@ await pg.evaluate(o => {
   localStorage.setItem('birga_v1', JSON.stringify(st));
 }, { d1: dd(1), d14: dd(14), d15: dd(15), d20: dd(20), d21: dd(21) });
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
+await toRep();
 
-await card().locator('[data-act="repper"][data-p="range"]').click(); await pg.waitForTimeout(500);
+await per('range').click(); await pg.waitForTimeout(500);
 must(await pg.locator('#modal input[name="from"]').count() === 1 &&
      await pg.locator('#modal input[name="to"]').count() === 1, 'Davr oynasida ikkita sana maydoni bor');
 await pg.fill('#modal input[name="from"]', dd(15));
@@ -151,7 +162,7 @@ must(new RegExp(String(dd(15).slice(8)).replace(/^0/, '') + '-\\S+ ' + Y + ' —
 await pg.screenshot({ path: (process.argv[2] || '.') + '/h-davr.png' });
 
 // teskari bersa o'rni almashsin
-await card().locator('[data-act="repper"][data-p="range"]').click(); await pg.waitForTimeout(400);
+await per('range').click(); await pg.waitForTimeout(400);
 await pg.fill('#modal input[name="from"]', dd(20));
 await pg.fill('#modal input[name="to"]', dd(15));
 await pg.click('#modal button[type="submit"]'); await pg.waitForTimeout(600);
@@ -160,11 +171,12 @@ must(/Sotuv\s*900 000/.test((await card().textContent()).replace(/\s+/g, ' ')),
 
 // qayta yuklanganda saqlansin
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
+await toRep();
 must(/Sotuv\s*900 000/.test((await card().textContent()).replace(/\s+/g, ' ')),
      'Tanlangan davr qayta yuklangandan keyin ham saqlanadi');
 
 // oyga qaytsa — butun oy qaytsin (10+20+40+50+60 = 180 × 15 000 = 2 700 000)
-await card().locator('[data-act="repper"][data-p="month"]').click(); await pg.waitForTimeout(500);
+await per('month').click(); await pg.waitForTimeout(500);
 must(/Sotuv\s*2 700 000/.test((await card().textContent()).replace(/\s+/g, ' ')),
      'Oyga qaytsa butun oy hisoblanadi (2 700 000)');
 
@@ -176,6 +188,7 @@ await pg.evaluate(() => {
   localStorage.removeItem('birga_groups_cache');
 });
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
+await toRep();
 t = await pg.locator('#screen').textContent();
 must(/Birlashgan hisobot/.test(t), 'Ombor ham guruh ham bo‘lmasa, kassa uchun karta chiqadi');
 must(/Ombordan tashqari/.test(t), 'Faqat kassa bo‘limi ko‘rinadi');
@@ -192,6 +205,7 @@ await pg.evaluate(() => {
   localStorage.setItem('birga_v1', JSON.stringify(st));
 });
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(900);
+await toRep();
 must(!/Birlashgan hisobot/.test(await pg.locator('#screen').textContent()),
      'Hech narsa bo‘lmasa karta chiqmaydi');
 

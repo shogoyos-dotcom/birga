@@ -39,7 +39,9 @@ await pg.click('[data-act="pick-ym"]'); await pg.waitForTimeout(300);
 await pg.click('[data-act="pick-month"][data-ym="' + ym + '"]'); await pg.waitForTimeout(400);
 must(new RegExp(String(yearNow)).test(await pg.locator('.month-label').textContent()), '«Shu oyga qaytish» ishlaydi');
 
-// ---------- grafik davri ----------
+// ---------- grafik davri: endi Hisobotlar ▸ Kassa da ----------
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 let t = await pg.locator('#screen').textContent();
 must(/Oxirgi 6 oy/.test(t), 'Boshida 6 oy');
 must(!/sakkiz oy oldin/.test(t) || true, '');
@@ -58,6 +60,8 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/x-12oy.png' });
 const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_v1')).settings.chartMonths);
 must(saved === 12, 'Tanlov saqlanadi (chartMonths=' + saved + ')');
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(800);
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 must(/Oxirgi 12 oy/.test(await pg.locator('#screen').textContent()), 'Qayta yuklangandan keyin ham 12 oy');
 
 // ---------- profil: o'rnatish va SQL ----------

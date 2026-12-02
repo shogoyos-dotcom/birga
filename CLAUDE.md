@@ -23,6 +23,8 @@ Jonli: https://shogoyos-dotcom.github.io/birga/
 - Hamma kod bitta IIFE ichida: `(function(){ "use strict"; ... })()`
 - Ekranlar — satr qaytaradigan `viewXxx()` funksiyalari, `render()` ularni
   `#screen` ga joylaydi
+- Pastki menyuda **oltita** bo‘lim: Asosiy, Amaliyotlar, Ombor, Guruhlar,
+  **Hisobotlar**, Profil (`navMap` da `settings` → `profil`)
 - Bosishlar — bitta global `click` tinglovchisi, `data-act="..."` bo‘yicha
 - Modallar — `openModal(title, bodyHtml, {onMount, onSubmit})`
 - Saqlash — `save()` (localStorage), `commit()` = `save()` + `render()`
@@ -626,16 +628,97 @@ Men qaytaraman      −iOwe           }
 Sof boylik          cash + goods + owedToMe − iOwe
 ```
 
-Nol bo‘lgan qatorlar chiqmaydi; hech biri bo‘lmasa faqat naqd raqami qoladi.
+Kartada endi faqat **Sof boylik** qatori qoladi — ombor, qarz va oylik
+raqamlar dashboard kartochkalarida (`.tiles`) ko‘rinadi, ya‘ni bir xil
+son ikki joyda turmaydi. Ombor ham, qarz ham bo‘lmasa «Sof boylik»
+qatori umuman chiqmaydi (u naqd pulning takrori bo‘lib qolardi).
 
 **Guruh amaliyoti kassaga «Kassaga ham yozilsin» orqali tushadi** — pastga
 qarang. Belgilanmagan amaliyot naqd pulga tegmaydi, shuning uchun guruh
 bo‘lsa karta ostida shuni aytadigan eslatma turadi.
 
-## Birlashgan hisobot (Asosiy ekran)
+## Asosiy ekran — dashboard
 
-`combinedCard(ym)` — kassa hero dan keyin turadi, eski «Guruh hisob-kitobi»
-kartasi o‘rniga:
+Asosiy ekranda endi faqat **qisqa moliyaviy xulosa** turadi; batafsil
+hisobotlar `Hisobotlar` ekraniga ko‘chirilgan.
+
+```
+topbar      Asosiy · profil nomi · bulut holati · oy tanlagich
+pulimCard() Pulim — naqd (katta) + Sof boylik qatori
+.tiles      ikki ustunli ixcham kartochkalar
+byudjet     progress bar
+so‘nggi 5   activityList() dan
+tugma       «Batafsil hisobotlar ›»
+```
+
+`tile(ic, label, value, cls, sub, act)` — bitta kartochka. `TILE_IC` da
+SVG yo‘llari, `act` esa bosilganda qayerga olib borishi
+(`data-act="nav"` yoki `data-act="reports-go" data-t="stock"`).
+
+Kartochkalar: Bu oy kirim · Bu oy chiqim · Bu oy sof natija · Oylik byudjet ·
+Ombordagi tovar · Bu oy sotuv · Foyda (FIFO) · Menga qaytariladi ·
+Men qaytaraman. Nol yoki ruxsat yo‘q bo‘lsa kartochka **umuman chiqmaydi**
+(`canStock = omborCanSee() && curItems().length`).
+
+`syncChip()` — «Sinxron»/«Oflayn», `profileChip()` — joriy profil nomi.
+Ikkalasi Hisobotlar ekranida ham ishlatiladi.
+
+**Testda:** dashboard raqamlari `.kv` emas, `.tile` ichida — yorliq
+`.tl span` da, qiymat `.tv` da.
+
+## Hisobotlar ekrani
+
+`viewReports()` (marshrut `reports`). Tepasida **yagona davr filtri**,
+ostida beshta ichki bo‘lim (`route.rt`, `state.settings.repTab` da saqlanadi):
+
+| Bo‘lim | Funksiya | Nima bor |
+|---|---|---|
+| Umumiy | `repAll` | `nowCard()` + `combinedCard()` |
+| Kassa | `repCash` | kirim/chiqim/sof, hisoblar kesimi, kunlik va oylik grafik |
+| Ombor | `repStock` | prihod/sotuv/tannarx/FIFO foyda, qoldiq, turkumlar |
+| Guruhlar | `repGroups` | ulush bo‘yicha davr, qarzlar, har guruh balansi |
+| Kategoriyalar | `repCats` | xarajat ulushi (segbar), chiqim va kirim reytingi |
+
+### Davr: oltita tanlov
+
+`REP_PERIODS` — `today`, `yesterday`, `week`, `month`, `year`, `range`.
+`repSel(ym)` har biri uchun `{per, p, label}` qaytaradi: `p` **satr** bo‘lsa
+prefiks (`'2026-11'`, `'2026'`), **obyekt** bo‘lsa `{from, to}` — ikkala
+chegara ham ichiga kiradi. `periodBar(per)` tugmalarni chizadi,
+`dateShift(d, n)` UTC bo‘yicha kun qo‘shadi/ayiradi.
+
+`week` = **oxirgi 7 kun** (bugun ichida), oyning boshi emas.
+
+### Hozirgi holat va davriy aylanma ajratilgan
+
+Bu qoidani buzmang: **pul qoldig‘i, ombor qoldig‘i va qarzlar** muayyan
+vaqtdagi ko‘rsatkich — ular `nowCard()` da, alohida kartada va har safar
+«davr filtriga bog‘liq emas» izohi bilan turadi. Davr ichidagi aylanma
+(kirim, chiqim, sotuv, tannarx, foyda) esa alohida kartalarda.
+
+`cashAll(p)` — kassadagi **haqiqiy** pul harakati: `cashOutside(p)` dan
+farqi shuki, ombor harakatiga bog‘langan amaliyotlar ham kiradi, chunki
+pul kassadan haqiqatan chiqqan. Bu hisobot hech narsa bilan
+**qo‘shilmaydi**, shuning uchun ikki marta sanash xavfi yo‘q;
+`combinedCard()` esa baribir `cashOutside()` ni ishlatadi.
+
+### Ruxsat
+
+`repStock()` birinchi ish qilib `canSeeStock(g)` ni tekshiradi va ruxsat
+bo‘lmasa qulf ekranini qaytaradi. Dashboard ham, `nowCard()` ham
+`omborCanSee()` dan o‘tadi — ya‘ni **hisobot orqali ham yopiq ombor
+raqamlari sizmaydi** (`27-hisobotlar.mjs` shuni tekshiradi).
+
+### Grafiklar qayerda
+
+Oylik/kunlik grafik va `chmon` tugmalari (1/3/6/12) **Hisobotlar ▸ Kassa**
+da. Kunlik grafikdan kun ochilsa, `viewDay()` dagi orqaga tugmasi ham
+`reports` ga qaytaradi.
+
+## Birlashgan hisobot (Hisobotlar ▸ Umumiy)
+
+`combinedCard(ym)` — Hisobotlar ▸ Umumiy bo‘limida. Davr tugmalari endi
+kartaning ichida emas, sahifa tepasidagi yagona filtrda:
 
 - **Ombor** (joriy profilniki): sotuv, tannarx, FIFO foyda — tanlangan davr
   uchun; va **«Hozir ombordagi tovar»** (`stockTotal()`, davrga bog‘liq emas)
@@ -668,8 +751,8 @@ aytib turadi.
 
 ### Davr: oy, yil yoki tanlangan sanalar
 
-`repPeriod()` → `state.settings.repPeriod` (`'month'` | `'year'` | `'range'`),
-`data-act="repper"` tugmalari bilan almashadi. `'range'` da `repFrom`/`repTo`
+`repPeriod()` → `state.settings.repPeriod` (`today` | `yesterday` | `week` |
+`month` | `year` | `range`), `data-act="repper"` tugmalari bilan almashadi. `'range'` da `repFrom`/`repTo`
 ham saqlanadi; ularsiz `repPeriod()` **oyga qaytadi**, shuning uchun yarim
 saqlangan holat ilovani buzmaydi. `repSel(ym)` davr qiymati va yorlig‘ini
 bitta joydan beradi.
@@ -752,6 +835,16 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
    git diff --stat $BEFORE HEAD        # BO'SH bo'lishi shart
    git diff --stat origin/main HEAD    # faqat o'zingiz qilgan o'zgarish
    ```
+
+9. **Yangi ekran qo‘shsangiz, `go()` dagi `ym` ni unutmang.** `go()` marshrut
+   obyektini butunlay almashtiradi, shuning uchun tanlangan oy yo‘qolardi:
+   Asosiydan Hisobotlarga o‘tganda yana bugungi oy ochilardi. Hozir `go()`
+   oldingi `route.ym` ni olib qoladi.
+
+10. **Playwright `page.route` service worker so‘rovlarini tutmaydi.** SB_UID
+    yamog‘ini qo‘llaydigan testda sahifani `serviceWorkers: 'block'` bilan
+    oching — aks holda ikkinchi `reload` dan keyin SW index.html ni keshdan
+    beradi, yamoq yo‘qoladi va test «ruxsat bor» holatiga tushib qoladi.
 
 ## Ishni tekshirish
 

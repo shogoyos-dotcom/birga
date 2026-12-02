@@ -48,7 +48,8 @@ t = await pg.locator('#screen').textContent();
 must(/Guruhlar bo‘yicha xarajat/.test(t), 'Guruhlarda grafik bor');
 must(!/Hammasini bir martaga hisoblash/.test(t), '«Hammasini bir martaga hisoblash» olib tashlandi');
 await pg.screenshot({ path: (process.argv[2] || '.') + '/g-guruhlar.png' });
-await pg.click('[data-screen="home"]'); await pg.waitForTimeout(300);
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 
 // ---------- GRAFIKA ----------
 t = await pg.locator('#screen').textContent();

@@ -35,6 +35,9 @@ await pg.reload({ waitUntil: 'domcontentloaded' });
 await pg.waitForTimeout(900);
 
 // ---------- kunlar ro'yxati olib tashlandi: grafikning o'zi yetarli ----------
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
+await pg.click('[data-act="chmon"][data-n="1"]'); await pg.waitForTimeout(500);
 let t = await pg.locator('#screen').textContent();
 must(!/Kunlar/.test(t), 'Asosiyda «Kunlar» ro‘yxati yo‘q');
 must(await pg.locator('.row[data-act="open-day"]').count() === 0, 'Kun qatorlari yo‘q');
@@ -60,7 +63,7 @@ await pg.click('.icon-btn[data-act="open-day"][aria-label="Oldingi kun"]'); awai
 must(/3-/.test(await pg.locator('.month-label').textContent()), 'Oldingi kunga qaytdi');
 
 // ---------- sotuv kuni: foyda ----------
-await pg.click('.back-btn'); await pg.waitForTimeout(400);
+await pg.click('.back-btn'); await pg.waitForTimeout(500);
 await pg.click('svg rect[data-act="open-day"][data-d="' + D7 + '"]'); await pg.waitForTimeout(500);
 t = await pg.locator('#screen').textContent().then(x => x.replace(/\s+/g, ' '));
 must(/Sotuv\s*900 000/.test(t), 'Sotuv kuni: sotuv 900 000 (60 × 15 000)');

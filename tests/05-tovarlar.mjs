@@ -99,9 +99,10 @@ await pg.fill('#omsearch', ''); await pg.waitForTimeout(400);
 await pg.click('.row[data-act="open-item"]'); await pg.waitForTimeout(400);
 must(/‹ Tovarlar/.test(await pg.locator('.back-btn').textContent()), 'Tovar ekranidan orqaga — Tovarlar ro‘yxatiga');
 
-// ---------- 1 oylik grafik ----------
-await pg.click('[data-screen="home"]'); await pg.waitForTimeout(400);
-must(await pg.locator('[data-act="chmon"][data-n="1"]').count() > 0, 'Asosiyda «1 oy» tugmachasi bor');
+// ---------- 1 oylik grafik (Hisobotlar ▸ Kassa) ----------
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
+must(await pg.locator('[data-act="chmon"][data-n="1"]').count() > 0, 'Hisobotlarda «1 oy» tugmachasi bor');
 await pg.click('[data-act="chmon"][data-n="1"]'); await pg.waitForTimeout(400);
 must(/— kunlar/.test(await pg.locator('#screen').textContent()), '1 oyga o‘tdi — kunlik grafik chiqdi');
 

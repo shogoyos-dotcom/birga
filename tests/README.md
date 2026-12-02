@@ -28,6 +28,24 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 | `08-guruh-ombori.mjs` | Guruh ombori: tanlagich, «faqat ko‘rish» cheklovi, guruh ma‘lumotida FIFO |
 | `09-hisob.mjs` | Email/parol oynalari va tekshiruvlari (tarmoqqa chiqmasdan) |
 | `10-tillar.mjs` | Uch til: menyu, ekranlar, modal, atribut qiymatlari buzilmasligi |
+| `11-balans-grafigi.mjs` | Guruh a‘zolari balansi grafigi (nol chizig‘i, ikki tomon) |
+| `12-turkum.mjs` | Tovar turkumlari: kesim, chiplar, eski serverga moslik |
+| `13-birlashgan-hisobot.mjs` | Birlashgan hisobot: ombor + kassa + guruh, oy/yil/davr |
+| `14-pulim.mjs` | «Pulim» kartasi: naqd, tovar, qarzlar, sof boylik |
+| `15-kalkulyator-foiz.mjs` | Summa maydonidagi kalkulyator va foiz bo‘yicha bo‘lish |
+| `16-narx-kim.mjs` | Narx taklifi va «kimdan/kimga» maydoni |
+| `17-summa-azo.mjs` | Summa ↔ dona narxi, a‘zoning amaliyotlari oynasi |
+| `18-shaxsiy-teng.mjs` | «Teng» rejimi + shaxsiy qo‘shimcha |
+| `19-kimdan-kimga.mjs` | Ta‘minotchi/klient ro‘yxati va «Harakatlar» filtrlari |
+| `20-huquq-zametka.mjs` | «Huquqlar» oynasi va guruh zametkalari |
+| `21-chek.mjs` | Chek bo‘yicha bo‘lish (taomlar ro‘yxati, xizmat haqi) |
+| `22-qulf.mjs` | PIN, grafik kalit, barmoq izi |
+| `23-kurs.mjs` | Markaziy bank va o‘z bankining kursi |
+| `24-orqaga.mjs` | Telefondagi «orqaga» tugmasi va chiqish so‘rovi |
+| `25-guruh-kassa.mjs` | Guruh amaliyoti ↔ kassa bog‘lanishi, ikki marta sanalmasligi |
+| `26-dashboard.mjs` | Dashboard: har bir ko‘rsatkichning summasi va qayerga olib borishi |
+| `27-hisobotlar.mjs` | Hisobotlar: oltita davr filtri, oy/yil chegaralari, beshta kesim, ruxsat |
+| `28-mavzu-ekran.mjs` | Mavzular va ranglar, 320–460 px ekranlar, navigatsiya, oflayn |
 
 ## Yozish qoidalari
 
@@ -39,6 +57,12 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 - `placeholder` matni `textContent` ga kirmaydi — elementni selektor bilan tekshiring
 - Bulutsiz muhitda `myRole()` hamisha `viewer` qaytaradi — guruh ombori ustidagi
   «faqat ko‘rish» holatini aynan shu bilan sinaymiz (`08-guruh-ombori.mjs`)
+- **Grafiklar va birlashgan hisobot endi `Hisobotlar` ekranida.** Avval
+  `[data-screen="reports"]`, keyin `[data-act="reptab"][data-t="cash"]`
+  (yoki `all`/`stock`/`grp`/`cat`) ni bosing
+- Dashboarddagi ko‘rsatkichlar `.kv` emas, `.tile`: yorliq `.tl span` da,
+  qiymat `.tv` da. `25-guruh-kassa.mjs` dagi `kv()` ikkalasini ham o‘qiydi
+- Davr filtri sahifa tepasida: `.perbar [data-act="repper"][data-p="today|yesterday|week|month|year|range"]`
 
 ## Guruhning «ega» oynalarini sinash
 

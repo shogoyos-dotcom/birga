@@ -28,6 +28,9 @@ const y = await pg.locator('.sheet-b b').first().textContent();
 if (y.trim() !== '2026') { await pg.click('[data-act="py"][data-y="2026"]'); await pg.waitForTimeout(250); }
 await pg.click('[data-act="pick-month"][data-ym="2026-11"]'); await pg.waitForTimeout(400);
 
+// kunlik grafik endi Hisobotlar ▸ Kassa bo‘limida
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 let t = await pg.locator('#screen').textContent();
 must(/Noyabr 2026 — kunlar/.test(t), 'Sarlavha: oy nomi + «kunlar» (' + (t.match(/Noyabr[^A-Z]{0,20}/) || [''])[0].trim() + ')');
 const bars = await pg.locator('#screen svg path').count();

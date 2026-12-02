@@ -16,7 +16,8 @@ await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.waitForTimeout(800);
 
 const tabs = await pg.$$eval('.tab', els => els.map(e => e.textContent.trim()));
-must(tabs.length === 5 && tabs.some(t => /Ombor/.test(t)), 'Tabbarda 5 bo\'lim, Ombor bor: ' + tabs.join(' | '));
+must(tabs.length === 6 && tabs.some(t => /Ombor/.test(t)) && tabs.some(t => /Hisobotlar/.test(t)),
+     'Tabbarda 6 bo\'lim, Ombor va Hisobotlar bor: ' + tabs.join(' | '));
 
 await pg.click('[data-screen="ombor"]');
 await pg.waitForTimeout(250);
