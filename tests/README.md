@@ -52,6 +52,9 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 | `32-uzun-davr.mjs` | PHASE 01.2: 93/180/365 kunlik va bir necha yillik oraliqlarda grafik jami kartaga teng, chegaradagi oylar to‘liq sanalmaydi |
 | `33-ixcham-ui.mjs` | PHASE 01.2: dashboard ixchamligi, kunlik hisobot kassa bilan mos, grafik surilishi, kategoriya ranglari (ΔE), tor ekranda filtrlar |
 | `34-sinxron-xato.mjs` | PHASE 01.2: Supabase dublyori bilan — RLS xatosi, parallel so‘rovlar, foydalanuvchi almashishi, tarmoq uzilishi |
+| `35-data-integrity.mjs` | PHASE 01.3: **haqiqiy yangilanish** — bir originda eski dasturdan yangisiga o‘tish, canonical hash bilan solishtirish, bo‘sh hisobga demo tushmasligi, buzilgan JSON, oflayn, productionга so‘rov ketmasligi |
+| `36-sinxron-daxlsizlik.mjs` | PHASE 01.3: kechikkan javob, foydalanuvchi kesimidagi keshlar, xatoda kesh saqlanishi, yangi anonim hisob ochilmasligi |
+| `37-sw-saqlash.mjs` | PHASE 01.3: service worker faqat `birga-` keshlarini tozalaydi, localStorage va IndexedDB ga tegmaydi |
 
 ## Yozish qoidalari
 
@@ -83,6 +86,16 @@ Bitta faylni alohida: `node 02-fifo.mjs`
   qo‘ying (`34-sinxron-xato.mjs` ga qarang): `window.__SB.err`,
   `.delay`, `.uid` orqali boshqariladi, `config.js` esa `pg.route` bilan
   almashtiriladi
+- **Namuna ma‘lumot endi avtomatik qo‘yilmaydi** (PHASE 01.3) — har bir
+  test o‘z ma‘lumotini `localStorage` ga o‘zi joylashi kerak. Namuna
+  kerak bo‘lsa: `BASE + '/index.html?demo=1'`
+- Yangilanish ssenariysini sinaganda **bir xil origin** shart: eski HTML ni
+  `pg.route('**/index.html*', … route.fulfill(…))` bilan bering, boshqa
+  portdan emas — aks holda localStorage bo‘linib ketadi
+  (`35-data-integrity.mjs` ga qarang)
+- `tests/boot-xavfsizligi.py` — CI da boot kodini tekshiradi: `seed()`
+  faqat demo yo‘lida, `save()` da `bootIssue` qo‘riqchisi bor,
+  `groupId` li yozuvlar o‘chirilmaydi
 
 ## Guruhning «ega» oynalarini sinash
 

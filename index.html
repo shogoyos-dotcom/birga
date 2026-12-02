@@ -1845,10 +1845,19 @@ function entryCatId(e){
   var kind = entryType(e)==='income' ? 'income' : 'expense';
   return (e.categoryName && catIdByName(e.categoryName,kind)) || e.categoryId || fallbackCat(kind);
 }
-// Guruh ulushlari endi alohida amaliyot sifatida saqlanmaydi —
-// Bosh sahifa va Amaliyotlar ularni jonli qo‘shib hisoblaydi.
-function rebuildMeTx(){
-  state.transactions = state.transactions.filter(function(t){ return !t.groupId; });
+/* Guruh ulushlari endi alohida amaliyot sifatida saqlanmaydi — ekranlar
+   ularni guruhdan jonli hisoblaydi. ESKI nusxalarda esa ular
+   `groupId` bilan kassada yotibdi.
+
+   MUHIM: bunday yozuvlar O‘CHIRILMAYDI (foydalanuvchining tarixi), lekin
+   hisobga ham KIRMAYDI — aks holda guruh ulushi ikki marta sanaladi.
+   Shuning uchun hamma hisob-kitob `ownTx()` orqali o‘tadi. */
+function ownTx(){
+  return state.transactions.filter(function(t){ return !t.groupId; });
+}
+/* nechta eski guruh yozuvi bor — foydalanuvchiga aytish uchun */
+function legacyGroupTx(){
+  return state.transactions.filter(function(t){ return !!t.groupId; });
 }
 function myShareIn(g, e){
   var s=(e.splits||[]).filter(function(x){return x.memberId===meId(g);})[0];
@@ -1924,19 +1933,99 @@ function seed(){
   };
 }
 
-/* ---------- boot ---------- */
+/* ================= BOOT — MA‘LUMOT DAXLSIZLIGI =================
+   Uchta qat‘iy qoida (AGENTS.md va CLAUDE.md da majburiy):
+
+   1. Yangilanish mavjud yozuvni O‘CHIRMAYDI, o‘zgartirmaydi, takrorlamaydi
+      va yangi moliyaviy yozuv QO‘SHMAYDI. Boot paytida `save()` ham
+      chaqirilmaydi — diskka faqat foydalanuvchi biror amal qilganda
+      yoziladi.
+   2. JSON o‘qilmasa — ASL NUSXA JOYIDA QOLADI. Ustiga hech narsa
+      yozilmaydi, nusxasi alohida kalitga olinadi va `save()` bloklanadi.
+   3. Namuna (demo) ma‘lumot avtomatik yuklanmaydi — faqat `?demo=1`
+      bilan, ataylab (izolyatsiyalangan test muhiti uchun).
+
+   Avval bu yerda `seed()` chaqirilib, `save()` qilinardi: yangi
+   foydalanuvchida soxta balans, kirim-chiqim, tovar va guruh paydo
+   bo‘lardi; buzilgan JSON esa namuna bilan ALMASHTIRILARDI
+   (PHASE 01.3 auditi). */
+var BROKEN_KEY = 'birga_v1_broken';
+var bootIssue  = null;            /* null | 'parse' — buzilgan ma‘lumot */
 var state;
-try{ state = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){ state=null; }
-if(!state || !state.version){ state = seed(); state.groups=[]; save(); }
-state.groups = state.groups || [];
-(state.groups).forEach(function(g){ (g.expenses||[]).forEach(function(e){ if(!e.type) e.type='expense'; }); });
-state.transactions = (state.transactions||[]).filter(function(t){ return !t.groupId; });
-state.items = state.items || [];
-state.stock = state.stock || [];
-state.entryTx = state.entryTx || {};   /* guruh amaliyoti → kassadagi pul harakati */
+
+function emptyState(){
+  return { version:1, currency:'UZS', me:{id:'me', name:'Men'},
+           accounts:[], categories:[], transactions:[], budget:{monthly:0},
+           groups:[], items:[], stock:[], entryTx:{}, settings:{} };
+}
+(function bootLoad(){
+  var raw = null;
+  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ raw = null; }
+  if(raw == null || raw === ''){ state = emptyState(); return; }   /* birinchi ochilish */
+
+  var parsed = null, ok = true;
+  try{ parsed = JSON.parse(raw); }catch(e){ ok = false; }
+  if(!ok || !parsed || typeof parsed !== 'object' || Array.isArray(parsed)){
+    bootIssue = 'parse';
+    /* asl satr `birga_v1` da QOLADI; bu faqat nusxa */
+    try{ if(!localStorage.getItem(BROKEN_KEY)) localStorage.setItem(BROKEN_KEY, raw); }catch(e){}
+    state = emptyState();
+    return;
+  }
+  state = parsed;
+  if(!state.version) state.version = 1;     /* eski nusxa — MIGRATSIYA, almashtirish emas */
+})();
+
+/* Faqat YETISHMAYDIGAN idishlarni qo‘shamiz — hech narsa olib tashlanmaydi */
+function normalizeState(){
+  state.currency   = state.currency || 'UZS';
+  state.me         = state.me || {id:'me', name:'Men'};
+  state.accounts   = state.accounts || [];
+  state.categories = state.categories || [];
+  state.transactions = state.transactions || [];
+  state.budget     = state.budget || {monthly:0};
+  state.groups     = state.groups || [];
+  (state.groups).forEach(function(g){ (g.expenses||[]).forEach(function(e){ if(!e.type) e.type='expense'; }); });
+  state.items      = state.items || [];
+  state.stock      = state.stock || [];
+  state.entryTx    = state.entryTx || {};   /* guruh amaliyoti → kassadagi pul harakati */
+  state.settings   = state.settings || {};
+}
+normalizeState();
+
+/* Namuna (demo) ma‘lumot — FAQAT izolyatsiyalangan test/ko‘rgazma muhitida.
+   Uchta shart bir vaqtda bajarilishi kerak:
+     • manzilda `?demo=1` bor (ataylab),
+     • saqlangan ma‘lumot BO‘SH (ustiga hech narsa yozilmaydi),
+     • buzilgan ma‘lumot yo‘q.
+   Oddiy yangilanish bu yo‘ldan hech qachon o‘tmaydi. */
+(function demoIfAsked(){
+  try{
+    if(String(location.search||'').indexOf('demo=1') < 0) return;
+    if(bootIssue) return;
+    var has = (state.transactions||[]).length || (state.accounts||[]).length
+           || (state.items||[]).length || (state.stock||[]).length
+           || (state.categories||[]).length || (state.groups||[]).length;
+    if(has) return;
+    var d = seed(); d.groups = [];
+    state = d;
+    normalizeState();
+    save();
+  }catch(e){}
+})();
 
 /* ---------- Supabase bulut (guruhlar) ---------- */
 var SB=null, SB_UID=null, sbChannels=[], cloudErr=null;
+/* Qurilmada Supabase sessiya tokeni bormi (sb-<ref>-auth-token) */
+function hasStoredSession(){
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if(k && /^sb-.+-auth-token$/.test(k) && localStorage.getItem(k)) return true;
+    }
+  }catch(e){}
+  return false;
+}
 var sbReady = (function(){
   var c = window.BIRGA_CONFIG || {};
   if(!c.supabaseUrl || /XXXX/.test(c.supabaseUrl) || !window.supabase || typeof window.supabase.createClient!=='function'){
@@ -1949,6 +2038,15 @@ var sbReady = (function(){
   catch(e){ cloudErr='config'; return Promise.resolve(false); }
   return SB.auth.getSession().then(function(r){
     if(r.data && r.data.session) return r.data.session;
+    /* Sessiya yo‘q ko‘rinadi. Lekin qurilmada Supabase tokeni YOTGAN bo‘lsa,
+       bu — vaqtinchalik nosozlik (tarmoq, token yangilanmadi). Bunday
+       paytda YANGI ANONIM HISOB OCHMAYMIZ: aks holda foydalanuvchi o‘z
+       guruhlarini yo‘qotadi (PHASE 01.3 auditi). */
+    if(hasStoredSession()){
+      var err = new Error('Sessiya vaqtincha o‘qilmadi — yangi hisob ochilmadi');
+      err.keepSession = true;
+      throw err;
+    }
     return SB.auth.signInAnonymously().then(function(x){ if(x.error) throw x.error; return x.data.session; });
   }).then(function(s){ applySession(s); cloudErr=null; return true; })
     .catch(function(e){ console.error('auth', e); cloudErr='auth'; return false; });
@@ -2060,13 +2158,15 @@ function openSignIn(){
 function signOutCloud(){
   if(!confirm('Hisobdan chiqasizmi?\n\nGuruhlaringiz shu qurilmada ko‘rinmay qoladi — qaytib kirish uchun email va parol kerak bo‘ladi.')) return;
   if(!confirm('Hisobdan chiqasizmi?\n\nGuruhlaringiz serverda qoladi — qaytib kirsangiz hammasi joyida bo‘ladi.\nTelefondagi shaxsiy hamyon va «Mening omborim» ham tegilmaydi.')) return;
+  var prevUid = SB_UID;
   SB.auth.signOut().then(function(){
     /* ilova ishlayverishi uchun yana anonim kiramiz */
     return SB.auth.signInAnonymously();
   }).then(function(r){
     applySession(r.data && r.data.session);
     state.groups = [];
-    try{ localStorage.removeItem('birga_groups_cache'); }catch(e){}
+    /* faqat CHIQQAN foydalanuvchining keshi — bu ataylab qilingan amal */
+    try{ localStorage.removeItem(gcacheKey(prevUid)); localStorage.removeItem(GCACHE_OLD); }catch(e){}
     return loadGroups();
   }).then(function(){ go('profil'); }).catch(authFail);
 }
@@ -2162,9 +2262,33 @@ function rowToSettlement(r){ return { id:r.id, from:r.from_member, to:r.to_membe
 var sbHasStock = true;
 /* guruh zametkalari jadvali — eski serverda bo‘lmasligi mumkin */
 var sbHasNotes = true;
+/* ================= GURUH KESHI — FOYDALANUVCHI KESIMIDA =================
+   Avval kesh bitta kalitda edi: boshqa hisobga kirilsa, oldingisining
+   guruhlari ko‘rinib qolardi. Endi har uid uchun alohida kalit.
+   Eski (uidsiz) kalit faqat O‘QISH uchun qoldirilgan — o‘chirilmaydi. */
+var GCACHE_OLD = 'birga_groups_cache';
+function gcacheKey(uid){ return GCACHE_OLD + (uid ? ('_' + uid) : ''); }
+function gcacheRead(uid){
+  var tryKeys = uid ? [gcacheKey(uid), GCACHE_OLD] : [GCACHE_OLD];
+  for(var i=0;i<tryKeys.length;i++){
+    try{
+      var v = JSON.parse(localStorage.getItem(tryKeys[i]));
+      if(v && v.length !== undefined) return v;
+    }catch(e){}
+  }
+  return null;
+}
+function gcacheWrite(uid, groups){
+  try{ localStorage.setItem(gcacheKey(uid), JSON.stringify(groups)); }catch(e){}
+}
+
 function loadGroups(){
   if(!cloudOn()) return Promise.resolve();
   syncStart();
+  /* So‘rov KIMNING nomidan ketayotganini eslab qolamiz: javob kechikib
+     kelsa va shu orada foydalanuvchi almashgan bo‘lsa, eski javob yangi
+     holatni ALMASHTIRMASLIGI kerak (PHASE 01.3 auditi). */
+  var reqUid = SB_UID;
   var sel = '*, members(*), entries(*), settlements(*)'
     + (sbHasStock ? ', stock_items(*), stock_moves(*)' : '')
     + (sbHasNotes ? ', group_notes(*)' : '');
@@ -2172,6 +2296,8 @@ function loadGroups(){
     var em = (res.error && res.error.message) || '';
     /* eski sxemada jadval yo‘q bo‘lsa butun so‘rov yiqiladi (PGRST200) —
        aybdorini aniqlab, usiz qayta so‘raymiz */
+    /* kechikkan javob — endi boshqa foydalanuvchi: hech narsaga tegmaymiz */
+    if(reqUid !== SB_UID){ return; }
     if(res.error && sbHasNotes && /group_notes/i.test(em)){
       sbHasNotes = false; return loadGroups();
     }
@@ -2179,7 +2305,14 @@ function loadGroups(){
       sbHasStock = false;                 /* eski sxema — omborsiz davom etamiz */
       return loadGroups();
     }
+    /* XATO: mavjud kesh JOYIDA QOLADI. Avval ham shunday edi, lekin
+       endi buni test ham qo‘riqlaydi — RLS yoki tarmoq xatosi tufayli
+       guruhlar ekrandan yo‘qolmasligi kerak. */
     if(res.error){ cloudErr='load'; syncErr(em || 'Guruhlarni o‘qib bo‘lmadi'); console.error(res.error); render(); return; }
+    /* Javob massiv bo‘lmasa (to‘liqsiz javob) — ham tegmaymiz */
+    if(!res.data || typeof res.data.length !== 'number'){
+      syncErr('Serverdan to‘liqsiz javob keldi'); render(); return;
+    }
     cloudErr=null; syncOk();
     state.groups = (res.data||[]).map(function(row){
       return {
@@ -2203,9 +2336,11 @@ function loadGroups(){
         })
       };
     }).sort(function(a,b){ return (a.name||'')<(b.name||'')?-1:1; });
-    try{ localStorage.setItem('birga_groups_cache', JSON.stringify(state.groups)); }catch(e){}
+    gcacheWrite(reqUid, state.groups);
     render();
   }, function(err){
+    /* tarmoq uzildi — kesh va ekrandagi guruhlar joyida qoladi */
+    if(reqUid !== SB_UID) return;
     syncErr((err && err.message) || 'Tarmoq xatosi');
     console.error(err); render();
   });
@@ -2507,7 +2642,7 @@ function stockLinkedTx(){
 function myFlow(p){
   var linked = entryLinkedTx();
   var inc=0, exp=0, byExp={}, byInc={}, n=0;
-  state.transactions.forEach(function(t){
+  ownTx().forEach(function(t){
     if(!inPeriod(t.date, p) || linked[t.id]) return;
     n++;
     if(t.type==='income'){ inc+=t.amount; byInc[t.categoryId]=(byInc[t.categoryId]||0)+t.amount; }
@@ -2626,6 +2761,9 @@ function handleInviteHash(){
 }
 var quotaWarned=false;
 function save(){
+  /* Buzilgan ma‘lumot ustiga HECH QACHON yozmaymiz — avval foydalanuvchi
+     nima qilishni hal qilsin (nusxa olish yoki ataylab tozalash). */
+  if(bootIssue){ return false; }
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
   catch(e){
     if(!quotaWarned){ quotaWarned=true; alert('Qurilma xotirasi to‘ldi. Ba‘zi chek rasmlarini o‘chiring yoki Profil → «Ma‘lumotni ko‘chirish» orqali zaxira oling.'); }
@@ -2675,18 +2813,34 @@ function grp(id){ return state.groups.filter(function(g){return g.id===id;})[0];
 function memName(g,id){ var m=g.members.filter(function(x){return x.id===id;})[0]; return m?m.name:'?'; }
 function accBalance(id){
   var b = (acc(id)||{opening:0}).opening||0;
-  state.transactions.forEach(function(t){
+  ownTx().forEach(function(t){
     if(t.accountId!==id) return;
     if(t.type==='income') b+=t.amount; else if(t.type==='expense') b-=t.amount;
   });
   return b;
 }
 function monthTx(ym){
-  return state.transactions.filter(function(t){ return t.date.slice(0,7)===ym; });
+  return ownTx().filter(function(t){ return t.date.slice(0,7)===ym; });
 }
 function meNetForGroup(g){ return computeBalances(g)[meId(g)]||0; }
 
 /* ---------- render ---------- */
+/* Buzilgan ma‘lumot topilganda: asl nusxa joyida, yozish bloklangan.
+   Foydalanuvchiga nima bo‘lgani va qanday tiklash aytiladi. */
+function brokenBanner(){
+  if(!bootIssue) return '';
+  return '<div class="card" style="border-color:var(--neg);margin-bottom:14px">'
+    + '<div class="card-h"><h2 style="color:var(--neg)">Ma‘lumot o‘qilmadi</h2></div>'
+    + '<div class="note" style="margin-bottom:10px">Qurilmadagi yozuv buzilgan ko‘rinadi. '
+    + '<b>Asl nusxaga tegilmadi</b> — u joyida turibdi va ilova unga hech narsa yozmayapti. '
+    + 'Avval nusxasini saqlab oling: uni keyin tiklash mumkin.</div>'
+    + '<button class="btn btn-primary btn-block" data-act="broken-copy">Buzilgan nusxani yuklab olish</button>'
+    + '<div style="height:8px"></div>'
+    + '<button class="btn btn-block" data-act="broken-retry">Qaytadan urinish</button>'
+    + '<div style="height:8px"></div>'
+    + '<button class="btn btn-block btn-danger" data-act="broken-fresh">Nolidan boshlash (asl nusxa o‘chadi)</button>'
+    + '</div>';
+}
 function render(){
   try{
     var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil'};
@@ -2710,7 +2864,7 @@ function render(){
     else if(route.name==='reports') html=viewReports();
     else if(route.name==='profil') html=viewProfil();
     else if(route.name==='settings') html=viewSettings();
-    screenEl.innerHTML=tr(html);
+    screenEl.innerHTML=tr(brokenBanner() + html);
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToDay();
     wireScrollers();
@@ -2981,7 +3135,7 @@ function cashAll(p){
   var inc=0, exp=0, n=0, linked=0;
   var isLinked={};
   state.stock.forEach(function(m){ if(m.txId) isLinked[m.txId]=1; });
-  state.transactions.forEach(function(t){
+  ownTx().forEach(function(t){
     if(!inPeriod(t.date, p)) return;
     n++;
     if(isLinked[t.id]) linked++;
@@ -3348,7 +3502,7 @@ function cashOutside(p){
      bo‘lib ko‘rinardi — aslida −17 250. Ombor esa boshqacha: u yerda
      sotuvning o‘zi jamiga kiradi, shuning uchun u chiqariladi. */
   var inc=0, exp=0;
-  state.transactions.forEach(function(t){
+  ownTx().forEach(function(t){
     if(!inPeriod(t.date, p)) return;
     if(linked[t.id]) return;
     if(t.type==='income') inc += t.amount;
@@ -3363,7 +3517,7 @@ function cashOutside(p){
 function cashPure(p){
   var sl = stockLinkedTx(), el = entryLinkedTx();
   var inc=0, exp=0;
-  state.transactions.forEach(function(t){
+  ownTx().forEach(function(t){
     if(!inPeriod(t.date, p) || sl[t.id] || el[t.id]) return;
     if(t.type==='income') inc += t.amount;
     else if(t.type==='expense') exp += t.amount;
@@ -3519,7 +3673,7 @@ function catFilterOptions(sel){
 // Shaxsiy amaliyotlar + barcha guruh amaliyotlari — yagona ro‘yxat
 function activityList(){
   var out=[];
-  state.transactions.forEach(function(t){
+  ownTx().forEach(function(t){
     var c=cat(t.categoryId)||{name:'—'};
     out.push({ kind:'tx', id:t.id, date:t.date, type:t.type, amount:t.amount,
       catId:t.categoryId, catName:c.name, title:(t.note||c.name),
@@ -3843,9 +3997,8 @@ function viewSettings(){
     +'<div style="height:8px"></div>'
     +'<button class="btn btn-block" data-act="perm-sql">Serverni yangilash (SQL)</button>'
     +'<div style="height:8px"></div>'
-    +'<button class="btn btn-block" data-act="zero-data">Hisobni noldan boshlash</button>'
-    +'<div style="height:8px"></div>'
-    +'<button class="btn btn-block btn-danger" data-act="reset-data">Hammasini o‘chirish va namunaga qaytish</button>'
+    +'<button class="btn btn-block btn-danger" data-act="zero-data">Hisobni noldan boshlash</button>'
+    + legacyNote()
     +'</div>';
 
   h+='<div class="note">Shaxsiy hamyon va oddiy guruhlar faqat shu qurilmada saqlanadi — boshqa telefonga «Ma‘lumotni ko‘chirish» orqali o‘tkazing. ☁ bilan belgilangan bulutli guruhlar esa a‘zolar bilan avtomatik sinxronlanadi.</div>';
@@ -4877,6 +5030,16 @@ function openDataIO(){
   });
 }
 
+/* Eski nusxalarda guruh ulushi kassada alohida yozuv bo‘lib yotgan
+   bo‘lishi mumkin. Ular O‘CHIRILMAYDI, lekin hisobga kirmaydi — buni
+   foydalanuvchiga aytib qo‘yamiz. */
+function legacyNote(){
+  var n = legacyGroupTx().length;
+  if(!n) return '';
+  return '<div class="note" style="margin-top:12px">Eski nusxadan qolgan '+n+' ta guruh yozuvi saqlanib turibdi. '
+       + 'Ular hisobga qo‘shilmaydi (guruh ulushi baribir guruhdan hisoblanadi), lekin o‘chirilgani ham yo‘q — '
+       + '«Ma‘lumotni ko‘chirish» orqali zaxirasini olsangiz, hammasi o‘z joyida.</div>';
+}
 function clearSample(){ if(state.isSample){ state.isSample=false; } }
 
 /* ---------- global event delegation ---------- */
@@ -6096,7 +6259,7 @@ function balanceChart(g, net){
 function cashSeries(keyOf, slots, from, to){
   var inc = {}, exp = {};
   slots.forEach(function(k){ inc[k]=0; exp[k]=0; });
-  state.transactions.forEach(function(t){
+  ownTx().forEach(function(t){
     var d = t.date || '';
     if(from && d < from) return;
     if(to   && d > to)   return;
@@ -6611,6 +6774,27 @@ document.addEventListener('click', function(e){
   if(a==='close-modal'){ closeModal(); return; }
   if(a==='nav'){ go(el.dataset.screen); return; }
   if(a==='info'){ openInfo(el.dataset.k); return; }
+  if(a==='broken-copy'){
+    var raw = '';
+    try{ raw = localStorage.getItem(BROKEN_KEY) || localStorage.getItem(STORE_KEY) || ''; }catch(e){}
+    try{
+      var bl = new Blob([raw], {type:'application/json'});
+      var ln = document.createElement('a');
+      ln.href = URL.createObjectURL(bl);
+      ln.download = 'birga-buzilgan-' + today() + '.json';
+      document.body.appendChild(ln); ln.click(); document.body.removeChild(ln);
+      setTimeout(function(){ URL.revokeObjectURL(ln.href); }, 2000);
+    }catch(e){ alert('Nusxa olinmadi: ' + (e && e.message)); }
+    return;
+  }
+  if(a==='broken-retry'){ location.reload(); return; }
+  if(a==='broken-fresh'){
+    if(!confirm('Buzilgan asl nusxa butunlay o‘chiriladi va hisob nolidan boshlanadi.\n\nAvval «Buzilgan nusxani yuklab olish» tugmasidan foydalaning — keyin tiklab bo‘lmaydi.\n\nDavom etilsinmi?')) return;
+    if(!confirm('Aniqmisiz? Bu amalni ortga qaytarib bo‘lmaydi.')) return;
+    try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(BROKEN_KEY); }catch(e){}
+    location.reload();
+    return;
+  }
   if(a==='reports-go'){
     /* Dashboard kartochkalari OYLIK raqamni ko‘rsatadi — shuning uchun
        hisobot ham aynan o‘sha oyda ochiladi. Avval oxirgi tanlangan davr
@@ -6951,13 +7135,7 @@ document.addEventListener('click', function(e){
     save(); closeModal(); go('home');
     return;
   }
-  if(a==='reset-data'){
-    if(confirm('Shaxsiy ma‘lumot (hisoblar, kategoriyalar, amaliyotlar) o‘chiriladi va namuna qaytariladi. Bulutli guruhlarga tegilmaydi. Davom etilsinmi?')){
-      var kg=state.groups; state=seed(); state.groups=kg;
-      save(); closeModal(); go('home');
-    }
-    return;
-  }
+
 });
 
 document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !modalEl.hidden) closeModal(); });
@@ -7253,7 +7431,8 @@ sbReady.then(function(ok){
     setInterval(function(){ if(document.hidden || !modalEl.hidden) return; loadGroups(); }, 25000);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) loadGroups(); });
   } else {
-    try{ state.groups = JSON.parse(localStorage.getItem('birga_groups_cache'))||state.groups||[]; }catch(e){}
+    var cached = gcacheRead(SB_UID);
+    if(cached) state.groups = cached;
     render();
   }
   handleInviteHash();

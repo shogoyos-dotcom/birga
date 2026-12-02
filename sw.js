@@ -1,5 +1,5 @@
 // Birga Hamyon — service worker (oflayn qobiq)
-const CACHE = 'birga-cloud-v11';
+const CACHE = 'birga-cloud-v12';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-180.png'];
 
@@ -8,9 +8,17 @@ self.addEventListener('install', function (e) {
     .then(function () { return self.skipWaiting(); }).catch(function () {}));
 });
 
+// Faqat BIRGA HAMYONGA tegishli eski keshlar tozalanadi.
+// Avval `k !== CACHE` bo'lgan hamma kesh o'chirilardi — bitta originda
+// turgan boshqa ilovalarning (masalan color_land) keshlari ham
+// yo'qolardi (PHASE 01.3 auditi). localStorage va IndexedDB ga
+// service worker umuman tegmaydi.
+const CACHE_PREFIX = 'birga-';
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys
+      .filter(function (k) { return k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE; })
+      .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 

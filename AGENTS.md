@@ -1,0 +1,107 @@
+# AGENTS.md — Birga Hamyon ustida ishlaydigan har qanday agent uchun
+
+Bu fayl `CLAUDE.md` ga qo‘shimcha emas, **ustun**: quyidagi qoidalar
+barcha PHASE bosqichlarida, har bir o‘zgarishda kuchda.
+
+---
+
+## 0. Eng muhimi — foydalanuvchi ma‘lumoti muqaddas
+
+Bu ilovada odamning **haqiqiy puli** hisoblanadi. Bitta yo‘qolgan yozuv —
+bu bitta yo‘qolgan pul. Shuning uchun:
+
+> **Dastur yangilanishi mavjud ma‘lumotni o‘chirmaydi, o‘zgartirmaydi,
+> takrorlamaydi va yangi ma‘lumot qo‘shmaydi.**
+
+Bu qoidaning istisnosi yo‘q. Foydalanuvchi **o‘zi** bosgan tugmagina
+ma‘lumotni o‘zgartiradi.
+
+---
+
+## 1. Boot (ilova ochilishi) qoidalari
+
+| Holat | Nima bo‘lishi SHART |
+|---|---|
+| Saqlangan ma‘lumot bor | o‘qiladi, faqat **yetishmayotgan idishlar** qo‘shiladi (`normalizeState`) |
+| Ma‘lumot umuman yo‘q | bo‘sh holat (`emptyState`), **diskka hech narsa yozilmaydi** |
+| JSON o‘qilmadi (buzilgan) | **asl satr joyida qoladi**, nusxasi `birga_v1_broken` ga olinadi, `save()` bloklanadi, ekranda tiklash yo‘li |
+| `version` maydoni yo‘q | **migratsiya** (`version = 1`), almashtirish EMAS |
+
+Boot paytida **`save()` chaqirilmaydi**. Diskka faqat foydalanuvchi biror
+amal qilganda yoziladi.
+
+**`seed()` (namuna ma‘lumot) hech qachon avtomatik chaqirilmaydi.** U faqat
+`?demo=1` bilan, saqlangan ma‘lumot bo‘sh bo‘lganda ishlaydi — ya‘ni
+izolyatsiyalangan test va ko‘rgazma muhiti uchun.
+
+---
+
+## 2. Eski formatdagi yozuvlar
+
+Eski nusxalarda guruh ulushi kassada `groupId` bilan alohida yozuv bo‘lib
+yotgan bo‘lishi mumkin. Ular:
+
+- **o‘chirilmaydi** — foydalanuvchining tarixi;
+- **hisobga kirmaydi** — aks holda guruh ulushi ikki marta sanaladi.
+
+Shuning uchun **hamma hisob-kitob `ownTx()` orqali o‘tadi**, yozish esa
+`state.transactions` ga. Yangi joyda `state.transactions` ni to‘g‘ridan-
+to‘g‘ri yig‘manG.
+
+---
+
+## 3. Nimalar saqlanishi shart
+
+Amaliyotlar (ID, sana, summa, izoh) · hisoblar va boshlang‘ich qoldiqlar ·
+tovarlar, narxlar, ombor harakatlari · guruhlar, a‘zolar, qarzlar,
+hisob-kitoblar · cheklar va eslatmalar · kategoriyalar · `entryTx` va
+boshqa bog‘lanishlar · PIN/qulf, til, mavzu, valyuta va qolgan sozlamalar.
+
+Hisoblash algoritmi tuzatilgani sababli **hisobotdagi natija** o‘zgarishi
+mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
+
+---
+
+## 4. Sinxronizatsiya
+
+- `loadGroups()` so‘rov ketayotgan `SB_UID` ni eslab qoladi; javob
+  kelganda foydalanuvchi almashgan bo‘lsa — javob **tashlab yuboriladi**.
+- Xato (RLS, tarmoq, to‘liqsiz javob) — **kesh va ekrandagi ma‘lumot
+  joyida qoladi**. Bo‘sh ro‘yxat bilan almashtirilmaydi.
+- Kesh **foydalanuvchi kesimida**: `birga_groups_cache_<uid>`.
+- Sessiya o‘qilmasa, lekin qurilmada Supabase tokeni bo‘lsa —
+  **yangi anonim hisob ochilmaydi** (`hasStoredSession()`).
+
+---
+
+## 5. O‘chirish amallari
+
+- `zero-data` — faqat foydalanuvchi bosganda, tasdiq bilan.
+- **Yangilanish hech qachon o‘chirish funksiyasini chaqirmaydi.**
+- Demo ma‘lumotni «qaytaradigan» tugma yo‘q va bo‘lmaydi.
+
+---
+
+## 6. Service worker
+
+- Faqat `birga-` prefiksli eski keshlar tozalanadi (bitta originda boshqa
+  ilovalar ham bo‘lishi mumkin).
+- `localStorage`, `sessionStorage`, IndexedDB ga **umuman tegmaydi**.
+- Storage kalitlari va origin o‘zgarmaydi.
+
+---
+
+## 7. Test va muhit
+
+- **Production Supabase bazasiga tegilmaydi.** Testlarda bulut yo bloklanadi,
+  yo dublyor (`addInitScript`) qo‘yiladi.
+- Har bir aniqlangan xatoga **regressiya testi** yoziladi, eski testlar
+  o‘chirilmaydi va zaiflashtirilmaydi.
+- Ma‘lumot daxlsizligini `35-data-integrity.mjs`, `36-sinxron-daxlsizlik.mjs`
+  va `37-sw-saqlash.mjs` qo‘riqlaydi — ular **har PR da CI da** ishlaydi.
+
+---
+
+## 8. Qolgan qoidalar
+
+Kod uslubi, i18n, skrinshot va hujjat talablari `CLAUDE.md` da.

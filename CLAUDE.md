@@ -1,5 +1,9 @@
 # Birga Hamyon — Claude uchun kontekst
 
+> **Avval [`AGENTS.md`](AGENTS.md) ni o‘qing.** U yerda ma‘lumot
+> daxlsizligi qoidalari — ular shu fayldagi hamma narsadan ustun va
+> barcha PHASE bosqichlarida kuchda.
+
 Shaxsiy hamyon + guruh hisob-kitobi + ombor. Bitta HTML fayl, build yo‘q.
 Jonli: https://shogoyos-dotcom.github.io/birga/
 
@@ -637,6 +641,36 @@ qatori umuman chiqmaydi (u naqd pulning takrori bo‘lib qolardi).
 qarang. Belgilanmagan amaliyot naqd pulga tegmaydi, shuning uchun guruh
 bo‘lsa karta ostida shuni aytadigan eslatma turadi.
 
+## Ma‘lumot daxlsizligi — boot va saqlash
+
+To‘liq qoidalar [`AGENTS.md`](AGENTS.md) da. Koddagi joylari:
+
+| Funksiya | Nima qiladi |
+|---|---|
+| `bootLoad()` | o‘qiydi; JSON buzilgan bo‘lsa **asl nusxaga tegmaydi**, `birga_v1_broken` ga nusxa oladi va `bootIssue='parse'` qo‘yadi |
+| `normalizeState()` | faqat **yetishmayotgan** idishlarni qo‘shadi — hech narsa olib tashlanmaydi |
+| `emptyState()` | bo‘sh holat: hisob ham, amaliyot ham, guruh ham yo‘q |
+| `save()` | `bootIssue` bo‘lsa **yozmaydi** (buzilgan ma‘lumot ustiga hech narsa tushmaydi) |
+| `brokenBanner()` | tiklash yo‘li: nusxani yuklab olish / qayta urinish / ataylab nolidan boshlash |
+| `ownTx()` | hisob-kitob uchun amaliyotlar — eski `groupId` li yozuvlar **chiqariladi, lekin o‘chirilmaydi** |
+| `legacyGroupTx()` / `legacyNote()` | nechta eski yozuv saqlanib turganini aytadi |
+
+**Boot paytida `save()` chaqirilmaydi** va **`seed()` avtomatik
+ishlamaydi** — namuna ma‘lumot faqat `?demo=1` bilan, saqlangan ma‘lumot
+bo‘sh bo‘lganda yuklanadi.
+
+### Sinxronizatsiya daxlsizligi
+
+`loadGroups()` so‘rov boshida `reqUid = SB_UID` ni eslaydi va javob
+kelganda `reqUid !== SB_UID` bo‘lsa **hech narsaga tegmaydi** — eski
+foydalanuvchining kechikkan javobi yangi holatni almashtirmaydi. Xato,
+tarmoq uzilishi yoki to‘liqsiz javobda kesh **joyida qoladi**. Kesh
+foydalanuvchi kesimida: `gcacheKey(uid)` → `birga_groups_cache_<uid>`
+(eski uidsiz kalit faqat o‘qiladi, o‘chirilmaydi).
+
+`hasStoredSession()` — qurilmada `sb-*-auth-token` bo‘lsa va sessiya
+vaqtincha o‘qilmasa, **yangi anonim hisob ochilmaydi**.
+
 ## Pul oqimi — uchta alohida o‘lchov (ikki marta sanamaslik)
 
 Guruh amaliyoti «Kassaga ham yozilsin» bilan belgilansa, kassaga **to‘liq
@@ -999,6 +1033,16 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
 14. **Scroller ichidagi `::before/::after` kontent bilan suriladi.**
     Chetdagi soya surilmaydigan o‘ramga qo‘yiladi.
 
+15. **Boot — eng xavfli joy.** Avval u yerda `seed()` chaqirilib `save()`
+    qilinardi: yangi foydalanuvchida soxta pul paydo bo‘lardi, buzilgan
+    JSON esa namuna bilan ALMASHTIRILARDI, `groupId` li tarixiy yozuvlar
+    esa jim o‘chirilardi. Boot kodiga tegishdan oldin `AGENTS.md` ni
+    o‘qing va `35-data-integrity.mjs` ni yuriting.
+
+16. **`caches.keys()` ni filtrsiz tozalamang.** `github.io` da bir nechta
+    ilova bitta originda yashaydi — prefikssiz tozalash boshqa ilovaning
+    keshini o‘chiradi.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -1048,8 +1092,17 @@ find screenshots/phaseNN -name '*.png' -print0 \
 ## Avtomatik testlar (CI)
 
 `.github/workflows/tests.yml` — har push va har PR da ishlaydi:
-sintaksis tekshiruvi, lug‘atda takroriy kalit bor-yo‘qligi, keyin
-Chromium da 31 ta to‘plam. Natija `test-output` artefaktida.
+
+1. HTML ichidagi JS sintaksisi
+2. **`tests/boot-xavfsizligi.py`** — boot kodi qoidalari (`seed()` faqat
+   demo yo‘lida, `save()` da `bootIssue` qo‘riqchisi, `groupId` li
+   yozuvlar o‘chirilmasligi, «namunaga qaytish» tugmasi qaytmasligi)
+3. lug‘atda takroriy kalit bor-yo‘qligi
+4. Chromium da 37 ta to‘plam
+
+Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`
+dan oladi, shuning uchun workflow avval `git fetch --depth=1 origin main`
+qiladi.
 
 Oxirgi mahalliy yurgizish loglari `tests/logs/` da saqlanadi
 (`00-xulosa.txt` — qisqacha jadval).

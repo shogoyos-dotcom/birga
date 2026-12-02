@@ -21,7 +21,7 @@ const OLD = process.env.OLD_URL || '';
 const PHASE = process.env.PHASE || 'phase01';
 const WIDTHS = (process.env.WIDTHS || '320,390,460').split(',').map(Number);
 const ROOT = join(process.cwd(), '..', 'screenshots', PHASE);
-for (const d of ['yorug', 'qorongi', 'viewport', 'oldin-yangi']) mkdirSync(join(ROOT, d), { recursive: true });
+for (const d of ['yorug', 'qorongi', 'viewport', 'oldin-yangi', 'holatlar']) mkdirSync(join(ROOT, d), { recursive: true });
 
 const ym = new Date().toISOString().slice(0, 7);
 const dd = n => ym + '-' + String(n).padStart(2, '0');
@@ -137,13 +137,65 @@ for (const w of WIDTHS) {
       await shot(pg, dir, w + 'px-' + name);
       /* telefon ko'rinishi: 390 px da hamma ekran, chetki kengliklarda
          eng muhim ikkitasi — pastki menyu va + tugmasi bilan birga */
-      if (w === 390 || /01-asosiy|03-hisobot-kassa/.test(name)) {
-        await shotView(pg, w + 'px-' + name + '-' + suf);
-      }
+      if (w === 390) await shotView(pg, w + 'px-' + name + '-' + suf);
     }
     console.log(dir + '/' + w + 'px-*.png  (' + SCREENS.length + ' ta)');
   }
   await pg.close();
+}
+
+/* ---------- MAXSUS HOLATLAR (ma'lumot daxlsizligi) ---------- */
+if (process.env.EXTRA === 'integrity') {
+  const BROKEN = '{"version":1,"transactions":[{"id":"a","amount":1';
+  const TD = new Date().toISOString().slice(0, 10);
+  const LEGACY = {
+    version: 1, currency: 'UZS', me: { id: 'me', name: 'Demo foydalanuvchi' },
+    accounts: [{ id: 'a', name: 'Naqd pul', opening: 2500000 }],
+    categories: [{ id: 'c1', name: 'Oziq-ovqat', kind: 'expense' }],
+    transactions: [
+      { id: 't1', accountId: 'a', categoryId: 'c1', amount: 320000, type: 'expense', note: 'Bozor', date: TD },
+      { id: 't2', accountId: 'a', categoryId: 'c1', amount: 150000, type: 'expense', note: 'Eski guruh ulushi', date: TD, groupId: 'g_old' },
+      { id: 't3', accountId: 'a', categoryId: 'c1', amount: 90000, type: 'expense', note: 'Eski guruh ulushi 2', date: TD, groupId: 'g_old' }
+    ],
+    budget: { monthly: 0 }, groups: [], items: [], stock: [],
+    settings: { theme: 'light' }
+  };
+  const states = [
+    ['01-yangi-hisob',      async pg => { await pg.evaluate(() => localStorage.clear()); }],
+    ['02-buzilgan-malumot', async pg => { await pg.evaluate(v => { localStorage.clear(); localStorage.setItem('birga_v1', v); }, BROKEN); }],
+    ['03-eski-yozuvlar',    async pg => { await pg.evaluate(v => { localStorage.clear(); localStorage.setItem('birga_v1', JSON.stringify(v)); }, LEGACY); }, 'data']
+  ];
+  for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+    for (const [name, prep, extra] of states) {
+      const pg = await openApp(BASE, 390, 2);
+      await prep(pg);
+      /* mavzuni to'g'ridan-to'g'ri sozlamaga yozamiz — holat tozaligi muhim */
+      await pg.evaluate(t => {
+        try {
+          const raw = localStorage.getItem('birga_v1');
+          if (raw && raw.charAt(0) === '{' && raw.indexOf('"version"') >= 0) {
+            const st = JSON.parse(raw);
+            st.settings = st.settings || {}; st.settings.theme = t;
+            localStorage.setItem('birga_v1', JSON.stringify(st));
+          }
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) { document.documentElement.setAttribute('data-theme', t); }
+      }, theme);
+      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await pg.waitForTimeout(900);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      if (extra === 'data') {
+        await nav(pg, 'profil');
+        const s2 = pg.locator('[data-screen="settings"]').first();
+        if (await s2.count()) { await s2.click(); await pg.waitForTimeout(450); }
+      } else {
+        await nav(pg, 'home');
+      }
+      await shot(pg, 'holatlar', name + '-' + suf);
+      console.log('holatlar/' + name + '-' + suf + '.png');
+      await pg.close();
+    }
+  }
 }
 
 /* ---------- oldin / yangi ---------- */

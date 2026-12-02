@@ -1,5 +1,8 @@
 # PHASE 01.2 — yakuniy sayqal
 
+> **Diqqat:** keyingi bosqich — ma‘lumot daxlsizligi:
+> [`screenshots/phase01.3/`](../phase01.3/README.md).
+
 Hammasi **ishlayotgan ilovadan**, `tests/shots.mjs` orqali. Ma‘lumot —
 **faqat test ma‘lumoti** («Demo foydalanuvchi», «Demo jamoa», «Hamkor A/B»,
 shartli summalar).

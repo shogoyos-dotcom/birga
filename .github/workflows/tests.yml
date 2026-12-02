@@ -13,6 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 35-data-integrity.mjs haqiqiy yangilanishni sinaydi: unga
+      # origin/main dagi ESKI index.html kerak bo'ladi
+      - name: main shoxini olish (eski versiya uchun)
+        run: git fetch --depth=1 origin main:refs/remotes/origin/main || true
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -26,6 +31,9 @@ jobs:
           io.open('/tmp/app.js', 'w', encoding='utf-8').write('\n;\n'.join(parts))
           PY
           node --check /tmp/app.js
+
+      - name: Boot kodi xavfsizligi (ma'lumot daxlsizligi)
+        run: python3 tests/boot-xavfsizligi.py
 
       - name: Lug‘atda takroriy kalit yo‘qligini tekshirish
         run: |
