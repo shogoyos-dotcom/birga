@@ -71,15 +71,43 @@ ma‘lumotni o‘zgartiradi.
 |---|---|
 | Saqlangan ma‘lumot bor | o‘qiladi, faqat **yetishmayotgan idishlar** qo‘shiladi (`normalizeState`) |
 | Ma‘lumot umuman yo‘q | bo‘sh holat (`emptyState`), **diskka hech narsa yozilmaydi** |
-| JSON o‘qilmadi (buzilgan) | **asl satr joyida qoladi**, nusxasi `birga_v1_broken` ga olinadi, `save()` bloklanadi, ekranda tiklash yo‘li |
+| JSON o‘qilmadi (buzilgan) | `bootIssue='parse'` — **asl satr joyida qoladi**, nusxasi `birga_v1_broken` ga olinadi, `save()` bloklanadi, ekranda tiklash yo‘li |
+| JSON o‘qildi, **tuzilishi noto‘g‘ri** | `bootIssue='shape'` (`badShape()`) — yuqoridagi bilan bir xil: asl nusxa joyida, yozish yo‘q |
+| **LocalStorage o‘qilmadi** (istisno) | `bootIssue='read'` — «ma‘lumot yo‘q» deb hisoblanMAYDI, bo‘sh holat ustiga **yozilmaydi** |
 | `version` maydoni yo‘q | **migratsiya** (`version = 1`), almashtirish EMAS |
 
 Boot paytida **`save()` chaqirilmaydi**. Diskka faqat foydalanuvchi biror
 amal qilganda yoziladi.
 
-**`seed()` (namuna ma‘lumot) hech qachon avtomatik chaqirilmaydi.** U faqat
-`?demo=1` bilan, saqlangan ma‘lumot bo‘sh bo‘lganda ishlaydi — ya‘ni
-izolyatsiyalangan test va ko‘rgazma muhiti uchun.
+### Faqat o‘qish (tiklash) rejimi
+
+`bootIssue` qo‘yilgan bo‘lsa ilova **faqat o‘qish** rejimida ishlaydi:
+
+- `save()` hech narsa yozmaydi (`return false`);
+- global `click` qo‘riqchisi yozadigan amallarni **to‘xtatadi** —
+  ruxsat etilganlar `RO_OK` ro‘yxatida (ko‘rish, filtr, zaxira olish,
+  tiklash), qolganiga `roDenied()` sababini aytadi;
+- «+» tugmasi (FAB) **ko‘rinmaydi**;
+- ekran tepasida `brokenBanner()` — nusxa olish / qayta urinish /
+  ataylab nolidan boshlash.
+
+Rejimdan chiqish **faqat foydalanuvchining bevosita amali** bilan:
+Sozlamalar ▸ «Shaxsiy ma‘lumot» da zaxirani joylash (tasdiq so‘raladi,
+buzilgan aslning nusxasi baribir `birga_v1_broken` da qoladi) yoki
+«Nolidan boshlash» (ikki marta tasdiq).
+
+### Demo ma‘lumot — faqat izolyatsiyalangan muhitda
+
+**`seed()` (namuna ma‘lumot) hech qachon avtomatik chaqirilmaydi.** Uning
+yo‘li `demoIfAsked()` da va **to‘rtta** shart bir vaqtda kerak:
+
+1. `isTestEnv()` — `localhost`, `127.*`, `*.local`, ichki tarmoq yoki
+   `file://`. **Jonli ilova (`shogoyos-dotcom.github.io`) bu tekshiruvdan
+   o‘tmaydi**, ya‘ni productionда `?demo=1` bilan ham hech narsa
+   qo‘shilmaydi;
+2. manzilda `?demo=1`;
+3. saqlangan ma‘lumot **bo‘sh**;
+4. `bootIssue` yo‘q.
 
 ---
 
@@ -115,7 +143,22 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   kelganda foydalanuvchi almashgan bo‘lsa — javob **tashlab yuboriladi**.
 - Xato (RLS, tarmoq, to‘liqsiz javob) — **kesh va ekrandagi ma‘lumot
   joyida qoladi**. Bo‘sh ro‘yxat bilan almashtirilmaydi.
-- Kesh **foydalanuvchi kesimida**: `birga_groups_cache_<uid>`.
+- **Eskirgan javob** (bitta foydalanuvchining ichida ham): har so‘rovga
+  tartib raqami beriladi (`GLOAD_SEQ`), yangirog‘i qo‘llangandan keyin
+  kelgan eski javob **tashlab yuboriladi** (`reqNo < GLOAD_APPLIED`).
+- Javob **shakli** ham tekshiriladi: qator obyekt bo‘lmasa yoki `id`
+  bo‘lmasa — to‘liqsiz javob, kesh joyida qoladi.
+- Kesh **foydalanuvchi kesimida** va **egasi yozilgan holda**:
+  `birga_groups_cache_<uid>` → `{v, uid, groups}`. `gcacheRead(uid)`
+  egasini tekshiradi; **egasi noma‘lum** (eski uidsiz
+  `birga_groups_cache`) yoki boshqa odamning keshi **ko‘rsatilmaydi** —
+  lekin **o‘chirilmaydi ham**, diskda joyida qoladi.
+- **Hisob almashganda** oldingi hisobning guruhlari ekranda **vaqtincha
+  ham** turmaydi: `applySession()` uid o‘zgarishini sezib, `state.groups`
+  ni darhol bo‘shatadi va yangi egasining keshini qo‘yadi — serverning
+  javobini kutmasdan. **Birinchi kirishda** (oldingi uid yo‘q) mavjud
+  ro‘yxatga tegilmaydi: eski nusxadagi mahalliy guruhlar bekorga
+  yo‘qolmasin.
 - Sessiya o‘qilmasa, lekin qurilmada Supabase tokeni bo‘lsa —
   **yangi anonim hisob ochilmaydi** (`hasStoredSession()`).
 
@@ -144,8 +187,16 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   yo dublyor (`addInitScript`) qo‘yiladi.
 - Har bir aniqlangan xatoga **regressiya testi** yoziladi, eski testlar
   o‘chirilmaydi va zaiflashtirilmaydi.
-- Ma‘lumot daxlsizligini `35-data-integrity.mjs`, `36-sinxron-daxlsizlik.mjs`
-  va `37-sw-saqlash.mjs` qo‘riqlaydi — ular **har PR da CI da** ishlaydi.
+- Ma‘lumot daxlsizligini `35-data-integrity.mjs`,
+  `36-sinxron-daxlsizlik.mjs`, `37-sw-saqlash.mjs`,
+  `38-production-himoya.mjs` va `39-sw-yangilanish.mjs` qo‘riqlaydi —
+  ular **har PR da CI da** ishlaydi.
+- «Eski versiya» **qotirilgan commit** dan olinadi
+  (`752abf1a111637bfd52e21287eb61e4dde6f10ef`), `origin/main` dan emas:
+  aks holda `main` yangilangach test o‘z-o‘zini tekshirmay qo‘yardi.
+- `35` service worker ni **bloklaydi** (yamoq yo‘qolmasin), `39` esa
+  uni **yoqib** haqiqiy yangilanishni sinaydi — ikkisi birga telefondagi
+  holatni qamrab oladi.
 
 ---
 

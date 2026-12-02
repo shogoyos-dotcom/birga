@@ -685,7 +685,11 @@ To‘liq qoidalar [`AGENTS.md`](AGENTS.md) da. Koddagi joylari:
 
 | Funksiya | Nima qiladi |
 |---|---|
-| `bootLoad()` | o‘qiydi; JSON buzilgan bo‘lsa **asl nusxaga tegmaydi**, `birga_v1_broken` ga nusxa oladi va `bootIssue='parse'` qo‘yadi |
+| `bootLoad()` | o‘qiydi; JSON buzilgan bo‘lsa **asl nusxaga tegmaydi**, `birga_v1_broken` ga nusxa oladi va `bootIssue='parse'` qo‘yadi. Tuzilishi noto‘g‘ri bo‘lsa — `'shape'`, LocalStorage o‘qilmasa — `'read'` |
+| `badShape(o)` | JSON o‘qildi, lekin massiv o‘rnida son turibdimi? — shunda ham yozmaymiz |
+| `keepBroken(raw)` | buzilgan satrning nusxasini bir marta oladi (asl joyida qoladi) |
+| `isTestEnv()` | izolyatsiyalangan muhitmi (`localhost`, `127.*`, ichki tarmoq, `file://`). **Jonli ilovada `false`** — demo yo‘li shundan o‘tadi |
+| `RO_OK` / `roDenied()` | faqat o‘qish rejimida ruxsat etilgan amallar ro‘yxati va sababni aytadigan xabar |
 | `normalizeState()` | faqat **yetishmayotgan** idishlarni qo‘shadi — hech narsa olib tashlanmaydi |
 | `emptyState()` | bo‘sh holat: hisob ham, amaliyot ham, guruh ham yo‘q |
 | `save()` | `bootIssue` bo‘lsa **yozmaydi** (buzilgan ma‘lumot ustiga hech narsa tushmaydi) |
@@ -694,8 +698,29 @@ To‘liq qoidalar [`AGENTS.md`](AGENTS.md) da. Koddagi joylari:
 | `legacyGroupTx()` / `legacyNote()` | nechta eski yozuv saqlanib turganini aytadi |
 
 **Boot paytida `save()` chaqirilmaydi** va **`seed()` avtomatik
-ishlamaydi** — namuna ma‘lumot faqat `?demo=1` bilan, saqlangan ma‘lumot
-bo‘sh bo‘lganda yuklanadi.
+ishlamaydi**. Namuna ma‘lumot uchun **to‘rtta shart** birga kerak:
+`isTestEnv()` + `?demo=1` + saqlangan ma‘lumot bo‘sh + `bootIssue` yo‘q.
+Ya‘ni **jonli ilovada `?demo=1` ham hech narsa qo‘shmaydi**
+(`38-production-himoya.mjs` buni github.io manzilini taqlid qilib
+tekshiradi).
+
+### Faqat o‘qish (tiklash) rejimi
+
+`bootIssue` qo‘yilgan bo‘lsa (`parse` / `shape` / `read`) ilova
+**yozmaydi va yozishga yo‘l ham bermaydi**:
+
+- `save()` → `false`;
+- global `click` qo‘riqchisi: `if(bootIssue && !RO_OK[a]){ roDenied(); return; }`
+  — `RO_OK` da faqat ko‘rish, filtr, zaxira olish va tiklash amallari;
+- FAB ko‘rinmaydi (`fabWrap.hidden = !!bootIssue || …`);
+- `brokenBanner()` sababini yozadi (`roKind()`: «Ma‘lumot o‘qilmadi» /
+  «Ma‘lumot tuzilishi noto‘g‘ri» / «LocalStorage o‘qilmadi»).
+
+Rejimdan chiqish — **faqat foydalanuvchi**: Sozlamalar ▸ «Shaxsiy
+ma‘lumot» da zaxirani joylash (`openDataIO` tasdiq so‘raydi, buzilgan
+aslning nusxasi `birga_v1_broken` da qoladi) yoki «Nolidan boshlash».
+Shuning uchun `data-io` `RO_OK` da bor — aks holda tiklash yo‘li yopiq
+bo‘lardi, `save()` esa jim muvaffaqiyatsiz bo‘lardi.
 
 ### Sinxronizatsiya daxlsizligi
 
@@ -708,6 +733,24 @@ foydalanuvchi kesimida: `gcacheKey(uid)` → `birga_groups_cache_<uid>`
 
 `hasStoredSession()` — qurilmada `sb-*-auth-token` bo‘lsa va sessiya
 vaqtincha o‘qilmasa, **yangi anonim hisob ochilmaydi**.
+
+**Eskirgan javob (bitta foydalanuvchi ichida ham).** `GLOAD_SEQ` har
+so‘rovga raqam beradi, `GLOAD_APPLIED` — oxirgi qo‘llangani. Javob
+kelganda `reqNo < GLOAD_APPLIED` bo‘lsa **tashlab yuboriladi**: ikki
+«⟳ Yangilash» ketma-ket bosilsa, sekin javob tez javobni bosib
+ketmaydi. Qatorlar shakli ham tekshiriladi (obyekt va `id` bo‘lishi
+shart), aks holda «to‘liqsiz javob» — kesh joyida qoladi.
+
+**Kesh egasi yozilgan holda saqlanadi**: `{v, uid, groups}`.
+`gcacheRead(uid)` egasini tekshiradi va **egasi noma‘lum keshni
+ko‘rsatmaydi** — eski uidsiz `birga_groups_cache` endi o‘qilmaydi,
+lekin **o‘chirilmaydi ham**. Boshqa odamning uid i yozilgan kesh ham
+ko‘rsatilmaydi.
+
+**Hisob almashganda** `applySession()` uid o‘zgarishini sezadi,
+`state.groups` ni **darhol** bo‘shatadi va yangi egasining keshini
+qo‘yadi — serverning javobini kutmasdan. Shunda oldingi hisobning
+guruhlari ekranda **vaqtincha ham** turmaydi. Diskdagi kesh o‘chmaydi.
 
 ## Pul oqimi — uchta alohida o‘lchov (ikki marta sanamaslik)
 
@@ -1081,6 +1124,19 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
     ilova bitta originda yashaydi — prefikssiz tozalash boshqa ilovaning
     keshini o‘chiradi.
 
+17. **`#modal` o‘zi 0 o‘lchamli o‘ram.** Ichidagi `.scrim` va `.sheet`
+    `position:fixed`, shuning uchun Playwright da
+    `locator('#modal').isHidden()` modal OCHIQ bo‘lganda ham `true`
+    qaytaradi — ya‘ni «oyna ochilmadi» tekshiruvi yolg‘on o‘tib ketadi.
+    `#modal .sheet` ni **sanang**: 0 — yopiq, 1 — ochiq.
+
+18. **«Eski versiya» ni `origin/main` dan olmang.** 35- va 39-testlar
+    haqiqiy yangilanishni sinaydi; `main` yangilangach «eski versiya»
+    yangisiga aylanib, test o‘z-o‘zini tekshirib qolardi. SHA
+    qotirilgan: `752abf1a111637bfd52e21287eb61e4dde6f10ef`. Testlar
+    sayoz klonda uni `git fetch --depth=1 origin <sha>` bilan o‘zi
+    olib keladi, workflow ham shuni oldindan qiladi.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -1133,14 +1189,17 @@ find screenshots/phaseNN -name '*.png' -print0 \
 
 1. HTML ichidagi JS sintaksisi
 2. **`tests/boot-xavfsizligi.py`** — boot kodi qoidalari (`seed()` faqat
-   demo yo‘lida, `save()` da `bootIssue` qo‘riqchisi, `groupId` li
-   yozuvlar o‘chirilmasligi, «namunaga qaytish» tugmasi qaytmasligi;
+   demo yo‘lida va `isTestEnv()` ostida, `save()` da `bootIssue`
+   qo‘riqchisi, `groupId` li yozuvlar o‘chirilmasligi, «namunaga
+   qaytish» tugmasi qaytmasligi, `gcacheRead()` uidsiz keshni
+   to‘sishi, faqat o‘qish rejimidagi click qo‘riqchisi va
+   `GLOAD_APPLIED` tekshiruvi;
    shuningdek **MAJBURIY QOIDA 7–8**: `index.html` va `sw.js` da
    `localStorage.clear()`, `sessionStorage.clear()` va `indexedDB`
    bo‘lmasligi, `sw.js` foydalanuvchi storage iga tegmasligi va kesh
    tozalash `CACHE_PREFIX` bilan cheklanishi)
 3. lug‘atda takroriy kalit bor-yo‘qligi
-4. Chromium da 37 ta to‘plam
+4. Chromium da 39 ta to‘plam
 
 Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`
 dan oladi, shuning uchun workflow avval `git fetch --depth=1 origin main`

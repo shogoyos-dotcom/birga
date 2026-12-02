@@ -99,7 +99,26 @@ Bitta faylni alohida: `node 02-fifo.mjs`
   `index.html`/`sw.js` da `localStorage.clear()`, `sessionStorage.clear()`
   yoki `indexedDB` yo‘q, `sw.js` foydalanuvchi storage iga tegmaydi va
   keshni faqat `birga-` prefiksi bo‘yicha tozalaydi, boot yo‘lida
-  `removeItem` ishlatilmaydi (`AGENTS.md` ▸ «0.0» ning 7–8-bandlari)
+  `removeItem` ishlatilmaydi (`AGENTS.md` ▸ «0.0» ning 7–8-bandlari),
+  `demoIfAsked()` da `isTestEnv()` bor, `gcacheRead()` uidsiz keshni
+  to‘sadi, faqat o‘qish rejimining click qo‘riqchisi va `GLOAD_APPLIED`
+  tekshiruvi joyida (PHASE 01.4)
+
+## Haqiqiy yangilanish testlari — qotirilgan commit
+
+`35-data-integrity.mjs` va `39-sw-yangilanish.mjs` «eski versiya» ni
+**`origin/main` dan emas**, aynan bir commitdan oladi:
+`752abf1a111637bfd52e21287eb61e4dde6f10ef`. Sayoz klonda testlar uni
+o‘zi `git fetch --depth=1 origin <sha>` bilan olib keladi.
+
+| Test | Service worker | Nima sinaydi |
+|---|---|---|
+| `35` | **bloklangan** | `page.route` yamog‘i yo‘qolmasin; bir originda eski → yangi, canonical JSON hash |
+| `39` | **yoqilgan** | telefondagi haqiqiy yangilanish: o‘z HTTP serveri (8181), fayllar yurish paytida almashtiriladi, keshlar va localStorage solishtiriladi |
+
+`39` da tashqi manzillar faqat **almashtiriladi** (supabase CDN →
+`./sb-stub.js`, cbu.uz → `./rates-stub.json`), boot va saqlash kodiga
+tegilmaydi — testning o‘zi shuni tekshiradi.
 
 ## Guruhning «ega» oynalarini sinash
 

@@ -13,10 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 35-data-integrity.mjs haqiqiy yangilanishni sinaydi: unga
-      # origin/main dagi ESKI index.html kerak bo'ladi
-      - name: main shoxini olish (eski versiya uchun)
-        run: git fetch --depth=1 origin main:refs/remotes/origin/main || true
+      # 35-data-integrity.mjs va 39-sw-yangilanish.mjs haqiqiy
+      # yangilanishni sinaydi: ularga ESKI index.html kerak bo'ladi —
+      # AYNAN BIR COMMIT (main yangilansa ham test o'zgarmasin)
+      - name: Eski versiyani olish (qotirilgan commit)
+        run: |
+          git fetch --depth=1 origin 752abf1a111637bfd52e21287eb61e4dde6f10ef || true
+          git fetch --depth=1 origin main:refs/remotes/origin/main || true
 
       - uses: actions/setup-node@v4
         with:

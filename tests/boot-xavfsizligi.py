@@ -59,5 +59,34 @@ boot = s[s.find('function bootLoad'):demo_hi] if demo_hi > 0 else ''
 if re.search(r"removeItem|\.clear\(", boot):
     bad.append('boot yo‘lida ma‘lumot o‘chirilmoqda')
 
+# ---------- PHASE 01.4 qo‘riqchilari ----------
+# 1) demo faqat izolyatsiyalangan muhitda (productionда `?demo=1` ham ishlamaydi)
+if dm:
+    if 'isTestEnv()' not in dm.group(1):
+        bad.append('demoIfAsked() da isTestEnv() tekshiruvi yo‘q')
+if not re.search(r"function isTestEnv\(\)\{", s):
+    bad.append('isTestEnv() funksiyasi yo‘q')
+
+# 2) egasi noma‘lum (uidsiz) kesh o‘qilmaydi
+gr = re.search(r"function gcacheRead\(uid\)\{(.*?)\n\}", s, re.S)
+if not gr:
+    bad.append('gcacheRead() topilmadi')
+else:
+    body = gr.group(1)
+    if 'if(!uid) return null;' not in body:
+        bad.append('gcacheRead() uidsiz keshni to‘smaydi')
+    if 'GCACHE_OLD' in body:
+        bad.append('gcacheRead() eski umumiy kalitni o‘qiyapti')
+
+# 3) faqat o‘qish rejimi: buzilgan ma‘lumotda yozish amallari bloklanadi
+if not re.search(r"if\(bootIssue && !RO_OK\[a\]\)\{ roDenied\(\); return; \}", s):
+    bad.append('click qo‘riqchisi (bootIssue && !RO_OK) yo‘q')
+if not re.search(r"fabWrap\.hidden = !!bootIssue", s):
+    bad.append('faqat o‘qish rejimida «+» tugmasi yashirilmaydi')
+
+# 4) eskirgan sinxron javobi yangi holatni almashtirmaydi
+if not re.search(r"if\(reqNo < GLOAD_APPLIED\)", s):
+    bad.append('loadGroups() da eskirgan javob qo‘riqchisi yo‘q')
+
 print('Boot xavfsizligi:', 'TOZA' if not bad else bad)
 sys.exit(1 if bad else 0)

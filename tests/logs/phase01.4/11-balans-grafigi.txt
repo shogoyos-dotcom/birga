@@ -1,0 +1,16 @@
+✓ «Kim qancha» grafigi bor
+✓ Ichida SVG bor
+✓ Bitta yashil ustun (Shoxruxga qaytariladi)
+✓ Uchta qizil ustun (qarzdorlar)
+✓ Yashil ustunlar nol chizig‘idan TEPADA
+✓ Qizil ustunlar nol chizig‘idan PASTDA
+✓ Eng katta balans to‘liq balandlikda
+✓ Qarzi kattaroqning ustuni ham uzunroq
+✓ Izoh (legenda) bor: Puli bor / Qarzdor
+✓ A‘zo ismlari yozilgan
+✓ Yashil ustunda summa: +568 ming
+✓ Qizil ustunda summa: −495 ming
+✓ Hamma teng bo‘lsa grafik chiqmaydi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

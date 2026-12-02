@@ -1,0 +1,24 @@
+✓ «Chek» rejimi tugmasi bor
+✓ Bitta bo‘sh qator bilan ochiladi
+✓ Sukut bo‘yicha hamma belgilangan
+✓ Bo‘sh holatda nima qilish kerakligi yozilgan
+✓ 8 ta qator
+✓ Xizmat haqisiz summa o‘zi to‘ldi: 360 000 · 360 000
+✓ Xizmat 10% bilan: 396 000 · 396 000
+✓ Holat qatori: 8 ta qator · 360 000 so'm + xizmat 10% = 396 000 so'm
+✓ Izzat 127 050 · 127 050 so'm
+✓ Etiketka 53 900 · 53 900 so'm
+✓ SHO 92 400 · 92 400 so'm
+✓ Ismoil 122 650 · 122 650 so'm
+✓ Ulushlar yig‘indisi aynan 396 000 — tiyin yo‘qolmaydi
+✓ Qator o‘chdi
+✓ Summa qayta hisoblandi: 281 600
+✓ «hammasi» hammani belgilaydi
+✓ Yana bosilsa hammasi olinadi
+✓ Hech kim belgilanmagan qator hammaga teng bo‘linadi
+✓ Qator narxida ham kalkulyator: 2*6000 → 12000
+✓ Qo‘lda boshqa summa — nisbat saqlanadi: 7 ta qator · 256 000 so'm + xizmat 10% = 281 600 so'm — yozilgan summa 300 000 so'm, nisbat bo‘yicha bo‘linadi
+✓ Yangi summa ham to‘liq bo‘linadi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

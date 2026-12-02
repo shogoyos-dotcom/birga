@@ -14,18 +14,30 @@ const BASE = process.env.BIRGA_URL || 'http://127.0.0.1:8099';
 let fails = 0;
 const must = (c, m) => { const l = (c ? '✓ ' : '✗ FAIL ') + m; console.log(l); if (!c) fails++; };
 
-/* ---- eski dastur manbasi ---- */
+/* ---- eski dastur manbasi: AYNAN BIR COMMIT ----
+ * Avval `origin/main` olinardi — main yangilangach «eski versiya»
+ * yangisiga aylanib, test o'z-o'zini tekshirmay qo'yardi. Endi SHA
+ * qotirilgan (PHASE 01.4). */
+const OLD_SHA = '752abf1a111637bfd52e21287eb61e4dde6f10ef';
+const gitShow = sha => execFileSync('git', ['show', sha + ':index.html'],
+                                    { cwd: '..', encoding: 'utf8', maxBuffer: 40 * 1024 * 1024 });
 let OLD_HTML = null;
 try {
   if (process.env.OLD_HTML && existsSync(process.env.OLD_HTML)) {
     OLD_HTML = readFileSync(process.env.OLD_HTML, 'utf8');
   } else {
-    OLD_HTML = execFileSync('git', ['show', 'origin/main:index.html'],
-                            { cwd: '..', encoding: 'utf8', maxBuffer: 40 * 1024 * 1024 });
+    try {
+      OLD_HTML = gitShow(OLD_SHA);
+    } catch (e) {
+      /* sayoz (shallow) klonda commit yo'q — aynan shuni olib kelamiz */
+      execFileSync('git', ['fetch', '--depth=1', 'origin', OLD_SHA],
+                   { cwd: '..', stdio: 'ignore' });
+      OLD_HTML = gitShow(OLD_SHA);
+    }
   }
 } catch (e) { OLD_HTML = null; }
 must(!!OLD_HTML && OLD_HTML.length > 10000,
-     'Eski dastur (origin/main) topildi: ' + (OLD_HTML ? OLD_HTML.length : 0) + ' bayt');
+     'Eski dastur (' + OLD_SHA.slice(0, 7) + ') topildi: ' + (OLD_HTML ? OLD_HTML.length : 0) + ' bayt');
 if (!OLD_HTML) { console.log('\n1 TA YIQILDI'); process.exit(1); }
 must(/state = seed\(\); state\.groups=\[\]; save\(\);/.test(OLD_HTML),
      'Eski dasturda avtomatik seed() bor edi — yangilanish shundan boshlanadi');

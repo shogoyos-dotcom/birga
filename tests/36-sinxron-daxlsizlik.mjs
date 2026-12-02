@@ -92,8 +92,12 @@ const mkPage = async (cfg) => {
   const keys = await pg.evaluate(() => Object.keys(localStorage).filter(k => k.indexOf('birga_groups_cache') === 0).sort());
   must(keys.indexOf('birga_groups_cache_u1') >= 0 && keys.indexOf('birga_groups_cache_u2') >= 0,
        'Har foydalanuvchining keshi alohida kalitda: ' + keys.join(', '));
-  const c1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_groups_cache_u1'))[0].name);
-  const c2 = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_groups_cache_u2'))[0].name);
+  /* PHASE 01.4: kesh ichida egasining uid i ham yoziladi — {v,uid,groups} */
+  const c1 = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_groups_cache_u1')).groups[0].name);
+  const c2 = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_groups_cache_u2')).groups[0].name);
+  const own = await pg.evaluate(() => [JSON.parse(localStorage.getItem('birga_groups_cache_u1')).uid,
+                                       JSON.parse(localStorage.getItem('birga_groups_cache_u2')).uid].join(','));
+  must(own === 'u1,u2', 'Keshda egasining uid i yozilgan: ' + own);
   must(c1 === 'Birinchi hisob guruhi' && c2 === 'Ikkinchi hisob guruhi', 'Keshlar aralashmagan');
   await pg.context().close();
 }

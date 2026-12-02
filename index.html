@@ -1950,8 +1950,33 @@ function seed(){
    bo‘lardi; buzilgan JSON esa namuna bilan ALMASHTIRILARDI
    (PHASE 01.3 auditi). */
 var BROKEN_KEY = 'birga_v1_broken';
-var bootIssue  = null;            /* null | 'parse' — buzilgan ma‘lumot */
+/* null | 'parse' (JSON buzilgan) | 'shape' (tuzilishi noto‘g‘ri)
+   | 'read' (LocalStorage o‘qilmadi) — uchalasida ham ilova FAQAT
+   O‘QISH rejimida ishlaydi va asl nusxaga tegmaydi. */
+var bootIssue  = null;
 var state;
+
+/* Buzilgan satrning NUSXASI (asl `birga_v1` joyida qoladi) */
+function keepBroken(raw){
+  try{ if(raw && !localStorage.getItem(BROKEN_KEY)) localStorage.setItem(BROKEN_KEY, raw); }catch(e){}
+}
+/* JSON o‘qildi, lekin tuzilishi noto‘g‘ri bo‘lishi mumkin: massiv
+   o‘rnida son, obyekt o‘rnida satr… Bunday ma‘lumot ustiga yozish
+   xavfli — ilova faqat o‘qish rejimiga o‘tadi (PHASE 01.4). */
+function badShape(o){
+  if(!o || typeof o!=='object' || Array.isArray(o)) return true;
+  var arrs = ['accounts','categories','transactions','groups','items','stock'];
+  for(var i=0;i<arrs.length;i++){
+    var v = o[arrs[i]];
+    if(v !== undefined && v !== null && !Array.isArray(v)) return true;
+  }
+  var objs = ['me','budget','settings','entryTx'];
+  for(var j=0;j<objs.length;j++){
+    var w = o[objs[j]];
+    if(w !== undefined && w !== null && (typeof w!=='object' || Array.isArray(w))) return true;
+  }
+  return false;
+}
 
 function emptyState(){
   return { version:1, currency:'UZS', me:{id:'me', name:'Men'},
@@ -1959,16 +1984,25 @@ function emptyState(){
            groups:[], items:[], stock:[], entryTx:{}, settings:{} };
 }
 (function bootLoad(){
-  var raw = null;
-  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ raw = null; }
+  var raw = null, readErr = false;
+  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ readErr = true; }
+  /* LocalStorage O‘QILMADI (brauzer bloklagan, xotira xatosi, privat
+     rejim): bu «ma‘lumot yo‘q» degani EMAS. Bo‘sh holat bilan davom
+     etsak, keyingi yozuv asl ma‘lumot ustiga tushardi (PHASE 01.4). */
+  if(readErr){ bootIssue = 'read'; state = emptyState(); return; }
   if(raw == null || raw === ''){ state = emptyState(); return; }   /* birinchi ochilish */
 
   var parsed = null, ok = true;
   try{ parsed = JSON.parse(raw); }catch(e){ ok = false; }
   if(!ok || !parsed || typeof parsed !== 'object' || Array.isArray(parsed)){
     bootIssue = 'parse';
-    /* asl satr `birga_v1` da QOLADI; bu faqat nusxa */
-    try{ if(!localStorage.getItem(BROKEN_KEY)) localStorage.setItem(BROKEN_KEY, raw); }catch(e){}
+    keepBroken(raw);                        /* asl satr `birga_v1` da QOLADI */
+    state = emptyState();
+    return;
+  }
+  if(badShape(parsed)){
+    bootIssue = 'shape';
+    keepBroken(raw);
     state = emptyState();
     return;
   }
@@ -1993,14 +2027,35 @@ function normalizeState(){
 }
 normalizeState();
 
+/* IZOLYATSIYALANGAN TEST MUHITIMI?
+   Demo ma‘lumot faqat shu yerda yaratiladi. Jonli ilova
+   (`shogoyos-dotcom.github.io`) bu tekshiruvdan O‘TMAYDI — ya‘ni
+   productionда `?demo=1` bilan ham hech narsa qo‘shilmaydi
+   (PHASE 01.4 auditi). */
+function isTestEnv(){
+  try{
+    var h = String(location.hostname||'').toLowerCase();
+    if(h === '' || h === 'localhost' || h === '127.0.0.1'
+       || h === '::1' || h === '[::1]') return true;                 /* file:// va mahalliy server */
+    if(/\.local$/.test(h) || /\.localhost$/.test(h) || /\.test$/.test(h)) return true;
+    if(/^127\./.test(h)) return true;
+    if(/^10\./.test(h) || /^192\.168\./.test(h)) return true;         /* ichki tarmoq */
+    if(/^172\.(1[6-9]|2[0-9]|3[01])\./.test(h)) return true;
+  }catch(e){}
+  return false;
+}
+
 /* Namuna (demo) ma‘lumot — FAQAT izolyatsiyalangan test/ko‘rgazma muhitida.
-   Uchta shart bir vaqtda bajarilishi kerak:
+   To‘rtta shart bir vaqtda bajarilishi kerak:
+     • muhit mahalliy/izolyatsiyalangan (`isTestEnv()`),
      • manzilda `?demo=1` bor (ataylab),
      • saqlangan ma‘lumot BO‘SH (ustiga hech narsa yozilmaydi),
      • buzilgan ma‘lumot yo‘q.
-   Oddiy yangilanish bu yo‘ldan hech qachon o‘tmaydi. */
+   Oddiy yangilanish ham, jonli ilova ham bu yo‘ldan hech qachon
+   o‘tmaydi. */
 (function demoIfAsked(){
   try{
+    if(!isTestEnv()) return;                   /* production — demo YO‘Q */
     if(String(location.search||'').indexOf('demo=1') < 0) return;
     if(bootIssue) return;
     var has = (state.transactions||[]).length || (state.accounts||[]).length
@@ -2060,8 +2115,26 @@ function isAnon(){ return cloudOn() && !SB_EMAIL; }
 
 /* sessiya o‘zgarganda (kirish, chiqish, email bog‘lash) holatni yangilaymiz */
 function applySession(s){
+  var prev = SB_UID;
   SB_UID   = (s && s.user) ? s.user.id : null;
   SB_EMAIL = (s && s.user && s.user.email) ? s.user.email : null;
+  /* HISOB ALMASHDI: oldingi hisobning guruhlari ekranda VAQTINCHA ham
+     turmasin — `loadGroups()` javobini kutib turmaymiz. Diskdagi kesh
+     o‘chirilmaydi: faqat ekrandan olinadi va yangi egasining keshi
+     (bo‘lsa) qo‘yiladi (PHASE 01.4 auditi). */
+  if(prev !== SB_UID){
+    try{
+      /* `prev` bo‘lsa — hisob ALMASHDI: ekranni darhol bo‘shatamiz.
+         Birinchi kirishda (prev yo‘q) mavjud ro‘yxatga TEGMAYMIZ —
+         eski nusxadagi mahalliy guruhlar bekorga yo‘qolmasin. */
+      if(prev) state.groups = [];
+      if(SB_UID){
+        var c = gcacheRead(SB_UID);
+        if(c && c.length) state.groups = c;
+      }
+      if(typeof render === 'function' && document.getElementById('screen')) render();
+    }catch(e){}
+  }
 }
 
 function authFail(e){
@@ -2264,23 +2337,44 @@ var sbHasStock = true;
 var sbHasNotes = true;
 /* ================= GURUH KESHI — FOYDALANUVCHI KESIMIDA =================
    Avval kesh bitta kalitda edi: boshqa hisobga kirilsa, oldingisining
-   guruhlari ko‘rinib qolardi. Endi har uid uchun alohida kalit.
-   Eski (uidsiz) kalit faqat O‘QISH uchun qoldirilgan — o‘chirilmaydi. */
+   guruhlari ko‘rinib qolardi. Endi har uid uchun alohida kalit VA
+   kesh ichiga egasining uid i yozib qo‘yiladi.
+
+   EGASI NOMA‘LUM KESH KO‘RSATILMAYDI (PHASE 01.4 auditi): eski uidsiz
+   `birga_groups_cache` kaliti kimga tegishli ekani bilinmaydi, shuning
+   uchun u endi O‘QILMAYDI ham — lekin **o‘chirilmaydi** ham, diskda
+   joyida qoladi. Guruhlarning asli baribir serverda. */
 var GCACHE_OLD = 'birga_groups_cache';
+var GCACHE_V   = 1;
 function gcacheKey(uid){ return GCACHE_OLD + (uid ? ('_' + uid) : ''); }
 function gcacheRead(uid){
-  var tryKeys = uid ? [gcacheKey(uid), GCACHE_OLD] : [GCACHE_OLD];
-  for(var i=0;i<tryKeys.length;i++){
-    try{
-      var v = JSON.parse(localStorage.getItem(tryKeys[i]));
-      if(v && v.length !== undefined) return v;
-    }catch(e){}
-  }
+  if(!uid) return null;                 /* egasi aniq emas — ko‘rsatmaymiz */
+  var raw = null;
+  try{ raw = localStorage.getItem(gcacheKey(uid)); }catch(e){ return null; }
+  if(!raw) return null;
+  var v = null;
+  try{ v = JSON.parse(raw); }catch(e){ return null; }
+  /* yangi format: {v, uid, groups} — egasi ichida yozilgan */
+  if(v && !Array.isArray(v) && typeof v === 'object' && Array.isArray(v.groups))
+    return (v.uid === uid) ? v.groups : null;
+  /* eski format: massivning o‘zi — lekin kalit AYNAN shu uid niki */
+  if(Array.isArray(v)) return v;
   return null;
 }
 function gcacheWrite(uid, groups){
-  try{ localStorage.setItem(gcacheKey(uid), JSON.stringify(groups)); }catch(e){}
+  if(!uid) return;                      /* uidsiz umumiy kalitga yozmaymiz */
+  try{
+    localStorage.setItem(gcacheKey(uid),
+      JSON.stringify({v:GCACHE_V, uid:uid, groups:groups||[]}));
+  }catch(e){}
 }
+
+/* Parallel so‘rovlar: har so‘rovga tartib raqami beriladi. Javob
+   kechikib kelsa va shu orada YANGIROQ so‘rov allaqachon qo‘llangan
+   bo‘lsa, eskisi hech narsaga tegmaydi — bitta foydalanuvchining
+   ichida ham eski javob yangi holat ustiga yozilmaydi
+   (PHASE 01.4 auditi). */
+var GLOAD_SEQ = 0, GLOAD_APPLIED = 0;
 
 function loadGroups(){
   if(!cloudOn()) return Promise.resolve();
@@ -2289,6 +2383,7 @@ function loadGroups(){
      kelsa va shu orada foydalanuvchi almashgan bo‘lsa, eski javob yangi
      holatni ALMASHTIRMASLIGI kerak (PHASE 01.3 auditi). */
   var reqUid = SB_UID;
+  var reqNo  = ++GLOAD_SEQ;
   var sel = '*, members(*), entries(*), settlements(*)'
     + (sbHasStock ? ', stock_items(*), stock_moves(*)' : '')
     + (sbHasNotes ? ', group_notes(*)' : '');
@@ -2298,6 +2393,8 @@ function loadGroups(){
        aybdorini aniqlab, usiz qayta so‘raymiz */
     /* kechikkan javob — endi boshqa foydalanuvchi: hech narsaga tegmaymiz */
     if(reqUid !== SB_UID){ return; }
+    /* ESKIRGAN javob — yangirog‘i allaqachon qo‘llangan */
+    if(reqNo < GLOAD_APPLIED){ return; }
     if(res.error && sbHasNotes && /group_notes/i.test(em)){
       sbHasNotes = false; return loadGroups();
     }
@@ -2313,7 +2410,16 @@ function loadGroups(){
     if(!res.data || typeof res.data.length !== 'number'){
       syncErr('Serverdan to‘liqsiz javob keldi'); render(); return;
     }
+    /* Qatorlar shakli ham tekshiriladi: biri ham obyekt/id siz bo‘lsa,
+       javob to‘liqsiz — kesh va ekrandagi guruhlar JOYIDA QOLADI. */
+    var rows = res.data, bad = false;
+    for(var ri=0; ri<rows.length; ri++){
+      var rr = rows[ri];
+      if(!rr || typeof rr !== 'object' || Array.isArray(rr) || !rr.id){ bad = true; break; }
+    }
+    if(bad){ syncErr('Serverdan to‘liqsiz javob keldi'); render(); return; }
     cloudErr=null; syncOk();
+    GLOAD_APPLIED = reqNo;
     state.groups = (res.data||[]).map(function(row){
       return {
         id:row.id, name:row.name, currency:row.currency||'UZS', createdBy:row.created_by,
@@ -2341,6 +2447,7 @@ function loadGroups(){
   }, function(err){
     /* tarmoq uzildi — kesh va ekrandagi guruhlar joyida qoladi */
     if(reqUid !== SB_UID) return;
+    if(reqNo < GLOAD_APPLIED) return;
     syncErr((err && err.message) || 'Tarmoq xatosi');
     console.error(err); render();
   });
@@ -2824,15 +2931,52 @@ function monthTx(ym){
 }
 function meNetForGroup(g){ return computeBalances(g)[meId(g)]||0; }
 
+/* ================= FAQAT O‘QISH (TIKLASH) REJIMI =================
+   Ma‘lumot buzilgan, tuzilishi noto‘g‘ri yoki LocalStorage o‘qilmagan
+   bo‘lsa ilova **yozmaydi** (`save()` da qo‘riqchi bor) va **yangi
+   yozuv kiritishga yo‘l ham bermaydi** — aks holda odam yozib
+   ketaverib, keyin «saqlanmadi» deb qolardi (PHASE 01.4 auditi).
+
+   Ro‘yxatda — faqat ko‘rish, ko‘chirib olish va tiklash amallari. */
+var RO_OK = {
+  'nav':1,'info':1,'close-modal':1,'app-exit':1,
+  'broken-copy':1,'broken-retry':1,'broken-fresh':1,
+  'data-io':1,'copy-io':1,'copy-sql':1,'perm-sql':1,     /* zaxira / nusxa */
+  'month':1,'pick-ym':1,'pick-month':1,'filter':1,'sfilter':1,'icat':1,
+  'gtab':1,'reptab':1,'repper':1,'schart':1,'chmon':1,
+  'open-day':1,'open-group':1,'open-group-tx':1,'open-grp-entry':1,'open-item':1,
+  'entry-view':1,'member-view':1,'move-view':1,'view-img':1,'view-receipt':1,
+  'set-theme':1,'set-lang':1,'install-app':1,'cloud-refresh':1,'rates-refresh':1
+};
+function roKind(){
+  if(bootIssue==='read')  return 'LocalStorage o‘qilmadi';
+  if(bootIssue==='shape') return 'Ma‘lumot tuzilishi noto‘g‘ri';
+  return 'Ma‘lumot o‘qilmadi';
+}
+function roDenied(){
+  alert(roKind() + '.\n\nIlova hozir FAQAT O‘QISH rejimida: yangi amaliyot, '
+      + 'tovar yoki sozlama yozilmaydi — asl nusxa ustiga hech narsa tushmasin.\n\n'
+      + 'Avval ekran tepasidagi «Buzilgan nusxani yuklab olish» tugmasi bilan '
+      + 'nusxa oling, so‘ng «Qaytadan urinish» ni bosing.');
+}
+
 /* ---------- render ---------- */
 /* Buzilgan ma‘lumot topilganda: asl nusxa joyida, yozish bloklangan.
    Foydalanuvchiga nima bo‘lgani va qanday tiklash aytiladi. */
 function brokenBanner(){
   if(!bootIssue) return '';
+  var why = bootIssue==='read'
+      ? 'Qurilma xotirasi (LocalStorage) o‘qilmadi — brauzer bloklagan yoki vaqtincha nosozlik bo‘lishi mumkin. '
+        + '<b>Ma‘lumotingiz o‘chmagan</b>: ilova unga hech narsa yozmayapti.'
+      : (bootIssue==='shape'
+         ? 'Qurilmadagi yozuvning tuzilishi noto‘g‘ri (kutilgan ro‘yxat o‘rnida boshqa narsa turibdi). '
+           + '<b>Asl nusxaga tegilmadi</b> — u joyida turibdi.'
+         : 'Qurilmadagi yozuv buzilgan ko‘rinadi. <b>Asl nusxaga tegilmadi</b> — u joyida turibdi '
+           + 'va ilova unga hech narsa yozmayapti.');
   return '<div class="card" style="border-color:var(--neg);margin-bottom:14px">'
-    + '<div class="card-h"><h2 style="color:var(--neg)">Ma‘lumot o‘qilmadi</h2></div>'
-    + '<div class="note" style="margin-bottom:10px">Qurilmadagi yozuv buzilgan ko‘rinadi. '
-    + '<b>Asl nusxaga tegilmadi</b> — u joyida turibdi va ilova unga hech narsa yozmayapti. '
+    + '<div class="card-h"><h2 style="color:var(--neg)">'+roKind()+'</h2></div>'
+    + '<div class="note" style="margin-bottom:10px">' + why + ' '
+    + 'Ilova <b>faqat o‘qish rejimida</b>: yangi yozuv kiritib bo‘lmaydi. '
     + 'Avval nusxasini saqlab oling: uni keyin tiklash mumkin.</div>'
     + '<button class="btn btn-primary btn-block" data-act="broken-copy">Buzilgan nusxani yuklab olish</button>'
     + '<div style="height:8px"></div>'
@@ -2850,7 +2994,8 @@ function render(){
     });
     /* yopiq guruh omborida qo‘shish tugmasi ham ko‘rinmasin */
     var lockedStock = (route.name==='ombor'||route.name==='items'||route.name==='item'||route.name==='moves') && !omborCanSee();
-    fabWrap.hidden = (route.name==='profil') || (route.name==='settings') || (route.name==='reports') || lockedStock;
+    /* faqat o‘qish rejimida qo‘shish tugmasi ham ko‘rinmaydi */
+    fabWrap.hidden = !!bootIssue || (route.name==='profil') || (route.name==='settings') || (route.name==='reports') || lockedStock;
     var html='';
     if(route.name==='home') html=viewHome();
     else if(route.name==='tx') html=viewTx();
@@ -5022,8 +5167,21 @@ function openDataIO(){
       try{
         var obj=JSON.parse(f.in.value);
         if(!obj.version) throw new Error('format');
+        if(badShape(obj)) throw new Error('shape');
+        /* FAQAT O‘QISH REJIMIDAN CHIQISH — zaxiradan tiklash.
+           Bu foydalanuvchining bevosita amali: u o‘z nusxasini
+           ataylab joylaydi. Buzilgan asl satrning nusxasi baribir
+           `birga_v1_broken` da qoladi (PHASE 01.4). */
+        if(bootIssue){
+          if(!confirm('Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi.\n\n'
+                    + 'Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).\n\n'
+                    + 'Davom etilsinmi?')) return;
+          try{ keepBroken(localStorage.getItem(STORE_KEY)); }catch(e){}
+          bootIssue = null;
+        }
         var keepGroups=state.groups;
         state=obj; state.groups=keepGroups;
+        normalizeState();
         save(); closeModal(); go('home');
       }catch(err){ alert('Noto‘g‘ri ma‘lumot'); }
     }
@@ -6770,6 +6928,9 @@ document.addEventListener('click', function(e){
   var el=e.target.closest('[data-act]');
   if(!el) return;
   var a=el.dataset.act;
+
+  /* FAQAT O‘QISH REJIMI — ma‘lumot buzilgan bo‘lsa yozishga yo‘l yo‘q */
+  if(bootIssue && !RO_OK[a]){ roDenied(); return; }
 
   if(a==='close-modal'){ closeModal(); return; }
   if(a==='nav'){ go(el.dataset.screen); return; }

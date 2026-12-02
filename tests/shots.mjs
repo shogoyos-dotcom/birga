@@ -198,6 +198,49 @@ if (process.env.EXTRA === 'integrity') {
   }
 }
 
+/* ---------- MAXSUS HOLATLAR (PHASE 01.4 — faqat o'qish rejimi) ---------- */
+if (process.env.EXTRA === 'himoya') {
+  const PARSE = '{"version":1,"transactions":[{"id":"t1","amount":320000';
+  const SHAPE = JSON.stringify({
+    version: 1, currency: 'UZS', me: { id: 'me', name: 'Demo foydalanuvchi' },
+    accounts: [{ id: 'a', name: 'Naqd pul', opening: 2500000 }],
+    categories: [], transactions: 5, budget: { monthly: 0 },
+    groups: [], items: [], stock: [], settings: { theme: 'light' }
+  });
+  const states = [
+    ['01-faqat-oqish-buzilgan', async pg => {
+      await pg.evaluate(v => { localStorage.clear(); localStorage.setItem('birga_v1', v); }, PARSE);
+    }],
+    ['02-faqat-oqish-tuzilish', async pg => {
+      await pg.evaluate(v => { localStorage.clear(); localStorage.setItem('birga_v1', v); }, SHAPE);
+    }],
+    ['03-faqat-oqish-storage', async pg => {
+      await pg.addInitScript(() => {
+        const real = Storage.prototype.getItem;
+        Storage.prototype.getItem = function (k) {
+          if (k === 'birga_v1') throw new Error('TEST-storage-read-blocked');
+          return real.call(this, k);
+        };
+      });
+    }]
+  ];
+  for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+    for (const [name, prep] of states) {
+      const pg = await openApp(BASE, 390, 2);
+      pg.on('dialog', d => d.dismiss().catch(() => {}));
+      await prep(pg);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await pg.waitForTimeout(900);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await shot(pg, 'holatlar', name + '-' + suf);
+      await shotView(pg, name + '-' + suf);
+      console.log('holatlar/' + name + '-' + suf + '.png');
+      await pg.close();
+    }
+  }
+}
+
 /* ---------- oldin / yangi ---------- */
 if (OLD) {
   const pairs = [['oldin', OLD], ['yangi', BASE]];
