@@ -4,6 +4,44 @@
 > daxlsizligi qoidalari — ular shu fayldagi hamma narsadan ustun va
 > barcha PHASE bosqichlarida kuchda.
 
+## MAJBURIY QOIDA — FOYDALANUVCHI MA‘LUMOTLARINING DAXLSIZLIGI
+
+Bu ro‘yxat — **doimiy, majburiy talab**. U `AGENTS.md` da ham turadi va
+**barcha keyingi PHASE bosqichlariga tatbiq etiladi**:
+
+1. Mavjud foydalanuvchi ma‘lumotlarini **o‘chirma, o‘zgartirma yoki
+   almashtirma**.
+2. **Balanslar, kirim-chiqimlar, tovarlar, ombor qoldiqlari, guruhlar,
+   qarzlar, foydalanuvchilar va sozlamalar saqlansin.**
+3. Dastur yangilanganda **yangi amaliyot, tovar, guruh, hisob yoki boshqa
+   namunaviy ma‘lumot avtomatik qo‘shilmasin**.
+4. **Bo‘sh hisobga demo ma‘lumotlar avtomatik yuklanmasin.**
+5. **Supabase production bazasida test o‘tkazma.**
+6. Test va skrinshotlar uchun **faqat alohida, izolyatsiyalangan test
+   muhiti** ishlatilsin.
+7. **LocalStorage, IndexedDB va Supabase ma‘lumotlarini tozalash
+   taqiqlanadi.**
+8. **Service Worker yangilanishi** foydalanuvchi ma‘lumotlariga ta‘sir
+   qilmasin.
+9. **Sinxronizatsiya vaqtida** mavjud yozuvlar takrorlanmasin yoki
+   yo‘qolmasin.
+10. Ma‘lumotlar bazasi strukturasini o‘zgartirish zarur bo‘lsa, **avval
+    ruxsat ol va zaxira nusxasini yarat**.
+11. Har bir yangilanishdan **oldin va keyin** test muhitidagi yozuvlar
+    **soni, identifikatorlari, qiymatlari va qoldiqlarini solishtir**.
+12. Foydalanuvchi ma‘lumotlarini **faqat uning bevosita amali orqali**
+    o‘zgartirish mumkin.
+
+> **Birorta talab buzilsa, yangilanishni `main` branchga birlashtirma va
+> nashr qilma.**
+
+Har bir band qayerda qo‘riqlanadi — `AGENTS.md` ▸ «0.0» dagi jadvalda.
+Mexanik tekshiruv: `tests/boot-xavfsizligi.py` (CI da), ma‘lumot
+daxlsizligi testlari: `35-data-integrity.mjs`,
+`36-sinxron-daxlsizlik.mjs`, `37-sw-saqlash.mjs`.
+
+---
+
 Shaxsiy hamyon + guruh hisob-kitobi + ombor. Bitta HTML fayl, build yo‘q.
 Jonli: https://shogoyos-dotcom.github.io/birga/
 
@@ -1096,7 +1134,11 @@ find screenshots/phaseNN -name '*.png' -print0 \
 1. HTML ichidagi JS sintaksisi
 2. **`tests/boot-xavfsizligi.py`** — boot kodi qoidalari (`seed()` faqat
    demo yo‘lida, `save()` da `bootIssue` qo‘riqchisi, `groupId` li
-   yozuvlar o‘chirilmasligi, «namunaga qaytish» tugmasi qaytmasligi)
+   yozuvlar o‘chirilmasligi, «namunaga qaytish» tugmasi qaytmasligi;
+   shuningdek **MAJBURIY QOIDA 7–8**: `index.html` va `sw.js` da
+   `localStorage.clear()`, `sessionStorage.clear()` va `indexedDB`
+   bo‘lmasligi, `sw.js` foydalanuvchi storage iga tegmasligi va kesh
+   tozalash `CACHE_PREFIX` bilan cheklanishi)
 3. lug‘atda takroriy kalit bor-yo‘qligi
 4. Chromium da 37 ta to‘plam
 

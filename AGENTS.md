@@ -5,6 +5,53 @@ barcha PHASE bosqichlarida, har bir o‘zgarishda kuchda.
 
 ---
 
+## 0.0 MAJBURIY QOIDA — FOYDALANUVCHI MA‘LUMOTLARINING DAXLSIZLIGI
+
+Bu ro‘yxat — **doimiy va majburiy talab**. Har bir bandi har bir
+o‘zgarishda tekshiriladi:
+
+1. Mavjud foydalanuvchi ma‘lumotlarini **o‘chirma, o‘zgartirma yoki
+   almashtirma**.
+2. **Balanslar, kirim-chiqimlar, tovarlar, ombor qoldiqlari, guruhlar,
+   qarzlar, foydalanuvchilar va sozlamalar saqlansin.**
+3. Dastur yangilanganda **yangi amaliyot, tovar, guruh, hisob yoki boshqa
+   namunaviy ma‘lumot avtomatik qo‘shilmasin**.
+4. **Bo‘sh hisobga demo ma‘lumotlar avtomatik yuklanmasin.**
+5. **Supabase production bazasida test o‘tkazma.**
+6. Test va skrinshotlar uchun **faqat alohida, izolyatsiyalangan test
+   muhiti** ishlatilsin.
+7. **LocalStorage, IndexedDB va Supabase ma‘lumotlarini tozalash
+   taqiqlanadi.**
+8. **Service Worker yangilanishi** foydalanuvchi ma‘lumotlariga ta‘sir
+   qilmasin.
+9. **Sinxronizatsiya vaqtida** mavjud yozuvlar takrorlanmasin yoki
+   yo‘qolmasin.
+10. Ma‘lumotlar bazasi strukturasini o‘zgartirish zarur bo‘lsa, **avval
+    ruxsat ol va zaxira nusxasini yarat**.
+11. Har bir yangilanishdan **oldin va keyin** test muhitidagi yozuvlar
+    **soni, identifikatorlari, qiymatlari va qoldiqlarini solishtir**.
+12. Foydalanuvchi ma‘lumotlarini **faqat uning bevosita amali orqali**
+    o‘zgartirish mumkin.
+
+**Ushbu talablar barcha keyingi PHASE bosqichlariga ham tatbiq etiladi.
+Birorta talab buzilsa, yangilanishni `main` branchga birlashtirma va
+nashr qilma.**
+
+### Qoida qayerda qo‘riqlanadi
+
+| Band | Koddagi joyi | Testi |
+|---|---|---|
+| 1, 2, 12 | `bootLoad()`, `normalizeState()`, `save()`, `ownTx()` | `35-data-integrity.mjs` |
+| 3, 4 | `demoIfAsked()` — faqat `?demo=1` va bo‘sh holatda | `tests/boot-xavfsizligi.py`, `35-data-integrity.mjs` |
+| 5, 6 | testlarda Supabase bloklanadi yoki dublyor qo‘yiladi | `34-sinxron-xato.mjs`, `36-sinxron-daxlsizlik.mjs` |
+| 7 | `localStorage.clear()` / `indexedDB` **yo‘q**; `removeItem` faqat foydalanuvchi amalida | `tests/boot-xavfsizligi.py`, `37-sw-saqlash.mjs` |
+| 8 | `sw.js` — `CACHE_PREFIX = 'birga-'`, storage ga tegmaydi | `37-sw-saqlash.mjs` |
+| 9 | `loadGroups()` — `reqUid` qo‘riqchisi, `gcacheKey(uid)` | `36-sinxron-daxlsizlik.mjs` |
+| 10 | `schema.sql` — faqat ruxsat bilan, zaxira nusxasidan keyin | qo‘lda |
+| 11 | yangilanishdan oldin/keyin kanonik JSON + SHA-256 solishtirish | `35-data-integrity.mjs` |
+
+---
+
 ## 0. Eng muhimi — foydalanuvchi ma‘lumoti muqaddas
 
 Bu ilovada odamning **haqiqiy puli** hisoblanadi. Bitta yo‘qolgan yozuv —

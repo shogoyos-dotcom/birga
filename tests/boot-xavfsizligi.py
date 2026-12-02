@@ -32,5 +32,32 @@ for mo in re.finditer(r"seed\(\)", s):
 if re.search(r"data-act=\"reset-data\"", s):
     bad.append('«namunaga qaytish» tugmasi qaytib kelgan')
 
+# ---------- MAJBURIY QOIDA 7 va 8: storage ni tozalash taqiqlanadi ----------
+sw = io.open('sw.js', encoding='utf-8').read()
+
+def nocomment(src):
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    return re.sub(r"(?m)^\s*//.*$", "", src)
+
+for name, src in (('index.html', s), ('sw.js', sw)):
+    code = nocomment(src)
+    if re.search(r"localStorage\s*\.\s*clear\s*\(", code):
+        bad.append(name + ': localStorage.clear() taqiqlangan')
+    if re.search(r"sessionStorage\s*\.\s*clear\s*\(", code):
+        bad.append(name + ': sessionStorage.clear() taqiqlangan')
+    if re.search(r"indexedDB|deleteDatabase", code):
+        bad.append(name + ': IndexedDB ga tegilgan')
+
+swc = nocomment(sw)
+if re.search(r"localStorage|sessionStorage", swc):
+    bad.append('sw.js foydalanuvchi storage iga tegadi')
+if "CACHE_PREFIX" not in swc or not re.search(r"indexOf\(CACHE_PREFIX\)\s*===?\s*0", swc):
+    bad.append('sw.js da kesh tozalash prefiks bilan cheklanmagan')
+
+# boot yo‘lida hech narsa o‘chirilmaydi
+boot = s[s.find('function bootLoad'):demo_hi] if demo_hi > 0 else ''
+if re.search(r"removeItem|\.clear\(", boot):
+    bad.append('boot yo‘lida ma‘lumot o‘chirilmoqda')
+
 print('Boot xavfsizligi:', 'TOZA' if not bad else bad)
 sys.exit(1 if bad else 0)

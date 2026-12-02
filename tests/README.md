@@ -95,7 +95,11 @@ Bitta faylni alohida: `node 02-fifo.mjs`
   (`35-data-integrity.mjs` ga qarang)
 - `tests/boot-xavfsizligi.py` — CI da boot kodini tekshiradi: `seed()`
   faqat demo yo‘lida, `save()` da `bootIssue` qo‘riqchisi bor,
-  `groupId` li yozuvlar o‘chirilmaydi
+  `groupId` li yozuvlar o‘chirilmaydi,
+  `index.html`/`sw.js` da `localStorage.clear()`, `sessionStorage.clear()`
+  yoki `indexedDB` yo‘q, `sw.js` foydalanuvchi storage iga tegmaydi va
+  keshni faqat `birga-` prefiksi bo‘yicha tozalaydi, boot yo‘lida
+  `removeItem` ishlatilmaydi (`AGENTS.md` ▸ «0.0» ning 7–8-bandlari)
 
 ## Guruhning «ega» oynalarini sinash
 
