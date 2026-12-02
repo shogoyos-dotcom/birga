@@ -14,6 +14,7 @@ await pg.route('**/supabase*.js', r => r.abort());
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.waitForTimeout(900);
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 let t = await pg.locator('#screen').textContent();
 must(/Hisob/.test(t), 'Profilda «Hisob» kartasi bor');
 must(/Bulut sozlanmagan/.test(t), 'Bulutsiz holatda to‘g‘ri xabar');

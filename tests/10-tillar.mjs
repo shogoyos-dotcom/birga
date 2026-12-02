@@ -34,12 +34,14 @@ must(/Bu oy sof natija/.test(await scr()), 'O‘zbekcha ekran');
 
 // ---------- til kartasi ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 must(await pg.locator('[data-act="set-lang"]').count() === 3, 'Profilda 3 ta til tugmasi');
 must(/O‘zbek/.test(await scr()) && /Русский/.test(await scr()) && /English/.test(await scr()), 'Uchala til nomi ko‘rinadi');
 
 // ---------- RUSCHA ----------
 await pg.click('[data-act="set-lang"][data-l="ru"]'); await pg.waitForTimeout(600);
 must((await nav()).join('|') === 'Главная|Операции|Склад|Группы|Профиль', 'Ruscha menyu: ' + (await nav()).join(' '));
+await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
 let t = await scr();
 must(/Профиль/.test(t) && /Счета/.test(t) && /Категории/.test(t), 'Profil ruschaga o‘tdi');
 must(/Наличные/.test(t), 'Hisob nomi ham tarjima qilindi (Naqd pul → Наличные)');
@@ -62,6 +64,7 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/t-ru-ombor.png' });
 
 // ---------- INGLIZCHA ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 await pg.click('[data-act="set-lang"][data-l="en"]'); await pg.waitForTimeout(600);
 must((await nav()).join('|') === 'Home|Transactions|Inventory|Groups|Profile', 'Inglizcha menyu: ' + (await nav()).join(' '));
 await pg.click('[data-screen="ombor"]'); await pg.waitForTimeout(500);
@@ -86,8 +89,10 @@ must((await nav()).join('|') === 'Home|Transactions|Inventory|Groups|Profile', '
 
 // ---------- o'zbekchaga qaytish ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 await pg.click('[data-act="set-lang"][data-l="uz"]'); await pg.waitForTimeout(600);
 must((await nav()).join('|') === 'Asosiy|Amaliyotlar|Ombor|Guruhlar|Profil', 'O‘zbekchaga qaytdi');
+await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
 must(/Foydalanuvchi/.test(await scr()), 'Matnlar asl holatda');
 
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));

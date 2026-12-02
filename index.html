@@ -78,11 +78,47 @@
     --shadow:0 10px 34px rgba(0,0,0,.55);
   }
 
+  /* ---- Rang mavzulari: asosiy rangni almashtiradi ----
+     Grafik ranglari (--ch-in / --ch-out) TEGILMAYDI: ular rang ko‘rligi
+     bo‘yicha alohida tekshirilgan, mavzuga qarab o‘zgarmasligi kerak. */
+  :root[data-accent="blue"]{   --accent:#1F6FB2; --accent-ink:#FFFFFF; --accent-soft:#E2EDF7; }
+  :root[data-accent="indigo"]{ --accent:#5B52B5; --accent-ink:#FFFFFF; --accent-soft:#E8E6F7; }
+  :root[data-accent="clay"]{   --accent:#A9512F; --accent-ink:#FFFFFF; --accent-soft:#F6E7E1; }
+  :root[data-accent="gold"]{   --accent:#8A6416; --accent-ink:#FFFFFF; --accent-soft:#F6EEDC; }
+  :root[data-accent="plum"]{   --accent:#8A3A66; --accent-ink:#FFFFFF; --accent-soft:#F6E4EE; }
+  @media (prefers-color-scheme:dark){
+    :root[data-accent="blue"]:not([data-theme="light"]){   --accent:#6FB6EE; --accent-ink:#07243B; --accent-soft:#1A2733; }
+    :root[data-accent="indigo"]:not([data-theme="light"]){ --accent:#9A92E8; --accent-ink:#1B1840; --accent-soft:#232133; }
+    :root[data-accent="clay"]:not([data-theme="light"]){   --accent:#E08E6B; --accent-ink:#3A1A0C; --accent-soft:#32241E; }
+    :root[data-accent="gold"]:not([data-theme="light"]){   --accent:#DDB15C; --accent-ink:#36280A; --accent-soft:#302A1D; }
+    :root[data-accent="plum"]:not([data-theme="light"]){   --accent:#DE8DBA; --accent-ink:#3A1328; --accent-soft:#33222C; }
+  }
+  :root[data-theme="dark"][data-accent="blue"]{   --accent:#6FB6EE; --accent-ink:#07243B; --accent-soft:#1A2733; }
+  :root[data-theme="dark"][data-accent="indigo"]{ --accent:#9A92E8; --accent-ink:#1B1840; --accent-soft:#232133; }
+  :root[data-theme="dark"][data-accent="clay"]{   --accent:#E08E6B; --accent-ink:#3A1A0C; --accent-soft:#32241E; }
+  :root[data-theme="dark"][data-accent="gold"]{   --accent:#DDB15C; --accent-ink:#36280A; --accent-soft:#302A1D; }
+  :root[data-theme="dark"][data-accent="plum"]{   --accent:#DE8DBA; --accent-ink:#3A1328; --accent-soft:#33222C; }
+
+  /* mavzu tanlagich */
+  .thgrid{display:flex;gap:8px;flex-wrap:wrap}
+  .thgrid button{flex:1 1 0;min-width:84px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink-2);border-radius:11px;padding:9px 6px;font:inherit;font-size:13px;cursor:pointer}
+  .thgrid button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);font-weight:600;
+    box-shadow:inset 0 0 0 1px var(--accent)}
+  .acgrid{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .acgrid button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+  .acgrid button[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ground) inset}
+
   *{box-sizing:border-box}
+  /* Pastga tortganda brauzer sahifani QAYTA YUKLAMASIN: PWA da bu ilovani
+     boshidan ishga tushirardi va qulf kodini qaytadan so‘rardi.
+     Yangilash uchun Guruhlar ekranida alohida tugma bor. */
+  html{overscroll-behavior-y:contain}
   body{
     margin:0;background:var(--ground);color:var(--ink);
     font-family:var(--font-body);font-size:15px;line-height:1.5;
     -webkit-font-smoothing:antialiased;
+    overscroll-behavior-y:contain;
   }
   @media (min-width:520px){ body{ background:var(--surface-2); } }
   h1,h2,h3{font-family:var(--font-display);font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.01em}
@@ -258,6 +294,11 @@
   .bltrack{height:8px;background:var(--surface-2);border-radius:4px}
   .bltrack span{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
   .chk{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink-2);margin:6px 0 10px;cursor:pointer}
+  .permrow{align-items:flex-start;border-top:1px solid var(--line);padding-top:11px;margin:0 0 11px}
+  .permrow input{margin-top:3px}
+  .permrow b{color:var(--ink);font-weight:600;font-size:14px}
+  .permrow .s{font-size:12.5px;color:var(--ink-3);line-height:1.45}
+  .permrow input:disabled + span b{color:var(--ink-3)}
   .chk input{width:18px;height:18px;accent-color:var(--accent);flex:none}
 
   .seg{display:flex;background:var(--surface-2);border-radius:11px;padding:3px}
@@ -543,6 +584,34 @@ var I18N = {
   "Hamma klient":["Все клиенты","All clients"],
   "Harakat topilmadi":["Движений не найдено","No movements found"],
   "Tanlanmagan":["Не указан","Not set"],
+  "Huquqlar":["Права","Permissions"],
+  "Mavzu":["Тема","Theme"],
+  "Asosiy rang":["Основной цвет","Accent colour"],
+  "Tizim bo‘yicha":["Как в системе","Follow system"],
+  "Yorug‘":["Светлая","Light"],
+  "Qorong‘i":["Тёмная","Dark"],
+  "Yashil":["Зелёный","Green"],
+  "Ko‘k":["Синий","Blue"],
+  "Siyoh":["Чернильный","Ink"],
+  "G‘ishtrang":["Кирпичный","Clay"],
+  "Oltin":["Золотой","Gold"],
+  "Olxo‘ri":["Сливовый","Plum"],
+  "Sozlamalar ›":["Настройки ›","Settings ›"],
+  "⚙ Sozlamalar":["⚙ Настройки","⚙ Settings"],
+  "Ilovadan chiqish":["Выйти из приложения","Leave the app"],
+  "⟳ Yangilash":["⟳ Обновить","⟳ Refresh"],
+  "Kerakliga galochka qo‘ying va «Saqlash» ni bosing.":["Отметьте нужное и нажмите «Сохранить».","Tick what you need and press “Save”."],
+  "Guruh amaliyotlarini ko‘radi":["Видит операции группы","Sees the group entries"],
+  "Har bir a‘zoda bor — olib bo‘lmaydi.":["Есть у каждого участника — убрать нельзя.","Every member has it — it cannot be removed."],
+  "Amaliyot va ombor yozadi":["Записывает операции и склад","Records entries and inventory"],
+  "Xarajat, tushum, prihod, rasxod qo‘shadi va o‘zgartiradi.":["Добавляет и меняет расходы, доходы, приход и расход.","Adds and edits expenses, income, stock in and out."],
+  "Omborni ko‘radi":["Видит склад","Sees the inventory"],
+  "Tovarlar, qoldiq va harakatlar. Yozuvchida baribir ochiq.":["Товары, остаток и движения. У записывающего открыт в любом случае.","Items, stock on hand and movements. Always open to someone who can write."],
+  "Guruh egasi":["Владелец группы","Group owner"],
+  "A‘zolarni qo‘shadi va chiqaradi, huquq beradi, guruhni o‘chiradi.":["Добавляет и удаляет участников, выдаёт права, удаляет группу.","Adds and removes members, grants rights, deletes the group."],
+  "Guruhdan chiqarish":["Удалить из группы","Remove from the group"],
+  "Bu guruhning yagona egasi — egalikni olib bo‘lmaydi. Avval boshqa a‘zoni ega qiling.":["Это единственный владелец — снять владение нельзя. Сначала сделайте владельцем кого-то ещё.","This is the only owner — ownership cannot be removed. Make someone else an owner first."],
+  "Yagona egadan egalikni olib bo‘lmaydi.":["Нельзя снять владение с единственного владельца.","Ownership cannot be removed from the only owner."],
   "ombor yopiq":["склад закрыт","inventory hidden"],
   "guruhida ombor bor, lekin sizga ko‘rsatilmagan.":["в этой группе есть склад, но вам его не показали.","that group has an inventory, but it has not been shared with you."],
   "Guruh egasidan so‘rang:":["Попросите владельца группы:","Ask the group owner:"],
@@ -1276,6 +1345,40 @@ function toggleLockBio(){
     });
   });
 }
+/* ---------- Mavzu: yorug‘/qorong‘i va asosiy rang ---------- */
+var THEMES = [['auto','Tizim bo‘yicha'], ['light','Yorug‘'], ['dark','Qorong‘i']];
+var ACCENTS = [['', 'Yashil', '#0E7C6B'], ['blue','Ko‘k','#1F6FB2'], ['indigo','Siyoh','#5B52B5'],
+               ['clay','G‘ishtrang','#A9512F'], ['gold','Oltin','#8A6416'], ['plum','Olxo‘ri','#8A3A66']];
+function curTheme(){ return (state.settings && state.settings.theme) || 'auto'; }
+function curAccent(){ return (state.settings && state.settings.accent) || ''; }
+function applyTheme(){
+  var r = document.documentElement, t = curTheme(), a = curAccent();
+  if(t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+  if(a) r.setAttribute('data-accent', a); else r.removeAttribute('data-accent');
+  /* telefon tepasidagi chiziq ham mavzuga moslashsin */
+  try{
+    var bg = getComputedStyle(r).getPropertyValue('--ground').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
+      m.removeAttribute('media'); m.setAttribute('content', bg);
+    });
+  }catch(e){}
+}
+function themeCard(){
+  var t = curTheme(), a = curAccent();
+  return '<div class="card"><div class="card-h"><h2>Mavzu</h2></div>'
+    + '<div class="thgrid">'
+    + THEMES.map(function(x){
+        return '<button type="button" data-act="set-theme" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>';
+      }).join('')
+    + '</div>'
+    + '<div class="eyebrow" style="margin:14px 0 2px">Asosiy rang</div>'
+    + '<div class="acgrid">'
+    + ACCENTS.map(function(x){
+        return '<button type="button" data-act="set-accent" data-v="'+x[0]+'" aria-pressed="'+(a===x[0])+'"'
+             + ' title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'" style="background:'+x[2]+'"></button>';
+      }).join('')
+    + '</div></div>';
+}
 function langCard(){
   var cur = lang();
   return '<div class="card"><div class="card-h"><h2>Til · Язык · Language</h2></div>'
@@ -1950,6 +2053,81 @@ function addMemberTo(g, name, done){
     .then(function(r){ if(r.error) throw r.error; var mid=r.data.id; return loadGroups().then(function(){ done&&done(mid); }); })
     .catch(sbFail);
 }
+/* ---------- Huquqlar oynasi ----------
+   Serverda ikkitagina narsa bor: `members.role` va `members.can_stock`.
+   Oynadagi galochkalar aynan shularga tushadi — yolg‘on tanlov bo‘lmasin:
+
+     «Guruh egasi»  → role = owner
+     «Yozadi»       → role = editor (amaliyot ham, ombor ham)
+     «Omborni ko‘radi» → can_stock (egasi/tahrirlovchida baribir yoqiq) */
+function openPermModal(g, m){
+  if(!isOwner(g)){ alert('Huquqni faqat guruh egasi o‘zgartiradi.'); return; }
+  var ownerCount = (g.members||[]).filter(function(x){ return x.role==='owner'; }).length;
+  var lastOwner = (m.role==='owner' && ownerCount<=1);
+  var row = function(id, title, sub, on, dis){
+    return '<label class="chk permrow"><input type="checkbox" id="'+id+'"'
+      + (on?' checked':'') + (dis?' disabled':'') + '>'
+      + '<span><b>'+title+'</b><br><span class="s">'+sub+'</span></span></label>';
+  };
+  var body = '<div class="view-amt" style="font-size:20px">'+esc(m.name)+'</div>'
+    + '<div class="note" style="margin-bottom:12px">Kerakliga galochka qo‘ying va «Saqlash» ni bosing.</div>'
+    + row('pSee', 'Guruh amaliyotlarini ko‘radi',
+          'Har bir a‘zoda bor — olib bo‘lmaydi.', true, true)
+    + row('pEdit', 'Amaliyot va ombor yozadi',
+          'Xarajat, tushum, prihod, rasxod qo‘shadi va o‘zgartiradi.',
+          (m.role==='editor'||m.role==='owner'), false)
+    + row('pStock', 'Omborni ko‘radi',
+          'Tovarlar, qoldiq va harakatlar. Yozuvchida baribir ochiq.',
+          (m.role==='editor'||m.role==='owner'||m.can_stock===true), false)
+    + row('pOwner', 'Guruh egasi',
+          'A‘zolarni qo‘shadi va chiqaradi, huquq beradi, guruhni o‘chiradi.',
+          m.role==='owner', false)
+    + (lastOwner ? '<div class="note" style="margin-top:10px">Bu guruhning yagona egasi — egalikni olib bo‘lmaydi. Avval boshqa a‘zoni ega qiling.</div>' : '')
+    + '<div style="height:14px"></div>'
+    + '<button class="btn btn-primary btn-block" type="button" id="permsave">Saqlash</button>'
+    + (lastOwner ? '' : '<button class="btn btn-danger btn-block" type="button" data-act="del-member" data-id="'+m.id+'">Guruhdan chiqarish</button>');
+  openModal('Huquqlar', body, {
+    onMount:function(root){
+      var cE = root.querySelector('#pEdit'), cS = root.querySelector('#pStock'), cO = root.querySelector('#pOwner');
+      var sync = function(){
+        if(cO.checked){ cE.checked = true; cS.checked = true; }
+        if(cE.checked) cS.checked = true;
+        cE.disabled = cO.checked;
+        cS.disabled = cE.checked || cO.checked;
+        if(lastOwner){ cO.checked = true; cO.disabled = true; }
+      };
+      [cE, cS, cO].forEach(function(c){ c.addEventListener('change', sync); });
+      sync();
+      root.querySelector('#permsave').addEventListener('click', function(){
+        var role = cO.checked ? 'owner' : (cE.checked ? 'editor' : 'viewer');
+        var stock = cS.checked;
+        if(role==='owner' && m.role!=='owner'
+           && !confirm('«'+m.name+'» guruh egasi bo‘lsinmi?\n\nU a‘zolarni chiqara oladi va guruhni o‘chira oladi.')) return;
+        if(m.role==='owner' && role!=='owner' && lastOwner){
+          alert('Yagona egadan egalikni olib bo‘lmaydi.'); return;
+        }
+        savePerm(g, m.id, role, stock);
+      });
+    }
+  });
+}
+function savePerm(g, memberId, role, stock){
+  var send = function(row){ return SB.from('members').update(row).eq('id', memberId); };
+  send({role:role, can_stock:!!stock}).then(function(r){
+    /* eski serverda can_stock ustuni bo‘lmasligi mumkin — rolni baribir qo‘yamiz */
+    if(r.error && /can_stock|column|schema cache/i.test(r.error.message||'')){
+      return send({role:role}).then(function(r2){
+        if(r2.error) throw r2.error;
+        alert(sqlNeeded('Ombor ruxsati alohida yozilmadi'));
+        return r2;
+      });
+    }
+    if(r.error) throw r.error;
+    return r;
+  }).then(function(){ return loadGroups(); })
+    .then(function(){ closeModal(); render(); })
+    .catch(sbFail);
+}
 /* «To‘liq huquq» — bitta bosishda: tahrirlaydi va hamma joyni ko‘radi */
 function setMemberFull(g, memberId){
   if(!isOwner(g)){ alert('Huquqni faqat guruh egasi beradi.'); return; }
@@ -2267,14 +2445,14 @@ function meNetForGroup(g){ return computeBalances(g)[meId(g)]||0; }
 /* ---------- render ---------- */
 function render(){
   try{
-    var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',profil:'profil'};
+    var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',profil:'profil',settings:'profil'};
     tabbar.innerHTML = tr(NAV_HTML);
     Array.prototype.forEach.call(tabbar.children, function(btn){
       btn.setAttribute('aria-current', btn.dataset.screen===map[route.name] ? 'page':'false');
     });
     /* yopiq guruh omborida qo‘shish tugmasi ham ko‘rinmasin */
     var lockedStock = (route.name==='ombor'||route.name==='items'||route.name==='item'||route.name==='moves') && !omborCanSee();
-    fabWrap.hidden = (route.name==='profil') || lockedStock;
+    fabWrap.hidden = (route.name==='profil') || (route.name==='settings') || lockedStock;
     var html='';
     if(route.name==='home') html=viewHome();
     else if(route.name==='tx') html=viewTx();
@@ -2286,6 +2464,7 @@ function render(){
     else if(route.name==='item') html=viewItem();
     else if(route.name==='moves') html=viewMoves();
     else if(route.name==='profil') html=viewProfil();
+    else if(route.name==='settings') html=viewSettings();
     screenEl.innerHTML=tr(html);
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToEnd();
@@ -2696,7 +2875,12 @@ mountFns.tx=function(){
 
 /* ---------- GROUPS ---------- */
 function viewGroups(){
-  var h='<div class="topbar"><h1>Guruhlar</h1></div><div class="stack">';
+  /* Pastga tortib yangilash o‘chirilgan (ilova qaytadan ochilib, qulf
+     so‘rardi) — o‘rniga shu tugma. U sahifani qayta yuklamaydi,
+     faqat bulutdan ma‘lumotni oladi. */
+  var h='<div class="topbar"><h1>Guruhlar</h1>'
+       +(cloudOn() ? '<button class="link" data-act="cloud-refresh">⟳ Yangilash</button>' : '')
+       +'</div><div class="stack">';
   if(cloudErr==='config'){
     h+='<div class="note" style="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2)">Bulut sozlanmagan — guruhlar ishlashi uchun <b>config.js</b> ni Supabase ma‘lumoti bilan to‘ldiring (SETUP.md). Shaxsiy hamyon baribir ishlayveradi.</div>';
   }else if(cloudErr==='auth'||cloudErr==='load'){
@@ -2845,32 +3029,20 @@ function viewGroup(){
         +'<div class="main"><div class="t">'+esc(m.name)+(isMe?' (siz)':'')+'</div>'
         +'<div class="s">'+(pending ? 'taklif kutilyapti'
              : (roleLabel(m.role) + (canSeeStock2(g, m) ? '' : ' · ombor yopiq')))+'</div></div>';
+      /* Ilgari bu yerda uch-to‘rtta tugma turardi va qator chalkash edi.
+         Endi bittasi: «Huquqlar» — hammasi bitta oynada, galochka bilan. */
       var end='';
       if(owner && !isMe){
-        end+='<select class="mrole" data-id="'+m.id+'" style="font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">'
-          +['editor','viewer','owner'].map(function(r){return '<option value="'+r+'"'+(m.role===r?' selected':'')+'>'+roleLabel(r)+'</option>';}).join('')
-          +'</select>';
-      }
-      if(owner && !isMe){
-        /* egasi va tahrirlovchi omborni baribir ko‘radi (stock_visible) —
-           ularda tugma emas, holat yoziladi */
-        if(m.role==='owner' || m.role==='editor'){
-          end+='<span class="eyebrow" style="font-size:11px">omborni ko‘radi</span>';
-        }else{
-          var seesStock = m.can_stock===true;
-          end+='<button class="mini-btn" data-act="mstock" data-id="'+m.id+'" data-v="'+(seesStock?'0':'1')+'">'
-            + (seesStock ? '✓ Omborni ko‘radi' : 'Omborni ko‘rsin') + '</button>';
-          end+='<button class="mini-btn" data-act="mfull" data-id="'+m.id+'">To‘liq huquq</button>';
-        }
+        end+='<button class="mini-btn" data-act="mperm" data-id="'+m.id+'">Huquqlar</button>';
       }
       if(pending && owner){
         end+='<button class="mini-btn" data-act="invite-member" data-id="'+m.id+'">Taklif havolasi</button>';
       }
-      if(canDel){
-        end+='<button class="btn btn-danger" data-act="del-member" data-id="'+m.id+'" style="padding:3px 7px;font-size:12px">Chiqarish</button>';
-      }
       if(owner && isMe){
         end+='<button class="btn" data-act="edit-member" data-id="'+m.id+'" style="padding:4px 9px;font-size:12px">Ism</button>';
+      }
+      if(canDel && !owner){   /* egada «Chiqarish» Huquqlar oynasining ichida */
+        end+='<button class="btn btn-danger" data-act="del-member" data-id="'+m.id+'" style="padding:3px 7px;font-size:12px">Chiqarish</button>';
       }
       if(end) h+='<div class="end" style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">'+end+'</div>';
       h+='</div>';
@@ -2893,33 +3065,55 @@ function viewGroup(){
   }
   return h;
 }
-mountFns.group=function(){
-  document.querySelectorAll('.mrole').forEach(function(sel){
-    sel.addEventListener('change', function(){
-      var g=grp(route.id); if(g) setMemberRole(g, sel.dataset.id, sel.value);
-    });
-  });
-};
+mountFns.group=function(){};
 
 /* ---------- PROFIL ---------- */
+/* Hamma sozlama bitta joyda — Profil ekrani faqat «o‘zim» haqida qoladi */
+function viewSettings(){
+  var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="profil">‹ Profil</button></div>'
+       +'<h1 style="margin:2px 0 14px">Sozlamalar</h1><div class="stack">';
+  h+=themeCard();
+  h+=langCard();
+  h+=lockCard();
+  h+=ratesCard();
+  h+=installCard();
+  h+=accountCard();
+
+  h+='<div class="card"><div class="card-h"><h2>Ma‘lumot</h2></div>'
+    +'<div class="field"><label>Valyuta</label><select id="cur">'
+    +['UZS','USD','EUR','RUB','KZT'].map(function(x){return '<option'+(state.currency===x?' selected':'')+'>'+x+'</option>';}).join('')
+    +'</select></div>'
+    +'<div class="note" style="margin-top:8px">Bu faqat summalar yonida yoziladigan belgi — '
+    +'summalar o‘girilmaydi. Dollardagi qiymatni «Valyuta kursi» kartasi ko‘rsatadi.</div>'
+    +'<div style="height:12px"></div>'
+    +'<button class="btn btn-block" data-act="data-io">Ma‘lumotni ko‘chirish / joylash</button>'
+    +'<div style="height:8px"></div>'
+    +'<button class="btn btn-block" data-act="perm-sql">Serverni yangilash (SQL)</button>'
+    +'<div style="height:8px"></div>'
+    +'<button class="btn btn-block" data-act="zero-data">Hisobni noldan boshlash</button>'
+    +'<div style="height:8px"></div>'
+    +'<button class="btn btn-block btn-danger" data-act="reset-data">Hammasini o‘chirish va namunaga qaytish</button>'
+    +'</div>';
+
+  h+='<div class="note">Shaxsiy hamyon va oddiy guruhlar faqat shu qurilmada saqlanadi — boshqa telefonga «Ma‘lumotni ko‘chirish» orqali o‘tkazing. ☁ bilan belgilangan bulutli guruhlar esa a‘zolar bilan avtomatik sinxronlanadi.</div>';
+
+  h+='<button class="btn btn-block" data-act="app-exit" style="margin-top:6px">Ilovadan chiqish</button>';
+  h+='</div>';
+  return h;
+}
+mountFns.settings = function(){
+  var cur = document.getElementById('cur');
+  if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
+};
 function viewProfil(){
-  var h='<div class="topbar"><h1>Profil</h1></div><div class="stack">';
+  var h='<div class="topbar"><h1>Profil</h1>'
+       +'<button class="link" data-act="nav" data-screen="settings">Sozlamalar ›</button></div><div class="stack">';
 
   h+='<div class="card"><div class="card-h"><h2>Foydalanuvchi</h2><button class="link" data-act="edit-me">Tahrirlash</button></div>'
     +'<div class="row" style="border:0;padding:4px 0"><div class="avatar" style="background:'+colorFor('me')+'">'+esc(initials(state.me.name))+'</div>'
     +'<div class="main"><div class="t">'+esc(state.me.name)+'</div><div class="s">Guruhlarda shu nom ko‘rinadi</div></div></div></div>';
 
-  h+=installCard();
-
   h+=profileCard();
-
-  h+=ratesCard();
-
-  h+=lockCard();
-
-  h+=langCard();
-
-  h+=accountCard();
 
   h+='<div class="card"><div class="card-h"><h2>Hisoblar</h2><button class="link" data-act="add-account">Qo‘shish</button></div><div class="list">';
   state.accounts.forEach(function(a){
@@ -2938,23 +3132,8 @@ function viewProfil(){
   incc.forEach(function(c){ h+=catRow(c); });
   h+='</div></div>';
 
-  h+='<div class="card"><div class="card-h"><h2>Sozlamalar</h2></div>'
-    +'<div class="field"><label>Valyuta</label><select id="cur">'
-    +['UZS','USD','EUR','RUB','KZT'].map(function(x){return '<option'+(state.currency===x?' selected':'')+'>'+x+'</option>';}).join('')
-    +'</select></div>'
-    +'<div class="note" style="margin-top:8px">Bu faqat summalar yonida yoziladigan belgi — '
-    +'summalar o‘girilmaydi. Dollardagi qiymatni «Valyuta kursi» kartasi ko‘rsatadi.</div>'
-    +'<div style="height:12px"></div>'
-    +'<button class="btn btn-block" data-act="data-io">Ma‘lumotni ko‘chirish / joylash</button>'
-    +'<div style="height:8px"></div>'
-    +'<button class="btn btn-block" data-act="perm-sql">Serverni yangilash (SQL)</button>'
-    +'<div style="height:8px"></div>'
-    +'<button class="btn btn-block" data-act="zero-data">Hisobni noldan boshlash</button>'
-    +'<div style="height:8px"></div>'
-    +'<button class="btn btn-block btn-danger" data-act="reset-data">Hammasini o‘chirish va namunaga qaytish</button>'
-    +'</div>';
-
-  h+='<div class="note">Shaxsiy hamyon va oddiy guruhlar faqat shu qurilmada saqlanadi — boshqa telefonga «Ma‘lumotni ko‘chirish» orqali o‘tkazing. ☁ bilan belgilangan bulutli guruhlar esa a‘zolar bilan avtomatik sinxronlanadi.</div>';
+  h+='<button class="btn btn-block" data-act="nav" data-screen="settings">⚙ Sozlamalar</button>';
+  h+='<button class="btn btn-block" data-act="app-exit">Ilovadan chiqish</button>';
 
   h+='</div>';
   return h;
@@ -2987,10 +3166,7 @@ function catRow(c){
     +'<div class="avatar" style="width:30px;height:30px;font-size:11px;background:'+colorFor(c.id)+'">'+esc(initials(c.name))+'</div>'
     +'<div class="main"><div class="t">'+esc(c.name)+'</div></div></div>';
 }
-mountFns.profil=function(){
-  var cur=document.getElementById('cur');
-  if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
-};
+mountFns.profil=function(){};
 
 /* ---------- modal helpers ---------- */
 function openModal(title, body, opts){
@@ -5688,6 +5864,22 @@ document.addEventListener('click', function(e){
     closeModal(); commit();
     return;
   }
+  if(a==='set-theme'){
+    state.settings = state.settings || {};
+    state.settings.theme = el.dataset.v || 'auto';
+    save(); applyTheme(); render(); return;
+  }
+  if(a==='set-accent'){
+    state.settings = state.settings || {};
+    state.settings.accent = el.dataset.v || '';
+    save(); applyTheme(); render(); return;
+  }
+  if(a==='app-exit'){ askExit(); return; }
+  if(a==='cloud-refresh'){
+    el.textContent = tr('Yangilanmoqda…');
+    loadGroups().then(function(){ render(); }, function(){ render(); });
+    return;
+  }
   if(a==='lock-set'){ openLockSet(); return; }
   if(a==='lock-bio'){ toggleLockBio(); return; }
   if(a==='lock-off'){
@@ -5747,6 +5939,12 @@ document.addEventListener('click', function(e){
   }
   if(a==='del-note'){
     var dng=grp(el.dataset.gid); if(dng) deleteNoteCloud(dng, el.dataset.id); return;
+  }
+  if(a==='mperm'){
+    var pg2=grp(route.id);
+    var pm=pg2 && (pg2.members||[]).filter(function(x){ return x.id===el.dataset.id; })[0];
+    if(pm) openPermModal(pg2, pm);
+    return;
   }
   if(a==='mfull'){
     var fg=grp(route.id);
@@ -6220,6 +6418,7 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) n
 window.addEventListener('pageshow', function(){ navEnsure(); });
 
 /* ---------- go ---------- */
+applyTheme();
 if(lockOn()) lockShow();
 render();
 /* kurs — kuniga bir marta, oflaynda oxirgisi qoladi */

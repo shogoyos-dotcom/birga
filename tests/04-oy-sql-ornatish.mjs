@@ -62,6 +62,7 @@ must(/Oxirgi 12 oy/.test(await pg.locator('#screen').textContent()), 'Qayta yukl
 
 // ---------- profil: o'rnatish va SQL ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
+await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 t = await pg.locator('#screen').textContent();
 must(/Ilovani o‘rnatish/.test(t), 'Profilda «Ilovani o‘rnatish» kartasi bor');
 must(/Ilovani o‘rnatish|Bosh ekranga qo‘shish/.test(t), 'Ko‘rsatma matni bor');
