@@ -34,12 +34,15 @@ const mk = async (cfg) => {
     body: "window.BIRGA_CONFIG={supabaseUrl:'https://test.supabase.co',supabaseAnonKey:'test-key'};"
   }));
   await pg.addInitScript(c => {
-    window.__SB = Object.assign({ rpcErr: null, group: null, inserts: [], rpcCalls: [] }, c);
+    window.__SB = Object.assign({ rpcErr: null, rpcEmpty: false, group: null, inserts: [], rpcCalls: [] }, c);
     const M = window.__SB;
     const rpcAnswer = (name, args) => {
       M.rpcCalls.push(name);
       if (M.rpcErr === 'throw') return Promise.reject(new Error('Failed to fetch'));
       if (M.rpcErr) return Promise.resolve({ error: M.rpcErr, data: null });
+      /* MUVAFFAQIYATLI, LEKIN BO'SH TANA (PostgREST `returns void`,
+         RLS filtri, yoki proksi javobni kesib yuborgan holat) */
+      if (M.rpcEmpty) return Promise.resolve({ error: null, data: null });
       if (name === 'add_member') {
         const id = 'new-' + (M.inserts.length + M.rpcCalls.length);
         M.group.members.push({ id: id, name: args.p_name, user_id: null, role: 'viewer', can_stock: false });
@@ -198,6 +201,46 @@ const addMember = async (pg, name) => {
     const txt = await pg.locator('#modal').textContent();
     must(/SERVER-TOKEN-OK/.test(txt), 'Havola SERVERDAN olingan token bilan');
     must(!/ESKI-TOKEN/.test(txt), 'Mijozdagi eski token ishlatilmadi');
+  } else {
+    must(true, '(taklif tugmasi yo‘q — o‘tkazib yuborildi)');
+  }
+  await ctx.close();
+}
+
+/* ===== 7. RPC ISHLADI, LEKIN JAVOB BO'SH — QAYTA INSERT QILINMAYDI ====
+ * PHASE 03.6 auditi. Avval bu holat ham `direct()` ga tushardi: RPC
+ * a'zoni allaqachon yaratgan bo'lsa, ikkinchi insert uni IKKI MARTA
+ * yozardi — guruhda ikkita bir xil a'zo paydo bo'lardi.
+ */
+{
+  const { ctx, pg, dialogs } = await mk({ group: JSON.parse(JSON.stringify(GROUP)),
+                                          rpcErr: null, rpcEmpty: true });
+  dialogs.length = 0;
+  await addMember(pg, 'Bo‘sh javob');
+  const st = await pg.evaluate(() => ({ ins: window.__SB.inserts.length,
+                                        rpc: window.__SB.rpcCalls.filter(x => x === 'add_member').length }));
+  must(st.rpc === 1, 'add_member bir marta chaqirildi');
+  must(st.ins === 0, 'Bo‘sh javobda QAYTA INSERT QILINMADI (insert=' + st.ins + ')');
+  must(dialogs.some(m => /javob bo.sh qaytdi/i.test(m)),
+       'Foydalanuvchiga holat aytildi: ' + (dialogs[0] || '').slice(0, 70));
+  const names = await pg.evaluate(() => window.__SB.group.members.map(m => m.name).join(','));
+  must((names.match(/Bo‘sh javob/g) || []).length === 0,
+       'Guruhda takroriy a‘zo paydo bo‘lmadi: ' + names);
+  await ctx.close();
+}
+{
+  /* invite_link bo'sh javob qaytarsa — ESKI TOKENGA tushib qolmaydi */
+  const { ctx, pg, dialogs } = await mk({ group: JSON.parse(JSON.stringify(GROUP)),
+                                          rpcErr: null, rpcEmpty: true });
+  dialogs.length = 0;
+  const invBtn = pg.locator('[data-act="invite-member"]').first();
+  if (await invBtn.count()) {
+    await invBtn.click(); await pg.waitForTimeout(700);
+    must(await pg.locator('#modal .sheet').count() === 0,
+         'Bo‘sh javobda taklif oynasi OCHILMADI');
+    must(!(await pg.locator('#screen').textContent()).includes('ESKI-TOKEN'),
+         'Eski token ishlatilmadi');
+    must(dialogs.length > 0, 'Sabab aytildi: ' + (dialogs[0] || '').slice(0, 70));
   } else {
     must(true, '(taklif tugmasi yo‘q — o‘tkazib yuborildi)');
   }

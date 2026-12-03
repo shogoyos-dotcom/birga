@@ -50,7 +50,12 @@ const makeState = n => {
   };
 };
 
-const b = await chromium.launch();
+/* Xotirani o'lchash uchun: `--expose-gc` bo'lmasa `usedJSHeapSize` da
+   yig'ilib qolgan axlat ham sanaladi va raqam GC vaqtiga bog'liq
+   bo'lib qoladi (o'lchovda 13,6 ↔ 28 MB bo'lib sakrardi). Shuning
+   uchun o'qishdan oldin GC majburan chaqiriladi. */
+const b = await chromium.launch({
+  args: ['--js-flags=--expose-gc', '--enable-precise-memory-info'] });
 const rows = [];
 const med = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
 
@@ -111,7 +116,10 @@ for (const n of SIZES) {
 
     const dom = await pg.evaluate(() => document.getElementsByTagName('*').length);
     const rer = await pg.evaluate(() => window.__rerenders || 0);
-    const heap = await pg.evaluate(() => (performance.memory ? performance.memory.usedJSHeapSize : 0));
+    const heap = await pg.evaluate(() => {
+      try { if (window.gc) window.gc(); } catch (e) {}
+      return performance.memory ? performance.memory.usedJSHeapSize : 0;
+    });
     /* FIFO ning o'zi: ombor ekranini qayta chizish vaqti */
     const fifo = await nav('ombor');
 
@@ -140,7 +148,8 @@ await b.close();
 const fmt = v => String(v);
 let md = '# Tezlik o‘lchovi — ' + LABEL + '\n\n';
 md += 'Har raqam — ' + RUNS + ' ta yurgizishning **medianasi**, millisekundda.\n';
-md += 'Chromium, 390×844, service worker bloklangan, tarmoq mahalliy.\n\n';
+md += 'Chromium, 390×844, service worker bloklangan, tarmoq mahalliy.\n';
+md += 'Xotira — GC dan **keyin** o‘lchangan `usedJSHeapSize`.\n\n';
 md += '| Amaliyot soni | Birinchi ochilish | Dashboard | Hisobot ▸ Umumiy | Hisobot ▸ Kassa | Ombor (FIFO) | Guruhlar | Amaliyotlar | DOM elementlari | Qayta render | Xotira (MB) | Tarmoq so‘rovi |\n';
 md += '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n';
 for (const r of rows) {

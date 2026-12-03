@@ -326,6 +326,8 @@
   .btn:active{transform:scale(.985)}
   .btn-primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
   .btn-danger{color:var(--neg);border-color:transparent;background:transparent}
+  /* uzun ro'yxatdagi «Yana ko'rsatish» (PHASE 03.3) */
+  .btn.block{display:block;width:100%;margin-top:4px}
   .btn-block{width:100%;display:block}
   .btn-row{display:flex;gap:10px}
   .btn-row .btn{flex:1}
@@ -2718,9 +2720,22 @@ function insertMemberRow(gid, name){
   };
   if(!SB || typeof SB.rpc !== 'function') return direct();
   return SB.rpc('add_member', {p_group:gid, p_name:name}).then(function(r){
-    if(r && !r.error && r.data) return {error:null, data:(r.data.length ? r.data[0] : r.data)};
-    if(r && r.error && !isMissingFn(r.error)) return {error:r.error, data:null};
-    return direct();                       /* faqat eski sxema */
+    /* XATO: faqat «funksiya yo‘q» bo‘lsa eski yo‘l */
+    if(r && r.error){
+      if(isMissingFn(r.error)) return direct();
+      return {error:r.error, data:null};
+    }
+    /* MUVAFFAQIYATLI, LEKIN JAVOB BO‘SH — QAYTA INSERT QILMAYMIZ
+       (PHASE 03.6 auditi). Avval bu holat `direct()` ga tushardi:
+       RPC a‘zoni allaqachon yaratgan bo‘lsa, ikkinchi insert uni
+       IKKI MARTA yozardi. Endi hech narsa yozilmaydi, ro‘yxat
+       qaytadan o‘qiladi va foydalanuvchiga holat aytiladi. */
+    var d = r && r.data;
+    if(d && d.length) d = d[0];
+    if(d && d.id) return {error:null, data:d};
+    return {error:{message:'Server a‘zoni yaratdi, lekin javob bo‘sh qaytdi. '
+      + 'Ro‘yxat yangilandi — a‘zo ko‘rinsa, qayta qo‘shish shart emas.',
+      emptyOk:true}, data:null};
   }, function(err){
     if(!isMissingFn(err)) throw err;
     return direct();
@@ -2736,7 +2751,15 @@ function addMemberTo(g, name, done){
   ADDING[key] = true;
   var free = function(){ delete ADDING[key]; };
   insertMemberRow(g.id, name)
-    .then(function(r){ if(r.error) throw r.error; var mid=r.data.id; return loadGroups().then(function(){ free(); done&&done(mid); }); })
+    .then(function(r){
+      if(r.error && r.error.emptyOk){
+        /* Yozish qaytarilmaydi: a‘zo serverda bo‘lishi mumkin */
+        return loadGroups().then(function(){ free(); alert(r.error.message); });
+      }
+      if(r.error) throw r.error;
+      var mid=r.data.id;
+      return loadGroups().then(function(){ free(); done&&done(mid); });
+    })
     .catch(function(e){ free(); sbFail(e); });
 }
 /* ---------- Huquqlar oynasi ----------
@@ -3117,10 +3140,17 @@ function inviteToken(m, cb){
   if(!cloudOn() || !SB || typeof SB.rpc !== 'function'){ fin(m.claim_token || ''); return; }
   try{
     SB.rpc('invite_link', {p_member: m.id}).then(function(r){
-      if(r && !r.error && r.data){ fin(String(r.data)); return; }
-      /* Faqat «funksiya yo‘q» bo‘lsa eski yo‘l; qolgan xatoni YUTMAYMIZ */
-      if(r && r.error && !isMissingFn(r.error)){ fin('', r.error); return; }
-      fin(m.claim_token || '');
+      if(r && r.error){
+        /* Faqat «funksiya yo‘q» bo‘lsa eski yo‘l; qolgan xatoni YUTMAYMIZ */
+        if(isMissingFn(r.error)) fin(m.claim_token || '');
+        else fin('', r.error);
+        return;
+      }
+      if(r && r.data){ fin(String(r.data)); return; }
+      /* RPC ishladi, lekin token qaytmadi — eski ustunga QAYTMAYMIZ
+         (u yangi sxemada bo‘sh, ya‘ni ishlamaydigan havola chiqardi) */
+      fin('', new Error('Server taklif tokenini qaytarmadi. «⟳ Yangilash» '
+        + 'ni bosib qayta urinib ko‘ring.'));
     }, function(err){
       if(isMissingFn(err)) fin(m.claim_token || '');
       else fin('', err);
@@ -3233,6 +3263,7 @@ var RO_OK = {
   'broken-copy':1,'broken-retry':1,'broken-fresh':1,
   'data-io':1,'copy-io':1,'copy-sql':1,'perm-sql':1,     /* zaxira / nusxa */
   'month':1,'pick-ym':1,'pick-month':1,'filter':1,'sfilter':1,'icat':1,
+  'tx-more':1,'mv-more':1,                               /* faqat ko‘rsatish */
   'gtab':1,'reptab':1,'repper':1,'schart':1,'chmon':1,
   'open-day':1,'open-group':1,'open-group-tx':1,'open-grp-entry':1,'open-item':1,
   'entry-view':1,'member-view':1,'move-view':1,'view-img':1,'view-receipt':1,
@@ -4159,6 +4190,22 @@ function actRow(r){
 }
 
 /* ---------- TRANSACTIONS ---------- */
+/* ================= UZUN RO'YXAT — BO'LIB CHIZISH (PHASE 03.3) =========
+   25 000 amaliyotda bu ekran 200 000 DOM elementi yasab, 2,3 sekund
+   chizilardi. Endi bir qadamda `LIST_STEP` tasi chiziladi, qolgani
+   «Yana ko‘rsatish» bilan qo‘shiladi.
+
+   MUHIM: chegara faqat KO‘RSATISHGA tegishli. Grafik, jami va hamma
+   hisob-kitob avvalgidek TO‘LIQ ro‘yxatdan hisoblanadi — tezlik uchun
+   aniqlikdan voz kechilmaydi. */
+var LIST_STEP = 300;
+function listMore(shown, total, act){
+  if(total <= shown) return '';
+  return '<div class="note" style="text-align:center">' + shown + ' / ' + total
+       + ' ko‘rsatildi</div>'
+       + '<button class="btn block" data-act="' + act + '">Yana '
+       + Math.min(LIST_STEP, total - shown) + ' ta ko‘rsatish</button>';
+}
 function viewTx(){
   var f=route.filter||'all', q=(route.q||'').toLowerCase();
   var catSel=route.cat||'', grpSel=route.grp||'', memSel=route.mem||'';
@@ -4203,28 +4250,31 @@ function viewTx(){
   if(cch) h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>'
     + (ctype==='income'?'Kirim':'Chiqim') + ' — kategoriyalar</h2></div>' + cch + '</div>';
   var curDay=null;
+  var lim = route.lim || LIST_STEP;
+  var shown = list.slice(0, lim);
   h+='<div>';
-  list.forEach(function(r){
+  shown.forEach(function(r){
     if(r.date!==curDay){ curDay=r.date; h+='<div class="date-head">'+dayHead(r.date)+'</div>'; }
     h+=actRow(r);
   });
   h+='</div>';
+  h+=listMore(shown.length, list.length, 'tx-more');
   return h;
 }
 mountFns.tx=function(){
   var s=document.getElementById('txsearch');
   if(s) s.addEventListener('input', function(){
-    route.q=s.value;
+    route.q=s.value; route.lim=LIST_STEP;    /* filtr o‘zgardi — boshidan */
     var pos=s.selectionStart;
     render();
     var ns=document.getElementById('txsearch'); if(ns){ ns.focus(); try{ns.setSelectionRange(pos,pos);}catch(e){} }
   });
   var c=document.getElementById('txcat');
-  if(c) c.onchange=function(){ route.cat=c.value; render(); };
+  if(c) c.onchange=function(){ route.cat=c.value; route.lim=LIST_STEP; render(); };
   var gg=document.getElementById('txgrp');
-  if(gg) gg.onchange=function(){ route.grp=gg.value; route.mem=''; render(); };
+  if(gg) gg.onchange=function(){ route.grp=gg.value; route.mem=''; route.lim=LIST_STEP; render(); };
   var mm=document.getElementById('txmem');
-  if(mm) mm.onchange=function(){ route.mem=mm.value; render(); };
+  if(mm) mm.onchange=function(){ route.mem=mm.value; route.lim=LIST_STEP; render(); };
 };
 
 /* ---------- GROUPS ---------- */
@@ -6451,8 +6501,12 @@ function viewMoves(){
 
   if(!ms.length) return h + '<div class="empty">Harakat topilmadi</div>';
 
+  /* Jami yuqorida TO‘LIQ ro‘yxatdan hisoblandi; bu yerda faqat
+     ko‘rsatish chegaralanadi (PHASE 03.3) */
+  var mlim = route.mlim || LIST_STEP;
+  var mshow = ms.slice(0, mlim);
   h += '<div class="card"><div class="card-h"><h2>Harakatlar</h2></div><div class="list">';
-  ms.forEach(function(m){
+  mshow.forEach(function(m){
     var i = itm(m.itemId) || {name:'?', unit:'dona'};
     var inn = m.type==='in';
     var sub = [m.party, m.note].filter(Boolean).map(esc).join(' · ');
@@ -6466,7 +6520,7 @@ function viewMoves(){
        + (pm ? '<div class="s '+(pm.profit<0?'neg':'pos')+'">foyda '+fmtMoney(pm.profit,true)+'</div>' : '')
        + '</div></div>';
   });
-  return h + '</div></div>';
+  return h + '</div></div>' + listMore(mshow.length, ms.length, 'mv-more');
 }
 mountFns.moves = function(){
   var bind = function(id, key, clear){
@@ -7381,7 +7435,9 @@ document.addEventListener('click', function(e){
     return;
   }
   if(a==='month'){ route.ym=shiftMonth(route.ym, parseInt(el.dataset.d,10)); render(); return; }
-  if(a==='filter'){ route.filter=el.dataset.f; render(); return; }
+  if(a==='filter'){ route.filter=el.dataset.f; route.lim=LIST_STEP; render(); return; }
+  if(a==='tx-more'){ route.lim=(route.lim||LIST_STEP)+LIST_STEP; render(); return; }
+  if(a==='mv-more'){ route.mlim=(route.mlim||LIST_STEP)+LIST_STEP; render(); return; }
   if(a==='set-budget'){ openBudgetModal(); return; }
   if(a==='pick-ym'){ openMonthPicker(); return; }
   if(a==='open-day'){ go('day',{d:el.dataset.d}); return; }

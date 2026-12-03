@@ -129,6 +129,70 @@ try {
        'Yuborilgan ESKI taklif havolasi ishlayveradi');
   must(/^[0-9a-f-]{36}$/.test(asUser(U.guest, "select (claim_member('" + mFree + "','ESKI-TOKEN-1')).id;")),
        'Eski havola bilan guruhga qo‘shilish ishlaydi');
+  /* ======= 4.1 YAKUNIY TAYYORLIK MATRITSASI (PHASE 03.6) =============
+   * Uchta kombinatsiya ham ishlashi SHART. Bu yerda SERVER tomoni
+   * tekshiriladi; ilova tomonini `45-rpc-fallback.mjs` tekshiradi.
+   */
+  const mxSum = psql("select coalesce(sum(amount),0)::text from entries", DB);
+
+  /* (a) ESKI ILOVA + YANGI SQL: a'zo YARATILADI (yo'qolmaydi), faqat
+         tokeni tozalanadi — ya'ni eski ilova ishlayveradi */
+  must(psql("select count(*) from members where name='Eski usul'", DB) === '1',
+       '(a) eski ilova + yangi SQL: a‘zo baribir yaratildi');
+  must(asUser(U.owner, "select count(*) from entries where group_id='" + gid + "'")
+       === psql("select count(*) from entries where group_id='" + gid + "'", DB),
+       '(a) eski ilova guruh amaliyotlarini oldingidek o‘qiydi');
+  /* eski ilova yangi a'zoga taklif havolasini `invite_link` siz ham
+     olishga urinadi — qatorda token yo'q, ya'ni BO'SH qaytadi va
+     ilova xato beradi (jim ishlamaydigan havola bermaydi) */
+  must(asUser(U.owner, "select coalesce(max(claim_token),'BOSH') from members where name='Eski usul'")
+       === 'BOSH',
+       '(a) eski yo‘l bilan token O‘QILMAYDI — havola jim buzuq bo‘lmaydi');
+
+  /* (b) YANGI ILOVA + ESKI SQL: RPC lar yo'q. Server aynan
+         `undefined_function` (42883) qaytarishi kerak — ilovaning
+         `isMissingFn()` i faqat shunda eski yo'lga qaytadi. */
+  const OLD = DB + '_old';
+  psql('drop database if exists ' + OLD);
+  psql('create database ' + OLD);
+  try {
+    psqlFile('rls/supabase-stub.sql', OLD);
+    psqlFile('../schema.sql', OLD);
+    psqlFile('rls/grants.sql', OLD);
+    psql("insert into auth.users(id) values ('" + U.owner + "')", OLD);
+    const ogid = psql("insert into groups(name, created_by) values ('Eski guruh','"
+      + U.owner + "') returning id", OLD);
+    const code = (sql) => { try { psql(sql, OLD); return 'ok'; }
+      catch (e) { const m = String(e.stderr || e).match(/ERROR:\s*([^\n]*)/); return m ? m[1] : 'xato'; } };
+    const e1 = code("select add_member('" + ogid + "','X')");
+    const e2 = code("select invite_link('" + mFree + "')");
+    must(/does not exist/i.test(e1), '(b) yangi ilova + eski SQL: add_member yo‘q — ' + e1.slice(0, 50));
+    must(/does not exist/i.test(e2), '(b) invite_link ham yo‘q — ' + e2.slice(0, 50));
+    /* lekin ESKI yo'l (to'g'ridan-to'g'ri insert) ishlayveradi */
+    must(psql("insert into members(group_id,name,role,claim_token) values ('"
+            + ogid + "','Eski yo''l','viewer','T-1') returning 1", OLD) === '1',
+         '(b) eski yo‘l eski SQL da ishlayveradi — ilova yiqilmaydi');
+  } finally { psql('drop database if exists ' + OLD); }
+
+  /* (c) YANGI ILOVA + YANGI SQL: `add_member` har safar TO'LIQ qator
+         qaytaradi. Bo'sh tana qaytmasligi muhim — ilova bo'sh javobda
+         qayta INSERT qilmaydi, ya'ni a'zo umuman yaratilmay qolardi. */
+  const r1 = asUser(U.owner, "select count(*) from add_member('" + gid + "','Matritsa')");
+  must(r1 === '1', '(c) add_member aynan bitta qator qaytardi: ' + r1);
+  must(asUser(U.owner,
+    "select count(*) from add_member('" + gid + "','Matritsa 2') where id is not null") === '1',
+    '(c) qaytgan qatorda `id` bor — javob bo‘sh emas');
+  /* TAKRORIY SO'ROV: bitta odam ikki marta qabul qilsa — noyob indeks */
+  const twiceClaim = (() => { try {
+    asUser(U.guest, "select (claim_member('" + mFree + "','ESKI-TOKEN-1')).id;"); return 'ok';
+  } catch (e) { return 'rad'; } })();
+  must(twiceClaim === 'rad' || psql("select count(*) from members where group_id='" + gid
+        + "' and user_id='" + U.guest + "'", DB) === '1',
+       '(c) takroriy qabul qilish bitta a‘zolikdan ortiq yozmaydi');
+  must(psql("select coalesce(sum(amount),0)::text from entries", DB) === mxSum,
+       '(c) matritsa moliyaviy ma‘lumotga tegmadi: ' + mxSum);
+
+
   const hAfterJoin = hash();
 
   /* ================= 5. XAVFSIZ ROLLBACK ================= */

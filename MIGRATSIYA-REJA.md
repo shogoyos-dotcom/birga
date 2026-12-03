@@ -64,6 +64,28 @@ union all select 'groups',      count(*), 0 from groups;
 
 Natijani saqlab qo‘ying — 3-qadamda aynan shu bilan solishtiriladi.
 
+## 1.5-qadam. DIAGNOSTIKA (MAJBURIY — migratsiyadan OLDIN)
+
+> PHASE 03.6 da bu qadam **ixtiyoriydan majburiyga** o‘tdi va 2.1 dan
+> bu yerga ko‘chdi: nomuvofiqlikni migratsiyadan **keyin** bilib olish
+> foyda bermaydi — noyob indeks yaratilmagan bo‘lib chiqadi va nega
+> yaratilmaganini aniqlash qiyin bo‘ladi.
+
+[`tools/diagnostika.sql`](tools/diagnostika.sql) ni SQL Editor da run
+qiling. U **hech narsani o‘zgartirmaydi**, faqat ko‘rsatadi:
+
+| Topilsa | Nima qilinadi |
+|---|---|
+| **Takroriy a‘zolik** (bitta odam bitta guruhda ikki marta) | migratsiya noyob indeksni **yaratmaydi** (`WARNING`). Avval qaysi qator keraksizligini **o‘zingiz** hal qilib, qo‘lda tozalang — biz o‘chirmaymiz |
+| **Guruhlararo bog‘lanish** (`paid_by`, `splits`, `item_id` boshqa guruhdan) | triggerlar faqat **yangi** yozuvga tegadi, eskisi joyida qoladi. Hisobotda g‘alati raqam ko‘rsangiz sababi shu |
+| **Qolgan tokenlar** | migratsiya ularni `member_invites` ga ko‘chiradi; yuborilgan havolalar ishlayveradi |
+| **Manfiy yoki haddan katta summa** | `not valid` CHECK eski qatorni tekshirmaydi, lekin uni **tahrirlab bo‘lmaydi** — avval tuzatib oling |
+
+Natija bo‘sh bo‘lsa — darhol 2-qadamga o‘tsa bo‘ladi. Natijani
+**saqlab qo‘ying**: migratsiyadan keyin aynan shu so‘rov yana
+yuritiladi va yangi nomuvofiqlik paydo bo‘lmaganiga ishonch hosil
+qilinadi.
+
 ## 2-qadam. MIGRATSIYA
 
 1. Supabase ▸ **SQL Editor** ▸ New query.
@@ -75,17 +97,10 @@ Natijani saqlab qo‘ying — 3-qadamda aynan shu bilan solishtiriladi.
 > va `add_member` RPC lari bo‘lmasa eski yo‘lga qaytadi. Shuning uchun
 > ilovani oldin ham, keyin ham yangilash mumkin.
 
-## 2.1-qadam. ESKI MA‘LUMOTNI KO‘RIB CHIQISH (ixtiyoriy, lekin tavsiya etiladi)
+## 2.1-qadam. DIAGNOSTIKANI QAYTA YURITISH
 
-[`tools/diagnostika.sql`](tools/diagnostika.sql) ni run qiling — u
-**hech narsani o‘zgartirmaydi**, faqat ko‘rsatadi: guruhlararo
-nomuvofiqlik, takroriy a‘zolik, qolgan tokenlar. Natija bo‘sh bo‘lsa —
-hammasi joyida. Bo‘sh bo‘lmasa, nima qilishni **o‘zingiz** hal
-qilasiz; migratsiya ularga tegmaydi.
-
-> Takroriy a‘zolik topilsa, migratsiya noyob indeksni **yaratmaydi**
-> va ogohlantirish beradi (`WARNING: Takroriy a'zolik…`). Qolgan
-> tuzatishlar baribir qo‘llanadi.
+1.5-qadamdagi so‘rovni **yana** bajaring va natijani saqlagan nusxa
+bilan solishtiring: yangi nomuvofiqlik **paydo bo‘lmasligi** shart.
 
 ## 3-qadam. TEKSHIRUV
 
@@ -116,6 +131,33 @@ select count(*) from members where claim_token is not null;   -- 0 bo'lishi kera
 
 Ilovada: guruh oching → a‘zo qo‘shing → taklif havolasini oling →
 boshqa brauzerda shu havola bilan qo‘shiling. Uchalasi ishlasa, tayyor.
+
+## 3.1-qadam. ILOVA ↔ SQL MOSLIGI (PHASE 03.6 da sinaldi)
+
+Uchala kombinatsiya ham ishlaydi, ya‘ni ilovani va SQL ni **har qanday
+tartibda** yangilash mumkin:
+
+| | Natija | Nima bo‘ladi |
+|---|---|---|
+| **Eski ilova + yangi SQL** | ✅ ishlaydi | a‘zo baribir yaratiladi, faqat `claim_token` tozalanadi; yuborilgan eski havolalar ishlayveradi. Eski ilova yangi a‘zoga havola **yasay olmaydi** — token qatorda yo‘q, ya‘ni jim ishlamaydigan havola chiqmaydi |
+| **Yangi ilova + eski SQL** | ✅ ishlaydi | `add_member` / `invite_link` yo‘q → server `42883` (`function does not exist`) qaytaradi → ilova **faqat shu xatoda** eski yo‘lga qaytadi |
+| **Yangi ilova + yangi SQL** | ✅ ishlaydi | token serverda yaratiladi, `add_member` har safar to‘liq qator qaytaradi |
+
+Tekshiradi: `tests/44-migratsiya.mjs` (server tomoni, haqiqiy
+PostgreSQL da) va `tests/45-rpc-fallback.mjs` (ilova tomoni).
+
+### Takroriy so‘rov — nima qo‘riqlaydi
+
+| Holat | Himoya |
+|---|---|
+| Tugma ikki marta bosildi | ilovadagi `ADDING` qo‘riqchisi — `add_member` **bir marta** chaqiriladi |
+| RPC ishladi, lekin javob **bo‘sh** qaytdi | ilova **qayta INSERT qilmaydi** (PHASE 03.6): a‘zo serverda bor bo‘lishi mumkin, ikkinchi yozuv uni ikki marta yozardi. Ro‘yxat qaytadan o‘qiladi va holat aytiladi |
+| Bitta odam havolani ikki marta qabul qildi | `claim_member()` guruh qatorini **qulflaydi** + `members_one_per_user` noyob indeksi |
+| Bir xil ismli ikkita a‘zo | **to‘silmaydi va to‘silmasligi kerak** — guruhda ikkita «Ali» bo‘lishi mumkin. Shuning uchun serverda «bir xil ism» cheklovi **yo‘q** |
+
+Ya‘ni serverga qo‘shimcha «idempotency key» kerak emas: xavfli
+takrorlanish faqat **bitta foydalanuvchining ikki marta a‘zo bo‘lishi**
+edi, uni esa noyob indeks to‘sadi.
 
 ## 4-qadam. ORTGA QAYTARISH (kerak bo‘lsa) — IKKI BOSQICH
 

@@ -301,6 +301,8 @@
   .btn:active{transform:scale(.985)}
   .btn-primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
   .btn-danger{color:var(--neg);border-color:transparent;background:transparent}
+  /* uzun ro'yxatdagi «Yana ko'rsatish» (PHASE 03.3) */
+  .btn.block{display:block;width:100%;margin-top:4px}
   .btn-block{width:100%;display:block}
   .btn-row{display:flex;gap:10px}
   .btn-row .btn{flex:1}
