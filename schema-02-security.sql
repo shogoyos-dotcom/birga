@@ -1,31 +1,43 @@
 -- ============================================================
---  BIRGA HAMYON — PHASE 02 XAVFSIZLIK MIGRATSIYASI (TAKLIF)
+--  BIRGA HAMYON — XAVFSIZLIK MIGRATSIYASI (TAKLIF)
+--  PHASE 02 + 02.1
 --
 --  ⚠️  BU FAYL AVTOMATIK ISHGA TUSHIRILMAYDI.
 --  Uni Supabase ▸ SQL Editor da QO‘LDA, va faqat **zaxira nusxa
---  olgandan keyin** run qiling (AGENTS.md ▸ 0.0 ning 10-bandi).
+--  olgandan keyin** run qiling — MIGRATSIYA-REJA.md ga qarang.
+--
+--  Fayl TAKRORAN ishga tushirilsa ham xavfsiz (idempotent): hamma
+--  narsa `if not exists` / `create or replace` / `do $$ … exception`
+--  bilan o‘ralgan. Moliyaviy yozuvlarga (amaliyot, hisob-kitob,
+--  ombor harakati) TEGMAYDI.
 --
 --  Nima tuzatiladi:
---    1) HIGH  — `members.claim_token` guruhdagi HAR QANDAY a‘zoga
---               ko‘rinardi. Ko‘ruvchi a‘zo egallanmagan «tahrirlovchi»
---               o‘rnining tokenini o‘qib, o‘sha o‘rinni egallab
---               huquqini oshirib olishi mumkin edi.
---    2) HIGH  — `member_role()` bir odamda bir nechta a‘zo qatori
---               bo‘lsa `limit 1` bilan TASODIFIY rol qaytarardi.
---    3) MED   — taklif tokeni bir martalik emas edi.
---    4) MED   — summalar va miqdorlar uchun server tomonda chegara
---               yo‘q edi (manfiy/cheksiz qiymat yozish mumkin edi).
+--    1) HIGH — `members.claim_token` guruhdagi har kimga ko‘rinardi;
+--              ko‘ruvchi egallanmagan «tahrirlovchi» o‘rnini egallab
+--              huquqini oshira olardi.
+--    2) HIGH — `member_role()` bir odamda ikki qator bo‘lsa TASODIFIY
+--              rol qaytarardi.
+--    3) HIGH — `add_member()` / `invite_link()` da `NULL` tufayli
+--              ruxsat tekshiruvi chetlab o‘tilardi.
+--    4) HIGH — EXECUTE huquqi `PUBLIC` ga, Supabase da esa qo‘shimcha
+--              `anon` va `authenticated` ga ham ochiq edi.
+--    5) HIGH (02.1) — migratsiyadan keyin ham eski ilova yoki
+--              to‘g‘ridan-to‘g‘ri API `claim_token` ga YANGI token
+--              yoza olardi va zaiflik qaytib kelardi.
+--    6) MED  (02.1) — boshqa guruhning a‘zosi/tovarini bog‘lab
+--              bo‘lardi (`paid_by`, `splits`, `settlements`, `item_id`).
+--    7) MED  — taklif bir martalik emasdi; parallel qabul qilishda
+--              takroriy a‘zolik paydo bo‘lishi mumkin edi.
+--    8) MED  — summa va miqdor uchun chegara yo‘q edi.
 --
---  Ilova ikkala sxemada ham ishlaydi: `invite_link` / `add_member`
---  RPC lari bo‘lmasa, eski yo‘lga qaytadi.
+--  Ilova ikkala sxemada ham ishlaydi.
 -- ============================================================
 
 begin;
 
--- `gen_random_bytes` uchun (Supabase da odatda yoqiq)
-create extension if not exists pgcrypto;
-
--- ---------- 1. Tokenlar alohida jadvalga ----------
+-- ============================================================
+--  1. TAKLIF TOKENLARI — ALOHIDA JADVALDA
+-- ============================================================
 create table if not exists member_invites (
   member_id uuid primary key references members(id) on delete cascade,
   group_id  uuid not null references groups(id) on delete cascade,
@@ -41,39 +53,76 @@ insert into member_invites (member_id, group_id, token)
    where m.claim_token is not null and m.user_id is null
 on conflict (member_id) do nothing;
 
--- Token endi `members` da QOLMAYDI: aks holda guruhdagi har kim uni
--- o‘qib, egallanmagan o‘rinni o‘zi egallab olardi. Yuborilgan eski
--- havolalar ishlayveradi — qiymat `member_invites` ga ko‘chirildi va
--- `invite_preview`/`claim_member` ikkala joyga ham qaraydi.
-update members set claim_token = null;
-
--- Ustunning o‘zini keyin, ilova hamma qurilmada yangilangach o‘chiring:
---     alter table members drop column claim_token;
+-- Token endi `members` da QOLMAYDI. Yuborilgan eski havolalar
+-- ishlayveradi — qiymat `member_invites` ga ko‘chdi va
+-- `invite_preview` / `claim_member` ikkala joyga ham qaraydi.
+update members set claim_token = null where claim_token is not null;
 
 alter table member_invites enable row level security;
--- Tokenni FAQAT guruh egasi o‘qiydi
 drop policy if exists mi_select on member_invites;
 create policy mi_select on member_invites for select
   using (member_role(group_id) = 'owner');
 -- Yozish faqat RPC orqali (security definer) — to‘g‘ridan-to‘g‘ri yo‘l yo‘q
+revoke all on table member_invites from anon, authenticated;
+grant select on table member_invites to authenticated;
 
--- ---------- 2. Rol: eng yuqorisi qaytadi ----------
+-- ---------- 1.1 `claim_token` ga QAYTA YOZIB BO‘LMAYDI (02.1) ----------
+-- Aks holda eski ilova yoki oddiy API so‘rovi yangi token yozib,
+-- zaiflikni qaytarib kelardi. Ikki qavat himoya: ustun huquqi va trigger.
+revoke insert (claim_token), update (claim_token) on members from anon, authenticated;
+
+create or replace function members_block_token() returns trigger
+  language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if tg_op = 'INSERT' then
+    new.claim_token := null;                    -- yangi qatorda token bo‘lmaydi
+  else
+    new.claim_token := old.claim_token;         -- eskisini o‘zgartirib bo‘lmaydi
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists members_block_token_tg on members;
+create trigger members_block_token_tg
+  before insert or update on members
+  for each row execute function members_block_token();
+
+-- ============================================================
+--  2. ROL: ENG YUQORISI QAYTADI
+-- ============================================================
 create or replace function member_role(gid uuid) returns text
-  language sql security definer stable set search_path = public as $$
+  language sql security definer stable set search_path = public, pg_temp as $$
   select role from members
    where group_id = gid and user_id = auth.uid()
    order by case role when 'owner' then 1 when 'editor' then 2 else 3 end
    limit 1;
 $$;
 
--- ---------- 3. A‘zo qo‘shish: token SERVERDA yaratiladi ----------
+-- ============================================================
+--  3. TOKEN YARATISH — pgcrypto SIZ (02.1)
+-- ============================================================
+-- Supabase da `pgcrypto` odatda `extensions` sxemasida turadi, bizning
+-- funksiyalarimizda esa `search_path = public`. Shunda
+-- `gen_random_bytes()` TOPILMASDI va a‘zo qo‘shish yiqilardi.
+-- `gen_random_uuid()` — PostgreSQL yadrosida (pg_catalog), har qanday
+-- sxema sozlamasida ishlaydi va manbasi ham kriptografik.
+-- Ikkita UUID = 244 bit tasodif.
+create or replace function new_invite_token() returns text
+  language sql volatile set search_path = pg_catalog, pg_temp as $$
+  select replace(gen_random_uuid()::text, '-', '')
+      || replace(gen_random_uuid()::text, '-', '');
+$$;
+revoke all on function new_invite_token() from public, anon, authenticated;
+
+-- ============================================================
+--  4. A‘ZO QO‘SHISH — TOKEN SERVERDA
+-- ============================================================
 create or replace function add_member(p_group uuid, p_name text)
-  returns members language plpgsql security definer set search_path = public as $$
-declare m members; t text; r text;
+  returns members language plpgsql security definer set search_path = public, pg_temp as $$
+declare m members; r text; nm text;
 begin
   -- NULL — «ruxsat yo‘q» degani. `x not in (...)` NULL da NULL qaytaradi,
-  -- `if NULL then` esa ishlamaydi: ya‘ni tekshiruv CHETLAB O‘TILARDI
-  -- (PHASE 02 oraliq auditi).
+  -- `if NULL then` esa ishlamaydi: tekshiruv CHETLAB O‘TILARDI.
   if auth.uid() is null then
     raise exception 'Avval tizimga kiring';
   end if;
@@ -84,21 +133,23 @@ begin
   if r not in ('owner','editor') then
     raise exception 'Huquq yo‘q';
   end if;
-  if p_name is null or length(btrim(p_name)) = 0 then
+  nm := left(btrim(coalesce(p_name, '')), 120);
+  if length(nm) = 0 then
     raise exception 'Ism bo‘sh';
   end if;
-  insert into members (group_id, name, role)
-       values (p_group, left(btrim(p_name), 120), 'viewer')
+
+  insert into members (group_id, name, role) values (p_group, nm, 'viewer')
     returning * into m;
-  t := encode(gen_random_bytes(24), 'base64');
-  t := replace(replace(replace(t, '+', '-'), '/', '_'), '=', '');
-  insert into member_invites (member_id, group_id, token) values (m.id, p_group, t);
+  insert into member_invites (member_id, group_id, token)
+    values (m.id, p_group, new_invite_token());
   return m;
 end $$;
 
--- ---------- 4. Taklif havolasi: faqat ega oladi ----------
+-- ============================================================
+--  5. TAKLIF HAVOLASI — FAQAT EGA
+-- ============================================================
 create or replace function invite_link(p_member uuid)
-  returns text language plpgsql security definer stable set search_path = public as $$
+  returns text language plpgsql security definer stable set search_path = public, pg_temp as $$
 declare g uuid; t text;
 begin
   if auth.uid() is null then
@@ -108,8 +159,8 @@ begin
     raise exception 'A‘zo ko‘rsatilmagan';
   end if;
   select group_id into g from members where id = p_member;
-  -- A‘zo topilmasa ham XUDDI SHU xabar: bor-yo‘qligini bilib
-  -- olishning o‘zi ham ma‘lumot (member id ni sanab chiqish).
+  -- A‘zo topilmasa ham XUDDI SHU xabar: bor-yo‘qligini bilib olishning
+  -- o‘zi ham ma‘lumot (member id ni sanab chiqish).
   if g is null or coalesce(member_role(g), '') <> 'owner' then
     raise exception 'Taklif havolasini faqat guruh egasi oladi';
   end if;
@@ -117,10 +168,12 @@ begin
   return t;
 end $$;
 
--- ---------- 5. Taklif: bir martalik ----------
+-- ============================================================
+--  6. TAKLIF — BIR MARTALIK VA ATOMAR
+-- ============================================================
 create or replace function invite_preview(p_member uuid, p_token text)
   returns table(group_id uuid, group_name text, member_name text, already_claimed boolean)
-  language sql security definer stable set search_path = public as $$
+  language sql security definer stable set search_path = public, pg_temp as $$
   select m.group_id, g.name, m.name, (m.user_id is not null)
     from members m
     join groups g on g.id = m.group_id
@@ -130,11 +183,9 @@ create or replace function invite_preview(p_member uuid, p_token text)
 $$;
 
 create or replace function claim_member(p_member uuid, p_token text)
-  returns members language plpgsql security definer set search_path = public as $$
+  returns members language plpgsql security definer set search_path = public, pg_temp as $$
 declare m members; g uuid; okk boolean;
 begin
-  -- 1) Kim ekani NOMA‘LUM bo‘lsa — umuman yo‘l yo‘q. Avval `auth.uid()`
-  --    null bo‘lsa ham qator «egallanar», taklif esa yonib ketardi.
   if auth.uid() is null then
     raise exception 'Avval tizimga kiring';
   end if;
@@ -142,13 +193,17 @@ begin
     raise exception 'Taklif yaroqsiz yoki allaqachon ishlatilgan';
   end if;
 
-  -- 2) ATOMARLIK: qatorni QULFLAYMIZ. Ikki odam bir vaqtda bitta
-  --    havolani bossa, ikkinchisi birinchisini kutadi va «allaqachon
-  --    ishlatilgan» xabarini oladi.
-  select group_id into g from members where id = p_member for update;
+  select group_id into g from members where id = p_member;
   if g is null then
     raise exception 'Taklif yaroqsiz yoki allaqachon ishlatilgan';
   end if;
+
+  -- ATOMARLIK: GURUH qatorini qulflaymiz. Shunda bitta odam bitta
+  -- guruhdagi IKKI XIL taklifni bir vaqtda qabul qilsa ham, so‘rovlar
+  -- navbatga tushadi va ikkinchisi «allaqachon bor» xabarini oladi
+  -- (02.1 auditi). Faqat a‘zo qatorini qulflash yetmasdi.
+  perform 1 from groups where id = g for update;
+  perform 1 from members where id = p_member for update;
 
   select exists(
     select 1 from members mm
@@ -160,12 +215,11 @@ begin
     raise exception 'Taklif yaroqsiz yoki allaqachon ishlatilgan';
   end if;
 
-  -- 3) Bitta odamda bitta guruhda IKKITA a‘zo qatori bo‘lmasin
   if exists (select 1 from members x where x.group_id = g and x.user_id = auth.uid()) then
     raise exception 'Siz bu guruhda allaqachon bor ekansiz';
   end if;
 
-  update members set user_id = auth.uid(), claim_token = null
+  update members set user_id = auth.uid()
    where id = p_member and user_id is null
   returning * into m;
   if m.id is null then          -- poyga: oradan boshqasi ulgurdi
@@ -175,35 +229,130 @@ begin
   return m;
 end $$;
 
--- ---------- 5.1 EXECUTE huquqlari: eng kami ----------
--- Postgres `create function` da EXECUTE ni PUBLIC ga BERADI. Ya‘ni
--- hamma funksiya, shu jumladan `security definer` lari ham, har qanday
--- rolga ochiq edi. Avval hammasidan olib tashlaymiz, keyin faqat
--- kerakligini beramiz (PHASE 02 oraliq auditi).
-revoke all on function is_member(uuid)             from public;
-revoke all on function member_role(uuid)           from public;
-revoke all on function stock_visible(uuid)         from public;
-revoke all on function invite_preview(uuid, text)  from public;
-revoke all on function claim_member(uuid, text)    from public;
-revoke all on function invite_link(uuid)           from public;
-revoke all on function add_member(uuid, text)      from public;
+-- ---------- 6.1 Takroriy a‘zolikka qarshi indeks ----------
+-- Mavjud takroriy yozuvlar O‘CHIRILMAYDI. Agar ular bo‘lsa, indeks
+-- yaratilmaydi va ogohlantirish chiqadi — ro‘yxatini `tools/diagnostika.sql`
+-- beradi, qarorni odam qabul qiladi.
+do $$
+declare dup int;
+begin
+  select count(*) into dup from (
+    select group_id, user_id from members
+     where user_id is not null
+     group by group_id, user_id having count(*) > 1) x;
+  if dup > 0 then
+    raise warning 'Takroriy a''zolik: % ta juftlik. Indeks yaratilmadi — tools/diagnostika.sql ga qarang.', dup;
+  else
+    create unique index if not exists members_one_per_user
+      on members(group_id, user_id) where user_id is not null;
+  end if;
+end $$;
 
--- RLS siyosatlari shu uchtasini CHAQIRADI, shuning uchun ikkala rolga
--- ham kerak (ular baribir `auth.uid()` ga qarab ishlaydi).
+-- ============================================================
+--  7. EXECUTE HUQUQLARI — ENG KAMI (02.1 da aniqlashtirildi)
+-- ============================================================
+-- Postgres `create function` da EXECUTE ni PUBLIC ga beradi; Supabase
+-- esa buning ustiga `alter default privileges … grant all on functions
+-- to anon, authenticated` qo‘yadi. Shuning uchun UCHALASIDAN ham olib
+-- tashlab, keyin faqat kerakligini qaytaramiz.
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    'is_member(uuid)', 'member_role(uuid)', 'stock_visible(uuid)',
+    'invite_preview(uuid, text)', 'claim_member(uuid, text)',
+    'invite_link(uuid)', 'add_member(uuid, text)',
+    'new_invite_token()', 'members_block_token()'
+  ] loop
+    execute format('revoke all on function public.%s from public, anon, authenticated', f);
+  end loop;
+end $$;
+
+-- RLS siyosatlari shu uchtasini CHAQIRADI — ikkala rolga ham kerak
 grant execute on function is_member(uuid)     to anon, authenticated;
 grant execute on function member_role(uuid)   to anon, authenticated;
 grant execute on function stock_visible(uuid) to anon, authenticated;
-
 -- Taklifni ko‘rish — havola egasiga (hali kirmagan bo‘lishi mumkin)
 grant execute on function invite_preview(uuid, text) to anon, authenticated;
 -- Qolganlari faqat kirgan foydalanuvchiga
 grant execute on function claim_member(uuid, text) to authenticated;
 grant execute on function invite_link(uuid)        to authenticated;
 grant execute on function add_member(uuid, text)   to authenticated;
+-- `new_invite_token()` va trigger funksiyasi hech kimga ochilmaydi
 
--- ---------- 6. Qiymatlar uchun chegara ----------
--- Mavjud yozuvlar tekshirilmaydi (`not valid`) — eski ma‘lumot
--- buzilmasin; faqat YANGI yozuvlarga amal qiladi.
+-- ============================================================
+--  8. GURUHLAR O‘RTASIDA IZOLYATSIYA (02.1)
+-- ============================================================
+-- Boshqa guruhning a‘zosini to‘lovchi qilib qo‘yish, ulushga begona
+-- a‘zoni yozish yoki boshqa guruhning tovariga harakat yozish — yo‘q.
+-- Triggerlar faqat YANGI yozuvga ta‘sir qiladi: eski ma‘lumot
+-- tekshirilmaydi va o‘zgartirilmaydi.
+create or replace function check_entry_group() returns trigger
+  language plpgsql security definer set search_path = public, pg_temp as $$
+declare bad int;
+begin
+  if new.paid_by is not null and not exists (
+       select 1 from members m where m.id = new.paid_by and m.group_id = new.group_id) then
+    raise exception 'To‘lovchi boshqa guruhga tegishli';
+  end if;
+  if new.splits is not null and jsonb_typeof(new.splits) = 'array' then
+    select count(*) into bad
+      from jsonb_array_elements(new.splits) s
+     where s->>'member_id' is null
+        or not exists (select 1 from members m
+                        where m.id::text = s->>'member_id' and m.group_id = new.group_id);
+    if bad > 0 then
+      raise exception 'Ulushda boshqa guruh a‘zosi bor';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists entries_group_tg on entries;
+create trigger entries_group_tg before insert or update on entries
+  for each row execute function check_entry_group();
+
+create or replace function check_settlement_group() returns trigger
+  language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if new.from_member is not null and not exists (
+       select 1 from members m where m.id = new.from_member and m.group_id = new.group_id) then
+    raise exception 'Kimdan — boshqa guruhga tegishli';
+  end if;
+  if new.to_member is not null and not exists (
+       select 1 from members m where m.id = new.to_member and m.group_id = new.group_id) then
+    raise exception 'Kimga — boshqa guruhga tegishli';
+  end if;
+  return new;
+end $$;
+drop trigger if exists settlements_group_tg on settlements;
+create trigger settlements_group_tg before insert or update on settlements
+  for each row execute function check_settlement_group();
+
+create or replace function check_move_group() returns trigger
+  language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if not exists (select 1 from stock_items i
+                  where i.id = new.item_id and i.group_id = new.group_id) then
+    raise exception 'Tovar boshqa guruhga tegishli';
+  end if;
+  return new;
+end $$;
+drop trigger if exists stock_moves_group_tg on stock_moves;
+create trigger stock_moves_group_tg before insert or update on stock_moves
+  for each row execute function check_move_group();
+
+do $$
+declare f text;
+begin
+  foreach f in array array['check_entry_group()','check_settlement_group()','check_move_group()'] loop
+    execute format('revoke all on function public.%s from public, anon, authenticated', f);
+  end loop;
+end $$;
+
+-- ============================================================
+--  9. QIYMATLAR UCHUN CHEGARA
+-- ============================================================
+-- `not valid` — eski yozuvlar TEKSHIRILMAYDI va o‘zgarmaydi.
 do $$ begin
   alter table entries add constraint entries_amount_ok
     check (amount >= 0 and amount <= 1000000000000) not valid;
@@ -223,14 +372,21 @@ commit;
 
 -- ============================================================
 --  TEKSHIRUV (migratsiyadan keyin qo‘lda):
---    select count(*) from member_invites;              -- ko‘chgan tokenlar
---    select count(*) from members where claim_token is not null;   -- 0 bo‘lishi kerak
---    select member_role('<guruh id>');                 -- eng yuqori rol
---    -- PUBLIC da EXECUTE qolmaganini tekshirish:
---    select p.proname, array_to_string(p.proacl, ' ') as acl
+--
+--    select count(*) from member_invites;                        -- ko‘chgan tokenlar
+--    select count(*) from members where claim_token is not null; -- 0 bo‘lishi kerak
+--
+--    -- EXECUTE huquqlari rostdan ham kerakligicha:
+--    select p.proname,
+--           has_function_privilege('anon',          p.oid, 'execute') as anon,
+--           has_function_privilege('authenticated', p.oid, 'execute') as auth
 --      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 --     where n.nspname = 'public'
---       and p.proname in ('is_member','member_role','stock_visible',
---                         'invite_preview','claim_member','invite_link','add_member');
---    -- hech bir qatorda `=X/` (ya‘ni PUBLIC) bo‘lmasligi kerak
+--       and p.proname in ('is_member','member_role','stock_visible','invite_preview',
+--                         'claim_member','invite_link','add_member','new_invite_token');
+--    -- kutilgan: add_member/invite_link/claim_member → anon=false, auth=true
+--    --           new_invite_token → ikkalasi ham false
+--
+--    -- Eski ma‘lumotdagi nomuvofiqliklar (faqat hisobot):
+--    \i tools/diagnostika.sql
 -- ============================================================

@@ -124,5 +124,24 @@ if 'hasBadKeys(' not in s:
 if re.search(r"service_role|SUPABASE_SERVICE_ROLE", s):
     bad.append('index.html da service_role kaliti bor')
 
+# ---------- PHASE 02.1 qo‘riqchilari ----------
+# RPC xatosida ko‘r-ko‘rona eski yo‘lga qaytmaslik. Ikkala yo‘l ham
+# (javobdagi `error` va promise rad etishi) tekshirilishi SHART.
+need = [
+    ('function isMissingFn(', 'isMissingFn() yo‘q — RPC fallback ko‘r-ko‘rona'),
+    ('if(r && r.error && !isMissingFn(r.error)) return {error:r.error, data:null};',
+     'insertMemberRow(): javobdagi xato farqlanmayapti'),
+    ('if(!isMissingFn(err)) throw err;',
+     'insertMemberRow(): promise xatosi farqlanmayapti'),
+    ('if(r && r.error && !isMissingFn(r.error)){ fin(\'\', r.error); return; }',
+     'inviteToken(): javobdagi xato yutilyapti'),
+    ('if(isMissingFn(err)) fin(m.claim_token || \'\');',
+     'inviteToken(): promise xatosi farqlanmayapti'),
+    ('if(ADDING[key]) return;', 'addMemberTo() da takroriy so‘rov qo‘riqchisi yo‘q'),
+]
+for frag, msg in need:
+    if frag not in s:
+        bad.append(msg)
+
 print('Boot xavfsizligi:', 'TOZA' if not bad else bad)
 sys.exit(1 if bad else 0)

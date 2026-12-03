@@ -191,10 +191,13 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   `36-sinxron-daxlsizlik.mjs`, `37-sw-saqlash.mjs`,
   `38-production-himoya.mjs` va `39-sw-yangilanish.mjs` qo‘riqlaydi —
   ular **har PR da CI da** ishlaydi.
-- Xavfsizlikni `40-rls.mjs` (haqiqiy Postgres da RLS, hamma RPC × har
-  bir rol, migratsiya va rollback), `41-xavfsizlik.mjs` (XSS, CSP, SRI,
-  kalitlar, taklif havolasi), `42-zaxira.mjs` (import/eksport) va
-  `43-ombor-huquqi.mjs` (`can_stock` serverdan ekranga) qo‘riqlaydi.
+- Xavfsizlikni `40-rls.mjs` (RLS, hamma RPC × har bir rol,
+  `has_function_privilege` matritsasi, guruhlararo izolyatsiya),
+  `41-xavfsizlik.mjs` (XSS, CSP, SRI, kalitlar, taklif havolasi),
+  `42-zaxira.mjs` (import/eksport), `43-ombor-huquqi.mjs`
+  (`can_stock` serverdan ekranga), `44-migratsiya.mjs` (idempotentlik,
+  canonical hash, ikkala rollback, pgcrypto) va `45-rpc-fallback.mjs`
+  (RPC xatosida eski yo‘lga qaytmaslik) qo‘riqlaydi.
 - **RLS testi production bazaga ULANMAYDI** — har safar vaqtincha
   mahalliy baza yaratadi (`tests/rls/README.md`).
 - «Eski versiya» **qotirilgan commit** dan olinadi
@@ -236,9 +239,22 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
 - **`create function` EXECUTE ni `PUBLIC` ga beradi.** Har bir yangi
   `security definer` funksiyadan keyin `revoke all … from public` va
   kerakli rolga aniq `grant`.
-- **Taklifni egallash — qulf bilan.** `claim_member()` qatorni
-  `for update` bilan qulflaydi va natijani tekshiradi, aks holda ikki
-  parallel so‘rov bitta o‘rinni ikki marta «egallashi» mumkin.
+- **Taklifni egallash — qulf bilan.** `claim_member()` **guruh**
+  qatorini ham, a‘zo qatorini ham `for update` bilan qulflaydi va
+  natijani tekshiradi; ustiga `members(group_id, user_id)` noyob
+  indeksi bor. Aks holda bitta odam bitta guruhdagi ikki xil taklifni
+  parallel qabul qilib, ikki marta a‘zo bo‘lib qolardi.
+- **`pgcrypto` ga tayanmang.** Supabase da u `extensions` sxemasida
+  turadi, bizning funksiyalarimizda esa `search_path = public, pg_temp`
+  — `gen_random_bytes()` **topilmaydi**. Token
+  `gen_random_uuid()` × 2 dan yasaladi (yadroda, 244 bit).
+- **Ustunni yopish — faqat RLS bilan bo‘lmaydi.** RLS qatorlarni
+  filtrlaydi, ustunni emas. `claim_token` ga yozishni ustun huquqi
+  (`revoke insert/update (claim_token)`) **va** trigger to‘sadi.
+- **RPC xatosini farqlang.** «Funksiya yo‘q» (PGRST202 / 42883) —
+  eski sxema, eski yo‘lga qaytsa bo‘ladi. «Permission denied»,
+  timeout, tarmoq xatosi — **qaytmaslik kerak**, aks holda xavfsizlik
+  chetlab o‘tiladi (`isMissingFn()`).
 - **Zaxirani tiklash tartibi:** tekshir → ogohlantir → diskka yoz →
   endigina xotiradagi holatni almashtir. Yozish yiqilsa eski holat
   joyida qoladi (`42-zaxira.mjs`).

@@ -1056,6 +1056,8 @@ To‘liq qoidalar `AGENTS.md` ▸ «7.1» da. Koddagi joylari:
 | `randToken()` | `crypto.getRandomValues`, 32 belgi (~190 bit) |
 | `inviteToken(m, cb)` | tokenni `invite_link` RPC dan so‘raydi; eski serverda qatordagi qiymatga qaytadi |
 | `insertMemberRow(gid, name)` | `add_member` RPC bo‘lsa — token serverda yaratiladi; bo‘lmasa eski yo‘l |
+| `isMissingFn(err)` | RPC xatosi «funksiya yo‘q» mi? Faqat shunda eski yo‘lga qaytiladi — ruxsat/tarmoq/timeout da **qaytilmaydi** |
+| `ADDING` | a‘zo qo‘shish ikki marta bosilsa ham bir marta yaratiladi |
 | `hasBadKeys(o)` | import da `__proto__` / `constructor` / `prototype` ni to‘sadi |
 | `stateCounts` / `countsText` | ustiga yozishdan oldin «hozir / bo‘ladi» ogohlantirishi |
 | `handleInviteHash()` | qolipga tushmagan `#invite=…` ni manzildan **tozalaydi**; `hashchange` ham tinglanadi |
@@ -1088,11 +1090,23 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 
 | Fayl | Nima |
 |---|---|
-| `schema-02-security.sql` | migratsiya (taklif) |
-| `schema-02-rollback.sql` | ortga qaytarish, moliyaviy ma‘lumotga tegmaydi |
-| `MIGRATSIYA-REJA.md` | zaxira → bajarish → tekshiruv → rollback |
+| `schema-02-security.sql` | migratsiya (taklif), **idempotent** |
+| `schema-02-rollback-xavfsiz.sql` | qisman qaytarish — xavfsizlik QOLADI, avval shuni |
+| `schema-02-rollback.sql` | to‘liq qaytarish — **zaifliklarni ham qaytaradi** |
+| `tools/diagnostika.sql` | faqat o‘qiydi: eski ma‘lumotdagi nomuvofiqliklar |
+| `MIGRATSIYA-REJA.md` | zaxira → bajarish → tekshiruv → ikki bosqichli rollback |
 | `tools/csp-hash.py` | inline skriptlarning sha256 hashi; `--check` CI da |
+| `CSP-REJA.md` | `unsafe-inline` dan voz kechish: baholash va PHASE 03 rejasi |
 | `MIGRATSIYA-ANDROID.md` | PWA → Android ma‘lumot ko‘chirish rejasi |
+
+**Serverda nima qo‘riqlaydi (02.1):** `claim_token` ga qayta yozishni
+ustun huquqi **va** trigger to‘sadi; `add_member()` / `invite_link()`
+da `auth.uid()` va `coalesce(member_role(...),'')` tekshiriladi
+(`NULL` bilan chetlab o‘tib bo‘lmaydi); `claim_member()` guruh
+qatorini qulflaydi va `members(group_id,user_id)` noyob indeksi bor;
+guruhlararo bog‘lanishni uchta trigger rad etadi; token
+`gen_random_uuid()` × 2 dan (pgcrypto kerak emas — Supabase da u
+`extensions` sxemasida turadi va `search_path` ga tushmaydi).
 
 **`unsafe-inline` ni olib tashlash mumkinmi?** `script-src` uchun —
 **ha**: inline skript atigi ikkita, `41-xavfsizlik.mjs` ularning
@@ -1270,7 +1284,7 @@ find screenshots/phaseNN -name '*.png' -print0 \
    bo‘lmasligi, `sw.js` foydalanuvchi storage iga tegmasligi va kesh
    tozalash `CACHE_PREFIX` bilan cheklanishi)
 3. lug‘atda takroriy kalit bor-yo‘qligi
-4. Chromium da 43 ta to‘plam (shundan `40-rls.mjs` — `services: postgres`
+4. Chromium da 45 ta to‘plam (shundan `40-rls.mjs` — `services: postgres`
    dagi **vaqtincha** bazada; production ga ulanmaydi)
 
 Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`

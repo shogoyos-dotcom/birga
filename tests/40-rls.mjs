@@ -162,8 +162,10 @@ try {
   });
   const before = snap();
 
+  /* DIQQAT: `grants.sql` ni migratsiyadan keyin QAYTA yurgizmaymiz —
+     `grant insert on members` ustun darajasidagi `revoke` ni bekor
+     qilardi. Supabase da ham huquqlar bir marta beriladi. */
   psqlFile('../schema-02-security.sql', DB);
-  psqlFile('rls/grants.sql', DB);
   must(true, 'schema-02-security.sql qo‘llandi');
 
   /* --- MOLIYAVIY YOZUVLAR: keyingi surat, bittama-bitta --- */
@@ -287,10 +289,69 @@ try {
        && Number(psql("select amount from entries where id='" + eid + "'", DB)) === 100000,
        'Migratsiya mavjud yozuvlarga TEGMADI');
 
+  /* ================= 02.1: `claim_token` GA QAYTA YOZIB BO‘LMAYDI ========= */
+  const tokWrite = tryWrite(U.owner,
+    "update members set claim_token = 'YANGI-TOKEN' where id = '" + mViewer + "';");
+  must(Number(psql("select count(*) from members where claim_token is not null", DB)) === 0,
+       'Ega ham `claim_token` ga YANGI token yoza olmaydi (' + tokWrite + ')');
+  const insTok = tryWrite(U.owner,
+    "insert into members(group_id,name,role,claim_token) values ('" + gid + "','Eski ilova','viewer','QO-LDA-TOKEN');");
+  must(Number(psql("select count(*) from members where claim_token is not null", DB)) === 0,
+       'Eski ilova qo‘shgan a‘zoda ham token yozilmadi (' + insTok + ')');
+  psql("delete from members where name = 'Eski ilova'", DB);
+
+  /* ================= 02.1: GURUHLAR ORASIDA IZOLYATSIYA ================= */
+  const gid2 = psql("insert into groups(name, created_by) values ('Begona guruh','" + U.stranger + "') returning id", DB);
+  const mOther = psql("insert into members(group_id,user_id,role,name) values ('" + gid2 + "','" + U.stranger + "','owner','Begona') returning id", DB);
+  const iOther = psql("insert into stock_items(group_id,name) values ('" + gid2 + "','Begona tovar') returning id", DB);
+  const xg = sql => { try { psql(sql, DB); return 'ok'; } catch (e) { return 'denied'; } };
+  must(xg("insert into entries(group_id,title,amount,paid_by) values ('" + gid + "','Begona to''lovchi',1,'" + mOther + "')") === 'denied',
+       'Boshqa guruh a‘zosini TO‘LOVCHI qilib bo‘lmaydi');
+  must(xg("insert into entries(group_id,title,amount,splits) values ('" + gid + "','Begona ulush',1,"
+        + "'[{\"member_id\":\"" + mOther + "\",\"share\":1}]'::jsonb)") === 'denied',
+       'Ulushga boshqa guruh a‘zosini yozib bo‘lmaydi');
+  must(xg("insert into settlements(group_id,from_member,to_member,amount) values ('" + gid + "','" + mOther + "','" + mOwner + "',1)") === 'denied',
+       'Hisob-kitobda begona a‘zo rad etiladi');
+  must(xg("insert into stock_moves(group_id,item_id,type,qty,price) values ('" + gid + "','" + iOther + "','in',1,1)") === 'denied',
+       'Boshqa guruhning tovariga harakat yozib bo‘lmaydi');
+  must(xg("insert into entries(group_id,title,amount,paid_by,splits) values ('" + gid + "','O''z guruhim',1,'" + mOwner + "',"
+        + "'[{\"member_id\":\"" + mOwner + "\",\"share\":1}]'::jsonb)") === 'ok',
+       'O‘z guruhidagi bog‘lanish oldingidek ishlaydi');
+  psql("delete from entries where title = 'O''z guruhim'", DB);
+
+  /* ================= 02.1: TAKRORIY A‘ZOLIK ================= */
+  must(xg("insert into members(group_id,user_id,role,name) values ('" + gid + "','" + U.viewer + "','viewer','Ikkinchi qator')") === 'denied',
+       'Bitta odam bitta guruhda IKKI MARTA a‘zo bo‘la olmaydi (indeks)');
+  must(Number(psql("select count(*) from pg_indexes where indexname='members_one_per_user'", DB)) === 1,
+       'Takroriy a‘zolikka qarshi indeks yaratildi');
+
+  /* ================= 02.1: has_function_privilege bo‘yicha aniq matritsa === */
+  const priv = (fn, role) => psql("select has_function_privilege('" + role + "', 'public." + fn + "', 'execute')", DB);
+  const want = [
+    ['is_member(uuid)', 't', 't'], ['member_role(uuid)', 't', 't'], ['stock_visible(uuid)', 't', 't'],
+    ['invite_preview(uuid, text)', 't', 't'],
+    ['claim_member(uuid, text)', 'f', 't'], ['invite_link(uuid)', 'f', 't'], ['add_member(uuid, text)', 'f', 't'],
+    ['new_invite_token()', 'f', 'f'], ['check_entry_group()', 'f', 'f'], ['members_block_token()', 'f', 'f']
+  ];
+  want.forEach(function (w) {
+    const a = priv(w[0], 'anon'), b2 = priv(w[0], 'authenticated');
+    must(a === w[1] && b2 === w[2],
+         'EXECUTE ' + w[0] + ' → anon=' + a + ' (kutilgan ' + w[1] + '), authenticated=' + b2 + ' (kutilgan ' + w[2] + ')');
+  });
+  /* ACL da PUBLIC grantining yozuvi `=X/egasi` ko'rinishida — ya'ni
+     grantee nomi BO'SH bo'ladi. Shunga qaraymiz. */
+  const pubAcl = psql("select coalesce(string_agg(p.proname || ' → ' || a, ', '), '') "
+    + "from pg_proc p join pg_namespace n on n.oid = p.pronamespace, "
+    + "lateral unnest(coalesce(p.proacl, '{}'::aclitem[])) a "
+    + "where n.nspname = 'public' and a::text like '=%' "
+    + "and p.proname in ('is_member','member_role','stock_visible','invite_preview',"
+    + "'claim_member','invite_link','add_member','new_invite_token',"
+    + "'check_entry_group','check_settlement_group','check_move_group','members_block_token')", DB);
+  must(pubAcl === '', 'PUBLIC uchun EXECUTE hech qayerda qolmadi' + (pubAcl ? ': ' + pubAcl : ''));
+
   /* ================= ORTGA QAYTARISH (schema-02-rollback.sql) ================= */
   const beforeRb = snap();
   psqlFile('../schema-02-rollback.sql', DB);
-  psqlFile('rls/grants.sql', DB);
   const afterRb = snap();
   must(afterRb.counts === beforeRb.counts, 'Rollback: yozuvlar soni o‘zgarmadi: ' + afterRb.counts);
   must(afterRb.entries === beforeRb.entries, 'Rollback: amaliyotlar ID va summalari bir xil');

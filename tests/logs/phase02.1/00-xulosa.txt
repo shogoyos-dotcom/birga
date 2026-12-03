@@ -1,0 +1,4 @@
+OK   01-ombor.mjs  (23 tekshiruv)
+OK   02-fifo.mjs  (13 tekshiruv)
+OK   03-azolar-summalar.mjs  (28 tekshiruv)
+OK   04-oy-sql-ornatish.mjs  (24 tekshiruv)

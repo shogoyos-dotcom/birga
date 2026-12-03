@@ -1,9 +1,20 @@
 -- ============================================================
 --  BIRGA HAMYON — PHASE 02 migratsiyasini ORTGA QAYTARISH
 --
---  ⚠️  Faqat `schema-02-security.sql` ni run qilgandan keyin biror
---  narsa ishlamay qolsa. Avval zaxira nusxangiz borligiga ishonch
---  hosil qiling (MIGRATSIYA-REJA.md ▸ 1-qadam).
+--  ⚠️  OXIRGI CHORA. Avval `schema-02-rollback-xavfsiz.sql` ni
+--  sinang: u cheklovlarni olib tashlaydi, lekin xavfsizlikni joyida
+--  qoldiradi.
+--
+--  ⚠️⚠️  BU FAYL ZAIFLIKLARNI QAYTARADI:
+--    • taklif tokeni yana `members.claim_token` ga qaytadi va
+--      guruhdagi HAR QANDAY a‘zoga ko‘rinadi (huquq oshirish yo‘li);
+--    • `member_role()` yana tasodifiy rol qaytarishi mumkin;
+--    • `claim_member()` atomar bo‘lmay qoladi.
+--  Shuning uchun uni faqat eski ilovaga qaytish SHART bo‘lganda,
+--  va iloji boricha qisqa muddatga ishlating.
+--
+--  Avval zaxira nusxangiz borligiga ishonch hosil qiling
+--  (MIGRATSIYA-REJA.md ▸ 1-qadam).
 --
 --  Bu fayl MOLIYAVIY MA'LUMOTGA TEGMAYDI: amaliyotlar, hisob-kitoblar,
 --  ombor harakatlari, guruhlar va a'zolar qanday bo'lsa shunday qoladi.
@@ -11,6 +22,20 @@
 -- ============================================================
 
 begin;
+
+-- 0) Avval yozishni to'sadigan trigger va ustun huquqlari
+drop trigger if exists members_block_token_tg on members;
+drop function if exists members_block_token();
+grant insert (claim_token), update (claim_token) on members to anon, authenticated;
+
+-- 0.1) Guruhlararo tekshiruvlar va chegaralar (xavfsiz rollback bilan bir xil)
+drop trigger if exists entries_group_tg     on entries;
+drop trigger if exists settlements_group_tg on settlements;
+drop trigger if exists stock_moves_group_tg on stock_moves;
+drop function if exists check_entry_group();
+drop function if exists check_settlement_group();
+drop function if exists check_move_group();
+drop index if exists members_one_per_user;
 
 -- 1) Tokenlarni `members` ga QAYTARAMIZ (yuborilgan havolalar ishlasin)
 update members m
@@ -48,6 +73,7 @@ end $$;
 -- 3) Yangi funksiyalar va jadval
 drop function if exists invite_link(uuid);
 drop function if exists add_member(uuid, text);
+drop function if exists new_invite_token();
 drop table if exists member_invites;
 
 -- 4) Chegaralar (xohlasangiz qoldiring — ular zarar qilmaydi)

@@ -1,0 +1,10 @@
+✓ Omborda «Tovarlar (3)» tugmasi bor
+✓ Tugmada kam qolgan soni ko‘rinadi
+✓ Omborda grafik bor: 3 ta ustun
+✓ Ro‘yxat va qidiruv bosh ekrandan olindi
+✓ Foyda grafigida Shakar +300 000
+✓ Zarar ham ko‘rinadi (Mix −1 800)
+✓ Foyda yashil, zarar qizil: rgb(7, 137, 122) / rgb(184, 75, 48)
+✓ Tovarlar ekranida qidiruv bor
+✓ Saralash ro‘yxatida variantlar bor: 9
+✓ Boshida alifbo tartibida: Anor, Mix, Shakar

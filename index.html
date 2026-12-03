@@ -2590,10 +2590,27 @@ function createGroupCloud(name, memberNames, done){
   }).then(function(r){ if(r && r.error) throw r.error; return loadGroups(); })
     .then(function(){ done&&done(gid); }).catch(sbFail);
 }
+/* ================= RPC BORMI YO‘QMI — ANIQ FARQLASH (PHASE 02.1) ====
+   Avval `add_member` / `invite_link` HAR QANDAY xatoda eski yo‘lga
+   qaytardi. Ya‘ni «permission denied», tarmoq uzilishi yoki timeout
+   ham «eski sxema» deb qabul qilinib, xavfsizlik chetlab o‘tilardi.
+
+   Endi faqat **funksiya umuman yo‘q** degan xatoda qaytamiz:
+     • PostgREST: `PGRST202` (schema cache da topilmadi)
+     • PostgreSQL: `42883` (undefined_function)
+   Ruxsat, tarmoq va boshqa xatolar — xato bo‘lib qoladi. */
+function isMissingFn(err){
+  if(!err) return false;
+  var code = String(err.code || '');
+  var msg  = String(err.message || err.msg || err.details || '');
+  if(/permission|denied|not allowed|row-level|JWT|timeout|network|fetch/i.test(msg)) return false;
+  if(code === 'PGRST202' || code === '42883') return true;
+  return /could not find the function|function .* does not exist|schema cache/i.test(msg);
+}
+
 /* A‘zo qo‘shish. Yangilangan sxemada `add_member` RPC bor: token
    SERVERDA yaratiladi va alohida jadvalda turadi, ya‘ni guruhdagi
-   boshqa odamlarga umuman ko‘rinmaydi. Eski sxemada RPC yo‘q —
-   o‘shanda avvalgidek to‘g‘ridan-to‘g‘ri qator yoziladi. */
+   boshqa odamlarga umuman ko‘rinmaydi. */
 function insertMemberRow(gid, name){
   var direct = function(){
     return SB.from('members')
@@ -2603,14 +2620,25 @@ function insertMemberRow(gid, name){
   if(!SB || typeof SB.rpc !== 'function') return direct();
   return SB.rpc('add_member', {p_group:gid, p_name:name}).then(function(r){
     if(r && !r.error && r.data) return {error:null, data:(r.data.length ? r.data[0] : r.data)};
+    if(r && r.error && !isMissingFn(r.error)) return {error:r.error, data:null};
+    return direct();                       /* faqat eski sxema */
+  }, function(err){
+    if(!isMissingFn(err)) throw err;
     return direct();
-  }, function(){ return direct(); });
+  });
 }
+
+/* Ikki marta bosilsa a‘zo IKKI MARTA yaratilmasin */
+var ADDING = {};
 function addMemberTo(g, name, done){
   if(!cloudOn()){ alert(cloudSetupMsg()); return; }
+  var key = g.id + '|' + name;
+  if(ADDING[key]) return;
+  ADDING[key] = true;
+  var free = function(){ delete ADDING[key]; };
   insertMemberRow(g.id, name)
-    .then(function(r){ if(r.error) throw r.error; var mid=r.data.id; return loadGroups().then(function(){ done&&done(mid); }); })
-    .catch(sbFail);
+    .then(function(r){ if(r.error) throw r.error; var mid=r.data.id; return loadGroups().then(function(){ free(); done&&done(mid); }); })
+    .catch(function(e){ free(); sbFail(e); });
 }
 /* ---------- Huquqlar oynasi ----------
    Serverda ikkitagina narsa bor: `members.role` va `members.can_stock`.
@@ -2985,15 +3013,22 @@ function inviteLink(m, token){
    o‘zi egallab, huquqini oshirib olardi. Eski sxemada RPC yo‘q: o‘shanda
    yuklangan qatordagi token ishlatiladi, ilova ishlayveradi. */
 function inviteToken(m, cb){
-  if(!cloudOn() || !SB || typeof SB.rpc !== 'function'){ cb(m.claim_token || ''); return; }
-  var done = false, fin = function(v){ if(!done){ done = true; cb(v); } };
+  var done = false;
+  var fin = function(v, err){ if(!done){ done = true; cb(v, err || null); } };
+  if(!cloudOn() || !SB || typeof SB.rpc !== 'function'){ fin(m.claim_token || ''); return; }
   try{
     SB.rpc('invite_link', {p_member: m.id}).then(function(r){
-      if(r && !r.error && r.data) fin(String(r.data));
-      else fin(m.claim_token || '');
-    }, function(){ fin(m.claim_token || ''); });
-  }catch(e){ fin(m.claim_token || ''); }
-  setTimeout(function(){ fin(m.claim_token || ''); }, 6000);
+      if(r && !r.error && r.data){ fin(String(r.data)); return; }
+      /* Faqat «funksiya yo‘q» bo‘lsa eski yo‘l; qolgan xatoni YUTMAYMIZ */
+      if(r && r.error && !isMissingFn(r.error)){ fin('', r.error); return; }
+      fin(m.claim_token || '');
+    }, function(err){
+      if(isMissingFn(err)) fin(m.claim_token || '');
+      else fin('', err);
+    });
+  }catch(e){ fin('', e); }
+  /* javob umuman kelmasa — xato, eski yo‘lga O‘TMAYMIZ */
+  setTimeout(function(){ fin('', new Error('Server javob bermadi')); }, 15000);
 }
 function handleInviteHash(){
   var h = location.hash || '';
@@ -4659,7 +4694,21 @@ function openGroupModal(){
 function openInviteFor(gid, memberId){
   var g=grp(gid); if(!g) return;
   var m=(g.members||[]).filter(function(x){return x.id===memberId;})[0]; if(!m) return;
-  inviteToken(m, function(tok){ openInviteModal(m, inviteLink(m, tok)); });
+  inviteToken(m, function(tok, err){
+    if(err){
+      alert('Taklif havolasini olib bo‘lmadi.\n\n'
+          + ((err && err.message) ? err.message + '\n\n' : '')
+          + 'Internetni tekshirib, qaytadan urinib ko‘ring. Havolani '
+          + 'faqat guruh egasi oladi.');
+      return;
+    }
+    if(!tok){
+      alert('Bu a‘zo uchun taklif havolasi yo‘q.\n\n'
+          + 'U allaqachon guruhga qo‘shilgan bo‘lishi mumkin.');
+      return;
+    }
+    openInviteModal(m, inviteLink(m, tok));
+  });
 }
 function openInviteModal(m, link){
   openModal(m.name+' — taklif havolasi',
