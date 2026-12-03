@@ -93,6 +93,13 @@ Bitta faylni alohida: `node 02-fifo.mjs`
   `pg.route('**/index.html*', … route.fulfill(…))` bilan bering, boshqa
   portdan emas — aks holda localStorage bo‘linib ketadi
   (`35-data-integrity.mjs` ga qarang)
+- **PHASE 03 dan beri JS alohida faylda.** Ilova kodini yamoqlaydigan
+  test `'**/index.html*'` emas, **`'**/app.*.js'`** ni ushlashi kerak.
+- **`page.addStyleTag` ishlatmang** — u inline `<style>` qo‘yadi, CSP
+  esa (`style-src 'self'`) uni to‘sadi. Element uslubini `el.style`
+  orqali bering (`shots.mjs` da shunday).
+- **Testdan oldin yig‘ing:** `python3 tools/build.py`. Server ildizdan
+  beradi, manba esa `src/index.html` da.
 - `tests/boot-xavfsizligi.py` — CI da boot kodini tekshiradi: `seed()`
   faqat demo yo‘lida, `save()` da `bootIssue` qo‘riqchisi bor,
   `groupId` li yozuvlar o‘chirilmaydi,
@@ -102,7 +109,8 @@ Bitta faylni alohida: `node 02-fifo.mjs`
   `removeItem` ishlatilmaydi (`AGENTS.md` ▸ «0.0» ning 7–8-bandlari),
   `demoIfAsked()` da `isTestEnv()` bor, `gcacheRead()` uidsiz keshni
   to‘sadi, faqat o‘qish rejimining click qo‘riqchisi va `GLOAD_APPLIED`
-  tekshiruvi joyida (PHASE 01.4)
+  tekshiruvi joyida (PHASE 01.4), moliyaviy maydon `sMoney()` dan
+  o‘tadi va `save()` yiqilganda holat tiklanadi (PHASE 03)
 
 ## Haqiqiy yangilanish testlari — qotirilgan commit
 
