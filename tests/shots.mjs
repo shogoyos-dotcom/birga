@@ -270,6 +270,9 @@ if (process.env.EXTRA === 'xavfsizlik') {
   const withReceipt = rc => {
     const s2 = JSON.parse(JSON.stringify(SEED));
     s2.groups[0].expenses[0].receipt = rc;
+    /* eng so'nggi sana — qator ro'yxatning BOSHIDA tursin, aks holda
+       kichik rasm kadrga tushmaydi */
+    s2.groups[0].expenses[0].date = dd(9);
     return s2;
   };
   const states = [
