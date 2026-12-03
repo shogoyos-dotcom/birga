@@ -1,0 +1,29 @@
+✓ A‘zo qo‘shish oynasi ochildi
+✓ PGRST202 da eski yo‘l ishladi (rpc=2, insert=1)
+✓ Eski yo‘lda token mijozda yaratildi (32 belgi): 32
+✓ RPC chaqirildi
+✓ «permission denied» da ESKI YO‘LGA O‘TILMADI (insert=0)
+✓ Foydalanuvchiga xato aytildi: Sizda bu amalni bajarish huquqi yo‘q.
+✓ Tarmoq xatosida eski yo‘lga o‘tilmadi
+✓ Tarmoq xatosi aytildi
+✓ Timeout da ham eski yo‘lga o‘tilmadi
+✓ A‘zo qo‘shish tugmasi bor
+✓ Uch marta bosilsa ham a‘zo BIR MARTA yaratildi (add_member × 1)
+✓ Xatoda taklif oynasi OCHILMADI
+✓ Sabab aytildi: Taklif havolasini olib bo‘lmadi.
+
+permission denie
+✓ Eski token ekranga chiqmadi
+✓ Havola SERVERDAN olingan token bilan
+✓ Mijozdagi eski token ishlatilmadi
+✓ add_member bir marta chaqirildi
+✓ Bo‘sh javobda QAYTA INSERT QILINMADI (insert=0)
+✓ Foydalanuvchiga holat aytildi: Server a‘zoni yaratdi, lekin javob bo‘sh qaytdi. Ro‘yxat yangilandi — 
+✓ Guruhda takroriy a‘zo paydo bo‘lmadi: Men,Bo‘sh o‘rin
+✓ Bo‘sh javobda taklif oynasi OCHILMADI
+✓ Eski token ishlatilmadi
+✓ Sabab aytildi: Taklif havolasini olib bo‘lmadi.
+
+Server taklif tokenini qaytarmadi. «
+
+HAMMASI O‘TDI

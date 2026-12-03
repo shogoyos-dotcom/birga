@@ -1,0 +1,30 @@
+✓ Guruh amaliyoti oynasi ochildi
+✓ «Teng» da har a‘zoda shaxsiy summa maydoni bor
+✓ Maydon nima uchunligi yozilgan
+✓ Shaxsiysiz — avvalgidek teng: 34 500 / 34 500
+✓ Izzat = 7 000 + 31 000 = 38 000 · chiqdi: 38 000 so'm
+✓ SHO = 31 000 · chiqdi: 31 000 so'm
+✓ Qatnashmaganlarga 0
+✓ Holat qatori hisobni tushuntiradi: Shaxsiy summa 7 000 so'm · qolgan 62 000 so'm — 2 kishiga teng, har biriga 31 000 so'm
+✓ Saqlanadigan ulushlar: [{"memberId":"__me__","share":38000},{"memberId":"m3","share":31000}]
+✓ Shaxsiy maydonda ifoda ham hisoblanadi: 3000+4000 → 38 000
+✓ Ikkovida ham shaxsiy: 7 000+28 500 = 35 500, 5 000+28 500 = 33 500 · 35 500 so'm / 33 500 so'm
+✓ Hech kim belgilanmasa qolgani to‘lovchida qolishi aytiladi: Shaxsiy summa 12 000 so'm · qolgani to‘lovchida qoladi
+✓ Faqat shaxsiy summalar yoziladi: [{"memberId":"__me__","share":7000},{"memberId":"m3","share":5000}]
+✓ Oshib ketgani aytiladi: Shaxsiy summalar (85 000 so'm) umumiy summadan oshib ketdi
+✓ Oshib ketsa saqlanmaydi
+✓ Tuzatilgandan keyin yana 38 000 / 31 000: [{"memberId":"__me__","share":38000},{"memberId":"m3","share":31000}]
+✓ Rejim almashsa shaxsiy maydon tozalanadi
+✓ Shaxsiysiz holat avvalgidek: 4 kishi teng — har biriga 17 250 so'm
+✓ Summa o‘zi to‘ldi: 127 325 + 89 925 = 217 250 · chiqdi: 217 250
+✓ Nima bo‘lgani aytiladi: Summa shaxsiy summalardan hisoblandi — 217 250 so'm
+✓ Har kim aynan o‘zi yozganini oladi
+✓ Yozmaganlarga 0 — bo‘linadigan qoldiq yo‘q
+✓ Shu holda saqlanadi: [{"memberId":"__me__","share":127325},{"memberId":"m3","share":89925}]
+✓ Qo‘lda summa yozilsa — qolgani teng bo‘linadi: Shaxsiy summa 217 250 so'm · qolgan 82 750 so'm — 4 kishiga teng, har biriga 20 688 so'm
+✓ «Nima uchun» yorlig‘ida «ixtiyoriy» yozilgan
+✓ Nomsiz xarajat kategoriya nomi bilan ko‘rinadi: ‹ GuruhlarEgasiEETIKETKA☁ 4 a‘zo · Xarajat 50 000 so'm · Tushum 30 000 so'mSizni
+✓ Kategoriyasi ham yo‘q bo‘lsa — turi ko‘rinadi («Tushum»)
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI
