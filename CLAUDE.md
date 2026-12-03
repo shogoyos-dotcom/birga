@@ -1086,6 +1086,25 @@ U avtomatik ishlamaydi: foydalanuvchi zaxira olib, SQL Editor da o‘zi run
 qiladi. Ilova **ikkala sxemada ham** ishlaydi (`invite_link` / `add_member`
 RPC lari bo‘lmasa eski yo‘lga qaytadi).
 
+| Fayl | Nima |
+|---|---|
+| `schema-02-security.sql` | migratsiya (taklif) |
+| `schema-02-rollback.sql` | ortga qaytarish, moliyaviy ma‘lumotga tegmaydi |
+| `MIGRATSIYA-REJA.md` | zaxira → bajarish → tekshiruv → rollback |
+| `tools/csp-hash.py` | inline skriptlarning sha256 hashi; `--check` CI da |
+| `MIGRATSIYA-ANDROID.md` | PWA → Android ma‘lumot ko‘chirish rejasi |
+
+**`unsafe-inline` ni olib tashlash mumkinmi?** `script-src` uchun —
+**ha**: inline skript atigi ikkita, `41-xavfsizlik.mjs` ularning
+hashi bilan ilova ishga tushishini tekshiradi. Lekin ilova bitta
+faylda va build yo‘q: `index.html` har o‘zgarganda hash o‘zgaradi,
+eskirgan hash esa jonli ilovani **butunlay** ishlamay qo‘yadi
+(GitHub Pages CI ni kutmay joylaydi). Shuning uchun u hozircha
+yoqilmagan; to‘g‘ri yechim — Android/Play chiqishidan oldin JS ni
+alohida `app.js` ga chiqarish, shunda `script-src 'self'` yetadi.
+`style-src` uchun esa 200 ta `style="…"` atributi bor — ular avval
+sinflarga ko‘chirilishi kerak.
+
 ## Oldin uchragan tuzoqlar
 
 1. **`supabaseUrl` ga `/rest/v1/` qo‘shmaslik** — supabase-js yo‘lni o‘zi
@@ -1251,7 +1270,7 @@ find screenshots/phaseNN -name '*.png' -print0 \
    bo‘lmasligi, `sw.js` foydalanuvchi storage iga tegmasligi va kesh
    tozalash `CACHE_PREFIX` bilan cheklanishi)
 3. lug‘atda takroriy kalit bor-yo‘qligi
-4. Chromium da 42 ta to‘plam (shundan `40-rls.mjs` — `services: postgres`
+4. Chromium da 43 ta to‘plam (shundan `40-rls.mjs` — `services: postgres`
    dagi **vaqtincha** bazada; production ga ulanmaydi)
 
 Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`

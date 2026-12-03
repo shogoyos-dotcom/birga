@@ -191,9 +191,10 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   `36-sinxron-daxlsizlik.mjs`, `37-sw-saqlash.mjs`,
   `38-production-himoya.mjs` va `39-sw-yangilanish.mjs` qo‘riqlaydi —
   ular **har PR da CI da** ishlaydi.
-- Xavfsizlikni `40-rls.mjs` (haqiqiy Postgres da RLS),
-  `41-xavfsizlik.mjs` (XSS, CSP, SRI, kalitlar, taklif havolasi) va
-  `42-zaxira.mjs` (import/eksport) qo‘riqlaydi.
+- Xavfsizlikni `40-rls.mjs` (haqiqiy Postgres da RLS, hamma RPC × har
+  bir rol, migratsiya va rollback), `41-xavfsizlik.mjs` (XSS, CSP, SRI,
+  kalitlar, taklif havolasi), `42-zaxira.mjs` (import/eksport) va
+  `43-ombor-huquqi.mjs` (`can_stock` serverdan ekranga) qo‘riqlaydi.
 - **RLS testi production bazaga ULANMAYDI** — har safar vaqtincha
   mahalliy baza yaratadi (`tests/rls/README.md`).
 - «Eski versiya» **qotirilgan commit** dan olinadi
@@ -223,8 +224,21 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
 - **Taklif tokeni** `crypto.getRandomValues` bilan yaratiladi va
   serverda a‘zolarga ko‘rinmaydi (`member_invites` + `invite_link`).
 - **SQL migratsiyasi — faqat ruxsat bilan.** Tayyor fayl
-  `schema-02-security.sql` da turadi; uni foydalanuvchi o‘zi, zaxira
-  olgandan keyin run qiladi (0.0 ning 10-bandi).
+  `schema-02-security.sql` da, ortga qaytarish `schema-02-rollback.sql`
+  da, qadamma-qadam yo‘riqnoma esa `MIGRATSIYA-REJA.md` da. Uni
+  foydalanuvchi o‘zi, zaxira olgandan keyin run qiladi (0.0 ning
+  10-bandi). **Production bazada sinab ko‘rilmaydi.**
+- **PL/pgSQL da `NULL` — «ruxsat yo‘q» emas.** `if member_role(g) not in
+  ('owner','editor')` a‘zo bo‘lmagan odamda `NULL` qaytaradi va `if`
+  umuman ishlamaydi — tekshiruv chetlab o‘tiladi. Har doim
+  `coalesce(member_role(g),'')` yozing va boshida `auth.uid() is null`
+  ni tekshiring.
+- **`create function` EXECUTE ni `PUBLIC` ga beradi.** Har bir yangi
+  `security definer` funksiyadan keyin `revoke all … from public` va
+  kerakli rolga aniq `grant`.
+- **Taklifni egallash — qulf bilan.** `claim_member()` qatorni
+  `for update` bilan qulflaydi va natijani tekshiradi, aks holda ikki
+  parallel so‘rov bitta o‘rinni ikki marta «egallashi» mumkin.
 - **Zaxirani tiklash tartibi:** tekshir → ogohlantir → diskka yoz →
   endigina xotiradagi holatni almashtir. Yozish yiqilsa eski holat
   joyida qoladi (`42-zaxira.mjs`).

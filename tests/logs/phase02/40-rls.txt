@@ -1,0 +1,39 @@
+✓ schema.sql mahalliy bazaga qo‘llandi
+✓ Ega guruhni ko‘radi
+✓ Tahrirlovchi guruhni ko‘radi
+✓ Ko‘ruvchi guruhni ko‘radi
+✓ A‘zo bo‘lmagan odam guruhni KO‘RMAYDI
+✓ Anonim (kirmagan) hech narsa ko‘rmaydi
+✓ Ko‘ruvchi amaliyotlarni ko‘radi
+✓ Begona amaliyotlarni KO‘RMAYDI
+✓ Begona a‘zolar ro‘yxatini KO‘RMAYDI
+✓ Ega va tahrirlovchi omborni ko‘radi
+✓ Ruxsatsiz a‘zo omborni KO‘RMAYDI (can_stock=false)
+✓ can_stock berilgach ko‘ruvchi omborni ko‘radi
+✓ Tahrirlovchi amaliyot yozadi
+✓ Ko‘ruvchi amaliyot YOZOLMAYDI
+✓ Ko‘ruvchining UPDATE i hech narsani o‘zgartirmaydi (RLS jim to‘xtatadi)
+✓ Begona guruhga amaliyot YOZOLMAYDI
+✓ Ko‘ruvchi ombor harakatini YOZOLMAYDI
+✓ Tahrirlovchi guruh nomini O‘ZGARTIRA OLMAYDI (faqat ega)
+✓ Ko‘ruvchi o‘z rolini KO‘TARA OLMAYDI
+✓ Guruhdan chiqarilgan odam endi HECH NARSA ko‘rmaydi
+✓ ZAIFLIK (migratsiyagacha): ko‘ruvchi egallanmagan o‘rin TOKENINI o‘qiy oladi
+✓ ZAIFLIK: ko‘ruvchi shu token bilan «tahrirlovchi» o‘rnini EGALLADI
+✓ Natija: rol endi ikki qatordan tasodifiy tanlanadi — viewer
+✓ schema-02-security.sql qo‘llandi
+✓ Tokenlar `member_invites` ga ko‘chdi (yo‘qolmadi)
+✓ `members.claim_token` endi bo‘sh
+✓ TUZATILDI: ko‘ruvchi tokenni KO‘RMAYDI
+✓ Ega tokenni ko‘radi
+✓ Ega `invite_link()` orqali havolani oladi
+✓ Ko‘ruvchi `invite_link()` dan token OLOLMAYDI
+✓ Guruhda allaqachon bor odam ikkinchi o‘rinni EGALLAY OLMAYDI
+✓ Yuborilgan eski taklif havolasi ishlayveradi: 242060e7-43ab-462d-abb0-433d16c729bb
+✓ Taklif BIR MARTALIK — ishlatilgach o‘chadi
+✓ Rol aniq qaytadi (eng yuqorisi)
+✓ Manfiy summa YOZILMAYDI
+✓ Manfiy miqdor YOZILMAYDI
+✓ Migratsiya mavjud yozuvlarga TEGMADI
+
+HAMMASI O‘TDI

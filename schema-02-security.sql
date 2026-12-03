@@ -69,9 +69,19 @@ $$;
 -- ---------- 3. A‘zo qo‘shish: token SERVERDA yaratiladi ----------
 create or replace function add_member(p_group uuid, p_name text)
   returns members language plpgsql security definer set search_path = public as $$
-declare m members; t text;
+declare m members; t text; r text;
 begin
-  if member_role(p_group) not in ('owner','editor') then
+  -- NULL — «ruxsat yo‘q» degani. `x not in (...)` NULL da NULL qaytaradi,
+  -- `if NULL then` esa ishlamaydi: ya‘ni tekshiruv CHETLAB O‘TILARDI
+  -- (PHASE 02 oraliq auditi).
+  if auth.uid() is null then
+    raise exception 'Avval tizimga kiring';
+  end if;
+  if p_group is null then
+    raise exception 'Guruh ko‘rsatilmagan';
+  end if;
+  r := coalesce(member_role(p_group), '');
+  if r not in ('owner','editor') then
     raise exception 'Huquq yo‘q';
   end if;
   if p_name is null or length(btrim(p_name)) = 0 then
@@ -91,9 +101,16 @@ create or replace function invite_link(p_member uuid)
   returns text language plpgsql security definer stable set search_path = public as $$
 declare g uuid; t text;
 begin
+  if auth.uid() is null then
+    raise exception 'Avval tizimga kiring';
+  end if;
+  if p_member is null then
+    raise exception 'A‘zo ko‘rsatilmagan';
+  end if;
   select group_id into g from members where id = p_member;
-  if g is null then return null; end if;
-  if member_role(g) <> 'owner' then
+  -- A‘zo topilmasa ham XUDDI SHU xabar: bor-yo‘qligini bilib
+  -- olishning o‘zi ham ma‘lumot (member id ni sanab chiqish).
+  if g is null or coalesce(member_role(g), '') <> 'owner' then
     raise exception 'Taklif havolasini faqat guruh egasi oladi';
   end if;
   select token into t from member_invites where member_id = p_member;
@@ -114,8 +131,25 @@ $$;
 
 create or replace function claim_member(p_member uuid, p_token text)
   returns members language plpgsql security definer set search_path = public as $$
-declare m members; okk boolean;
+declare m members; g uuid; okk boolean;
 begin
+  -- 1) Kim ekani NOMA‘LUM bo‘lsa — umuman yo‘l yo‘q. Avval `auth.uid()`
+  --    null bo‘lsa ham qator «egallanar», taklif esa yonib ketardi.
+  if auth.uid() is null then
+    raise exception 'Avval tizimga kiring';
+  end if;
+  if p_member is null or p_token is null then
+    raise exception 'Taklif yaroqsiz yoki allaqachon ishlatilgan';
+  end if;
+
+  -- 2) ATOMARLIK: qatorni QULFLAYMIZ. Ikki odam bir vaqtda bitta
+  --    havolani bossa, ikkinchisi birinchisini kutadi va «allaqachon
+  --    ishlatilgan» xabarini oladi.
+  select group_id into g from members where id = p_member for update;
+  if g is null then
+    raise exception 'Taklif yaroqsiz yoki allaqachon ishlatilgan';
+  end if;
+
   select exists(
     select 1 from members mm
      left join member_invites i on i.member_id = mm.id
@@ -125,23 +159,47 @@ begin
   if not okk then
     raise exception 'Taklif yaroqsiz yoki allaqachon ishlatilgan';
   end if;
-  -- Bitta odamda bitta guruhda IKKITA a‘zo qatori bo‘lmasin
-  if exists (select 1 from members x
-              where x.group_id = (select group_id from members where id = p_member)
-                and x.user_id = auth.uid()) then
+
+  -- 3) Bitta odamda bitta guruhda IKKITA a‘zo qatori bo‘lmasin
+  if exists (select 1 from members x where x.group_id = g and x.user_id = auth.uid()) then
     raise exception 'Siz bu guruhda allaqachon bor ekansiz';
   end if;
+
   update members set user_id = auth.uid(), claim_token = null
    where id = p_member and user_id is null
   returning * into m;
+  if m.id is null then          -- poyga: oradan boshqasi ulgurdi
+    raise exception 'Taklif yaroqsiz yoki allaqachon ishlatilgan';
+  end if;
   delete from member_invites where member_id = p_member;   -- bir martalik
   return m;
 end $$;
 
+-- ---------- 5.1 EXECUTE huquqlari: eng kami ----------
+-- Postgres `create function` da EXECUTE ni PUBLIC ga BERADI. Ya‘ni
+-- hamma funksiya, shu jumladan `security definer` lari ham, har qanday
+-- rolga ochiq edi. Avval hammasidan olib tashlaymiz, keyin faqat
+-- kerakligini beramiz (PHASE 02 oraliq auditi).
+revoke all on function is_member(uuid)             from public;
+revoke all on function member_role(uuid)           from public;
+revoke all on function stock_visible(uuid)         from public;
+revoke all on function invite_preview(uuid, text)  from public;
+revoke all on function claim_member(uuid, text)    from public;
+revoke all on function invite_link(uuid)           from public;
+revoke all on function add_member(uuid, text)      from public;
+
+-- RLS siyosatlari shu uchtasini CHAQIRADI, shuning uchun ikkala rolga
+-- ham kerak (ular baribir `auth.uid()` ga qarab ishlaydi).
+grant execute on function is_member(uuid)     to anon, authenticated;
+grant execute on function member_role(uuid)   to anon, authenticated;
+grant execute on function stock_visible(uuid) to anon, authenticated;
+
+-- Taklifni ko‘rish — havola egasiga (hali kirmagan bo‘lishi mumkin)
 grant execute on function invite_preview(uuid, text) to anon, authenticated;
-grant execute on function claim_member(uuid, text)  to anon, authenticated;
-grant execute on function invite_link(uuid)          to authenticated;
-grant execute on function add_member(uuid, text)     to authenticated;
+-- Qolganlari faqat kirgan foydalanuvchiga
+grant execute on function claim_member(uuid, text) to authenticated;
+grant execute on function invite_link(uuid)        to authenticated;
+grant execute on function add_member(uuid, text)   to authenticated;
 
 -- ---------- 6. Qiymatlar uchun chegara ----------
 -- Mavjud yozuvlar tekshirilmaydi (`not valid`) — eski ma‘lumot
@@ -168,4 +226,11 @@ commit;
 --    select count(*) from member_invites;              -- ko‘chgan tokenlar
 --    select count(*) from members where claim_token is not null;   -- 0 bo‘lishi kerak
 --    select member_role('<guruh id>');                 -- eng yuqori rol
+--    -- PUBLIC da EXECUTE qolmaganini tekshirish:
+--    select p.proname, array_to_string(p.proacl, ' ') as acl
+--      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+--     where n.nspname = 'public'
+--       and p.proname in ('is_member','member_role','stock_visible',
+--                         'invite_preview','claim_member','invite_link','add_member');
+--    -- hech bir qatorda `=X/` (ya‘ni PUBLIC) bo‘lmasligi kerak
 -- ============================================================

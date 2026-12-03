@@ -58,7 +58,10 @@ try {
     editor: '22222222-2222-2222-2222-222222222222',
     viewer: '33333333-3333-3333-3333-333333333333',
     outsider:'44444444-4444-4444-4444-444444444444',
-    kicked: '55555555-5555-5555-5555-555555555555'
+    kicked: '55555555-5555-5555-5555-555555555555',
+    /* `outsider` test oxirida guruhga qo'shiladi (taklif havolasi
+       sinaladi), shuning uchun RPC bo'limiga BOSHQA begona kerak */
+    stranger:'66666666-6666-6666-6666-666666666666'
   };
   Object.values(U).forEach(id => psql("insert into auth.users(id) values ('" + id + "')", DB));
 
@@ -144,9 +147,34 @@ try {
   /* ================= MIGRATSIYADAN KEYIN ================= */
   psql("delete from members where id = '" + mFree + "'", DB);                 /* holatni tiklaymiz */
   const mFree2 = mk(null, 'editor', 'Bo‘sh o‘rin 2', 'true', 'SECRET-EDITOR-TOKEN-2');
+
+  /* --- MOLIYAVIY YOZUVLAR: migratsiyadan OLDINGI surat --- */
+  const snap = () => ({
+    entries: psql("select coalesce(string_agg(id::text||':'||amount::text||':'||coalesce(title,''), '|' order by id),'') from entries", DB),
+    settle:  psql("select coalesce(string_agg(id::text||':'||amount::text, '|' order by id),'') from settlements", DB),
+    moves:   psql("select coalesce(string_agg(id::text||':'||qty::text||':'||price::text, '|' order by id),'') from stock_moves", DB),
+    items:   psql("select coalesce(string_agg(id::text||':'||name, '|' order by id),'') from stock_items", DB),
+    groups:  psql("select coalesce(string_agg(id::text||':'||name, '|' order by id),'') from groups", DB),
+    members: psql("select coalesce(string_agg(id::text||':'||name||':'||role, '|' order by id),'') from members", DB),
+    counts:  psql("select (select count(*) from entries)||'/'||(select count(*) from settlements)"
+                + "||'/'||(select count(*) from stock_moves)||'/'||(select count(*) from stock_items)"
+                + "||'/'||(select count(*) from members)||'/'||(select count(*) from groups)", DB)
+  });
+  const before = snap();
+
   psqlFile('../schema-02-security.sql', DB);
   psqlFile('rls/grants.sql', DB);
   must(true, 'schema-02-security.sql qo‘llandi');
+
+  /* --- MOLIYAVIY YOZUVLAR: keyingi surat, bittama-bitta --- */
+  const after = snap();
+  must(after.counts === before.counts, 'Yozuvlar SONI o‘zgarmadi: ' + before.counts + ' → ' + after.counts);
+  must(after.entries === before.entries, 'Amaliyotlar: ID va summalar BIR XIL');
+  must(after.settle === before.settle, 'Hisob-kitoblar: ID va summalar bir xil');
+  must(after.moves === before.moves, 'Ombor harakatlari: ID, miqdor va narx bir xil');
+  must(after.items === before.items, 'Tovarlar bir xil');
+  must(after.groups === before.groups, 'Guruhlar bir xil');
+  must(after.members === before.members, 'A‘zolar, ism va rollari bir xil');
 
   must(Number(psql("select count(*) from member_invites", DB)) === 1,
        'Tokenlar `member_invites` ga ko‘chdi (yo‘qolmadi)');
@@ -173,6 +201,81 @@ try {
   must(asUser(U.outsider, "select member_role('" + gid + "');") === 'editor',
        'Rol aniq qaytadi (eng yuqorisi)');
 
+  /* ================= RPC lar: HAR BIR ROL UCHUN ================= */
+  /* NULL qaytgan `member_role()` tufayli tekshiruv chetlab o‘tilmasin:
+     a‘zo bo‘lmagan odam ham, anonim ham qat‘iy rad etilishi kerak. */
+  /* yangi, hali EGALLANMAGAN o'rin — mFree2 ni yuqorida egallab bo'lishdi */
+  const mFree3 = mk(null, 'viewer', 'Bo‘sh o‘rin 3', 'false', null);
+  psql("insert into member_invites(member_id, group_id, token) values ('" + mFree3 + "','" + gid + "','TOKEN-3')", DB);
+  const addCall = "add_member('" + gid + "','Yangi odam')";
+  const linkCall = "invite_link('" + mFree3 + "')";
+
+  must(tryWrite(U.stranger, 'select ' + addCall + ';') === 'denied',
+       'add_member(): a‘zo bo‘lmagan odam RAD etildi (NULL bilan chetlab o‘tilmadi)');
+  must(tryWrite(null, 'select ' + addCall + ';') === 'denied',
+       'add_member(): anonim RAD etildi');
+  must(tryWrite(U.viewer, 'select ' + addCall + ';') === 'denied',
+       'add_member(): ko‘ruvchi RAD etildi');
+  must(tryWrite(U.editor, 'select ' + addCall + ';') === 'ok',
+       'add_member(): tahrirlovchi qo‘sha oladi');
+  must(tryWrite(U.owner, 'select ' + addCall + ';') === 'ok',
+       'add_member(): ega qo‘sha oladi');
+  must(Number(psql("select count(*) from members where name='Yangi odam'", DB)) === 2,
+       'add_member(): faqat ruxsati borlar qo‘shdi (2 ta)');
+  must(Number(psql("select count(*) from member_invites i join members m on m.id=i.member_id where m.name='Yangi odam'", DB)) === 2,
+       'add_member(): token SERVERDA yaratildi');
+  must(Number(psql("select count(*) from members where name='Yangi odam' and claim_token is not null", DB)) === 0,
+       'add_member(): token `members` ga YOZILMADI');
+
+  must(tryWrite(U.stranger, 'select ' + linkCall + ';') === 'denied',
+       'invite_link(): a‘zo bo‘lmagan odam RAD etildi (NULL bilan chetlab o‘tilmadi)');
+  must(tryWrite(null, 'select ' + linkCall + ';') === 'denied',
+       'invite_link(): anonim RAD etildi');
+  must(tryWrite(U.viewer, 'select ' + linkCall + ';') === 'denied', 'invite_link(): ko‘ruvchi RAD etildi');
+  must(tryWrite(U.editor, 'select ' + linkCall + ';') === 'denied', 'invite_link(): tahrirlovchi ham RAD etildi');
+  must(asUser(U.owner, 'select ' + linkCall + ';') === 'TOKEN-3', 'invite_link(): faqat ega oladi');
+
+  /* mavjud bo'lmagan a'zo uchun ham xuddi shu xabar — id larni sanab bo'lmasin */
+  must(tryWrite(U.owner, "select invite_link('99999999-9999-9999-9999-999999999999');") === 'denied',
+       'invite_link(): mavjud bo‘lmagan a‘zoda ham xato (id sanalmaydi)');
+
+  must(tryWrite(null, "select claim_member('" + mFree3 + "','TOKEN-3');") === 'denied',
+       'claim_member(): anonim RAD etildi (taklif yonib ketmaydi)');
+  must(Number(psql("select count(*) from member_invites where member_id='" + mFree3 + "'", DB)) === 1,
+       'claim_member(): rad etilgach taklif JOYIDA qoldi');
+  must(Number(psql("select count(*) from members where id='" + mFree3 + "' and user_id is null", DB)) === 1,
+       'claim_member(): anonim urinishdan keyin o‘rin BO‘SH qoldi');
+  must(tryWrite(U.viewer, "select claim_member('" + mFree3 + "','NOTO-G-RI-TOKEN');") === 'denied',
+       'claim_member(): noto‘g‘ri token rad etildi');
+  must(Number(asUser(U.stranger, "select count(*) from invite_preview('" + mFree3 + "','NOTO-G-RI');")) === 0,
+       'invite_preview(): noto‘g‘ri token bo‘sh qaytaradi');
+  must(Number(asUser(U.stranger, "select count(*) from invite_preview('" + mFree3 + "','TOKEN-3');")) === 1,
+       'invite_preview(): to‘g‘ri havola bilan ko‘rinadi');
+  must(Number(asUser(null, "select count(*) from invite_preview('" + mFree3 + "','TOKEN-3');", 'anon')) === 1,
+       'invite_preview(): hali kirmagan odam ham ko‘ra oladi (havola bo‘yicha)');
+
+  /* ================= PUBLIC da EXECUTE qolmadi ================= */
+  const acl = psql("select coalesce(string_agg(p.proname||'='||coalesce(array_to_string(p.proacl,' '),'NULL'), ' | ' order by p.proname), '') "
+                 + "from pg_proc p join pg_namespace n on n.oid=p.pronamespace "
+                 + "where n.nspname='public' and p.proname in "
+                 + "('is_member','member_role','stock_visible','invite_preview','claim_member','invite_link','add_member')", DB);
+  must(!/[^a-z_]=X\//.test(acl) && acl.indexOf('NULL') < 0,
+       'SECURITY DEFINER funksiyalarida PUBLIC uchun EXECUTE qolmadi');
+  must(/claim_member=[^|]*authenticated=X/.test(acl), 'claim_member faqat authenticated ga berilgan');
+  must(/is_member=[^|]*anon=X/.test(acl), 'RLS yordamchilari anon ga ham berilgan (siyosatlar ishlashi uchun)');
+
+  /* ================= can_stock serverdan to'g'ri keladi ================= */
+  psql("update members set can_stock = true where id = '" + mViewer + "'", DB);
+  must(asUser(U.viewer, "select can_stock from members where id='" + mViewer + "';") === 't',
+       'can_stock qiymati a‘zoga o‘z qatorida ko‘rinadi');
+  must(Number(asUser(U.viewer, 'select count(*) from stock_items;')) === 1,
+       'can_stock=true bo‘lgach ombor ko‘rinadi');
+  psql("update members set can_stock = false where id = '" + mViewer + "'", DB);
+  must(Number(asUser(U.viewer, 'select count(*) from stock_items;')) === 0,
+       'can_stock=false bo‘lgach ombor yana yopiladi');
+  must(asUser(U.owner, "select count(*)::text from members where can_stock = true;") !== '0',
+       'Ega a‘zolarning can_stock qiymatini ko‘radi (ilovaga shundan uzatiladi)');
+
   /* chegaralar */
   must(tryWrite(U.owner, "insert into entries(group_id,title,amount) values ('" + gid + "','Manfiy',-5);") === 'denied',
        'Manfiy summa YOZILMAYDI');
@@ -183,6 +286,26 @@ try {
   must(Number(psql("select count(*) from entries where id='" + eid + "'", DB)) === 1
        && Number(psql("select amount from entries where id='" + eid + "'", DB)) === 100000,
        'Migratsiya mavjud yozuvlarga TEGMADI');
+
+  /* ================= ORTGA QAYTARISH (schema-02-rollback.sql) ================= */
+  const beforeRb = snap();
+  psqlFile('../schema-02-rollback.sql', DB);
+  psqlFile('rls/grants.sql', DB);
+  const afterRb = snap();
+  must(afterRb.counts === beforeRb.counts, 'Rollback: yozuvlar soni o‘zgarmadi: ' + afterRb.counts);
+  must(afterRb.entries === beforeRb.entries, 'Rollback: amaliyotlar ID va summalari bir xil');
+  must(afterRb.moves === beforeRb.moves, 'Rollback: ombor harakatlari bir xil');
+  must(afterRb.groups === beforeRb.groups && afterRb.items === beforeRb.items,
+       'Rollback: guruhlar va tovarlar bir xil');
+  must(Number(psql("select count(*) from members where claim_token is not null", DB)) >= 1,
+       'Rollback: tokenlar `members` ga QAYTDI (yuborilgan havolalar ishlaydi)');
+  must(Number(psql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace"
+                 + " where n.nspname='public' and p.proname in ('invite_link','add_member')", DB)) === 0,
+       'Rollback: yangi RPC lar olib tashlandi');
+  must(Number(psql("select count(*) from information_schema.tables where table_name='member_invites'", DB)) === 0,
+       'Rollback: `member_invites` jadvali olib tashlandi');
+  must(Number(asUser(U.viewer, 'select count(*) from entries;')) >= 1,
+       'Rollback: a‘zolar ma‘lumotni oldingidek ko‘radi');
 } finally {
   cleanup();
 }

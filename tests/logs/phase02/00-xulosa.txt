@@ -1,7 +1,3 @@
 OK   01-ombor.mjs  (23 tekshiruv)
 OK   02-fifo.mjs  (13 tekshiruv)
 OK   03-azolar-summalar.mjs  (28 tekshiruv)
-OK   04-oy-sql-ornatish.mjs  (24 tekshiruv)
-OK   05-tovarlar.mjs  (29 tekshiruv)
-OK   06-kunlik-grafik.mjs  (19 tekshiruv)
-OK   07-kunlik-hisobot.mjs  (17 tekshiruv)

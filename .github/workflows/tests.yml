@@ -52,6 +52,9 @@ jobs:
       - name: Boot kodi xavfsizligi (ma'lumot daxlsizligi)
         run: python3 tests/boot-xavfsizligi.py
 
+      - name: CSP hashlari eskirmaganini tekshirish
+        run: python3 tools/csp-hash.py --check
+
       - name: Lug‘atda takroriy kalit yo‘qligini tekshirish
         run: |
           python3 - <<'PY'

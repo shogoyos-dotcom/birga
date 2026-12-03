@@ -15,13 +15,28 @@ const HTML = readFileSync('../index.html', 'utf8');
 /* ================= 1. STATIK: kalitlar, CSP, SRI, token ================= */
 {
   /* maxfiy kalit repoda bo'lmasin */
+  /* So'zning o'zi emas, KALITNING O'ZI qidiriladi: hujjatda
+     «service_role» deb yozish mumkin, kalitni qo'yish — yo'q. */
   const SECRET = [
-    [/service_role/i, 'service_role kaliti'],
-    [/\bSUPABASE_SERVICE_ROLE\b/i, 'SUPABASE_SERVICE_ROLE'],
+    [/SUPABASE_SERVICE_ROLE[A-Z_]*\s*[=:]\s*['"`]?ey[A-Za-z0-9_-]{20,}/i, 'service_role kaliti'],
     [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'maxfiy kalit fayli'],
     [/\bsk-[A-Za-z0-9]{20,}/, 'API kaliti (sk-…)'],
-    [/\bghp_[A-Za-z0-9]{20,}/, 'GitHub tokeni']
+    [/\bghp_[A-Za-z0-9]{20,}/, 'GitHub tokeni'],
+    [/\bAKIA[0-9A-Z]{16}\b/, 'AWS kaliti']
   ];
+  /* Har qanday JWT ni ochib, roli service_role emasligini tekshiramiz */
+  const jwtRole = t => {
+    const out = [];
+    const re = /eyJ[A-Za-z0-9_-]{10,}\.([A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}/g;
+    let m;
+    while ((m = re.exec(t))) {
+      try {
+        const pl = JSON.parse(Buffer.from(m[1], 'base64').toString());
+        if (pl && pl.role && pl.role !== 'anon') out.push(String(pl.role));
+      } catch (e) {}
+    }
+    return out;
+  };
   const skipDir = new Set(['.git', 'node_modules', 'screenshots', 'color_land', 'color_land_3d', 'logs', 'test-output']);
   const files = [];
   (function walk(d) {
@@ -38,6 +53,8 @@ const HTML = readFileSync('../index.html', 'utf8');
   for (const p of files) {
     const t = readFileSync(p, 'utf8');
     for (const [re, name] of SECRET) if (re.test(t)) hits.push(p + ' → ' + name);
+    const roles = jwtRole(t);
+    if (roles.length) hits.push(p + ' → JWT roli: ' + roles.join(','));
   }
   must(hits.length === 0, 'Repoda maxfiy kalit yo‘q (' + files.length + ' fayl tekshirildi)'
        + (hits.length ? ': ' + hits[0] : ''));
@@ -209,6 +226,45 @@ for (const [name, payload] of EVIL) {
   const keys = await pg.evaluate(() => Object.keys(localStorage).sort());
   must(keys.every(k => /^birga_|^sb-/.test(k)), 'LocalStorage da faqat ilovaning kalitlari: ' + keys.join(', '));
   must(out.length === 0, 'Moliyaviy ma‘lumot tashqi servisga ketmaydi' + (out.length ? ': ' + out[0] : ''));
+  await ctx.close();
+}
+
+/* ================= 6. QAT'IY CSP (unsafe-inline siz) ishlaydimi? =========
+ * Audit savoli: `script-src 'unsafe-inline'` dan voz kechsa bo‘ladimi?
+ * Bu yerda shuni O‘LCHAYMIZ: inline skriptlarning sha256 hashi bilan
+ * qat‘iy CSP qo‘yib, ilova baribir ishga tushishini tekshiramiz.
+ * (Sukut bo‘yicha yoqilmagan — sabab `AGENTS.md` ▸ 7.1 da.)
+ */
+{
+  const { createHash } = await import('node:crypto');
+  const inline = [...HTML.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  must(inline.length === 2, 'Inline skript bloklari sanaldi: ' + inline.length);
+  const hashes = inline.map(x => "'sha256-" + createHash('sha256').update(x, 'utf8').digest('base64') + "'");
+  const strict = HTML.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' " + hashes.join(' '));
+  must(strict !== HTML, 'Qat‘iy CSP varianti yasaldi');
+
+  const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const pg = await ctx.newPage();
+  const viol = [];
+  pg.on('console', m => { if (/Content Security Policy/i.test(m.text())) viol.push(m.text()); });
+  pg.on('dialog', d => d.dismiss().catch(() => {}));
+  await pg.route('**/supabase*.js', r => r.abort());
+  await pg.route('**/cbu.uz/**', r => r.abort());
+  await pg.route(/\/index\.html(\?.*)?$/, r => r.fulfill({
+    status: 200, contentType: 'text/html; charset=utf-8', body: strict }));
+  await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+  await pg.evaluate(s2 => localStorage.setItem('birga_v1', JSON.stringify(s2)), st(GOOD));
+  await pg.reload({ waitUntil: 'domcontentloaded' });
+  await pg.waitForTimeout(1000);
+  const tabs = await pg.$$eval('.tab', e => e.map(x => x.textContent.trim()));
+  must(tabs.length === 6, 'Qat‘iy CSP bilan ham ilova ishga tushdi: ' + tabs.join(' '));
+  must(!viol.some(v => /script-src/i.test(v)), 'script-src buzilishi yo‘q'
+       + (viol.length ? ' | ' + viol[0].slice(0, 80) : ''));
+  await pg.click('[data-act="nav"][data-screen="reports"]'); await pg.waitForTimeout(600);
+  must((await pg.locator('#screen').textContent()).length > 50, 'Hisobotlar ham chizildi');
+  /* style-src esa 'unsafe-inline' siz ishlamaydi — 200 ta style="…" atributi bor */
+  must((HTML.match(/\sstyle="/g) || []).length > 100,
+       'style="…" atributlari ko‘p (' + (HTML.match(/\sstyle="/g) || []).length + ') — style-src hozircha unsafe-inline siz bo‘lmaydi');
   await ctx.close();
 }
 

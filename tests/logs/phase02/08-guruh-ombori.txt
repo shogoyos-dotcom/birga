@@ -24,3 +24,8 @@
 ✓ Telefon omborida tugmalar qaytdi
 ✓ Telefon omborida ko‘chirish kartasi chiqmaydi (u guruhda chiqadi)
 ✓ Tanlangan ombor qayta yuklangandan keyin ham saqlanadi
+✓ Ruxsatsiz a‘zoga ombor yopiq
+✓ Yopiq omborda tovarlar ko‘rinmaydi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

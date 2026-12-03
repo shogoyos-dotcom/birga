@@ -2,7 +2,7 @@
 ✓ Beshta ichki bo‘lim bor
 ✓ Bugun: 1 000 so'm — 1 000 so'm
 ✓ Bugungi kirim 500 000
-✓ Kecha: 202 000 so'm
+✓ Kecha: 2 000 so'm
 ✓ Kecha kirim yo‘q
 ✓ Hafta (oxirgi 7 kun): 307 000 so'm
 ✓ Oy: 203 000 so'm — 203 000 so'm
