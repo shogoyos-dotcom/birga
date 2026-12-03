@@ -104,12 +104,29 @@ const nav = async (pg, screen, tab) => {
 };
 /* To'liq sahifa: fixed pastki menyu va + tugmasi VAQTINCHA yashiriladi,
    aks holda ular sahifaning o'rtasida turib ma'lumotni berkitadi. */
+/* PHASE 03: `addStyleTag` ishlatilmaydi — qat'iy CSP (`style-src 'self'`)
+   inline <style> ni to'sadi. Element uslubini CSSOM orqali qo'yamiz. */
 const shot = async (pg, dir, name) => {
-  const tag = await pg.addStyleTag({ content:
-    '.tabbar,.fab-wrap{display:none!important}#screen{padding-bottom:24px!important}' });
+  await pg.evaluate(() => {
+    document.querySelectorAll('.tabbar,.fab-wrap').forEach(e => {
+      e.setAttribute('data-shot-prev', e.style.display || '');
+      e.style.display = 'none';
+    });
+    const sc = document.getElementById('screen');
+    if (sc) { sc.setAttribute('data-shot-prev', sc.style.paddingBottom || '');
+              sc.style.paddingBottom = '24px'; }
+  });
   await pg.waitForTimeout(150);
   await pg.screenshot({ path: join(ROOT, dir, name + '.png'), fullPage: true });
-  await tag.evaluate(e => e.remove());
+  await pg.evaluate(() => {
+    document.querySelectorAll('.tabbar,.fab-wrap').forEach(e => {
+      e.style.display = e.getAttribute('data-shot-prev') || '';
+      e.removeAttribute('data-shot-prev');
+    });
+    const sc = document.getElementById('screen');
+    if (sc) { sc.style.paddingBottom = sc.getAttribute('data-shot-prev') || '';
+              sc.removeAttribute('data-shot-prev'); }
+  });
   await pg.waitForTimeout(80);
 };
 /* Haqiqiy telefon ko'rinishi: hech narsa yashirilmaydi, faqat ekranning o'zi */
