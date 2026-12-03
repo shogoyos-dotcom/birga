@@ -75,7 +75,7 @@ const SEED = {
 const b = await chromium.launch();
 async function openApp(url, w, scale) {
   const pg = await b.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: scale || 2, serviceWorkers: 'block' });
-  await pg.route('**/index.html*', async route => {
+  await pg.route('**/app.*.js', async route => {
     const res = await route.fetch();
     const body = (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
     await route.fulfill({ response: res, body });

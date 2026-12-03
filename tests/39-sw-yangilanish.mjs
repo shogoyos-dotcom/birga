@@ -1,7 +1,7 @@
 import { chromium } from './browser.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, extname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -51,7 +51,15 @@ const offline = html => html
   .replace('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js', './sb-stub.js')
   .replace('https://cbu.uz/uz/arkhiv-kursov-valyut/json/', './rates-stub.json');
 
+/* PHASE 03: yangi versiya UCH fayldan iborat — index.html,
+   app.<hash>.js va app.<hash>.css. Hammasi birga ko'chiriladi,
+   aks holda yangilanish yarim bo'lib qolardi. */
+const APP_JS = readdirSync('..').find(f => /^app\.[0-9a-f]{10}\.js$/.test(f));
+const APP_CSS = readdirSync('..').find(f => /^app\.[0-9a-f]{10}\.css$/.test(f));
+must(!!APP_JS && !!APP_CSS, 'Yig‘ilgan fayllar topildi: ' + APP_JS + ', ' + APP_CSS);
 const NEW_HTML = offline(readFileSync('../index.html', 'utf8'));
+const NEW_JS = offline(readFileSync('../' + APP_JS, 'utf8'));
+const NEW_CSS = readFileSync('../' + APP_CSS, 'utf8');
 const NEW_SW = readFileSync('../sw.js', 'utf8');
 const OLD_CACHE = (OLD_SW.match(/CACHE = '([^']+)'/) || [])[1];
 const NEW_CACHE = (NEW_SW.match(/CACHE = '([^']+)'/) || [])[1];
@@ -68,7 +76,12 @@ mkdirSync(DIR, { recursive: true });
 writeFileSync(join(DIR, 'config.js'), 'window.BIRGA_CONFIG={supabaseUrl:"",supabaseAnonKey:""};');
 writeFileSync(join(DIR, 'sb-stub.js'), 'window.supabase=undefined;');
 writeFileSync(join(DIR, 'rates-stub.json'), '[]');
-const serve = (html, sw) => { writeFileSync(join(DIR, 'index.html'), html); writeFileSync(join(DIR, 'sw.js'), sw); };
+const serve = (html, sw, extra) => {
+  writeFileSync(join(DIR, 'index.html'), html);
+  writeFileSync(join(DIR, 'sw.js'), sw);
+  Object.keys(extra || {}).forEach(f => writeFileSync(join(DIR, f), extra[f]));
+};
+/* eski versiya — bitta fayl, app.* yo'q */
 serve(offline(OLD_HTML), OLD_SW);
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
@@ -159,7 +172,8 @@ must(cBefore.indexOf('boshqa-ilova-v1') >= 0, 'Boshqa ilovaning keshi yaratildi'
 must(cBefore.indexOf(OLD_CACHE) >= 0, 'Eski Birga keshi bor: ' + OLD_CACHE);
 
 /* ================= 2. HAQIQIY YANGILANISH (SW ORQALI) ================= */
-serve(NEW_HTML, NEW_SW);
+const extra = {}; extra[APP_JS] = NEW_JS; extra[APP_CSS] = NEW_CSS;
+serve(NEW_HTML, NEW_SW, extra);
 await pg.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r && r.update()));
 await pg.waitForTimeout(600);
 await pg.reload({ waitUntil: 'load' });

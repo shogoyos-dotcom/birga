@@ -12,7 +12,7 @@ pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to l
 // u esa SB_UID ga qarab ishlaydi. Bulut bloklangani uchun SB_UID normalda null
 // bo'lib qoladi va bu oynalar umuman ochilmaydi. Shuning uchun sahifani yo'lda
 // ushlab, "kirgan foydalanuvchi u1" holatini taqlid qilamiz.
-await pg.route('**/index.html*', async route => {
+await pg.route('**/app.*.js', async route => {
   const res = await route.fetch();
   const body = (await res.text())
     .replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");

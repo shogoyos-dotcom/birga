@@ -1,54 +1,49 @@
 #!/usr/bin/env python3
-"""CSP hash hisoblagich — `script-src 'unsafe-inline'` dan voz kechish uchun.
+"""CSP holatini ko'rsatadi (PHASE 03 dan keyin).
 
-    python3 tools/csp-hash.py            # hashlarni ko'rsatadi
-    python3 tools/csp-hash.py --check    # CSP dagi hashlar fayl bilan mos keladimi
-    python3 tools/csp-hash.py --strict > /tmp/strict.html   # qat'iy variantni yozadi
+    python3 tools/csp-hash.py           # hisobot
+    python3 tools/csp-hash.py --check   # CI: inline skript yo'qligi va
+                                        #     script-src ning qat'iyligi
 
-NEGA SUKUT BO'YICHA YOQILMAGAN — `AGENTS.md` ▸ 7.1 va yakuniy hisobotga
-qarang: ilova bitta faylda, build yo'q; index.html ning har bir
-o'zgarishi hashni o'zgartiradi, eskirgan hash esa jonli ilovani
-BUTUNLAY ishlamay qo'yadi. Shuning uchun bu — o'lchov va tayyorgarlik
-vositasi, avtomatik qadam emas.
+PHASE 03 da JS alohida `app.<hash>.js` ga chiqdi, shuning uchun inline
+skript hashi endi kerak emas — `script-src 'self'` yetadi. Qolgan
+ish: `style="…"` atributlarini sinflarga ko'chirish (CSP-REJA.md).
 """
-import base64, hashlib, io, re, sys
+import io, os, re, sys
 
-PATH = 'index.html'
-SRC = io.open(PATH, encoding='utf-8').read()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+rd = lambda p: io.open(os.path.join(ROOT, p), encoding='utf-8').read()
 
-def inline(tag):
-    if tag == 'script':
-        return re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', SRC, re.S)
-    return re.findall(r'<style[^>]*>(.*?)</style>', SRC, re.S)
-
-def h(body):
-    return 'sha256-' + base64.b64encode(hashlib.sha256(body.encode('utf-8')).digest()).decode()
-
-scripts = [h(x) for x in inline('script')]
-styles  = [h(x) for x in inline('style')]
-csp = (re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', SRC) or [None, ''])[1]
+built = rd('index.html')
+src = rd(os.path.join('src', 'index.html'))
+csp = (re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', built) or [None, ''])[1]
+inline_scripts = [x for x in re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', built, re.S) if x.strip()]
+inline_styles = [x for x in re.findall(r'<style[^>]*>(.*?)</style>', built, re.S) if x.strip()]
+style_attrs = len(re.findall(r'\sstyle="', src))
+script_src = (re.search(r'script-src ([^;]*)', csp) or [None, ''])[1]
+style_src = (re.search(r'style-src ([^;]*)', csp) or [None, ''])[1]
 
 if '--check' in sys.argv:
-    bad = [x for x in re.findall(r"'sha256-[A-Za-z0-9+/=]+'", csp)
-           if x.strip("'") not in scripts + styles]
+    bad = []
+    if not csp:
+        bad.append('CSP meta yo‘q')
+    if inline_scripts:
+        bad.append('yig‘ilgan HTML da %d ta inline skript qolgan' % len(inline_scripts))
+    if inline_styles:
+        bad.append('yig‘ilgan HTML da %d ta inline style bloki qolgan' % len(inline_styles))
+    if "'unsafe-inline'" in script_src:
+        bad.append("script-src da 'unsafe-inline' bor")
+    if "'unsafe-eval'" in csp:
+        bad.append("CSP da 'unsafe-eval' bor")
     if bad:
-        print('ESKIRGAN HASH:', ', '.join(bad))
-        print('Yangilash: python3 tools/csp-hash.py --strict')
+        print('CSP TEKSHIRUVI YIQILDI:', '; '.join(bad))
         sys.exit(1)
-    print('CSP hashlari fayl bilan mos (yoki hash ishlatilmagan).')
+    print('CSP qat‘iy: script-src =', script_src.strip())
     sys.exit(0)
 
-if '--strict' in sys.argv:
-    # `script-src` ni hashlarga o'tkazamiz; `style-src` da 'unsafe-inline'
-    # QOLADI — faylda 200 ga yaqin `style="…"` atributi bor.
-    new = re.sub(r"script-src 'self' 'unsafe-inline'",
-                 "script-src 'self' " + ' '.join("'" + x + "'" for x in scripts), csp)
-    sys.stdout.write(SRC.replace(csp, new))
-    sys.exit(0)
-
-print('Inline <script>:', len(scripts))
-for x in scripts: print('  ', x)
-print('Inline <style>:', len(styles))
-for x in styles: print('  ', x)
-print('style="…" atributlari:', len(re.findall(r'\sstyle="', SRC)))
-print('on… atributlari:', len(re.findall(r'\son(click|error|load|input|change|submit)=', SRC)))
+print('script-src :', script_src.strip())
+print('style-src  :', style_src.strip())
+print('inline <script> (yig‘ilgan):', len(inline_scripts))
+print('inline <style>  (yig‘ilgan):', len(inline_styles))
+print('style="…" atributlari (manba):', style_attrs,
+      '→ style-src dan unsafe-inline ni olish uchun shular sinflarga ko‘chishi kerak')

@@ -43,7 +43,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import io, re
-          s = io.open('index.html', encoding='utf-8').read()
+          s = io.open('src/index.html', encoding='utf-8').read()
           parts = re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', s, re.S)
           io.open('/tmp/app.js', 'w', encoding='utf-8').write('\n;\n'.join(parts))
           PY
@@ -52,7 +52,12 @@ jobs:
       - name: Boot kodi xavfsizligi (ma'lumot daxlsizligi)
         run: python3 tests/boot-xavfsizligi.py
 
-      - name: CSP hashlari eskirmaganini tekshirish
+      # PHASE 03: ilova yig'iladi. Yig'ilgan fayllar manbaga mos
+      # kelmasa, joylashda HTML va JS versiyalari ajralib ketardi.
+      - name: Yig‘ilgan fayllar manbaga mos ekanini tekshirish
+        run: python3 tools/build.py --check
+
+      - name: CSP qat‘iyligini tekshirish
         run: python3 tools/csp-hash.py --check
 
       - name: Lug‘atda takroriy kalit yo‘qligini tekshirish
@@ -60,7 +65,7 @@ jobs:
           python3 - <<'PY'
           import io, re, sys
           from collections import Counter
-          s = io.open('index.html', encoding='utf-8').read()
+          s = io.open('src/index.html', encoding='utf-8').read()
           a = s.index('var I18N = {')
           b = a + re.search(r'\n\s*\};', s[a:]).start()
           keys = re.findall(r'^\s*"((?:[^"\\]|\\.)*)":\s*\[', s[a:b], re.M)

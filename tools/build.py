@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Birga Hamyon — build.
+
+    python3 tools/build.py            # ildizga yig'adi
+    python3 tools/build.py --check    # yig'ilgani manba bilan mos keladimi (CI)
+
+Manba: `src/index.html` va `src/sw.js` (ular bitta faylda yoziladi,
+avvalgidek). Natija — ildizda:
+
+    index.html          qat'iy CSP bilan, inline skriptsiz
+    app.<hash>.js       butun JavaScript
+    app.<hash>.css      butun CSS
+    sw.js               SHELL ro'yxati versiyalangan fayllar bilan
+
+NEGA VERSIYALI NOM: `index.html` «avval tarmoq», qolgani «avval kesh»
+bilan beriladi. Agar JS nomi o'zgarmasa, yangi HTML eski JS bilan
+juftlashib qolishi mumkin edi. Nom hash bilan bo'lgani uchun bunday
+juftlik UMUMAN bo'lmaydi: yangi HTML faqat o'z JS ini so'raydi.
+"""
+import hashlib, io, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_HTML = os.path.join(ROOT, 'src', 'index.html')
+SRC_SW = os.path.join(ROOT, 'src', 'sw.js')
+
+CSP = ("default-src 'self'; "
+       "script-src 'self' https://cdn.jsdelivr.net; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src 'self' data: https://fonts.gstatic.com; "
+       "img-src 'self' data: blob: https:; "
+       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cbu.uz; "
+       "media-src 'none'; object-src 'none'; frame-src 'none'; "
+       "worker-src 'self'; manifest-src 'self'; "
+       "base-uri 'none'; form-action 'self'")
+
+
+def build():
+    src = io.open(SRC_HTML, encoding='utf-8').read()
+
+    styles = re.findall(r'<style[^>]*>(.*?)</style>', src, re.S)
+    scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', src, re.S)
+    if not styles or not scripts:
+        raise SystemExit('src/index.html da inline style/script topilmadi')
+
+    css = '\n'.join(s.strip('\n') for s in styles) + '\n'
+    js = '\n;\n'.join(s.strip('\n') for s in scripts) + '\n'
+
+    # Hash — IKKALASIDAN: biri o'zgarsa ikkalasining nomi ham yangilanadi,
+    # ya'ni HTML/CSS/JS doim bitta to'plam bo'lib qoladi.
+    h = hashlib.sha256((css + '\0' + js).encode('utf-8')).hexdigest()[:10]
+    js_name, css_name = 'app.%s.js' % h, 'app.%s.css' % h
+
+    # Versiya markeri: ishlayotgan JS o'z HTML i bilan birmi?
+    js = ("/* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html\n"
+          "   Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */\n"
+          "window.BIRGA_BUILD = '%s';\n" % h) + js
+
+    out = src
+    # inline <style> → bitta tashqi fayl (birinchisining o'rniga)
+    first = True
+    def style_sub(m):
+        nonlocal first
+        if first:
+            first = False
+            return '<link rel="stylesheet" href="%s">' % css_name
+        return ''
+    out = re.sub(r'<style[^>]*>.*?</style>', style_sub, out, flags=re.S)
+
+    firstj = True
+    def script_sub(m):
+        nonlocal firstj
+        if firstj:
+            firstj = False
+            return '<script src="%s"></script>' % js_name
+        return ''
+    out = re.sub(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>', script_sub, out, flags=re.S)
+
+    # qat'iy CSP
+    out = re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">',
+                 '<meta http-equiv="Content-Security-Policy" content="%s">' % CSP, out)
+    # build markeri HTML tomonda ham
+    out = out.replace('<title>', '<meta name="birga-build" content="%s">\n<title>' % h, 1)
+
+    sw = io.open(SRC_SW, encoding='utf-8').read()
+    sw = re.sub(r"const CACHE = '[^']*';", "const CACHE = 'birga-%s';" % h, sw)
+    shell = ("const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',\n"
+             "  './%s', './%s',\n"
+             "  './icon-192.png', './icon-512.png', './icon-180.png'];" % (js_name, css_name))
+    sw = re.sub(r"const SHELL = \[[^\]]*\];", shell, sw, flags=re.S)
+    sw = ("// Birga Hamyon — yig'ilgan fayl. MANBASI: src/sw.js\n"
+          "// Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi.\n") + sw
+
+    return {'index.html': out, js_name: js, css_name: css, 'sw.js': sw}, h, js_name, css_name
+
+
+def current():
+    got = {}
+    for f in os.listdir(ROOT):
+        if re.match(r'^app\.[0-9a-f]{10}\.(js|css)$', f) or f in ('index.html', 'sw.js'):
+            got[f] = io.open(os.path.join(ROOT, f), encoding='utf-8').read()
+    return got
+
+
+def main():
+    want, h, js_name, css_name = build()
+    check = '--check' in sys.argv
+    have = current()
+
+    if check:
+        extra = sorted(set(have) - set(want))
+        missing = sorted(set(want) - set(have))
+        diff = sorted(k for k in want if k in have and have[k] != want[k])
+        if extra or missing or diff:
+            print('YIG‘ILGAN FAYLLAR MANBAGA MOS EMAS')
+            if missing: print('  yetishmaydi:', ', '.join(missing))
+            if extra:   print('  ortiqcha:   ', ', '.join(extra))
+            if diff:    print('  farq qiladi:', ', '.join(diff))
+            print('  Tuzatish: python3 tools/build.py')
+            sys.exit(1)
+        print('Build mos: %s (%s, %s)' % (h, js_name, css_name))
+        return
+
+    for f in sorted(set(have) - set(want)):          # eski versiyalarni olib tashlaymiz
+        os.remove(os.path.join(ROOT, f))
+        print('o‘chirildi:', f)
+    for f, body in want.items():
+        io.open(os.path.join(ROOT, f), 'w', encoding='utf-8').write(body)
+    print('yig‘ildi: %s' % h)
+    for f in sorted(want):
+        print('  %-24s %8d bayt' % (f, len(want[f].encode('utf-8'))))
+
+
+main()

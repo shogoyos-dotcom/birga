@@ -10,7 +10,12 @@ import { join } from 'node:path';
 const BASE = process.env.BIRGA_URL || 'http://127.0.0.1:8099';
 let fails = 0;
 const must = (c, m) => { const l = (c ? '✓ ' : '✗ FAIL ') + m; console.log(l); if (!c) fails++; };
+/* PHASE 03: ilova yig'iladi. Kod MANBADA, CSP va SRI esa yig'ilgan
+   HTML da. Ikkalasini ham o'qiymiz. */
+const SRC = readFileSync('../src/index.html', 'utf8');
 const HTML = readFileSync('../index.html', 'utf8');
+const APPJS = readFileSync(
+  '../' + (readdirSync('..').find(f => /^app\.[0-9a-f]{10}\.js$/.test(f)) || 'yo-q'), 'utf8');
 
 /* ================= 1. STATIK: kalitlar, CSP, SRI, token ================= */
 {
@@ -82,11 +87,21 @@ const HTML = readFileSync('../index.html', 'utf8');
   must(/supabase-js@2\.45\.4/.test(HTML), 'Kutubxona aniq versiyaga qotirilgan');
 
   /* token */
-  const rt = HTML.slice(HTML.indexOf('function randToken()'), HTML.indexOf('function randToken()') + 700);
+  const rt = APPJS.slice(APPJS.indexOf('function randToken()'), APPJS.indexOf('function randToken()') + 700);
   must(/getRandomValues/.test(rt), 'Taklif tokeni crypto.getRandomValues dan');
 
   /* eval yo'q */
-  must(!/[^.\w]eval\s*\(/.test(HTML.replace(/eval\(\) ishlatilmaydi/g, '')), 'Kodda eval() yo‘q');
+  must(!/[^.\w]eval\s*\(/.test(APPJS.replace(/eval\(\) ishlatilmaydi/g, '')), 'Kodda eval() yo‘q');
+
+  /* PHASE 03: yig'ilgan HTML da inline skript UMUMAN yo'q */
+  const inlineScripts = (HTML.match(/<script(?![^>]*\bsrc=)[^>]*>\s*\S/g) || []).length;
+  must(inlineScripts === 0, 'Yig‘ilgan HTML da inline skript yo‘q: ' + inlineScripts);
+  must(/<script src="app\.[0-9a-f]{10}\.js"><\/script>/.test(HTML), 'JS versiyalangan faylda');
+  must(/<link rel="stylesheet" href="app\.[0-9a-f]{10}\.css">/.test(HTML), 'CSS versiyalangan faylda');
+  const hMeta = (HTML.match(/name="birga-build" content="([0-9a-f]{10})"/) || [])[1];
+  const hJs = (APPJS.match(/window\.BIRGA_BUILD = '([0-9a-f]{10})'/) || [])[1];
+  must(!!hMeta && hMeta === hJs, 'HTML va JS bitta versiyadan: ' + hMeta + ' / ' + hJs);
+  must(!/script-src[^;]*'unsafe-inline'/.test(csp), "CSP script-src da 'unsafe-inline' YO‘Q");
 }
 
 /* ================= 2. BRAUZER: saqlanadigan XSS ================= */
@@ -229,42 +244,36 @@ for (const [name, payload] of EVIL) {
   await ctx.close();
 }
 
-/* ================= 6. QAT'IY CSP (unsafe-inline siz) ishlaydimi? =========
- * Audit savoli: `script-src 'unsafe-inline'` dan voz kechsa bo‘ladimi?
- * Bu yerda shuni O‘LCHAYMIZ: inline skriptlarning sha256 hashi bilan
- * qat‘iy CSP qo‘yib, ilova baribir ishga tushishini tekshiramiz.
- * (Sukut bo‘yicha yoqilmagan — sabab `AGENTS.md` ▸ 7.1 da.)
+/* ================= 6. QAT'IY CSP HAQIQATAN ISHLAYAPTIMI? ==============
+ * PHASE 03 da JS alohida `app.<hash>.js` ga chiqdi va `script-src` dan
+ * `'unsafe-inline'` olib tashlandi. Shu holatda ilova haqiqiy brauzerda
+ * ishga tushishini va CSP buzilishi bo'lmasligini tekshiramiz.
  */
 {
-  const { createHash } = await import('node:crypto');
-  const inline = [...HTML.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  must(inline.length === 2, 'Inline skript bloklari sanaldi: ' + inline.length);
-  const hashes = inline.map(x => "'sha256-" + createHash('sha256').update(x, 'utf8').digest('base64') + "'");
-  const strict = HTML.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' " + hashes.join(' '));
-  must(strict !== HTML, 'Qat‘iy CSP varianti yasaldi');
-
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
   const pg = await ctx.newPage();
   const viol = [];
   pg.on('console', m => { if (/Content Security Policy/i.test(m.text())) viol.push(m.text()); });
+  pg.on('pageerror', e => viol.push('pageerror: ' + e.message));
   pg.on('dialog', d => d.dismiss().catch(() => {}));
   await pg.route('**/supabase*.js', r => r.abort());
   await pg.route('**/cbu.uz/**', r => r.abort());
-  await pg.route(/\/index\.html(\?.*)?$/, r => r.fulfill({
-    status: 200, contentType: 'text/html; charset=utf-8', body: strict }));
   await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
   await pg.evaluate(s2 => localStorage.setItem('birga_v1', JSON.stringify(s2)), st(GOOD));
   await pg.reload({ waitUntil: 'domcontentloaded' });
   await pg.waitForTimeout(1000);
   const tabs = await pg.$$eval('.tab', e => e.map(x => x.textContent.trim()));
-  must(tabs.length === 6, 'Qat‘iy CSP bilan ham ilova ishga tushdi: ' + tabs.join(' '));
+  must(tabs.length === 6, 'Qat‘iy CSP bilan ilova ishga tushdi: ' + tabs.join(' '));
   must(!viol.some(v => /script-src/i.test(v)), 'script-src buzilishi yo‘q'
-       + (viol.length ? ' | ' + viol[0].slice(0, 80) : ''));
+       + (viol.length ? ' | ' + viol[0].slice(0, 90) : ''));
   await pg.click('[data-act="nav"][data-screen="reports"]'); await pg.waitForTimeout(600);
   must((await pg.locator('#screen').textContent()).length > 50, 'Hisobotlar ham chizildi');
-  /* style-src esa 'unsafe-inline' siz ishlamaydi — 200 ta style="…" atributi bor */
-  must((HTML.match(/\sstyle="/g) || []).length > 100,
-       'style="…" atributlari ko‘p (' + (HTML.match(/\sstyle="/g) || []).length + ') — style-src hozircha unsafe-inline siz bo‘lmaydi');
+  await pg.click('[data-act="nav"][data-screen="ombor"]'); await pg.waitForTimeout(500);
+  must(!viol.length, 'Hech qanday CSP buzilishi yoki JS xatosi yo‘q'
+       + (viol.length ? ': ' + viol[0].slice(0, 90) : ''));
+  /* style-src da 'unsafe-inline' hamon bor — sababi CSP-REJA.md da */
+  const styleAttrs = (SRC.match(/\sstyle="/g) || []).length;
+  console.log('   (style="…" atributlari: ' + styleAttrs + ' — style-src hamon unsafe-inline)');
   await ctx.close();
 }
 

@@ -1,6 +1,21 @@
-import io, re, sys
-s = io.open('index.html', encoding='utf-8').read()
+import io, re, sys, glob, os
+
+# PHASE 03 dan beri ilova yig'iladi: manba `src/index.html` da, natija
+# esa ildizda (`index.html` + `app.<hash>.js` + `app.<hash>.css`).
+# Kod qoidalari MANBA bo'yicha, CSP va SRI esa YIG'ILGAN HTML bo'yicha
+# tekshiriladi.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+rd = lambda p: io.open(os.path.join(ROOT, p), encoding='utf-8').read()
+
+s = rd(os.path.join('src', 'index.html'))      # manba: butun JS shu yerda
+built = rd('index.html')                       # yig'ilgan HTML: CSP, SRI
 bad = []
+
+# yig'ilgan fayllar manbaga mos keladimi
+if not glob.glob(os.path.join(ROOT, 'app.*.js')):
+    bad.append('yig‘ilgan app.<hash>.js yo‘q — `python3 tools/build.py` qiling')
+if '<script' in built and re.search(r'<script(?![^>]*\bsrc=)[^>]*>\s*\S', built):
+    bad.append('yig‘ilgan index.html da INLINE skript qolgan')
 
 m = re.search(r"function bootLoad\(\)\{(.*?)\n\}\)\(\);", s, re.S)
 if not m: bad.append('bootLoad() topilmadi')
@@ -33,13 +48,13 @@ if re.search(r"data-act=\"reset-data\"", s):
     bad.append('«namunaga qaytish» tugmasi qaytib kelgan')
 
 # ---------- MAJBURIY QOIDA 7 va 8: storage ni tozalash taqiqlanadi ----------
-sw = io.open('sw.js', encoding='utf-8').read()
+sw = rd('sw.js')
 
 def nocomment(src):
     src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
     return re.sub(r"(?m)^\s*//.*$", "", src)
 
-for name, src in (('index.html', s), ('sw.js', sw)):
+for name, src in (('src/index.html', s), ('sw.js', sw)):
     code = nocomment(src)
     if re.search(r"localStorage\s*\.\s*clear\s*\(", code):
         bad.append(name + ': localStorage.clear() taqiqlangan')
@@ -100,13 +115,18 @@ if re.search(r"lb\.innerHTML\s*=\s*'[^']*<img", s):
     bad.append('openImage() hamon innerHTML ga img yopishtiryapti')
 
 # 2) CSP va SRI
-if 'http-equiv="Content-Security-Policy"' not in s:
+csp = (re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', built) or [None, ''])[1]
+if not csp:
     bad.append('Content-Security-Policy meta yo‘q')
-if "object-src 'none'" not in s or "base-uri 'none'" not in s:
+if "object-src 'none'" not in csp or "base-uri 'none'" not in csp:
     bad.append('CSP da object-src/base-uri yopilmagan')
-if "'unsafe-eval'" in s:
+if "'unsafe-eval'" in csp:
     bad.append('CSP da unsafe-eval bor')
-if 'cdn.jsdelivr.net' in s and 'integrity="sha384-' not in s:
+# PHASE 03: script-src da 'unsafe-inline' BO‘LMASLIGI shart
+m_sc = re.search(r"script-src ([^;]*)", csp)
+if not m_sc or "'unsafe-inline'" in m_sc.group(1):
+    bad.append("CSP script-src da 'unsafe-inline' bor (PHASE 03 da olib tashlangan edi)")
+if 'cdn.jsdelivr.net' in built and 'integrity="sha384-' not in built:
     bad.append('tashqi kutubxonada SRI (integrity) yo‘q')
 
 # 3) taklif tokeni — kriptografik
