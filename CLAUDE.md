@@ -49,15 +49,60 @@ Jonli: https://shogoyos-dotcom.github.io/birga/
 > **boshqa loyiha** (Flutter o‘yini). Birga Hamyon faqat ildizdagi
 > `index.html`, `config.js`, `schema.sql`, `sw.js` va ikonkalar.
 
-## Tuzilish
+## Tuzilish (PHASE 03 dan beri: MANBA va YIG‘ILGAN fayl ajralgan)
+
+**Faqat `src/` tahrirlanadi.** Ildizdagi `index.html`, `app.<hash>.js`,
+`app.<hash>.css` va `sw.js` — `tools/build.py` ning natijasi, ularni
+qo‘lda tahrirlamang (CI `--check` bilan yiqitadi).
 
 | Fayl | Nima |
 |---|---|
-| `index.html` | **Butun ilova** — HTML, CSS, JS bitta faylda (~2700 qator) |
+| **`src/index.html`** | **MANBA** — HTML, CSS, JS bitta faylda (~7600 qator). Hamma o‘zgarish shu yerda |
+| **`src/sw.js`** | service worker manbasi |
+| **`tools/build.py`** | yig‘ish: inline `<style>`/`<script>` ni chiqaradi, hash hisoblaydi, CSP yozadi, `style="` → `data-sv="` |
+| `index.html` | yig‘ilgan: qat‘iy CSP, inline skript yo‘q, `<link>` + `<script src>` |
+| `app.<hash>.js` / `.css` | butun JS va CSS. Hash **ikkisidan birga** olinadi, ya‘ni HTML/CSS/JS doim bitta to‘plam |
+| `sw.js` | yig‘ilgan: `CACHE = 'birga-<hash>'`, SHELL versiyalangan fayllar bilan |
 | `config.js` | Supabase Project URL va anon kalit |
 | `schema.sql` | Supabase jadvallari, RLS siyosatlari, taklif RPC lari |
-| `sw.js` | Service worker (HTML uchun «avval tarmoq», qolgani «avval kesh») |
 | `tests/` | Brauzer testlari — `tests/README.md` ga qarang |
+
+```bash
+python3 tools/build.py            # src/ → ildiz
+python3 tools/build.py --check    # yig‘ilgani manbaga mos keladimi (CI)
+python3 tools/csp-hash.py         # CSP holati
+node ../tools/perf.mjs            # tezlik o‘lchovi (tools/perf.mjs)
+```
+
+**Nega versiyali nom:** `index.html` «avval tarmoq», qolgani «avval
+kesh» bilan beriladi. Nom hash bilan bo‘lgani uchun **eski JS yangi
+HTML bilan juftlashib qolmaydi**. Qo‘shimcha qo‘riqchi ilovada:
+`meta[name=birga-build]` ↔ `window.BIRGA_BUILD` mos kelmasa sahifa
+**bir marta** qayta yuklanadi.
+
+## Qat‘iy CSP (PHASE 03)
+
+```
+script-src 'self' https://cdn.jsdelivr.net
+style-src  'self' https://fonts.googleapis.com
+```
+
+Ikkisida ham **`unsafe-inline` yo‘q**. Inline skript umuman qolmagan
+(butun JS `app.<hash>.js` da). `style="…"` atributlari esa yig‘ishda
+**`data-sv="…"`** ga aylanadi, ilovadagi `applyStyles(root)` ularni
+**CSSOM orqali** qo‘yadi (`el.style.cssText`) — CSP CSSOM ni
+to‘smaydi va natija inline style bilan **aynan bir xil** (kaskad va
+specificity o‘zgarmaydi; 48 ta skrinshot bayt-baytigacha bir xil
+chiqdi).
+
+`applyStyles()` `render()`, `openModal()`, tabbar va rasm oynasida
+**darhol** chaqiriladi — `wireScrollers()` va `scrollChartToDay()`
+kabi o‘lchovlar to‘g‘ri ishlashi uchun. Qolgan joylarga
+MutationObserver zaxira bo‘lib turadi.
+
+**Testda `page.addStyleTag` ishlatmang** — u inline `<style>` qo‘yadi
+va CSP to‘sadi. Element uslubini `el.style` orqali bering
+(`shots.mjs` da shunday).
 
 ## Kod uslubi
 
@@ -815,6 +860,60 @@ qo‘shilib, «Pulim — naqd» «Pulim — naqdi» bo‘lib o‘qiladi.
 **Testda:** dashboard raqamlari `.kv` emas, `.tile` ichida — yorliq
 `.tl span` da, qiymat `.tv` da.
 
+## Uzun ro‘yxat bo‘lib chiziladi (PHASE 03.3)
+
+25 000 amaliyotda «Amaliyotlar» ekrani 200 203 DOM elementi yasab
+2,3 sekund chizilardi. Endi bir qadamda **`LIST_STEP` (300)** tasi
+chiziladi, qolganini `listMore()` tugmasi qo‘shadi
+(`route.lim`, Ombor ▸ Harakatlar da `route.mlim`).
+
+| | oldin | keyin |
+|---|---:|---:|
+| Amaliyotlar ekrani (25 000) | 2 500 ms | **117 ms** |
+| DOM elementlari | 200 203 | **2 522** |
+
+**Chegara faqat KO‘RSATISHGA tegishli.** Grafik, jami va dashboard
+raqamlari avvalgidek **to‘liq** ro‘yxatdan hisoblanadi — tezlik uchun
+aniqlikdan voz kechilmaydi (`47-uzun-royxat.mjs` buni aniq tekshiradi).
+Filtr yoki qidiruv o‘zgarsa chegara **boshidan** boshlanadi.
+
+**Chegara:** `localStorage` ≈ 5 MB, ya‘ni **50 000 amaliyot sig‘maydi**;
+amaliy chegara ≈ 25 000–30 000. Shundan oshsa SQLite kerak
+(`ANDROID-CAPACITOR-REJA.md` ▸ 3).
+
+## Serverdan kelgan summa — `sMoney()` (PHASE 03.4)
+
+`sNum()` o‘qilmagan qiymatni **0** qilardi: buzilgan summa ekranda
+«0 so‘m» bo‘lib ko‘rinardi va balans jim ravishda buzilardi. Endi
+moliyaviy maydonlar `sMoney()` dan o‘tadi — son bo‘lmasa `null`
+qaytadi va `mapRows()` **butun yozuvni ro‘yxatga kiritmaydi**, lekin
+**sanaydi** (`BAD_ROWS`). `badRowsNote()` Guruhlar va guruh ekranida
+nechta yozuv o‘qilmaganini ochiq yozadi. Yozuvning o‘zi **serverda
+joyida qoladi**.
+
+`min_qty` — eslatma chegarasi, pul emas: o‘qilmasa 0 bo‘ladi va tovar
+baribir ko‘rinadi.
+
+## `save()` yiqilsa — amal «saqlandi» deb KO‘RINMAYDI (PHASE 03.7)
+
+Avval xotira to‘lganda `save()` jim o‘tib ketardi (ogohlantirish ham
+faqat bir marta): ekranda yangi amaliyot turardi, diskda esa yo‘q.
+Endi `saveFail()` holatni **diskdagi nusxadan qayta o‘qiydi** —
+ekranda ko‘rinadigan narsa diskda ham bor. `saveBanner()` esa
+sababini yozib turadi. `save()` endi `true`/`false` qaytaradi.
+
+Bulutdan o‘qilgan `state.groups` tiklashda **saqlanib qoladi** — ular
+baribir serverda va diskdagi nusxasi eskiroq bo‘lishi mumkin.
+
+## Bir nechta oyna (PHASE 03.7)
+
+Har oynaning o‘z `state` i bor va har amal darhol diskka yoziladi —
+ikkinchi oyna eski holatni ushlab turgan bo‘lsa, keyingi yozishda
+birinchisining amalini **bosib ketardi**. Endi `storage` hodisasi
+tinglanadi: boshqa oyna yozsa, biz ham darhol diskdan o‘qiymiz.
+Hech narsa birlashtirilmaydi — faqat eng oxirgi saqlangan nusxa
+o‘qiladi.
+
 ## Hisobotlar ekrani
 
 `viewReports()` (marshrut `reports`). Tepasida **yagona davr filtri**,
@@ -1272,24 +1371,36 @@ find screenshots/phaseNN -name '*.png' -print0 \
 
 `.github/workflows/tests.yml` — har push va har PR da ishlaydi:
 
-1. HTML ichidagi JS sintaksisi
+1. `src/index.html` ichidagi JS sintaksisi
 2. **`tests/boot-xavfsizligi.py`** — boot kodi qoidalari (`seed()` faqat
    demo yo‘lida va `isTestEnv()` ostida, `save()` da `bootIssue`
    qo‘riqchisi, `groupId` li yozuvlar o‘chirilmasligi, «namunaga
    qaytish» tugmasi qaytmasligi, `gcacheRead()` uidsiz keshni
    to‘sishi, faqat o‘qish rejimidagi click qo‘riqchisi va
    `GLOAD_APPLIED` tekshiruvi;
-   shuningdek **MAJBURIY QOIDA 7–8**: `index.html` va `sw.js` da
+   shuningdek **MAJBURIY QOIDA 7–8**: `src/index.html` va `src/sw.js` da
    `localStorage.clear()`, `sessionStorage.clear()` va `indexedDB`
    bo‘lmasligi, `sw.js` foydalanuvchi storage iga tegmasligi va kesh
    tozalash `CACHE_PREFIX` bilan cheklanishi)
 3. lug‘atda takroriy kalit bor-yo‘qligi
-4. Chromium da 45 ta to‘plam (shundan `40-rls.mjs` — `services: postgres`
-   dagi **vaqtincha** bazada; production ga ulanmaydi)
+4. **`python3 tools/build.py --check`** — ildizdagi yig‘ilgan fayllar
+   manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
+5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
+   yoki `style="` qolmagan
+6. Chromium da 48 ta to‘plam (shundan `40-rls.mjs` va `44-migratsiya.mjs`
+   — `services: postgres` dagi **vaqtincha** bazada; production ga
+   ulanmaydi)
 
 Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`
 dan oladi, shuning uchun workflow avval `git fetch --depth=1 origin main`
 qiladi.
+
+**Joylash qo‘riqchisi** — `JOYLASH-QORIQCHI.md`. Hozir GitHub Pages
+klassik rejimda, ya‘ni test natijasini **kutmaydi**. Tayyor workflow
+`.github/workflows/joylash.yml.namuna` da turadi (`.yml` emas, ya‘ni
+ishga tushmaydi); yoqish uchun foydalanuvchi faylni qayta nomlaydi va
+Settings ▸ Pages ▸ Source ni «GitHub Actions» ga o‘tkazadi. Biz
+production sozlamalariga **tegmaymiz**.
 
 Oxirgi mahalliy yurgizish loglari `tests/logs/` da saqlanadi
 (`00-xulosa.txt` — qisqacha jadval).
@@ -1297,6 +1408,7 @@ Oxirgi mahalliy yurgizish loglari `tests/logs/` da saqlanadi
 ## Ishni tekshirish
 
 ```bash
+python3 tools/build.py          # avval YIG'ING — server ildizdan beradi
 npx http-server -p 8099 -s .
 cd tests && npm install && ./run.sh
 ```
@@ -1304,12 +1416,12 @@ cd tests && npm install && ./run.sh
 Kod o‘zgarganda **testni ham yangilang**. Yangi imkoniyat qo‘shilsa — unga
 test yozing; `tests/README.md` da qoidalar bor.
 
-Sintaksisni tez tekshirish (bitta faylda HTML ichida JS bo‘lgani uchun):
+Sintaksisni tez tekshirish (manbada HTML ichida JS bo‘lgani uchun):
 
 ```bash
 python3 - <<'PY'
 import io,re
-s=io.open('index.html',encoding='utf-8').read()
+s=io.open('src/index.html',encoding='utf-8').read()
 p=re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', s, re.S)
 io.open('/tmp/app.js','w',encoding='utf-8').write('\n;\n'.join(p))
 PY

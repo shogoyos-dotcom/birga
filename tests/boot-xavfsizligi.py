@@ -162,17 +162,33 @@ if 'hasBadKeys(' not in s:
 if re.search(r"service_role|SUPABASE_SERVICE_ROLE", s):
     bad.append('index.html da service_role kaliti bor')
 
+# ---------- PHASE 03.7: saqlanmagan amal «saqlandi» deb ko‘rinmaydi ----
+if 'function saveFail(' not in s or 'function saveBanner(' not in s:
+    bad.append('save() yiqilganda holat tiklanmaydi / ogohlantirish yo‘q')
+if not re.search(r"catch\(e\)\{\s*saveFail\(", s):
+    bad.append('save() dagi catch jim o‘tib ketadi')
+if 'saveFailed = false;\n  return true;' not in s:
+    bad.append('save() muvaffaqiyatni qaytarmaydi')
+
 # ---------- PHASE 02.1 qo‘riqchilari ----------
 # RPC xatosida ko‘r-ko‘rona eski yo‘lga qaytmaslik. Ikkala yo‘l ham
 # (javobdagi `error` va promise rad etishi) tekshirilishi SHART.
 need = [
     ('function isMissingFn(', 'isMissingFn() yo‘q — RPC fallback ko‘r-ko‘rona'),
-    ('if(r && r.error && !isMissingFn(r.error)) return {error:r.error, data:null};',
-     'insertMemberRow(): javobdagi xato farqlanmayapti'),
+    ('''if(r && r.error){
+      if(isMissingFn(r.error)) return direct();
+      return {error:r.error, data:null};
+    }''', 'insertMemberRow(): javobdagi xato farqlanmayapti'),
+    ('if(d && d.id) return {error:null, data:d};',
+     'insertMemberRow(): bo‘sh javobda qayta INSERT qilinishi mumkin'),
     ('if(!isMissingFn(err)) throw err;',
      'insertMemberRow(): promise xatosi farqlanmayapti'),
-    ('if(r && r.error && !isMissingFn(r.error)){ fin(\'\', r.error); return; }',
-     'inviteToken(): javobdagi xato yutilyapti'),
+    ('''      if(r && r.error){
+        /* Faqat «funksiya yo‘q» bo‘lsa eski yo‘l; qolgan xatoni YUTMAYMIZ */
+        if(isMissingFn(r.error)) fin(m.claim_token || '');
+        else fin('', r.error);
+        return;
+      }''', 'inviteToken(): javobdagi xato yutilyapti'),
     ('if(isMissingFn(err)) fin(m.claim_token || \'\');',
      'inviteToken(): promise xatosi farqlanmayapti'),
     ('if(ADDING[key]) return;', 'addMemberTo() da takroriy so‘rov qo‘riqchisi yo‘q'),

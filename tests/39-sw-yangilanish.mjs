@@ -229,6 +229,60 @@ must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : '')
 must(outside.length === 0, 'Shriftdan boshqa tashqi so‘rov ketmadi'
      + (outside.length ? ': ' + outside[0] : ''));
 
+/* ===== 3. YANGILANISH O'RTASIDA TARMOQ UZILSA (PHASE 03.5) ==========
+ * Yangi HTML keldi, lekin uning `app.<hash>.js` fayli hali yo'q
+ * (joylash yarim bo'ldi yoki tarmoq aynan shu payt uzildi). Bunda
+ * ESKI, ISHLAYDIGAN versiya qolishi kerak — sahifa JS siz bo'm-bo'sh
+ * ochilmasligi kerak.
+ */
+{
+  const halfHtml = NEW_HTML
+    .replace(/app\.[0-9a-f]{10}\.js/g, 'app.deadbeef00.js')
+    .replace(/app\.[0-9a-f]{10}\.css/g, 'app.deadbeef00.css')
+    .replace('birga-build" content="', 'birga-build" content="x');
+  /* yangi SW ham O'Z (hali yo'q) fayllarini so'raydi — joylash yarim
+     bo'lganda aynan shunday bo'ladi */
+  const halfSw = NEW_SW
+    .replace(/app\.[0-9a-f]{10}\.(js|css)/g, 'app.deadbeef00.$1')
+    .replace(/const CACHE = '[^']*';/, "const CACHE = 'birga-deadbeef00';");
+  serve(halfHtml, halfSw, {});                    /* app.deadbeef00.* YO'Q */
+  await pg.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r && r.update()));
+  await pg.waitForTimeout(700);
+  await pg.reload({ waitUntil: 'load' });
+  await pg.waitForTimeout(1200);
+
+  /* `.tabbar` HTML da statik turadi, ya'ni u JS ishlaganini KO'RSATMAYDI.
+     Shuning uchun asosiy tekshiruv — ekran chizilganmi va build markeri
+     qaysi versiyadan. */
+  const screenLen = (await pg.locator('#screen').textContent()).length;
+  must(screenLen > 100, 'Ekran bo‘sh qolmadi (' + screenLen + ' belgi) — '
+       + 'ya‘ni ESKI, ISHLAYDIGAN versiya ochildi');
+  must(await pg.evaluate(() => !!window.BIRGA_BUILD), 'Ilovaning JS i ishga tushdi');
+  must(await pg.evaluate(() =>
+         document.querySelector('meta[name="birga-build"]').content === window.BIRGA_BUILD),
+       'HTML va JS bitta versiyadan (yarim yangilanish OCHILMADI)');
+  must(await pg.evaluate(() => window.BIRGA_BUILD) !== 'deadbeef00',
+       'Yarim versiya ishga tushmadi');
+  const mid = await dump();
+  must(mid['birga_v1'] === before['birga_v1'],
+       'Yarim yangilanishda ham ma‘lumot BAYT-BAYTIGACHA o‘zgarmadi');
+  must(hash(JSON.parse(mid['birga_v1'])) === beforeHash,
+       'Canonical hash yarim yangilanishdan keyin ham bir xil: ' + beforeHash);
+
+  /* tarmoq tuzaldi — fayllar keldi, endi yangilanish o'tadi */
+  const full = {}; full['app.deadbeef00.js'] = NEW_JS; full['app.deadbeef00.css'] = NEW_CSS;
+  serve(halfHtml, halfSw, full);
+  await pg.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r && r.update()));
+  await pg.waitForTimeout(700);
+  await pg.reload({ waitUntil: 'load' });
+  await pg.waitForTimeout(1200);
+  must((await navTabs()).length === 6, 'Fayllar kelgach yangilanish o‘tdi');
+  const fin = await dump();
+  must(fin['birga_v1'] === before['birga_v1'], 'Oxirida ham ma‘lumot o‘zgarmadi');
+  must(hash(JSON.parse(fin['birga_v1'])) === beforeHash,
+       'Yakuniy canonical hash ham bir xil: ' + beforeHash);
+}
+
 await ctx.close();
 await b.close();
 srv.close();

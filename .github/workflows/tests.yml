@@ -5,6 +5,9 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+  # Joylash qo'riqchisi shu to'plamni chaqiradi (JOYLASH-QORIQCHI.md).
+  # Qo'riqchining o'zi hali yoqilmagan, lekin chaqirishga TAYYOR.
+  workflow_call:
 
 jobs:
   browser-tests:

@@ -3186,15 +3186,60 @@ function handleInviteHash(){
     }).catch(sbFail);
   });
 }
-var quotaWarned=false;
+/* ============ SAQLANMAGAN AMAL «SAQLANDI» DEB KO'RINMAYDI ============
+   PHASE 03.7. Avval xotira to‘lganda `save()` jim o‘tib ketardi
+   (ogohlantirish ham faqat BIR MARTA chiqardi): ekranda yangi amaliyot
+   turardi, diskda esa yo‘q. Foydalanuvchi ishini bajarilgan deb o‘ylab
+   ketardi, keyingi ochilishda esa amaliyot yo‘q bo‘lardi.
+
+   Endi yozish muvaffaqiyatsiz bo‘lsa holat DISKDAGI nusxadan
+   QAYTA O‘QILADI — ya‘ni ekranda ko‘rinadigan narsa diskda ham bor.
+   Saqlanmagan o‘zgarish yo‘qoladi, lekin foydalanuvchi buni BILADI. */
+var saveFailed = false;
 function save(){
   /* Buzilgan ma‘lumot ustiga HECH QACHON yozmaymiz — avval foydalanuvchi
      nima qilishni hal qilsin (nusxa olish yoki ataylab tozalash). */
   if(bootIssue){ return false; }
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  var json;
+  try{ json = JSON.stringify(state); }
+  catch(e){ saveFail('Ma‘lumotni saqlashga tayyorlab bo‘lmadi — amal bajarilmadi.'); return false; }
+  try{ localStorage.setItem(STORE_KEY, json); }
   catch(e){
-    if(!quotaWarned){ quotaWarned=true; alert('Qurilma xotirasi to‘ldi. Ba‘zi chek rasmlarini o‘chiring yoki Profil → «Ma‘lumotni ko‘chirish» orqali zaxira oling.'); }
+    saveFail('Qurilma xotirasi to‘ldi — OXIRGI AMAL SAQLANMADI.\n\n'
+      + 'Ba‘zi chek rasmlarini o‘chiring yoki Sozlamalar ▸ «Shaxsiy ma‘lumot» '
+      + 'orqali zaxira oling, keyin qaytadan urinib ko‘ring.');
+    return false;
   }
+  saveFailed = false;
+  return true;
+}
+function saveFail(msg){
+  saveFailed = true;
+  /* Diskdagi holatga qaytamiz. Bulutdan o‘qilgan guruhlar esa
+     xotirada qoladi — ular baribir serverda, diskdagi nusxasi
+     eskiroq bo‘lishi mumkin. */
+  var keepGroups = state && state.groups;
+  var raw = null;
+  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
+  if(raw){
+    try{
+      var o = JSON.parse(raw);
+      if(o && typeof o === 'object' && !badShape(o)){
+        state = o;
+        normalizeState();
+        if(Array.isArray(keepGroups)) state.groups = keepGroups;
+      }
+    }catch(e){}
+  }
+  try{ alert(msg); }catch(e){}
+}
+function saveBanner(){
+  if(!saveFailed) return '';
+  return '<div class="note" style="color:var(--neg);border:1px solid var(--neg);'
+    + 'background:var(--surface-2)"><b>Oxirgi amal saqlanmadi</b> — qurilma '
+    + 'xotirasi to‘ldi. Ekranda ko‘rinadigan ma‘lumot diskdagi bilan bir xil, '
+    + 'ya‘ni hech narsa yarim holatda qolmadi. Joy bo‘shatib qaytadan '
+    + 'urinib ko‘ring.</div>';
 }
 function commit(){ save(); render(); }
 
@@ -3330,7 +3375,7 @@ function render(){
     else if(route.name==='reports') html=viewReports();
     else if(route.name==='profil') html=viewProfil();
     else if(route.name==='settings') html=viewSettings();
-    screenEl.innerHTML=tr(brokenBanner() + html); applyStyles(screenEl);
+    screenEl.innerHTML=tr(brokenBanner() + saveBanner() + html); applyStyles(screenEl);
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToDay();
     wireScrollers();
@@ -8057,6 +8102,32 @@ sbReady.then(function(ok){
    YUKLAMAYDI — faqat hash o‘zgaradi. Shunda havola hech qachon
    ishlamasdi va manzilda osilib qolardi (PHASE 02). */
 window.addEventListener('hashchange', function(){ handleInviteHash(); });
+/* ============ BIR NECHTA OYNA / TAB (PHASE 03.7) =====================
+   Har oynaning o‘z `state` i bor va har amal darhol diskka yoziladi.
+   Ikkinchi oyna eski holatni ushlab turgan bo‘lsa, keyingi yozishda
+   birinchi oynaning amalini BOSIB KETARDI.
+
+   Shuning uchun boshqa oyna diskka yozsa, biz ham darhol diskdan
+   o‘qib olamiz: shunda keyingi yozishimiz yangi holat ustiga tushadi.
+   Hech narsa o‘chirilmaydi va birlashtirilmaydi — faqat eng oxirgi
+   saqlangan nusxa o‘qiladi. */
+window.addEventListener('storage', function(e){
+  if(!e || e.key !== STORE_KEY) return;
+  if(bootIssue) return;                 /* faqat o‘qish rejimi — tegmaymiz */
+  if(!e.newValue) return;               /* o‘chirildi: biz hech narsa qilmaymiz */
+  try{
+    var o = JSON.parse(e.newValue);
+    if(!o || typeof o !== 'object' || badShape(o)) return;
+    var keep = state && state.groups;
+    state = o;
+    normalizeState();
+    /* Guruhlar bulutdan keladi: boshqa oynada bo‘sh bo‘lsa, bizdagini
+       saqlab qolamiz — ekranda sababsiz yo‘qolib qolmasin. */
+    if(Array.isArray(keep) && keep.length && !(state.groups || []).length)
+      state.groups = keep;
+    render();
+  }catch(err){}
+});
 window.addEventListener('online',  function(){ render(); if(cloudOn()) loadGroups(); });
 window.addEventListener('offline', function(){ render(); });
 

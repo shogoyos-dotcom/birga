@@ -48,7 +48,10 @@ nashr qilma.**
 | 8 | `sw.js` — `CACHE_PREFIX = 'birga-'`, storage ga tegmaydi | `37-sw-saqlash.mjs` |
 | 9 | `loadGroups()` — `reqUid` qo‘riqchisi, `gcacheKey(uid)` | `36-sinxron-daxlsizlik.mjs` |
 | 10 | `schema.sql` — faqat ruxsat bilan, zaxira nusxasidan keyin | qo‘lda |
-| 11 | yangilanishdan oldin/keyin kanonik JSON + SHA-256 solishtirish | `35-data-integrity.mjs` |
+| 11 | yangilanishdan oldin/keyin kanonik JSON + SHA-256 solishtirish | `35-data-integrity.mjs`, `39-sw-yangilanish.mjs` (yarim yangilanish ham) |
+| 1, 12 | `save()` yiqilsa amal **«saqlandi» deb ko‘rinmaydi**: holat diskdan qayta o‘qiladi (`saveFail`) | `48-barqarorlik.mjs` |
+| 1, 9 | serverdan kelgan noto‘g‘ri summa **nolga almashtirilmaydi** — yozuv ko‘rsatilmaydi va sanaladi (`sMoney`, `BAD_ROWS`) | `46-qiymat-validatsiya.mjs` |
+| 1, 9 | bir nechta oyna: biri ikkinchisining amalini **bosib ketmaydi** (`storage` hodisasi) | `48-barqarorlik.mjs` |
 
 ---
 
@@ -161,6 +164,22 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   yo‘qolmasin.
 - Sessiya o‘qilmasa, lekin qurilmada Supabase tokeni bo‘lsa —
   **yangi anonim hisob ochilmaydi** (`hasStoredSession()`).
+- **Noto‘g‘ri moliyaviy qiymat jim ravishda 0 ga aylanmaydi** (PHASE 03.4).
+  Summa, ulush, miqdor va narx `sMoney()` dan o‘tadi: son bo‘lmasa
+  (`null`, matn, obyekt, 10¹⁵ dan katta) `null` qaytadi va **butun
+  yozuv ro‘yxatga kiritilmaydi**. Yozuvning o‘zi serverda joyida
+  qoladi — biz tuzatmaymiz va o‘chirmaymiz. Nechta yozuv o‘qilmagani
+  `badRowsNote()` bilan **ochiq aytiladi**. Amaliyotning birorta ulushi
+  o‘qilmasa ham butun amaliyot chiqariladi: yarim ulush balansni
+  battar buzardi.
+- **Bo‘sh RPC javobi qayta yozishga sabab bo‘lmaydi** (PHASE 03.6).
+  `add_member` muvaffaqiyatli ishlab, javobi bo‘sh qaytsa, ilova
+  `insert` ni **takrorlamaydi** (a‘zo serverda bo‘lishi mumkin);
+  ro‘yxat qaytadan o‘qiladi va holat aytiladi. `invite_link` bo‘sh
+  javobda eski ustunga qaytmaydi.
+- **Bir nechta oyna** (PHASE 03.7): boshqa oyna diskka yozsa,
+  `storage` hodisasi orqali biz ham darhol diskdan o‘qib olamiz —
+  keyingi yozishimiz uning amalini **bosib ketmaydi**.
 
 ---
 
@@ -178,6 +197,15 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   ilovalar ham bo‘lishi mumkin).
 - `localStorage`, `sessionStorage`, IndexedDB ga **umuman tegmaydi**.
 - Storage kalitlari va origin o‘zgarmaydi.
+- **Install xatoni yutmaydi** (PHASE 03): `addAll` yarmida uzilsa install
+  yiqiladi va eski, **ishlaydigan** SW joyida qoladi.
+- **Yarim yangilanish berilmaydi** (PHASE 03.5): yangi `index.html`
+  keldi, lekin uning `app.<hash>.js` / `.css` fayllari hali yo‘q bo‘lsa,
+  SW avval juftlikni to‘liq olib keladi; kelmasa — **keshdagi eski,
+  ishlaydigan HTML** beriladi. Sahifa JS siz bo‘m-bo‘sh ochilmaydi.
+- Fayl nomi hash bilan (`app.<hash>.js`), ya‘ni **eski JS yangi HTML
+  bilan juftlashib qolmaydi**; ilovada `meta[name=birga-build]` ↔
+  `window.BIRGA_BUILD` qo‘riqchisi ham bor.
 
 ---
 
@@ -196,8 +224,18 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   `41-xavfsizlik.mjs` (XSS, CSP, SRI, kalitlar, taklif havolasi),
   `42-zaxira.mjs` (import/eksport), `43-ombor-huquqi.mjs`
   (`can_stock` serverdan ekranga), `44-migratsiya.mjs` (idempotentlik,
-  canonical hash, ikkala rollback, pgcrypto) va `45-rpc-fallback.mjs`
-  (RPC xatosida eski yo‘lga qaytmaslik) qo‘riqlaydi.
+  canonical hash, ikkala rollback, pgcrypto, **ilova ↔ SQL moslik
+  matritsasi**) va `45-rpc-fallback.mjs` (RPC xatosida eski yo‘lga
+  qaytmaslik, **bo‘sh javobda qayta insert qilmaslik**) qo‘riqlaydi.
+- PHASE 03 dan beri: `46-qiymat-validatsiya.mjs` (noto‘g‘ri moliyaviy
+  qiymat), `47-uzun-royxat.mjs` (uzun ro‘yxat bo‘lib chiziladi, jami
+  esa to‘liq hisoblanadi) va `48-barqarorlik.mjs` (xotira to‘lishi,
+  bir nechta oyna, katta summa, tarmoq uzilishi, uzoq ishlash).
+- **Yig‘ilgan fayllar manbaga mos** bo‘lishi CI da tekshiriladi:
+  `python3 tools/build.py --check` va `python3 tools/csp-hash.py --check`.
+  Manba — `src/index.html` va `src/sw.js`; ildizdagi `index.html`,
+  `app.<hash>.js`, `app.<hash>.css` va `sw.js` **qo‘lda
+  tahrirlanmaydi**.
 - **RLS testi production bazaga ULANMAYDI** — har safar vaqtincha
   mahalliy baza yaratadi (`tests/rls/README.md`).
 - «Eski versiya» **qotirilgan commit** dan olinadi
