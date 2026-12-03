@@ -1,4 +1,4 @@
-✗ FAIL Repoda maxfiy kalit yo‘q (63 fayl tekshirildi): ../AGENTS.md → service_role kaliti
+✓ Repoda maxfiy kalit yo‘q (67 fayl tekshirildi)
 ✓ config.js dagi kalit roli «anon» (service_role emas): anon
 ✓ Content-Security-Policy meta bor
 ✓ CSP: object-src none
@@ -38,5 +38,11 @@
 ✓ Havola manzildan tozalandi
 ✓ LocalStorage da faqat ilovaning kalitlari: birga_v1
 ✓ Moliyaviy ma‘lumot tashqi servisga ketmaydi
+✓ Inline skript bloklari sanaldi: 2
+✓ Qat‘iy CSP varianti yasaldi
+✓ Qat‘iy CSP bilan ham ilova ishga tushdi: Asosiy Amaliyotlar Ombor Guruhlar Hisobotlar Profil
+✓ script-src buzilishi yo‘q
+✓ Hisobotlar ham chizildi
+✓ style="…" atributlari ko‘p (200) — style-src hozircha unsafe-inline siz bo‘lmaydi
 
-1 TA YIQILDI
+HAMMASI O‘TDI

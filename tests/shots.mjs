@@ -295,6 +295,29 @@ if (process.env.EXTRA === 'xavfsizlik') {
       await pg.close();
     }
   }
+
+  /* oldin / yangi: zararli chek rasmi eski versiyada qanday edi */
+  if (OLD) {
+    for (const [tag, url] of [['oldin', OLD], ['yangi', BASE]]) {
+      for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+        const pg = await openApp(url, 390, 2);
+        pg.on('dialog', d => d.dismiss().catch(() => {}));
+        await pg.evaluate(s2 => localStorage.setItem('birga_v1', JSON.stringify(s2)), withReceipt(EVIL));
+        await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+        await pg.reload({ waitUntil: 'domcontentloaded' });
+        await pg.waitForTimeout(900);
+        await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+        await nav(pg, 'groups');
+        const r2 = pg.locator('[data-act="open-group"], .row[data-act]').first();
+        if (await r2.count()) { await r2.click(); await pg.waitForTimeout(500); }
+        const e2 = pg.locator('[data-act="entry-view"]').first();
+        if (await e2.count()) { await e2.click(); await pg.waitForTimeout(500); }
+        await pg.screenshot({ path: join(ROOT, 'oldin-yangi', tag + '-chek-zararli-' + suf + '.png'), fullPage: false });
+        console.log('oldin-yangi/' + tag + '-chek-zararli-' + suf + '.png');
+        await pg.close();
+      }
+    }
+  }
 }
 
 /* ---------- oldin / yangi ---------- */
