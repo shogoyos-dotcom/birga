@@ -73,8 +73,29 @@ const SEED = {
 };
 
 const b = await chromium.launch();
-async function openApp(url, w, scale) {
+/* `sbRows` berilsa — Supabase dublyori qo'yiladi va `loadGroups()` ning
+   HAQIQIY kodi shu qatorlarni o'qiydi (PHASE 03 holatlari uchun). */
+async function openApp(url, w, scale, sbRows) {
   const pg = await b.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: scale || 2, serviceWorkers: 'block' });
+  if (sbRows) {
+    await pg.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript',
+      body: "window.BIRGA_CONFIG={supabaseUrl:'https://test.supabase.co',supabaseAnonKey:'test-key'};" }));
+    await pg.addInitScript(rows => {
+      window.__SB = { rows: rows, uid: 'u1' };
+      const sess = () => ({ user: { id: 'u1', email: null } });
+      window.supabase = { createClient: () => ({
+        auth: { getSession: () => Promise.resolve({ data: { session: sess() } }),
+                signInAnonymously: () => Promise.resolve({ data: { session: sess() }, error: null }),
+                signOut: () => Promise.resolve({ error: null }),
+                onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+        channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+        removeChannel() {},
+        from: () => ({ select: () => Promise.resolve({ error: null, data: window.__SB.rows }),
+                       insert: () => Promise.resolve({ error: null, data: [] }),
+                       update: () => ({ eq: () => Promise.resolve({ error: null, data: [] }) }) })
+      }) };
+    }, sbRows);
+  }
   await pg.route('**/app.*.js', async route => {
     const res = await route.fetch();
     const body = (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
@@ -338,6 +359,101 @@ if (process.env.EXTRA === 'xavfsizlik') {
         console.log('oldin-yangi/' + tag + '-chek-zararli-' + suf + '.png');
         await pg.close();
       }
+    }
+  }
+}
+
+/* ---------- MAXSUS HOLATLAR (PHASE 03 — barqarorlik) ----------
+   Uchta yangi holat: uzun ro'yxatning «Yana ko'rsatish» tugmasi,
+   xotira to'lganda chiqadigan ogohlantirish va serverdan noto'g'ri
+   qiymat kelganda chiqadigan karta. */
+if (process.env.EXTRA === 'barqarorlik') {
+  /* Serverdan ATAYLAB buzuq qiymatlar: matn summa, bo'sh summa,
+     obyekt narx. Ilova ularni ko'rsatmaydi va nechtasi o'qilmaganini
+     yozadi (PHASE 03.4). Hammasi o'ylab topilgan test ma'lumoti. */
+  const BAD_ROWS_DATA = [{
+    id: 'g-sinov', name: 'Ofis xarajatlari', currency: 'UZS', created_by: 'u1',
+    members: [{ id: 'm1', name: 'Demo foydalanuvchi', user_id: 'u1', role: 'owner', can_stock: true },
+              { id: 'm2', name: 'Nodira', user_id: null, role: 'editor', can_stock: true }],
+    entries: [
+      { id: 'e1', type: 'expense', title: 'Kanselyariya', amount: 480000, paid_by: 'm1',
+        occurred_on: dd(12), splits: [{ member_id: 'm1', share: 240000 }, { member_id: 'm2', share: 240000 }] },
+      { id: 'e2', type: 'expense', title: 'Buzuq yozuv', amount: 'xato', paid_by: 'm1',
+        occurred_on: dd(13), splits: [] },
+      { id: 'e3', type: 'expense', title: 'Bo‘sh summa', amount: null, paid_by: 'm1',
+        occurred_on: dd(14), splits: [] }
+    ],
+    settlements: [{ id: 's1', from_member: 'm2', to_member: 'm1', amount: '—', occurred_on: dd(15) }],
+    stock_items: [], stock_moves: [], group_notes: []
+  }];
+  const many = () => {
+    const s2 = JSON.parse(JSON.stringify(SEED));
+    const tx = [];
+    for (let i = 0; i < 1000; i++) {
+      tx.push({ id: 'g' + i, accountId: 'a', categoryId: i % 2 ? 'ce' : 'ce2',
+                amount: 25000 + (i % 40) * 1500, type: i % 5 === 0 ? 'income' : 'expense',
+                note: 'Namuna yozuv ' + (i + 1), date: dd(1 + (i % 28)) });
+    }
+    s2.transactions = tx; s2.groups = [];
+    return s2;
+  };
+  const states = [
+    ['04-uzun-royxat', async pg => {
+      await pg.evaluate(v => localStorage.setItem('birga_v1', JSON.stringify(v)), many());
+    }, 'tx'],
+    ['05-xotira-toldi', async pg => {
+      await pg.addInitScript(() => {
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'birga_v1' && window.__full) {
+            const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e;
+          }
+          return real.call(this, k, v);
+        };
+      });
+    }, 'quota'],
+    ['06-oqilmagan-yozuv', async pg => {
+      await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('birga_v1'));
+        st.groups = []; localStorage.setItem('birga_v1', JSON.stringify(st)); });
+    }, 'badrows']
+  ];
+  for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+    for (const [name, prep, mode] of states) {
+      const pg = await openApp(BASE, 390, 2, mode === 'badrows' ? BAD_ROWS_DATA : null);
+      pg.on('dialog', d => d.accept().catch(() => {}));
+      await prep(pg);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await pg.waitForTimeout(1000);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      if (mode === 'tx') {
+        /* 300 qator — to'liq sahifa 40 000 px bo'lardi. Shuning uchun
+           faqat RO'YXAT OXIRI: «Yana ko'rsatish» tugmasi ko'rinsin. */
+        await nav(pg, 'tx');
+        await pg.evaluate(() => {
+          const b2 = document.querySelector('[data-act="tx-more"]');
+          if (b2) b2.scrollIntoView({ block: 'center' });
+        });
+        await pg.waitForTimeout(300);
+        await shotView(pg, name + '-' + suf);
+        console.log('viewport/' + name + '-' + suf + '.png');
+        await pg.close();
+        continue;
+      }
+      if (mode === 'quota') {
+        /* bitta amaliyot qo'shamiz — saqlanmaydi va ogohlantirish chiqadi */
+        await pg.evaluate(() => { window.__full = true; });
+        await pg.click('#fab');
+        await pg.locator('#modal input[name="amount"]').waitFor({ state: 'visible', timeout: 5000 });
+        await pg.fill('#modal input[name="amount"]', '450000');
+        await pg.click('#modal button[type="submit"]');
+        await pg.waitForTimeout(600);
+      }
+      if (mode === 'badrows') { await nav(pg, 'groups'); }
+      await shot(pg, 'holatlar', name + '-' + suf);
+      await shotView(pg, name + '-' + suf);
+      console.log('holatlar/' + name + '-' + suf + '.png');
+      await pg.close();
     }
   }
 }
