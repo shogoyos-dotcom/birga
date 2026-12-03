@@ -191,12 +191,43 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   `36-sinxron-daxlsizlik.mjs`, `37-sw-saqlash.mjs`,
   `38-production-himoya.mjs` va `39-sw-yangilanish.mjs` qo‘riqlaydi —
   ular **har PR da CI da** ishlaydi.
+- Xavfsizlikni `40-rls.mjs` (haqiqiy Postgres da RLS),
+  `41-xavfsizlik.mjs` (XSS, CSP, SRI, kalitlar, taklif havolasi) va
+  `42-zaxira.mjs` (import/eksport) qo‘riqlaydi.
+- **RLS testi production bazaga ULANMAYDI** — har safar vaqtincha
+  mahalliy baza yaratadi (`tests/rls/README.md`).
 - «Eski versiya» **qotirilgan commit** dan olinadi
   (`752abf1a111637bfd52e21287eb61e4dde6f10ef`), `origin/main` dan emas:
   aks holda `main` yangilangach test o‘z-o‘zini tekshirmay qo‘yardi.
 - `35` service worker ni **bloklaydi** (yamoq yo‘qolmasin), `39` esa
   uni **yoqib** haqiqiy yangilanishni sinaydi — ikkisi birga telefondagi
   holatni qamrab oladi.
+
+---
+
+## 7.1 Xavfsizlik (PHASE 02 dan beri kuchda)
+
+- **Maxfiy kalit repoda bo‘lmaydi.** `config.js` dagi `anon` kalit —
+  ochiq kalit, u yerda bo‘lishi normal. `service_role` kaliti, SSH yoki
+  API kalitlari esa **hech qachon**. `41-xavfsizlik.mjs` butun reponi
+  tekshiradi.
+- **Interfeysdagi cheklov himoya emas.** Har qanday odam to‘g‘ridan-
+  to‘g‘ri API ga so‘rov yubora oladi, shuning uchun haqiqiy himoya —
+  **RLS**. Yangi jadval yoki ustun qo‘shsangiz, siyosatini ham yozing va
+  `40-rls.mjs` ga holat qo‘shing.
+- **Serverdan kelgan hamma narsa — ishonchsiz ma‘lumot.** `loadGroups()`
+  javobi `sText` / `sNum` / `sId` / `sDate` orqali o‘tadi, chek rasmi esa
+  `safeImgSrc()` dan. Yangi maydon qo‘shsangiz shu yo‘ldan o‘tkazing.
+- **Rasm manbasini hech qachon HTML ga yopishtirmang.** Faqat
+  `esc(safeImgSrc(x))`, yoki DOM orqali `setAttribute`.
+- **Taklif tokeni** `crypto.getRandomValues` bilan yaratiladi va
+  serverda a‘zolarga ko‘rinmaydi (`member_invites` + `invite_link`).
+- **SQL migratsiyasi — faqat ruxsat bilan.** Tayyor fayl
+  `schema-02-security.sql` da turadi; uni foydalanuvchi o‘zi, zaxira
+  olgandan keyin run qiladi (0.0 ning 10-bandi).
+- **Zaxirani tiklash tartibi:** tekshir → ogohlantir → diskka yoz →
+  endigina xotiradagi holatni almashtir. Yozish yiqilsa eski holat
+  joyida qoladi (`42-zaxira.mjs`).
 
 ---
 

@@ -1044,6 +1044,48 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
   bor — `colPath()` ning teskarisi. A‘zo 2 tadan kam yoki hamma teng bo‘lsa
   grafik umuman chiqmaydi
 
+## Xavfsizlik (PHASE 02)
+
+To‘liq qoidalar `AGENTS.md` ▸ «7.1» da. Koddagi joylari:
+
+| Funksiya / joy | Nima qiladi |
+|---|---|
+| `safeImgSrc(v)` | chek rasmi manbasini tozalaydi: faqat `data:image/<png\|jpeg\|gif\|webp>;base64,…` yoki `https://…`. Mos kelmasa **bo‘sh satr** |
+| `esc(s)` | `& < > " '` — apostrof ham qochadi |
+| `sText` / `sNum` / `sId` / `sDate` | serverdan kelgan **har bir maydon** shu yo‘ldan o‘tadi; noto‘g‘ri qator umuman tashlanadi |
+| `randToken()` | `crypto.getRandomValues`, 32 belgi (~190 bit) |
+| `inviteToken(m, cb)` | tokenni `invite_link` RPC dan so‘raydi; eski serverda qatordagi qiymatga qaytadi |
+| `insertMemberRow(gid, name)` | `add_member` RPC bo‘lsa — token serverda yaratiladi; bo‘lmasa eski yo‘l |
+| `hasBadKeys(o)` | import da `__proto__` / `constructor` / `prototype` ni to‘sadi |
+| `stateCounts` / `countsText` | ustiga yozishdan oldin «hozir / bo‘ladi» ogohlantirishi |
+| `handleInviteHash()` | qolipga tushmagan `#invite=…` ni manzildan **tozalaydi**; `hashchange` ham tinglanadi |
+
+**Chek rasmi — eng xavfli maydon.** U guruh orqali **serverdan** keladi,
+ya‘ni uni boshqa a‘zo yozishi mumkin. Avval `src="'+e.receipt+'"` deb
+yopishtirilardi: `x" onerror="…` yozilsa boshqa a‘zoning telefonida kod
+ishlab, butun hamyoni va sessiya tokeni o‘g‘irlanardi. Endi **hamma joyda**
+`esc(safeImgSrc(...))`, `openImage()` esa DOM orqali qo‘yadi.
+
+**CSP** `<meta http-equiv>` da (GitHub Pages sarlavha qo‘sha olmaydi):
+`connect-src` faqat o‘zimiz + Supabase + `cbu.uz`, `object-src`/`frame-src`
+yopiq, `base-uri 'none'`. Ilova bitta faylda bo‘lgani uchun
+`'unsafe-inline'` hozircha qoladi. **`frame-ancestors` meta da
+ishlamaydi** — u server sarlavhasida kerak.
+
+**Tashqi kutubxona** aniq versiyaga qotirilgan va **SRI** bilan:
+`supabase-js@2.45.4` + `integrity="sha384-…"`. Versiyani o‘zgartirsangiz
+hashni ham qaytadan hisoblang:
+
+```bash
+curl -s https://cdn.jsdelivr.net/npm/@supabase/supabase-js@<ver>/dist/umd/supabase.min.js \
+  | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+**Serverdagi tuzatishlar `schema-02-security.sql` da — TAKLIF sifatida.**
+U avtomatik ishlamaydi: foydalanuvchi zaxira olib, SQL Editor da o‘zi run
+qiladi. Ilova **ikkala sxemada ham** ishlaydi (`invite_link` / `add_member`
+RPC lari bo‘lmasa eski yo‘lga qaytadi).
+
 ## Oldin uchragan tuzoqlar
 
 1. **`supabaseUrl` ga `/rest/v1/` qo‘shmaslik** — supabase-js yo‘lni o‘zi
@@ -1137,6 +1179,16 @@ Qoldiq qiymati — qolgan partiyalar o‘z narxida. O‘rtacha narx **ishlatilma
     sayoz klonda uni `git fetch --depth=1 origin <sha>` bilan o‘zi
     olib keladi, workflow ham shuni oldindan qiladi.
 
+19. **Serverdan kelgan satrni atributga yopishtirmang.** Chek rasmi —
+    boshqa odam yozadigan maydon. `src="'+x+'"` → saqlanadigan XSS.
+    `esc(safeImgSrc(x))` yoki DOM orqali.
+
+20. **Bitta hujjatda hash ni almashtirsangiz sahifa QAYTA
+    YUKLANMAYDI.** `pg.goto(BASE+'/index.html#invite=…')` ikkinchi marta
+    chaqirilsa brauzer faqat fragmentni almashtiradi va boot kodi
+    ishlamaydi — test yolg‘on o‘tib ketadi. Har holatga boshqa manzil
+    bering (`?x=1`, `?x=2`). Ilovada esa `hashchange` tinglanadi.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -1199,7 +1251,8 @@ find screenshots/phaseNN -name '*.png' -print0 \
    bo‘lmasligi, `sw.js` foydalanuvchi storage iga tegmasligi va kesh
    tozalash `CACHE_PREFIX` bilan cheklanishi)
 3. lug‘atda takroriy kalit bor-yo‘qligi
-4. Chromium da 39 ta to‘plam
+4. Chromium da 42 ta to‘plam (shundan `40-rls.mjs` — `services: postgres`
+   dagi **vaqtincha** bazada; production ga ulanmaydi)
 
 Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`
 dan oladi, shuning uchun workflow avval `git fetch --depth=1 origin main`

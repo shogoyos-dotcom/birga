@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Content-Security-Policy (PHASE 02).
+     GitHub Pages sarlavha qo‘sha olmaydi, shuning uchun meta orqali.
+     Maqsad: biror joydan kod kirib qolsa ham, u ma‘lumotni TASHQARIGA
+     yubora olmasin — `connect-src` faqat o‘z serverimiz, Supabase va
+     Markaziy bank bilan cheklangan. `object-src`/`base-uri` yopiq.
+     `frame-ancestors` meta da ishlamaydi — u server sarlavhasida kerak
+     (hujjatda yozilgan). Ilova bitta faylda bo‘lgani uchun
+     `'unsafe-inline'` hozircha zarur. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cbu.uz; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>*{box-sizing:border-box}html{color-scheme:light dark}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -508,7 +517,9 @@
 </style>
 </head>
 <body>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
+        integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="config.js"></script>
 <div class="app">
   <main id="screen"></main>
@@ -1581,7 +1592,29 @@ var PALETTE = ['#0E7C6B','#B0503C','#9A6B1E','#43617A','#5F6B36','#6B4E71','#9C4
 
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function today(){ var d=new Date(),z=function(n){return String(n).padStart(2,'0');}; return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
-function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/* ================= RASM MANBASINI TOZALASH (PHASE 02) =================
+   Chek rasmi guruh orqali SERVERDAN keladi — ya‘ni uni boshqa a‘zo
+   (yoki API orqali kirgan odam) yozishi mumkin. Avval u to‘g‘ridan-
+   to‘g‘ri `src="…"` ichiga qo‘yilardi: `x" onerror="…` deb yozilsa
+   boshqa a‘zoning brauzerida kod ishlab ketardi (saqlanadigan XSS).
+
+   Endi faqat ikki ko‘rinish o‘tadi:
+     • data:image/<png|jpeg|gif|webp>;base64,<base64>
+     • https://… (boshqa sxema yo‘q: javascript:, data:text/html va h.k.)
+   Mos kelmasa — bo‘sh satr, ya‘ni rasm umuman chizilmaydi. */
+var IMG_DATA_RE = /^data:image\/(png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+var IMG_HTTPS_RE = /^https:\/\/[^\s"'<>\\]+$/;
+function safeImgSrc(v){
+  var s = String(v == null ? '' : v).trim();
+  if(!s) return '';
+  if(s.length > 4000000) return '';                 /* aqlga sig‘adigan chegara */
+  if(IMG_DATA_RE.test(s)) return s;
+  if(IMG_HTTPS_RE.test(s)) return s;
+  return '';
+}
 /* ---------- kichik kalkulyator ----------
    Summa va miqdor maydonlariga «3*45000+500» kabi ifoda yozsa bo‘ladi.
    eval() ishlatilmaydi — o‘z tahlilchimiz, faqat raqam va amallarni tushunadi. */
@@ -1700,7 +1733,19 @@ function compressImage(file, cb){
 }
 function openImage(src){
   var lb=document.getElementById('lightbox');
-  lb.innerHTML='<div class="lb-bg"></div><img src="'+src+'" alt="chek rasmi">';
+  var ok=safeImgSrc(src);
+  lb.innerHTML='<div class="lb-bg"></div>';
+  if(ok){
+    var im=document.createElement('img');
+    im.alt='chek rasmi';
+    im.setAttribute('src', ok);            /* tozalangan qiymat, yopishtirish emas */
+    lb.appendChild(im);
+  }else{
+    var d=document.createElement('div');
+    d.className='note';
+    d.textContent='Rasmni ko‘rsatib bo‘lmadi.';
+    lb.appendChild(d);
+  }
   lb.hidden=false;
   lb.onclick=function(){ lb.hidden=true; lb.innerHTML=''; };
 }
@@ -2305,7 +2350,30 @@ function canSeeStock(g){
   return !m || m.can_stock===true;
 }
 function roleLabel(r){ return r==='owner'?'Egasi':r==='viewer'?'Faqat ko‘radi':'Tahrirlaydi'; }
-function randToken(){ return (uid()+uid()+uid()+uid()).slice(0,24); }
+/* ================= TAKLIF TOKENI (PHASE 02) =================
+   Avval token `Math.random()` dan yig‘ilardi. Math.random — kriptografik
+   emas: bir nechta qiymatni ko‘rgan odam keyingilarini hisoblab chiqishi
+   mumkin, ya‘ni taklif havolasini taxmin qilsa bo‘lardi. Endi
+   `crypto.getRandomValues` — 32 ta belgi, ~190 bit. Eski brauzerda
+   zaxira yo‘l qoladi (u himoya emas, shunchaki ishlashi uchun). */
+var TOKEN_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+function randToken(){
+  var n = 32, out = '', i;
+  try{
+    var c = window.crypto || window.msCrypto;
+    if(c && c.getRandomValues){
+      var buf = new Uint8Array(n * 2), used = 0;
+      c.getRandomValues(buf);
+      for(i = 0; i < buf.length && out.length < n; i++){
+        if(buf[i] < 248) out += TOKEN_ABC.charAt(buf[i] % 62);   /* 248 = 4*62, qiyshiqlik yo‘q */
+        used++;
+      }
+      if(out.length === n) return out;
+    }
+  }catch(e){}
+  for(i = 0; i < n; i++) out += TOKEN_ABC.charAt(Math.floor(Math.random() * 62));
+  return out;
+}
 
 function sbFail(e){
   var msg=(e&&(e.message||e.error_description||e.msg))||'';
@@ -2314,12 +2382,37 @@ function sbFail(e){
   else alert('Bulut xatosi — internet aloqasini tekshiring.'+(msg?('\n'+msg):''));
   console.error(e);
 }
+/* ================= SERVER JAVOBINI TEKSHIRISH (PHASE 02) =================
+   Supabase javobi ishonchli manba EMAS: qator boshqa a‘zo yozgan bo‘lishi
+   ham, buzuq bo‘lishi ham mumkin. Shuning uchun har maydon turiga
+   keltiriladi, matnlar uzunligi cheklanadi, rasm esa `safeImgSrc()` dan
+   o‘tadi. Hech narsa «shunchaki ishonib» qo‘yilmaydi. */
+function sText(v, max){
+  if(v == null) return '';
+  if(typeof v === 'object') return '';            /* obyekt/massiv — matn emas */
+  var t = String(v);
+  return t.length > (max || 2000) ? t.slice(0, max || 2000) : t;
+}
+function sNum(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function sId(v){
+  var t = (v == null) ? '' : String(v);
+  return /^[A-Za-z0-9_-]{1,64}$/.test(t) ? t : '';
+}
+function sDate(v){
+  var t = (v == null) ? '' : String(v);
+  return /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0,10) : '';
+}
 function rowToEntry(r){
-  return { id:r.id, type:r.type||'expense', title:r.title, amount:Number(r.amount)||0,
-    categoryName:r.category||'', paidBy:r.paid_by, date:r.occurred_on,
-    splits:(r.splits||[]).map(function(s){ return {memberId:s.member_id, share:Number(s.share)||0}; }),
-    receipt:r.receipt||null, createdAt:r.created_at, createdBy:r.created_by,
-    updatedAt:r.updated_at, updatedBy:r.updated_by };
+  r = r || {};
+  return { id:sId(r.id), type:(r.type==='income'?'income':'expense'),
+    title:sText(r.title, 400), amount:sNum(r.amount),
+    categoryName:sText(r.category, 120), paidBy:sId(r.paid_by), date:sDate(r.occurred_on),
+    splits:(Array.isArray(r.splits)?r.splits:[]).map(function(s){
+      s = s || {};
+      return {memberId:sId(s.member_id), share:sNum(s.share)};
+    }).filter(function(s){ return !!s.memberId; }),
+    receipt:safeImgSrc(r.receipt) || null, createdAt:sText(r.created_at,40), createdBy:sId(r.created_by),
+    updatedAt:sText(r.updated_at,40), updatedBy:sId(r.updated_by) };
 }
 function entryToRow(g, d){
   var rc=d.receipt||null; if(rc && rc.length>250000) rc=null;
@@ -2328,7 +2421,9 @@ function entryToRow(g, d){
     splits:(d.splits||[]).map(function(s){ return {member_id:s.memberId, share:s.share}; }),
     receipt:rc, created_by:SB_UID };
 }
-function rowToSettlement(r){ return { id:r.id, from:r.from_member, to:r.to_member, amount:Number(r.amount)||0, date:r.occurred_on }; }
+function rowToSettlement(r){ r = r || {};
+  return { id:sId(r.id), from:sId(r.from_member), to:sId(r.to_member),
+           amount:sNum(r.amount), date:sDate(r.occurred_on) }; }
 
 /* Ombor jadvallari serverda bormi. Agar foydalanuvchi yangilangan schema.sql ni
    hali ishga tushirmagan bo‘lsa, so‘rovni ularsiz qaytaramiz — aks holda
@@ -2423,24 +2518,37 @@ function loadGroups(){
     GLOAD_APPLIED = reqNo;
     state.groups = (res.data||[]).map(function(row){
       return {
-        id:row.id, name:row.name, currency:row.currency||'UZS', createdBy:row.created_by,
-        members:(row.members||[]).map(function(m){ return {id:m.id,name:m.name,user_id:m.user_id,role:m.role,claim_token:m.claim_token}; }),
+        id:sId(row.id), name:sText(row.name, 200), currency:sText(row.currency,8)||'UZS',
+        createdBy:sId(row.created_by),
+        members:(Array.isArray(row.members)?row.members:[]).map(function(m){
+          m = m || {};
+          return {id:sId(m.id), name:sText(m.name,120), user_id:sId(m.user_id),
+                  role:(m.role==='owner'||m.role==='editor')?m.role:'viewer',
+                  can_stock:!!m.can_stock,
+                  claim_token:(m.claim_token==null?null:sText(m.claim_token,128))};
+        }).filter(function(m){ return !!m.id; }),
         expenses:(row.entries||[]).map(rowToEntry),
         settlements:(row.settlements||[]).map(rowToSettlement),
-        items:(row.stock_items||[]).map(function(x){
-          return {id:x.id, name:x.name, unit:x.unit||'dona', min:Number(x.min_qty)||0, cat:x.cat||''};
-        }),
-        notes:(row.group_notes||[]).map(function(x){
-          return {id:x.id, body:x.body||'', createdAt:x.created_at, createdBy:x.created_by,
-                  updatedAt:x.updated_at, updatedBy:x.updated_by};
-        }).sort(function(a,b){ return (a.createdAt||'')<(b.createdAt||'') ? 1 : -1; }),
-        stock:(row.stock_moves||[]).map(function(x){
-          return {id:x.id, itemId:x.item_id, type:(x.type==='out'?'out':'in'),
-                  qty:Number(x.qty)||0, price:Number(x.price)||0,
-                  date:x.occurred_on, note:x.note||'', party:x.party||'', txId:null,
-                  createdAt:x.created_at, createdBy:x.created_by,
-                  updatedAt:x.updated_at, updatedBy:x.updated_by};
-        })
+        items:(Array.isArray(row.stock_items)?row.stock_items:[]).map(function(x){
+          x = x || {};
+          return {id:sId(x.id), name:sText(x.name,200), unit:sText(x.unit,40)||'dona',
+                  min:sNum(x.min_qty), cat:sText(x.cat,120)};
+        }).filter(function(x){ return !!x.id; }),
+        notes:(Array.isArray(row.group_notes)?row.group_notes:[]).map(function(x){
+          x = x || {};
+          return {id:sId(x.id), body:sText(x.body, 20000), createdAt:sText(x.created_at,40),
+                  createdBy:sId(x.created_by), updatedAt:sText(x.updated_at,40),
+                  updatedBy:sId(x.updated_by)};
+        }).filter(function(x){ return !!x.id; }).sort(function(a,b){ return (a.createdAt||'')<(b.createdAt||'') ? 1 : -1; }),
+        stock:(Array.isArray(row.stock_moves)?row.stock_moves:[]).map(function(x){
+          x = x || {};
+          return {id:sId(x.id), itemId:sId(x.item_id), type:(x.type==='out'?'out':'in'),
+                  qty:sNum(x.qty), price:sNum(x.price),
+                  date:sDate(x.occurred_on), note:sText(x.note, 2000),
+                  party:sText(x.party, 200), txId:null,
+                  createdAt:sText(x.created_at,40), createdBy:sId(x.created_by),
+                  updatedAt:sText(x.updated_at,40), updatedBy:sId(x.updated_by)};
+        }).filter(function(x){ return !!x.id; })
       };
     }).sort(function(a,b){ return (a.name||'')<(b.name||'')?-1:1; });
     gcacheWrite(reqUid, state.groups);
@@ -2474,14 +2582,33 @@ function createGroupCloud(name, memberNames, done){
     return SB.from('members').insert({group_id:gid, name:state.me.name||'Men', user_id:SB_UID, role:'owner'});
   }).then(function(r){
     if(r.error) throw r.error;
-    var extra=(memberNames||[]).filter(Boolean).map(function(nm){ return {group_id:gid, name:nm, role:'viewer', claim_token:randToken()}; });
-    return extra.length ? SB.from('members').insert(extra) : {error:null};
+    var extra=(memberNames||[]).filter(Boolean);
+    if(!extra.length) return {error:null};
+    return extra.reduce(function(chain, nm){
+      return chain.then(function(){ return insertMemberRow(gid, nm); });
+    }, Promise.resolve()).then(function(){ return {error:null}; });
   }).then(function(r){ if(r && r.error) throw r.error; return loadGroups(); })
     .then(function(){ done&&done(gid); }).catch(sbFail);
 }
+/* A‘zo qo‘shish. Yangilangan sxemada `add_member` RPC bor: token
+   SERVERDA yaratiladi va alohida jadvalda turadi, ya‘ni guruhdagi
+   boshqa odamlarga umuman ko‘rinmaydi. Eski sxemada RPC yo‘q —
+   o‘shanda avvalgidek to‘g‘ridan-to‘g‘ri qator yoziladi. */
+function insertMemberRow(gid, name){
+  var direct = function(){
+    return SB.from('members')
+      .insert({group_id:gid, name:name, role:'viewer', claim_token:randToken()})
+      .select().single();
+  };
+  if(!SB || typeof SB.rpc !== 'function') return direct();
+  return SB.rpc('add_member', {p_group:gid, p_name:name}).then(function(r){
+    if(r && !r.error && r.data) return {error:null, data:(r.data.length ? r.data[0] : r.data)};
+    return direct();
+  }, function(){ return direct(); });
+}
 function addMemberTo(g, name, done){
   if(!cloudOn()){ alert(cloudSetupMsg()); return; }
-  SB.from('members').insert({group_id:g.id, name:name, role:'viewer', claim_token:randToken()}).select().single()
+  insertMemberRow(g.id, name)
     .then(function(r){ if(r.error) throw r.error; var mid=r.data.id; return loadGroups().then(function(){ done&&done(mid); }); })
     .catch(sbFail);
 }
@@ -2848,10 +2975,38 @@ function auditBlock(g, r){
   if(uw || r.updatedBy) out += '<div class="kv"><span>O‘zgartirdi</span><b>'+esc((un||'—')+(uw?(' · '+uw):''))+'</b></div>';
   return out;
 }
-function inviteLink(m){ return location.href.split('#')[0] + '#invite=' + m.id + '.' + (m.claim_token||''); }
+function inviteLink(m, token){
+  return location.href.split('#')[0] + '#invite=' + m.id + '.'
+       + (token != null ? token : (m.claim_token || ''));
+}
+/* Tokenni SERVERDAN so‘raymiz. Yangilangan sxemada `claim_token` boshqa
+   a‘zolarga ko‘rinmaydi (uni faqat ega `invite_link` RPC orqali oladi) —
+   aks holda guruhdagi oddiy ko‘ruvchi egallanmagan «tahrirlovchi» o‘rnini
+   o‘zi egallab, huquqini oshirib olardi. Eski sxemada RPC yo‘q: o‘shanda
+   yuklangan qatordagi token ishlatiladi, ilova ishlayveradi. */
+function inviteToken(m, cb){
+  if(!cloudOn() || !SB || typeof SB.rpc !== 'function'){ cb(m.claim_token || ''); return; }
+  var done = false, fin = function(v){ if(!done){ done = true; cb(v); } };
+  try{
+    SB.rpc('invite_link', {p_member: m.id}).then(function(r){
+      if(r && !r.error && r.data) fin(String(r.data));
+      else fin(m.claim_token || '');
+    }, function(){ fin(m.claim_token || ''); });
+  }catch(e){ fin(m.claim_token || ''); }
+  setTimeout(function(){ fin(m.claim_token || ''); }, 6000);
+}
 function handleInviteHash(){
-  var m=(location.hash||'').match(/invite=([0-9a-fA-F-]{10,})\.([A-Za-z0-9_-]+)/);
-  if(!m) return;
+  var h = location.hash || '';
+  var m = h.match(/^#invite=([0-9a-fA-F-]{10,})\.([A-Za-z0-9_-]+)$/);
+  if(!m){
+    /* Qolipga tushmagan `#invite=…` — manzilda qoldirmaymiz. U ishlamaydi
+       ham, lekin tasodifan boshqa joyga uzatilib ketmasin (PHASE 02). */
+    if(h.indexOf('invite=') >= 0){
+      try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+      alert('Taklif havolasi yaroqsiz.');
+    }
+    return;
+  }
   var memberId=m[1], token=m[2];
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   sbReady.then(function(ok){
@@ -3844,8 +3999,8 @@ function activityList(){
 function actRow(r){
   var inc=r.type==='income';
   var col=colorFor(r.catId||r.catName||r.id);
-  var av = r.receipt
-    ? '<div class="avatar rcimg"><img src="'+r.receipt+'" alt=""></div>'
+  var av = safeImgSrc(r.receipt)
+    ? '<div class="avatar rcimg"><img src="'+esc(safeImgSrc(r.receipt))+'" alt=""></div>'
     : '<div class="avatar" style="background:'+col+'">'+esc(initials(r.kind==='entry'?r.title:r.catName))+'</div>';
   var sub = r.kind==='entry'
     ? (esc(r.gname)+' · '+esc(r.payerName)+(r.mine>0?' · ulush '+fmtMoney(r.mine):''))
@@ -4030,8 +4185,8 @@ function viewGroup(){
         var inc = entryType(e)==='income';
         var mine=((e.splits||[]).filter(function(s){return s.memberId===meId(g);})[0]||{}).share||0;
         var payer=memName(g,e.paidBy);
-        var av = e.receipt
-          ? '<div class="avatar rcimg" data-act="view-receipt" data-id="'+e.id+'"><img src="'+e.receipt+'" alt=""></div>'
+        var av = safeImgSrc(e.receipt)
+          ? '<div class="avatar rcimg" data-act="view-receipt" data-id="'+esc(e.id)+'"><img src="'+esc(safeImgSrc(e.receipt))+'" alt=""></div>'
           : '<div class="avatar" style="background:'+colorFor(e.categoryName||e.categoryId||e.id)+'">'+esc(initials(entryTitle(e)))+'</div>';
         h+='<div class="row tap" data-act="edit-expense" data-id="'+e.id+'">'
           +av
@@ -4504,7 +4659,9 @@ function openGroupModal(){
 function openInviteFor(gid, memberId){
   var g=grp(gid); if(!g) return;
   var m=(g.members||[]).filter(function(x){return x.id===memberId;})[0]; if(!m) return;
-  var link=inviteLink(m);
+  inviteToken(m, function(tok){ openInviteModal(m, inviteLink(m, tok)); });
+}
+function openInviteModal(m, link){
   openModal(m.name+' — taklif havolasi',
     '<div class="note">Bu havolani <b>'+esc(m.name)+'</b>ga yuboring (Telegram, WhatsApp, SMS…). U telefonida ochib, ilovani o‘rnatadi va shu guruhga <b>'+esc(m.name)+'</b> sifatida qo‘shiladi. Havola faqat shu odam uchun ishlaydi.</div>'
     +'<div class="field"><label>Havola</label><textarea class="io" id="ioout" readonly style="min-height:76px">'+esc(link)+'</textarea></div>'
@@ -4513,8 +4670,11 @@ function openInviteFor(gid, memberId){
 }
 
 function receiptZone(src){
-  if(src) return '<div class="rc"><img src="'+src+'" alt="chek rasmi" data-act="rc-view">'
+  var ok = safeImgSrc(src);
+  if(ok) return '<div class="rc"><img src="'+esc(ok)+'" alt="chek rasmi" data-act="rc-view">'
     +'<button type="button" class="btn btn-danger" data-act="rc-remove">Rasmni o‘chirish</button></div>';
+  if(src) return '<div class="note">Chek rasmi o‘qilmadi — u olib tashlanadi.</div>'
+    +'<button type="button" class="btn btn-block" data-act="rc-pick">Boshqa rasm biriktirish</button>';
   return '<button type="button" class="btn btn-block" data-act="rc-pick">Chek rasmini biriktirish</button>';
 }
 
@@ -4640,7 +4800,7 @@ function openEntryView(gid, e){
     + kv('Guruh', g.name)
     + auditBlock(g, e)
     +'</div>';
-  if(e.receipt) body+='<img class="view-receipt" src="'+e.receipt+'" data-act="view-img" alt="chek rasmi">';
+  if(safeImgSrc(e.receipt)) body+='<img class="view-receipt" src="'+esc(safeImgSrc(e.receipt))+'" data-act="view-img" alt="chek rasmi">';
   body+='<div class="view-split"><div class="eyebrow">Bo‘linishi</div>';
   (e.splits||[]).forEach(function(s){
     body+='<div class="row"><div class="main"><div class="t">'+esc(memName(g,s.memberId))+(s.memberId===meId(g)?' (siz)':'')+'</div></div>'
@@ -5158,6 +5318,44 @@ function openSettleModal(g, ex, prefill){
   });
 }
 
+/* ================= ZAXIRANI TIKLASH — XAVFSIZ YO‘L (PHASE 02) =================
+   Import — foydalanuvchining eng xavfli amali: u butun hamyonni
+   almashtiradi. Shuning uchun tartib qat‘iy: TEKSHIR → OGOHLANTIR →
+   DISKKA YOZ → endigina xotiradagi holatni almashtir. Yozish yiqilsa,
+   eski holat joyida qoladi. */
+var MAX_IMPORT = 12 * 1024 * 1024;      /* 12 MB — chek rasmlari bilan ham yetadi */
+
+/* `__proto__`, `constructor`, `prototype` kalitlari JSON ichida kelsa —
+   prototip ifloslanishi (prototype pollution) urinishi. Bunday faylni
+   umuman olmaymiz. */
+function hasBadKeys(o, depth){
+  depth = depth || 0;
+  if(depth > 12 || !o || typeof o !== 'object') return false;
+  var keys = Object.keys(o), i, k;
+  for(i = 0; i < keys.length; i++){
+    k = keys[i];
+    if(k === '__proto__' || k === 'constructor' || k === 'prototype') return true;
+    if(hasBadKeys(o[k], depth + 1)) return true;
+  }
+  return false;
+}
+function stateCounts(st){
+  st = st || {};
+  var c = {
+    tx: (st.transactions || []).length,
+    acc: (st.accounts || []).length,
+    cat: (st.categories || []).length,
+    items: (st.items || []).length,
+    stock: (st.stock || []).length
+  };
+  c.any = !!(c.tx || c.acc || c.cat || c.items || c.stock);
+  return c;
+}
+function countsText(c){
+  return c.tx + ' ta amaliyot, ' + c.acc + ' ta hisob, ' + c.cat + ' ta kategoriya, '
+       + c.items + ' ta tovar, ' + c.stock + ' ta ombor harakati';
+}
+
 function openDataIO(){
   var slim=Object.assign({},state); slim.groups=[]; // guruhlar bulutda
   var json=JSON.stringify(slim,null,2);
@@ -5168,26 +5366,60 @@ function openDataIO(){
     +'<form><div class="field"><label>Boshqa qurilmadan joylang</label><textarea class="io" name="in" placeholder=\'{"version":1,...}\'></textarea></div>'
     +'<button class="btn btn-primary btn-block" type="submit">Joylash va almashtirish</button></form>',{
     onSubmit:function(f){
+      var raw = String(f.in.value || '');
+      if(!raw.trim()){ alert('Avval nusxani joylang.'); return; }
+      if(raw.length > MAX_IMPORT){ alert('Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.'); return; }
+      var obj = null;
+      try{ obj = JSON.parse(raw); }catch(e){ obj = null; }
+      /* ---- TEKSHIRUV: avval hamma narsa, keyin yozish ---- */
+      if(!obj || typeof obj !== 'object' || Array.isArray(obj) || !obj.version){
+        alert('Bu fayl Birga Hamyon zaxirasiga o‘xshamaydi.\n\nIchida «version» maydoni bo‘lishi kerak. Mavjud ma‘lumotingizga tegilmadi.');
+        return;
+      }
+      if(badShape(obj)){
+        alert('Zaxiraning tuzilishi noto‘g‘ri — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
+        return;
+      }
+      if(hasBadKeys(obj)){
+        alert('Faylda xavfli kalitlar bor (__proto__ va shunga o‘xshash) — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
+        return;
+      }
+      /* ---- OGOHLANTIRISH: nima o‘rnini nima egallaydi ---- */
+      var was = stateCounts(state), will = stateCounts(obj);
+      if(bootIssue){
+        if(!confirm('Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi.\n\n'
+                  + 'Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).\n\n'
+                  + 'Joylanadi: ' + countsText(will) + '\n\nDavom etilsinmi?')) return;
+      }else if(was.any){
+        if(!confirm('DIQQAT: hozirgi ma‘lumot BUTUNLAY almashtiriladi.\n\n'
+                  + 'Hozir: ' + countsText(was) + '\n'
+                  + 'Bo‘ladi: ' + countsText(will) + '\n\n'
+                  + 'Bu amalni ortga qaytarib bo‘lmaydi. Avval «Nusxa olish» tugmasi bilan hozirgisini saqlab oling.\n\n'
+                  + 'Davom etilsinmi?')) return;
+        if(!confirm('Aniqmisiz?\n\n' + was.tx + ' ta amaliyot va ' + was.stock
+                  + ' ta ombor harakati o‘rniga yangisi yoziladi.')) return;
+      }
+      /* ---- YOZISH: avval diskka, keyin xotiraga ----
+         Agar yozish yiqilsa (xotira to‘lgan, brauzer bloklagan), eski
+         holat JOYIDA qoladi — yarim almashgan holat bo‘lmaydi. */
+      var prevRaw = null, prevState = state, prevIssue = bootIssue;
+      try{ prevRaw = localStorage.getItem(STORE_KEY); }catch(e){ prevRaw = null; }
+      var next = obj;
+      next.groups = state.groups;          /* guruhlar bulutdan keladi */
+      var okWrite = true;
       try{
-        var obj=JSON.parse(f.in.value);
-        if(!obj.version) throw new Error('format');
-        if(badShape(obj)) throw new Error('shape');
-        /* FAQAT O‘QISH REJIMIDAN CHIQISH — zaxiradan tiklash.
-           Bu foydalanuvchining bevosita amali: u o‘z nusxasini
-           ataylab joylaydi. Buzilgan asl satrning nusxasi baribir
-           `birga_v1_broken` da qoladi (PHASE 01.4). */
-        if(bootIssue){
-          if(!confirm('Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi.\n\n'
-                    + 'Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).\n\n'
-                    + 'Davom etilsinmi?')) return;
-          try{ keepBroken(localStorage.getItem(STORE_KEY)); }catch(e){}
-          bootIssue = null;
-        }
-        var keepGroups=state.groups;
-        state=obj; state.groups=keepGroups;
-        normalizeState();
-        save(); closeModal(); go('home');
-      }catch(err){ alert('Noto‘g‘ri ma‘lumot'); }
+        localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      }catch(e){ okWrite = false; }
+      if(!okWrite){
+        try{ if(prevRaw != null) localStorage.setItem(STORE_KEY, prevRaw); }catch(e){}
+        state = prevState; bootIssue = prevIssue;
+        alert('Tiklash bajarilmadi — qurilma xotirasiga yozib bo‘lmadi.\n\nEski ma‘lumotingiz o‘z joyida qoldi.');
+        return;
+      }
+      if(bootIssue){ try{ keepBroken(prevRaw); }catch(e){} bootIssue = null; }
+      state = next;
+      normalizeState();
+      closeModal(); go('home');
     }
   });
 }
@@ -7604,6 +7836,10 @@ sbReady.then(function(ok){
 });
 
 /* tarmoq uzildi/ulandi — holat chizig‘i darhol yangilansin */
+/* Ilova ochiq turganda taklif havolasi bosilsa, brauzer sahifani QAYTA
+   YUKLAMAYDI — faqat hash o‘zgaradi. Shunda havola hech qachon
+   ishlamasdi va manzilda osilib qolardi (PHASE 02). */
+window.addEventListener('hashchange', function(){ handleInviteHash(); });
 window.addEventListener('online',  function(){ render(); if(cloudOn()) loadGroups(); });
 window.addEventListener('offline', function(){ render(); });
 

@@ -263,6 +263,40 @@ if (process.env.EXTRA === 'himoya' && OLD) {
   }
 }
 
+/* ---------- MAXSUS HOLATLAR (PHASE 02 — xavfsizlik) ---------- */
+if (process.env.EXTRA === 'xavfsizlik') {
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAO0lEQVR42u3OMQEAAAgDoC251a3gLwdQgDvTBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgIcFxYgAAWS4zPcAAAAASUVORK5CYII=';
+  const EVIL = 'x" onerror="window.__pwned=1" data-x="';
+  const withReceipt = rc => {
+    const s2 = JSON.parse(JSON.stringify(SEED));
+    s2.groups[0].expenses[0].receipt = rc;
+    return s2;
+  };
+  const states = [
+    ['01-chek-xavfsiz', PNG],
+    ['02-chek-zararli', EVIL]
+  ];
+  for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+    for (const [name, rc] of states) {
+      const pg = await openApp(BASE, 390, 2);
+      pg.on('dialog', d => d.dismiss().catch(() => {}));
+      await pg.evaluate(s2 => localStorage.setItem('birga_v1', JSON.stringify(s2)), withReceipt(rc));
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await pg.waitForTimeout(900);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await nav(pg, 'groups');
+      const row = pg.locator('[data-act="open-group"], .row[data-act]').first();
+      if (await row.count()) { await row.click(); await pg.waitForTimeout(500); }
+      const ent = pg.locator('[data-act="entry-view"]').first();
+      if (await ent.count()) { await ent.click(); await pg.waitForTimeout(500); }
+      await pg.screenshot({ path: join(ROOT, 'holatlar', name + '-' + suf + '.png'), fullPage: false });
+      console.log('holatlar/' + name + '-' + suf + '.png');
+      await pg.close();
+    }
+  }
+}
+
 /* ---------- oldin / yangi ---------- */
 if (OLD) {
   const pairs = [['oldin', OLD], ['yangi', BASE]];

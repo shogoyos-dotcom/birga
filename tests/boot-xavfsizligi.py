@@ -88,5 +88,41 @@ if not re.search(r"fabWrap\.hidden = !!bootIssue", s):
 if not re.search(r"if\(reqNo < GLOAD_APPLIED\)", s):
     bad.append('loadGroups() da eskirgan javob qo‘riqchisi yo‘q')
 
+# ---------- PHASE 02 qo‘riqchilari (xavfsizlik) ----------
+# 1) chek rasmi faqat tozalangan holda chiziladi
+if not re.search(r"function safeImgSrc\(v\)\{", s):
+    bad.append('safeImgSrc() yo‘q')
+for mo in re.finditer(r"src=\\?[\"\']\\?'\s*\+\s*([A-Za-z_$][\w$.]*)", s):
+    nm = mo.group(1)
+    if nm not in ('esc', 'safeImgSrc'):
+        bad.append('rasm manbasi tozalanmagan: ' + nm)
+if re.search(r"lb\.innerHTML\s*=\s*'[^']*<img", s):
+    bad.append('openImage() hamon innerHTML ga img yopishtiryapti')
+
+# 2) CSP va SRI
+if 'http-equiv="Content-Security-Policy"' not in s:
+    bad.append('Content-Security-Policy meta yo‘q')
+if "object-src 'none'" not in s or "base-uri 'none'" not in s:
+    bad.append('CSP da object-src/base-uri yopilmagan')
+if "'unsafe-eval'" in s:
+    bad.append('CSP da unsafe-eval bor')
+if 'cdn.jsdelivr.net' in s and 'integrity="sha384-' not in s:
+    bad.append('tashqi kutubxonada SRI (integrity) yo‘q')
+
+# 3) taklif tokeni — kriptografik
+rt = re.search(r"function randToken\(\)\{(.*?)\n\}", s, re.S)
+if not rt:
+    bad.append('randToken() topilmadi')
+elif 'getRandomValues' not in rt.group(1):
+    bad.append('randToken() crypto.getRandomValues ishlatmaydi')
+
+# 4) import — prototip ifloslanishiga qarshi
+if 'hasBadKeys(' not in s:
+    bad.append('import da __proto__ tekshiruvi yo‘q')
+
+# 5) maxfiy kalit
+if re.search(r"service_role|SUPABASE_SERVICE_ROLE", s):
+    bad.append('index.html da service_role kaliti bor')
+
 print('Boot xavfsizligi:', 'TOZA' if not bad else bad)
 sys.exit(1 if bad else 0)

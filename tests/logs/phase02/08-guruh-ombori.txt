@@ -1,0 +1,26 @@
+✓ Ombor sarlavhasida joriy profil: Mening omborim
+✓ Ombor ekranida ombor tanlagichi yo‘q
+✓ Profilda ikkita profil tanlovi (shaxsiy + guruh)
+✓ «Shaxsiy profil» qatori bor
+✓ Bosh ekranda tovar ro‘yxati yo‘q — u Tovarlar ichida
+✓ Telefon omborida o‘z tovari ko‘rinadi
+✓ Telefon omborida «Tovar +» bor
+✓ «Faqat ko‘rasiz» ogohlantirishi chiqdi
+✓ Sarlavhada rol yozilgan
+✓ Ruxsatsizda «Tovar qo‘shish» tugmasi YO‘Q
+✓ Guruh ombori ko‘rinadi: Tovarlar (1)
+✓ Guruh omborida tannarx 450 000 (50×9000)
+✓ Guruh omborida foyda +250 000 (700 000 − 450 000)
+✓ Guruh tovarlari ko‘rinadi, telefonniki emas
+✓ Tovarlar ekranida ham yozish tugmasi yo‘q
+✓ Tovar ekranida «Prihod +/Rasxod −» yo‘q
+✓ «Tahrirlash» yo‘q
+✓ Harakat qatori bosiladi (ma‘lumot uchun)
+✓ Ma‘lumot oynasida «Tahrirlash» yo‘q
+✓ Ma‘lumot oynasida «O‘chirish» ham yo‘q
+✓ Qoldiq to‘g‘ri: 150 kg (200 − 50)
+✓ FAB bosilsa ruxsat haqida xabar: Sizda bu omborni o‘zgartirish huquqi yo‘q — guruh 
+✓ Telefon omborida cheklov yo‘q
+✓ Telefon omborida tugmalar qaytdi
+✓ Telefon omborida ko‘chirish kartasi chiqmaydi (u guruhda chiqadi)
+✓ Tanlangan ombor qayta yuklangandan keyin ham saqlanadi
