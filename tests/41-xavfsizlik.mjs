@@ -102,6 +102,11 @@ const APPJS = readFileSync(
   const hJs = (APPJS.match(/window\.BIRGA_BUILD = '([0-9a-f]{10})'/) || [])[1];
   must(!!hMeta && hMeta === hJs, 'HTML va JS bitta versiyadan: ' + hMeta + ' / ' + hJs);
   must(!/script-src[^;]*'unsafe-inline'/.test(csp), "CSP script-src da 'unsafe-inline' YO‘Q");
+  must(!/style-src[^;]*'unsafe-inline'/.test(csp), "CSP style-src da 'unsafe-inline' YO‘Q");
+  must(!/\sstyle="/.test(HTML), 'Yig‘ilgan HTML da style="…" atributi yo‘q');
+  must(!/\sstyle="/.test(APPJS), 'Yig‘ilgan JS da ham style="…" yo‘q (data-sv ga aylangan)');
+  must(/function applyStyles\(/.test(SRC) && /style\.cssText/.test(SRC),
+       'applyStyles() qiymatni CSSOM orqali qo‘yadi');
 }
 
 /* ================= 2. BRAUZER: saqlanadigan XSS ================= */
@@ -271,9 +276,18 @@ for (const [name, payload] of EVIL) {
   await pg.click('[data-act="nav"][data-screen="ombor"]'); await pg.waitForTimeout(500);
   must(!viol.length, 'Hech qanday CSP buzilishi yoki JS xatosi yo‘q'
        + (viol.length ? ': ' + viol[0].slice(0, 90) : ''));
-  /* style-src da 'unsafe-inline' hamon bor — sababi CSP-REJA.md da */
+  /* `style="…"` → `data-sv` → CSSOM: uslublar HAQIQATAN qo‘yilganmi? */
+  await pg.click('[data-act="nav"][data-screen="reports"]'); await pg.waitForTimeout(600);
+  const left = await pg.locator('[data-sv]').count();
+  must(left === 0, 'Ekranda qo‘llanmagan data-sv qolmadi: ' + left);
+  const sv = await pg.evaluate(() => {
+    var el = document.querySelector('#screen [style]');
+    return el ? { css: el.getAttribute('style'), w: getComputedStyle(el).display } : null;
+  });
+  must(!!sv && sv.css.length > 3, 'Uslub inline style sifatida qo‘yildi: '
+       + (sv ? sv.css.slice(0, 60) : 'yo‘q'));
   const styleAttrs = (SRC.match(/\sstyle="/g) || []).length;
-  console.log('   (style="…" atributlari: ' + styleAttrs + ' — style-src hamon unsafe-inline)');
+  console.log('   (manbadagi style="…": ' + styleAttrs + ' ta — hammasi data-sv orqali CSSOM ga)');
   await ctx.close();
 }
 

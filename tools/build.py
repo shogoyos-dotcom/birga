@@ -25,7 +25,7 @@ SRC_SW = os.path.join(ROOT, 'src', 'sw.js')
 
 CSP = ("default-src 'self'; "
        "script-src 'self' https://cdn.jsdelivr.net; "
-       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "style-src 'self' https://fonts.googleapis.com; "
        "font-src 'self' data: https://fonts.gstatic.com; "
        "img-src 'self' data: blob: https:; "
        "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cbu.uz; "
@@ -44,6 +44,13 @@ def build():
 
     css = '\n'.join(s.strip('\n') for s in styles) + '\n'
     js = '\n;\n'.join(s.strip('\n') for s in scripts) + '\n'
+
+    # `style="…"` → `data-sv="…"`: CSP dan `style-src 'unsafe-inline'` ni
+    # olib tashlash uchun. Ilovadagi `applyStyles()` qiymatni CSSOM orqali
+    # (`el.style.cssText`) qo'yadi — u CSP bilan to'silmaydi va inline
+    # style BILAN AYNAN bir xil ishlaydi (kaskad, specificity o'zgarmaydi).
+    # Shuning uchun yuzlab joydagi ko'rinish o'zgarmaydi.
+    js = js.replace(' style="', ' data-sv="')
 
     # Hash — IKKALASIDAN: biri o'zgarsa ikkalasining nomi ham yangilanadi,
     # ya'ni HTML/CSS/JS doim bitta to'plam bo'lib qoladi.
@@ -75,6 +82,7 @@ def build():
         return ''
     out = re.sub(r'<script(?![^>]*\bsrc=)[^>]*>.*?</script>', script_sub, out, flags=re.S)
 
+    out = out.replace(' style="', ' data-sv="')
     # qat'iy CSP
     out = re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">',
                  '<meta http-equiv="Content-Security-Policy" content="%s">' % CSP, out)

@@ -1,8 +1,47 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '2abf8c0161';
+window.BIRGA_BUILD = 'd19a70a7c9';
 (function(){
 "use strict";
+
+/* ================= data-sv="…" → CSSOM (PHASE 03) =====================
+   CSP dan `style-src 'unsafe-inline'` ni olib tashlash uchun yig‘ishda
+   (`tools/build.py`) har bir inline `style` atributi `data-sv` ga
+   aylantiriladi, bu yerda esa qiymat CSSOM orqali qo‘yiladi.
+
+   Nega aynan shunday, sinflar emas: CSSOM orqali qo‘yilgan qiymat
+   inline style BILAN AYNAN bir xil ishlaydi — kaskadga, aniqlikka
+   (specificity) hech qanday ta‘sir qilmaydi. Sinflarga ko‘chirish esa
+   yuzlab joyda ko‘rinishni sezdirmasdan buzishi mumkin edi. */
+function applyStyles(root){
+  try{
+    if(!root) return;
+    if(root.nodeType === 1 && root.hasAttribute && root.hasAttribute('data-sv')){
+      root.style.cssText = root.getAttribute('data-sv');
+      root.removeAttribute('data-sv');
+    }
+    if(!root.querySelectorAll) return;
+    var list = root.querySelectorAll('[data-sv]'), i;
+    for(i = 0; i < list.length; i++){
+      list[i].style.cssText = list[i].getAttribute('data-sv');
+      list[i].removeAttribute('data-sv');
+    }
+  }catch(e){}
+}
+/* Zaxira: qayerdadir `innerHTML` to‘g‘ridan-to‘g‘ri yozilsa ham
+   uslublar qo‘yiladi. Asosiy joylarda esa `applyStyles()` DARHOL
+   chaqiriladi — o‘lchov (scrollWidth va h.k.) to‘g‘ri bo‘lsin. */
+(function watchStyles(){
+  try{
+    if(typeof MutationObserver !== 'function') return;
+    new MutationObserver(function(muts){
+      for(var i = 0; i < muts.length; i++){
+        var ad = muts[i].addedNodes;
+        for(var j = 0; j < ad.length; j++) if(ad[j].nodeType === 1) applyStyles(ad[j]);
+      }
+    }).observe(document.documentElement, {childList:true, subtree:true});
+  }catch(e){}
+})();
 
 /* ================= HTML va JS BITTA VERSIYADANMI? (PHASE 03) =========
    `index.html` «avval tarmoq», `app.<hash>.js` esa «avval kesh» bilan
@@ -841,19 +880,19 @@ function ratesCard(){
   var h = '<div class="card"><div class="card-h"><h2>Valyuta kursi</h2>'
         + '<button class="link" data-act="rates-refresh">Yangilash</button></div>';
   if(b.buy > 0 || b.sell > 0){
-    h += '<div class="eyebrow" style="margin:2px 0 4px">'+esc(b.name || 'Mening bankim')+'</div>'
+    h += '<div class="eyebrow" data-sv="margin:2px 0 4px">'+esc(b.name || 'Mening bankim')+'</div>'
        + '<div class="kv"><span>Dollar — olish</span><b>'+fmtRate(b.buy)+'</b></div>'
        + '<div class="kv"><span>Dollar — sotish</span><b>'+fmtRate(b.sell)+'</b></div>';
   }
   if(r && r.list){
-    h += '<div class="eyebrow" style="margin:10px 0 4px">Markaziy bank'+(r.date?(' · '+esc(r.date)):'')+'</div>';
+    h += '<div class="eyebrow" data-sv="margin:10px 0 4px">Markaziy bank'+(r.date?(' · '+esc(r.date)):'')+'</div>';
     RATE_CCY.forEach(function(c){
       if(r.list[c] > 0) h += '<div class="kv"><span>'+c+'</span><b>'+fmtRate(r.list[c])+'</b></div>';
     });
   }else{
-    h += '<div class="note" style="margin-bottom:10px">Markaziy bank kursi hali olinmadi — internetni tekshiring va «Yangilash» ni bosing.</div>';
+    h += '<div class="note" data-sv="margin-bottom:10px">Markaziy bank kursi hali olinmadi — internetni tekshiring va «Yangilash» ni bosing.</div>';
   }
-  h += '<div class="note" style="margin:10px 0">Tijorat banklari kursini brauzer to‘g‘ridan-to‘g‘ri o‘qiy olmaydi '
+  h += '<div class="note" data-sv="margin:10px 0">Tijorat banklari kursini brauzer to‘g‘ridan-to‘g‘ri o‘qiy olmaydi '
      + '(bank ruxsat bermaydi), shuning uchun o‘z bankingiznikini qo‘lda yozib qo‘yasiz — '
      + 'u shu yerda turadi va hisobda ishlatiladi.</div>'
      + '<button class="btn btn-block" data-act="rates-bank">'
@@ -869,7 +908,7 @@ function openBankRate(){
     + '<div class="field"><label>Dollar — olish</label><input name="buy" inputmode="numeric" placeholder="0" value="'+(b.buy>0?b.buy:'')+'"></div>'
     + '<div class="field"><label>Dollar — sotish</label><input name="sell" inputmode="numeric" placeholder="0" value="'+(b.sell>0?b.sell:'')+'"></div>'
     + '</div>'
-    + '<div class="note" style="margin:10px 0">Bank kursini o‘z ilovasidan yoki saytidan ko‘chirib yozing. '
+    + '<div class="note" data-sv="margin:10px 0">Bank kursini o‘z ilovasidan yoki saytidan ko‘chirib yozing. '
     + 'O‘zgarganda shu yerni yangilab qo‘ying.</div>'
     + '<button class="btn btn-primary btn-block" type="submit">Saqlash</button>'
     + ((b.buy>0||b.sell>0) ? '<button class="btn btn-danger btn-block" type="button" data-act="rates-bank-off">O‘chirish</button>' : '')
@@ -894,7 +933,7 @@ function lockCard(){
   var kindName = on ? (c.kind==='pin' ? 'PIN kod' : 'Grafik kalit') : '';
   return '<div class="card"><div class="card-h"><h2>Qulf</h2>'
     + (on ? '<span class="eyebrow">yoqiq</span>' : '') + '</div>'
-    + '<div class="note" style="margin-bottom:10px">'
+    + '<div class="note" data-sv="margin-bottom:10px">'
     + (on
         ? ('Ilova ochilganda '+kindName.toLowerCase()+' so‘raydi'
            + ((c.bio && c.credId) ? ', barmoq izi / Face ID ham yoqilgan' : '') + '.')
@@ -910,7 +949,7 @@ function lockCard(){
 }
 /* Kod qo‘yish: avval turini tanlaymiz, keyin ikki marta kiritamiz */
 function openLockSet(){
-  var body = '<div class="note" style="margin-bottom:12px">Kod faqat shu telefonda saqlanadi — '
+  var body = '<div class="note" data-sv="margin-bottom:12px">Kod faqat shu telefonda saqlanadi — '
     + 'ma‘lumotni ko‘chirganda u ko‘chmaydi. Unutib qo‘ysangiz, qulfni ilovani '
     + 'qaytadan o‘rnatib yechasiz, shuning uchun eslab qoladiganini tanlang.</div>'
     + '<div class="lk-row"><button class="btn btn-primary" type="button" data-lk="pin">PIN kod</button>'
@@ -925,9 +964,9 @@ function openLockSet(){
 }
 function openLockEnter(kind){
   var first = null;
-  var body = '<div class="lk-sub" id="lkmsg" style="margin-bottom:12px"></div>'
-    + (kind==='pin' ? '<div style="display:flex;justify-content:center;margin-bottom:12px">'+lockDotsHtml(0)+'</div>'+lockPadHtml('OK')
-                    : '<div style="display:flex;justify-content:center">'+lockGridHtml()+'</div>');
+  var body = '<div class="lk-sub" id="lkmsg" data-sv="margin-bottom:12px"></div>'
+    + (kind==='pin' ? '<div data-sv="display:flex;justify-content:center;margin-bottom:12px">'+lockDotsHtml(0)+'</div>'+lockPadHtml('OK')
+                    : '<div data-sv="display:flex;justify-content:center">'+lockGridHtml()+'</div>');
   openModal(kind==='pin' ? 'PIN kod' : 'Grafik kalit', body, {
     onMount:function(root){
       var pin = '', msg = root.querySelector('#lkmsg');
@@ -1024,18 +1063,18 @@ function themeCard(){
         return '<button type="button" data-act="set-theme" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>';
       }).join('')
     + '</div>'
-    + '<div class="eyebrow" style="margin:14px 0 2px">Asosiy rang</div>'
+    + '<div class="eyebrow" data-sv="margin:14px 0 2px">Asosiy rang</div>'
     + '<div class="acgrid">'
     + ACCENTS.map(function(x){
         return '<button type="button" data-act="set-accent" data-v="'+x[0]+'" aria-pressed="'+(a===x[0])+'"'
-             + ' title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'" style="background:'+x[2]+'"></button>';
+             + ' title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'" data-sv="background:'+x[2]+'"></button>';
       }).join('')
     + '</div></div>';
 }
 function langCard(){
   var cur = lang();
   return '<div class="card"><div class="card-h"><h2>Til · Язык · Language</h2></div>'
-    + '<div class="chips" style="padding-bottom:0">'
+    + '<div class="chips" data-sv="padding-bottom:0">'
     + LANGS.map(function(x){
         return '<button class="chip" data-act="set-lang" data-l="'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>';
       }).join('')
@@ -1204,6 +1243,7 @@ function openImage(src){
     d.textContent='Rasmni ko‘rsatib bo‘lmadi.';
     lb.appendChild(d);
   }
+  applyStyles(lb);
   lb.hidden=false;
   lb.onclick=function(){ lb.hidden=true; lb.innerHTML=''; };
 }
@@ -1662,12 +1702,12 @@ function authFail(e){
 /* anonim hisobni emailga bog‘lash — guruhlar va ombor joyida qoladi */
 function openLinkEmail(){
   var body='<form novalidate>'
-    + '<div class="note" style="margin-bottom:12px">Hozirgi hisobingiz <b>saqlanadi</b> — guruhlaringiz va ombor joyida qoladi. '
+    + '<div class="note" data-sv="margin-bottom:12px">Hozirgi hisobingiz <b>saqlanadi</b> — guruhlaringiz va ombor joyida qoladi. '
     + 'Shundan keyin boshqa telefondan ham shu email bilan kira olasiz.</div>'
     + '<div class="field"><label>Email</label><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="ism@pochta.com" autofocus></div>'
     + '<div class="field"><label>Parol</label><input name="pass" type="password" autocomplete="new-password" placeholder="kamida 6 belgi"></div>'
     + '<div class="field"><label>Parolni takrorlang</label><input name="pass2" type="password" autocomplete="new-password"></div>'
-    + '<div style="height:6px"></div>'
+    + '<div data-sv="height:6px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">Saqlash</button>'
     + '</form>';
   openModal('Email va parol qo‘shish', body, {
@@ -1702,16 +1742,16 @@ function openLinkEmail(){
 /* mavjud hisobga kirish */
 function openSignIn(){
   var warn = (state.groups.length || state.items.length)
-    ? '<div class="note" style="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
+    ? '<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
       + 'Diqqat: hozir shu qurilmada ochilgan guruhlar <b>boshqa hisobga</b> tegishli. Kirgandan keyin ular ko‘rinmay qoladi. '
       + 'Agar maqsadingiz hozirgi hisobni saqlash bo‘lsa, «Email qo‘shish» dan foydalaning.</div>'
     : '';
   var body='<form novalidate>'+warn
     + '<div class="field"><label>Email</label><input name="email" type="email" inputmode="email" autocomplete="email" autofocus></div>'
     + '<div class="field"><label>Parol</label><input name="pass" type="password" autocomplete="current-password"></div>'
-    + '<div style="height:6px"></div>'
+    + '<div data-sv="height:6px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">Kirish</button>'
-    + '<button class="btn btn-block" type="button" data-act="reset-pass" style="margin-top:8px">Parolni unutdim</button>'
+    + '<button class="btn btn-block" type="button" data-act="reset-pass" data-sv="margin-top:8px">Parolni unutdim</button>'
     + '</form>';
   openModal('Hisobga kirish', body, {
     onSubmit:function(form){
@@ -1769,19 +1809,19 @@ function accountCard(){
   }
   if(SB_EMAIL){
     return '<div class="card"><div class="card-h"><h2>Hisob</h2></div>'
-      + '<div class="row" style="border:0;padding:4px 0">'
-      + '<div class="avatar" style="background:var(--accent);color:var(--accent-ink)">✓</div>'
+      + '<div class="row" data-sv="border:0;padding:4px 0">'
+      + '<div class="avatar" data-sv="background:var(--accent);color:var(--accent-ink)">✓</div>'
       + '<div class="main"><div class="t">'+esc(SB_EMAIL)+'</div>'
       + '<div class="s">Boshqa qurilmadan ham shu email bilan kirasiz</div></div></div>'
-      + '<div style="height:10px"></div>'
+      + '<div data-sv="height:10px"></div>'
       + '<button class="btn btn-block" data-act="sign-out">Chiqish</button></div>';
   }
   return '<div class="card"><div class="card-h"><h2>Hisob</h2></div>'
-    + '<div class="note" style="margin-bottom:10px">Hozir hisobingiz <b>faqat shu qurilmada</b>. Brauzer ma‘lumotlari tozalansa '
+    + '<div class="note" data-sv="margin-bottom:10px">Hozir hisobingiz <b>faqat shu qurilmada</b>. Brauzer ma‘lumotlari tozalansa '
     + 'yoki telefon almashsa, guruhlaringizga kira olmay qolasiz.<br><br>'
     + 'Email va parol qo‘shsangiz — hisobingiz saqlanadi va istalgan qurilmadan kira olasiz.</div>'
     + '<button class="btn btn-primary btn-block" data-act="link-email">Email va parol qo‘shish</button>'
-    + '<div style="height:8px"></div>'
+    + '<div data-sv="height:8px"></div>'
     + '<button class="btn btn-block" data-act="sign-in">Mavjud hisobga kirish</button></div>';
 }
 
@@ -2114,8 +2154,8 @@ function openPermModal(g, m){
       + (on?' checked':'') + (dis?' disabled':'') + '>'
       + '<span><b>'+title+'</b><br><span class="s">'+sub+'</span></span></label>';
   };
-  var body = '<div class="view-amt" style="font-size:20px">'+esc(m.name)+'</div>'
-    + '<div class="note" style="margin-bottom:12px">Kerakliga galochka qo‘ying va «Saqlash» ni bosing.</div>'
+  var body = '<div class="view-amt" data-sv="font-size:20px">'+esc(m.name)+'</div>'
+    + '<div class="note" data-sv="margin-bottom:12px">Kerakliga galochka qo‘ying va «Saqlash» ni bosing.</div>'
     + row('pSee', 'Guruh amaliyotlarini ko‘radi',
           'Har bir a‘zoda bor — olib bo‘lmaydi.', true, true)
     + row('pEdit', 'Amaliyot va ombor yozadi',
@@ -2127,8 +2167,8 @@ function openPermModal(g, m){
     + row('pOwner', 'Guruh egasi',
           'A‘zolarni qo‘shadi va chiqaradi, huquq beradi, guruhni o‘chiradi.',
           m.role==='owner', false)
-    + (lastOwner ? '<div class="note" style="margin-top:10px">Bu guruhning yagona egasi — egalikni olib bo‘lmaydi. Avval boshqa a‘zoni ega qiling.</div>' : '')
-    + '<div style="height:14px"></div>'
+    + (lastOwner ? '<div class="note" data-sv="margin-top:10px">Bu guruhning yagona egasi — egalikni olib bo‘lmaydi. Avval boshqa a‘zoni ega qiling.</div>' : '')
+    + '<div data-sv="height:14px"></div>'
     + '<button class="btn btn-primary btn-block" type="button" id="permsave">Saqlash</button>'
     + (lastOwner ? '' : '<button class="btn btn-danger btn-block" type="button" data-act="del-member" data-id="'+m.id+'">Guruhdan chiqarish</button>');
   openModal('Huquqlar', body, {
@@ -2197,7 +2237,7 @@ function setMemberFull(g, memberId){
 function notesCard(g){
   if(!sbHasNotes) return '';
   var canEd = canEdit(g), ns = g.notes || [];
-  var h = '<div class="card" style="margin-top:14px"><div class="card-h"><h2>Zametkalar</h2>'
+  var h = '<div class="card" data-sv="margin-top:14px"><div class="card-h"><h2>Zametkalar</h2>'
         + (canEd ? '<button class="link" data-act="add-note" data-gid="'+g.id+'">Zametka +</button>' : '')
         + '</div>';
   if(!ns.length){
@@ -2210,7 +2250,7 @@ function notesCard(g){
     var who = memNameByUid(g, n.updatedBy || n.createdBy);
     var when = fmtWhen(n.updatedAt || n.createdAt);
     h += '<div class="row'+(canEd?' tap':'')+'"'+(canEd?(' data-act="edit-note" data-gid="'+g.id+'" data-id="'+n.id+'"'):'')+'>'
-       + '<div class="main"><div class="t" style="white-space:pre-wrap">'+esc(n.body)+'</div>'
+       + '<div class="main"><div class="t" data-sv="white-space:pre-wrap">'+esc(n.body)+'</div>'
        + '<div class="s">'+esc([who, when].filter(Boolean).join(' · '))+'</div></div></div>';
   });
   return h + '</div></div>';
@@ -2225,7 +2265,7 @@ function openNoteModal(g, existing){
     + '</form>';
   if(existing){
     var ab = auditBlock(g, n);
-    if(ab) body = '<div class="view-meta" style="margin-bottom:12px">'+ab+'</div>' + body;
+    if(ab) body = '<div class="view-meta" data-sv="margin-bottom:12px">'+ab+'</div>' + body;
   }
   openModal(existing?'Zametkani tahrirlash':'Yangi zametka', body, {
     onSubmit:function(form){
@@ -2622,22 +2662,22 @@ function brokenBanner(){
            + '<b>Asl nusxaga tegilmadi</b> — u joyida turibdi.'
          : 'Qurilmadagi yozuv buzilgan ko‘rinadi. <b>Asl nusxaga tegilmadi</b> — u joyida turibdi '
            + 'va ilova unga hech narsa yozmayapti.');
-  return '<div class="card" style="border-color:var(--neg);margin-bottom:14px">'
-    + '<div class="card-h"><h2 style="color:var(--neg)">'+roKind()+'</h2></div>'
-    + '<div class="note" style="margin-bottom:10px">' + why + ' '
+  return '<div class="card" data-sv="border-color:var(--neg);margin-bottom:14px">'
+    + '<div class="card-h"><h2 data-sv="color:var(--neg)">'+roKind()+'</h2></div>'
+    + '<div class="note" data-sv="margin-bottom:10px">' + why + ' '
     + 'Ilova <b>faqat o‘qish rejimida</b>: yangi yozuv kiritib bo‘lmaydi. '
     + 'Avval nusxasini saqlab oling: uni keyin tiklash mumkin.</div>'
     + '<button class="btn btn-primary btn-block" data-act="broken-copy">Buzilgan nusxani yuklab olish</button>'
-    + '<div style="height:8px"></div>'
+    + '<div data-sv="height:8px"></div>'
     + '<button class="btn btn-block" data-act="broken-retry">Qaytadan urinish</button>'
-    + '<div style="height:8px"></div>'
+    + '<div data-sv="height:8px"></div>'
     + '<button class="btn btn-block btn-danger" data-act="broken-fresh">Nolidan boshlash (asl nusxa o‘chadi)</button>'
     + '</div>';
 }
 function render(){
   try{
     var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil'};
-    tabbar.innerHTML = tr(NAV_HTML);
+    tabbar.innerHTML = tr(NAV_HTML); applyStyles(tabbar);
     Array.prototype.forEach.call(tabbar.children, function(btn){
       btn.setAttribute('aria-current', btn.dataset.screen===map[route.name] ? 'page':'false');
     });
@@ -2658,7 +2698,7 @@ function render(){
     else if(route.name==='reports') html=viewReports();
     else if(route.name==='profil') html=viewProfil();
     else if(route.name==='settings') html=viewSettings();
-    screenEl.innerHTML=tr(brokenBanner() + html);
+    screenEl.innerHTML=tr(brokenBanner() + html); applyStyles(screenEl);
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToDay();
     wireScrollers();
@@ -2781,7 +2821,7 @@ var INFO = {
 function openInfo(k){
   var x = INFO[k];
   if(!x) return;
-  openModal(x[0], '<div class="note" style="font-size:13.5px;white-space:pre-line">'+esc(x[1])+'</div>');
+  openModal(x[0], '<div class="note" data-sv="font-size:13.5px;white-space:pre-line">'+esc(x[1])+'</div>');
 }
 /* Belgisi HARF emas, SVG: aks holda u elementning matniga qo‘shilib,
    «Pulim — naqd» «Pulim — naqdi» bo‘lib o‘qilardi (testlar ham shuni
@@ -2798,7 +2838,7 @@ function syncChip(){
 /* joriy profil nomi: shaxsiy hamyon yoki guruh ombori */
 function profileChip(){
   var g = omborGroup();
-  return '<span class="eyebrow tap" data-act="nav" data-screen="profil" style="cursor:pointer">'
+  return '<span class="eyebrow tap" data-act="nav" data-screen="profil" data-sv="cursor:pointer">'
        + (g ? '☁ ' : '') + esc(omborName()) + ' ›</span>';
 }
 var TILE_IC = {
@@ -2845,13 +2885,13 @@ function viewHome(){
 
   var h='';
   h+='<div class="topbar"><div><h1>Asosiy</h1>'
-    +'<div class="sub" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
+    +'<div class="sub" data-sv="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
     + profileChip() + syncChip()
     + (state.isSample?'<span class="sample-tag">Namuna ma‘lumot</span>':'')
     +'</div></div>'
     +'<div class="monthnav">'
     +'<button class="icon-btn" data-act="month" data-d="-1" aria-label="Oldingi oy">‹</button>'
-    +'<button class="month-label" data-act="pick-ym" style="background:0;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px">'+monthLabel(ym)+' ▾</button>'
+    +'<button class="month-label" data-act="pick-ym" data-sv="background:0;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px">'+monthLabel(ym)+' ▾</button>'
     +'<button class="icon-btn" data-act="month" data-d="1" aria-label="Keyingi oy">›</button>'
     +'</div></div>';
 
@@ -2867,7 +2907,7 @@ function viewHome(){
   if(bud>0){
     t+=tile('wallet','Oylik byudjet', fmtMoney(bud-exp>0?bud-exp:exp-bud),
             over?'neg':'pos', over?'byudjetdan oshdi':'byudjetdan qoldi', 'data-act="set-budget"',
-            '<span class="progress" style="margin-top:6px;height:5px"><span style="width:'+pct.toFixed(1)+'%;background:'+budColor+'"></span></span>');
+            '<span class="progress" data-sv="margin-top:6px;height:5px"><span data-sv="width:'+pct.toFixed(1)+'%;background:'+budColor+'"></span></span>');
   }else{
     t+=tile('wallet','Oylik byudjet', '—', '', 'belgilanmagan', 'data-act="set-budget"');
   }
@@ -2880,8 +2920,8 @@ function viewHome(){
   if(iOwe)     t+=tile('owe','Men qaytaraman', fmtMoney(-iOwe,true), 'neg', null, 'data-act="nav" data-screen="groups"');
   h+='<div class="tiles">'+t+'</div>';
   if(state.groups.length){
-    h+='<div class="note" style="display:flex;align-items:center;gap:8px">'
-      +'<span style="flex:1">Guruh amaliyoti naqd pulga «Kassaga ham yozilsin» orqali tushadi.</span>'
+    h+='<div class="note" data-sv="display:flex;align-items:center;gap:8px">'
+      +'<span data-sv="flex:1">Guruh amaliyoti naqd pulga «Kassaga ham yozilsin» orqali tushadi.</span>'
       + infoBtn('pulim') + '</div>';
   }
 
@@ -2955,7 +2995,7 @@ function kvRow(label, val, cls){
   return '<div class="kv"><span>'+label+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+val+'</b></div>';
 }
 function kvTot(label, val, cls){
-  return '<div class="kv" style="border-top:1px solid var(--line);margin-top:4px">'
+  return '<div class="kv" data-sv="border-top:1px solid var(--line);margin-top:4px">'
        + '<span><b>'+label+'</b></span><b'+(cls?' class="'+cls+'"':'')+'>'+val+'</b></div>';
 }
 
@@ -2973,7 +3013,7 @@ function nowCard(){
   if(owedToMe) h += kvRow('Menga qaytariladi', fmtMoney(owedToMe), 'pos');
   if(iOwe)     h += kvRow('Men qaytaraman', fmtMoney(iOwe), 'neg');
   h += kvTot('Sof boylik', fmtMoney(net,true), sgn3(net));
-  h += '<div class="note" style="margin-top:8px">Bu to‘rt qator hozirgi holatni ko‘rsatadi — davr filtriga bog‘liq emas. Davr ichidagi aylanma pastdagi hisobotlarda.</div>';
+  h += '<div class="note" data-sv="margin-top:8px">Bu to‘rt qator hozirgi holatni ko‘rsatadi — davr filtriga bog‘liq emas. Davr ichidagi aylanma pastdagi hisobotlarda.</div>';
   return h + '</div>';
 }
 
@@ -2992,7 +3032,7 @@ function repCash(ym, R){
     h += kvRow('Kirim', fmtMoney(C.inc), 'pos')
        + kvRow('Chiqim', fmtMoney(C.exp), 'neg')
        + kvTot('Sof pul harakati', fmtMoney(C.net,true), sgn3(C.net))
-       + '<div class="note" style="margin-top:8px">Shu davrda: '+C.n+' '
+       + '<div class="note" data-sv="margin-top:8px">Shu davrda: '+C.n+' '
        + (C.linked ? ('· ombor harakatiga bog‘langani: '+C.linked+' ') : '')
        + '· Bu — kassadan haqiqatan kirgan va chiqqan pul.</div>';
   }
@@ -3008,7 +3048,7 @@ function repCash(ym, R){
       h += kvRow(esc(acnt.name), fmtMoney(b), sgn3(b));
     });
     h += kvTot('Jami', fmtMoney(walletTotal()), sgn3(walletTotal()));
-    h += '<div class="note" style="margin-top:8px">Hisoblardagi qoldiq — hozirgi holat, davrga bog‘liq emas.</div>';
+    h += '<div class="note" data-sv="margin-top:8px">Hisoblardagi qoldiq — hozirgi holat, davrga bog‘liq emas.</div>';
   }
   h += '</div>';
 
@@ -3018,8 +3058,8 @@ function repCash(ym, R){
   h += '<div class="card pchart"><div class="card-h"><h2>Davr grafigi</h2>'
      + '<span class="eyebrow">'+esc(R.label)+'</span></div>';
   h += pch || emptyBox('Bu davrda grafik uchun ma‘lumot yo‘q','Boshqa davrni tanlang.');
-  h += '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
-     + '<span style="flex:1">«Kirim va chiqim» bilan bir xil manba va davr.</span>'
+  h += '<div class="note" data-sv="margin-top:8px;display:flex;align-items:center;gap:8px">'
+     + '<span data-sv="flex:1">«Kirim va chiqim» bilan bir xil manba va davr.</span>'
      + infoBtn('kassamanba') + '</div>';
   h += '</div>';
 
@@ -3027,14 +3067,14 @@ function repCash(ym, R){
   var nMon = (state.settings && state.settings.chartMonths) ? state.settings.chartMonths : 6;
   var hch = monthChart(ym, nMon);
   h += '<div class="card hchart"><div class="card-h"><h2>Tarix · Oxirgi '+nMon+' oy</h2>'
-     + '<span class="chips" style="padding:0;gap:5px">'
+     + '<span class="chips" data-sv="padding:0;gap:5px">'
      + [3,6,12].map(function(n){
-         return '<button class="chip" style="padding:4px 10px;font-size:12px" data-act="chmon" data-n="'+n+'" aria-pressed="'+(n===nMon)+'">'+n+'</button>';
+         return '<button class="chip" data-sv="padding:4px 10px;font-size:12px" data-act="chmon" data-n="'+n+'" aria-pressed="'+(n===nMon)+'">'+n+'</button>';
        }).join('')
      + '</span></div>';
   h += (hch || emptyBox('Tarix uchun ma‘lumot yetarli emas','Kirim yoki chiqim yozilgach grafik o‘zi paydo bo‘ladi.'));
-  h += '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
-     + '<span style="flex:1">Bu grafikning o‘z davri bor — yuqoridagi filtrga bo‘ysunmaydi.</span>'
+  h += '<div class="note" data-sv="margin-top:8px;display:flex;align-items:center;gap:8px">'
+     + '<span data-sv="flex:1">Bu grafikning o‘z davri bor — yuqoridagi filtrga bo‘ysunmaydi.</span>'
      + infoBtn('tarix') + '</div>';
   h += '</div>';
   return h;
@@ -3058,7 +3098,7 @@ function repStock(ym, R){
         + kvRow('Tovar chiqimi (sotuv)', fmtMoney(S.sale), 'pos')
         + kvRow('Sotilganning tannarxi', fmtMoney(S.cogs))
         + kvTot('Foyda (FIFO)', fmtMoney(S.profit,true), sgn3(S.profit))
-        + '<div class="note" style="margin-top:8px">Prihod: '+nIn+' · Rasxod: '+nOut
+        + '<div class="note" data-sv="margin-top:8px">Prihod: '+nIn+' · Rasxod: '+nOut
         + ' · Sotuv — aylanma, ichida tannarx ham bor; sof foyda «Foyda (FIFO)» qatorida.</div>'
         + '</div>';
 
@@ -3066,7 +3106,7 @@ function repStock(ym, R){
      + kvRow('Tovar turi', String(curItems().length))
      + kvRow('Kam qolgan', String(curItems().filter(isLow).length)+' ta')
      + kvTot('Ombordagi qoldiq qiymati', fmtMoney(stockTotal()))
-     + '<div class="note" style="margin-top:8px">Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.</div>'
+     + '<div class="note" data-sv="margin-top:8px">Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.</div>'
      + '</div>';
 
   var cats = catTotals().sort(function(a,b){ return b.value-a.value; });
@@ -3098,7 +3138,7 @@ function repGroups(ym, R){
      + kvRow('Menga qaytariladi', fmtMoney(owedToMe), 'pos')
      + kvRow('Men qaytaraman', fmtMoney(iOwe), 'neg')
      + kvTot('Guruh bo‘yicha sof', fmtMoney(owedToMe-iOwe,true), sgn3(owedToMe-iOwe))
-     + '<div class="note" style="margin-top:8px">Qarzlar butun tarix bo‘yicha hisoblanadi — davr filtriga bog‘liq emas.</div>'
+     + '<div class="note" data-sv="margin-top:8px">Qarzlar butun tarix bo‘yicha hisoblanadi — davr filtriga bog‘liq emas.</div>'
      + '</div>';
 
   state.groups.forEach(function(g){
@@ -3146,14 +3186,14 @@ function repCats(ym, R){
     var rest=ex.slice(6).reduce(function(a,r){ return a+r.value; }, 0);
     shown.forEach(function(r, i){
       var col=catColor(i), pc=(r.value/totExp*100);
-      seg+='<span style="width:'+pc.toFixed(1)+'%;background:'+col+'"></span>';
-      leg+='<div class="li"><span class="dot" style="background:'+col+'"></span>'+esc(r.name)
+      seg+='<span data-sv="width:'+pc.toFixed(1)+'%;background:'+col+'"></span>';
+      leg+='<div class="li"><span class="dot" data-sv="background:'+col+'"></span>'+esc(r.name)
          + '<span class="amt">'+fmtMoney(r.value)+' · '+pc.toFixed(1).replace('.',',')+'%</span></div>';
     });
     if(rest>0){
       var pr=(rest/totExp*100);
-      seg+='<span style="width:'+pr.toFixed(1)+'%;background:var(--ink-3)"></span>';
-      leg+='<div class="li"><span class="dot" style="background:var(--ink-3)"></span>Boshqa'
+      seg+='<span data-sv="width:'+pr.toFixed(1)+'%;background:var(--ink-3)"></span>';
+      leg+='<div class="li"><span class="dot" data-sv="background:var(--ink-3)"></span>Boshqa'
          + '<span class="amt">'+fmtMoney(rest)+' · '+pr.toFixed(1).replace('.',',')+'%</span></div>';
     }
     h += '<div class="segbar">'+seg+'</div><div class="legend">'+leg+'</div>'
@@ -3178,7 +3218,7 @@ function viewReports(){
   if(R.per==='month'){
     nav = '<div class="monthnav">'
         + '<button class="icon-btn" data-act="month" data-d="-1" aria-label="Oldingi oy">‹</button>'
-        + '<button class="month-label" data-act="pick-ym" style="background:0;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px">'+monthLabel(ym)+' ▾</button>'
+        + '<button class="month-label" data-act="pick-ym" data-sv="background:0;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px">'+monthLabel(ym)+' ▾</button>'
         + '<button class="icon-btn" data-act="month" data-d="1" aria-label="Keyingi oy">›</button>'
         + '</div>';
   }else if(R.per==='year'){
@@ -3189,7 +3229,7 @@ function viewReports(){
         + '</div>';
   }
   var h = '<div class="topbar"><div><h1>Hisobotlar</h1>'
-        + '<div class="sub" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
+        + '<div class="sub" data-sv="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
         + profileChip() + syncChip() + '</div></div>' + nav + '</div>';
   h += periodBar(R.per);
   h += '<div class="rep-h rep-period">'+esc(R.label)+'</div>';
@@ -3263,12 +3303,12 @@ function openRangeModal(){
   var st = state.settings || {};
   var f = st.repFrom || (today().slice(0,8)+'01'), t = st.repTo || today();
   var body = '<form novalidate>'
-    + '<div class="note" style="margin-bottom:12px">Hisobot shu ikki sana orasidagi ma‘lumotni ko‘rsatadi. Ikkala kun ham hisobga kiradi.</div>'
+    + '<div class="note" data-sv="margin-bottom:12px">Hisobot shu ikki sana orasidagi ma‘lumotni ko‘rsatadi. Ikkala kun ham hisobga kiradi.</div>'
     + '<div class="two">'
     + '<div class="field"><label>Boshlanishi</label><input type="date" name="from" value="'+esc(f)+'"></div>'
     + '<div class="field"><label>Tugashi</label><input type="date" name="to" value="'+esc(t)+'"></div>'
     + '</div>'
-    + '<div style="height:10px"></div>'
+    + '<div data-sv="height:10px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">Ko‘rsatish</button>'
     + '</form>';
   openModal('Davrni tanlash', body, {
@@ -3345,15 +3385,15 @@ function pulimCard(){
 
   /* Pul qoldig‘i va sof boylik BITTA kartada — avval ikki kartada edi va
      birinchi ekranni egallab qo‘yardi (PHASE 01.2 auditi). */
-  var h = '<div class="balance-hero" style="padding:14px 16px 10px">'
-        + '<div style="display:flex;align-items:center;gap:7px">'
+  var h = '<div class="balance-hero" data-sv="padding:14px 16px 10px">'
+        + '<div data-sv="display:flex;align-items:center;gap:7px">'
         +   '<span class="eyebrow">Pulim — naqd</span>'
         +   (hasMore ? infoBtn('sofboylik') : '')
         + '</div>'
-        + '<span class="big '+sgn3(cash)+'" style="font-size:27px">'+fmtMoney(cash)+'</span>'
-        + '<div class="sub" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">Hisoblaringizdagi qoldiq'+usdLine+'</div>';
+        + '<span class="big '+sgn3(cash)+'" data-sv="font-size:27px">'+fmtMoney(cash)+'</span>'
+        + '<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px;margin-top:2px">Hisoblaringizdagi qoldiq'+usdLine+'</div>';
   if(hasMore){
-    h += '<div class="kv" style="border-top:1px solid var(--line);margin-top:10px;padding:9px 0 2px">'
+    h += '<div class="kv" data-sv="border-top:1px solid var(--line);margin-top:10px;padding:9px 0 2px">'
        + '<span><b>Sof boylik</b></span>'
        + '<b class="'+sgn3(net)+'">'+fmtMoney(net,true)+'</b></div>';
   }
@@ -3392,63 +3432,63 @@ function combinedCard(ym){
   var sgn = sgn3;
 
   var h = '<div class="card"><div class="card-h"><h2>Birlashgan hisobot</h2></div>'
-        + '<div class="eyebrow" style="margin:2px 0 6px">'+esc(R.label)+'</div>';
+        + '<div class="eyebrow" data-sv="margin:2px 0 6px">'+esc(R.label)+'</div>';
 
   /* ---------- AYLANMA ---------- */
-  h += '<div class="rep-h" style="margin:4px 0 2px">Aylanma (davr ichida)</div>';
+  h += '<div class="rep-h" data-sv="margin:4px 0 2px">Aylanma (davr ichida)</div>';
 
   if(S.has){
-    h += '<div class="eyebrow" style="margin:6px 0 4px">Ombor · '+esc(omborName())+'</div>'
+    h += '<div class="eyebrow" data-sv="margin:6px 0 4px">Ombor · '+esc(omborName())+'</div>'
        + kvRow('Sotuv', fmtMoney(S.sale), 'pos')
        + kvRow('Sotilganning tannarxi', fmtMoney(S.cogs))
        + kvRow('Foyda (FIFO)', fmtMoney(S.profit,true), sgn(S.profit));
   }
   if(C.has){
-    h += '<div class="eyebrow" style="margin:12px 0 4px">Ombordan tashqari</div>'
+    h += '<div class="eyebrow" data-sv="margin:12px 0 4px">Ombordan tashqari</div>'
        + kvRow('Tushum', fmtMoney(C.inc), 'pos')
        + kvRow('Xarajat', fmtMoney(C.exp), 'neg')
        + kvRow('Sof', fmtMoney(C.net,true), sgn(C.net));
   }
   if(hasG){
-    h += '<div class="eyebrow" style="margin:12px 0 4px">Guruh (ulushingiz)</div>'
+    h += '<div class="eyebrow" data-sv="margin:12px 0 4px">Guruh (ulushingiz)</div>'
        + kvRow('Tushum (ulushingiz)', fmtMoney(G.inc), 'pos')
        + kvRow('Xarajat (ulushingiz)', fmtMoney(G.exp), 'neg');
   }
-  h += '<div style="height:6px"></div>'
+  h += '<div data-sv="height:6px"></div>'
      + kvRow('Sof pul harakati', fmtMoney(cashNet,true), sgn(cashNet))
      + kvTot('Davr natijasi (foyda)', fmtMoney(econ,true), sgn(econ))
-     + '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
-     + '<span style="flex:1">FIFO foyda + toza kassa + guruh ulushi. Aylanma ham, qarz ham kirmaydi.</span>'
+     + '<div class="note" data-sv="margin-top:8px;display:flex;align-items:center;gap:8px">'
+     + '<span data-sv="flex:1">FIFO foyda + toza kassa + guruh ulushi. Aylanma ham, qarz ham kirmaydi.</span>'
      + infoBtn('jami') + '</div>';
 
   /* ---------- AKTIV VA MAJBURIYAT ---------- */
   if(S.has || hasG){
-    h += '<div class="rep-h" style="margin:14px 0 2px">Aktiv va majburiyat (hozirgi holat)</div>';
+    h += '<div class="rep-h" data-sv="margin:14px 0 2px">Aktiv va majburiyat (hozirgi holat)</div>';
     if(S.has) h += kvRow('Hozir ombordagi tovar', fmtMoney(left));
     if(hasG){
       h += kvRow('Menga qaytariladi', fmtMoney(owedToMe), 'pos')
          + kvRow('Men qaytaraman', fmtMoney(iOwe), 'neg')
          + kvRow('Guruh bo‘yicha sof', fmtMoney(gDebt,true), sgn(gDebt));
     }
-    h += '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
-       + '<span style="flex:1">Hozirgi holat — davr filtriga bog‘liq emas.</span>'
+    h += '<div class="note" data-sv="margin-top:8px;display:flex;align-items:center;gap:8px">'
+       + '<span data-sv="flex:1">Hozirgi holat — davr filtriga bog‘liq emas.</span>'
        + infoBtn('aktiv') + '</div>';
   }
 
   /* Eski formula saqlanadi, lekin ALOHIDA bo‘limda: u foyda emas, shuning
      uchun «Davr natijasi» bilan yonma-yon turmasligi kerak. */
   if([S.has, C.has, hasG].filter(Boolean).length > 1){
-    h += '<div class="rep-h" style="margin:14px 0 2px">Qo‘shimcha hisob (foyda emas)</div>'
+    h += '<div class="rep-h" data-sv="margin:14px 0 2px">Qo‘shimcha hisob (foyda emas)</div>'
        + kvTot('Umumiy natija', fmtMoney(total,true), sgn(total))
-       + '<div class="note" style="margin-top:8px;display:flex;align-items:center;gap:8px">'
-       + '<span style="flex:1">Sotuv + ombordan tashqari sof + guruh bo‘yicha sof. Ichida aylanma va qarz bor.</span>'
+       + '<div class="note" data-sv="margin-top:8px;display:flex;align-items:center;gap:8px">'
+       + '<span data-sv="flex:1">Sotuv + ombordan tashqari sof + guruh bo‘yicha sof. Ichida aylanma va qarz bor.</span>'
        + infoBtn('jami') + '</div>';
   }
 
-  h += '<div style="height:8px"></div>'
-     + '<div class="chips" style="padding:0;gap:6px">'
-     + '<button class="chip" style="padding:5px 12px;font-size:12px" data-act="nav" data-screen="ombor">Ombor ›</button>'
-     + (hasG ? '<button class="chip" style="padding:5px 12px;font-size:12px" data-act="nav" data-screen="groups">Guruhlar ›</button>' : '')
+  h += '<div data-sv="height:8px"></div>'
+     + '<div class="chips" data-sv="padding:0;gap:6px">'
+     + '<button class="chip" data-sv="padding:5px 12px;font-size:12px" data-act="nav" data-screen="ombor">Ombor ›</button>'
+     + (hasG ? '<button class="chip" data-sv="padding:5px 12px;font-size:12px" data-act="nav" data-screen="groups">Guruhlar ›</button>' : '')
      + '</div>';
   return h + '</div>';
 }
@@ -3494,7 +3534,7 @@ function actRow(r){
   var col=colorFor(r.catId||r.catName||r.id);
   var av = safeImgSrc(r.receipt)
     ? '<div class="avatar rcimg"><img src="'+esc(safeImgSrc(r.receipt))+'" alt=""></div>'
-    : '<div class="avatar" style="background:'+col+'">'+esc(initials(r.kind==='entry'?r.title:r.catName))+'</div>';
+    : '<div class="avatar" data-sv="background:'+col+'">'+esc(initials(r.kind==='entry'?r.title:r.catName))+'</div>';
   var sub = r.kind==='entry'
     ? (esc(r.gname)+' · '+esc(r.payerName)+(r.mine>0?' · ulush '+fmtMoney(r.mine):''))
     : esc(r.catName);
@@ -3549,7 +3589,7 @@ function viewTx(){
 
   var ctype = (f==='income') ? 'income' : 'expense';
   var cch = catChart(list, ctype);
-  if(cch) h+='<div class="card" style="margin-bottom:14px"><div class="card-h"><h2>'
+  if(cch) h+='<div class="card" data-sv="margin-bottom:14px"><div class="card-h"><h2>'
     + (ctype==='income'?'Kirim':'Chiqim') + ' — kategoriyalar</h2></div>' + cch + '</div>';
   var curDay=null;
   h+='<div>';
@@ -3582,13 +3622,13 @@ function viewGroups(){
      so‘rardi) — o‘rniga shu tugma. U sahifani qayta yuklamaydi,
      faqat bulutdan ma‘lumotni oladi. */
   var h='<div class="topbar"><div><h1>Guruhlar</h1>'
-       +'<div class="sub" style="margin-top:3px">'+syncChip()+'</div></div>'
+       +'<div class="sub" data-sv="margin-top:3px">'+syncChip()+'</div></div>'
        +(cloudOn() ? '<button class="link" data-act="cloud-refresh">⟳ Yangilash</button>' : '')
        +'</div><div class="stack">';
   if(cloudErr==='config'){
-    h+='<div class="note" style="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2)">Bulut sozlanmagan — guruhlar ishlashi uchun <b>config.js</b> ni Supabase ma‘lumoti bilan to‘ldiring (SETUP.md). Shaxsiy hamyon baribir ishlayveradi.</div>';
+    h+='<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2)">Bulut sozlanmagan — guruhlar ishlashi uchun <b>config.js</b> ni Supabase ma‘lumoti bilan to‘ldiring (SETUP.md). Shaxsiy hamyon baribir ishlayveradi.</div>';
   }else if(cloudErr==='auth'||cloudErr==='load'){
-    h+='<div class="note" style="color:var(--neg)">Bulut bilan aloqa yo‘q — internetni tekshiring.</div>';
+    h+='<div class="note" data-sv="color:var(--neg)">Bulut bilan aloqa yo‘q — internetni tekshiring.</div>';
   }
   if(!state.groups.length && !cloudErr){
     h+='<div class="empty">Hali guruh yo‘q.<br>Pastdagi + tugma orqali guruh yarating va a‘zolarni taklif qiling.</div>';
@@ -3618,8 +3658,8 @@ function viewGroups(){
     var label = Math.abs(n)<1 ? 'Hisob teng' : n>0 ? 'Sizga qaytariladi' : 'Siz qaytarasiz';
     var cls = Math.abs(n)<1 ? '' : n>0 ? 'pos' : 'neg';
     var pend=(g.members||[]).filter(function(m){return !m.user_id;}).length;
-    h+='<div class="card row tap" data-act="open-group" data-id="'+g.id+'" style="align-items:center">'
-      +'<div class="avatar" style="background:'+colorFor(g.id)+'">'+esc(initials(g.name))+'</div>'
+    h+='<div class="card row tap" data-act="open-group" data-id="'+g.id+'" data-sv="align-items:center">'
+      +'<div class="avatar" data-sv="background:'+colorFor(g.id)+'">'+esc(initials(g.name))+'</div>'
       +'<div class="main"><div class="t">'+esc(g.name)+'</div><div class="s">'+g.members.length+' a‘zo'+(pend?(' · '+pend+' taklif kutmoqda'):'')+'</div>'
       +'<div class="s">Xarajat '+fmtMoney(gExp)+(gInc>0?(' · Tushum '+fmtMoney(gInc)):'')+'</div></div>'
       +'<div class="end"><div class="a '+cls+'">'+(Math.abs(n)<1?'—':fmtMoney(n,true))+'</div><div class="s">'+label+'</div></div>'
@@ -3642,30 +3682,30 @@ function viewGroup(){
 
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="groups">‹ Guruhlar</button>'
     +'<span class="eyebrow">'+esc(roleLabel(myRole(g)))+'</span></div>';
-  h+='<div style="display:flex;align-items:center;gap:12px;padding:2px 0 14px">'
-    +'<div class="avatar" style="width:44px;height:44px;border-radius:13px;background:'+colorFor(g.id)+'">'+esc(initials(g.name))+'</div>'
-    +'<div><h1 style="font-size:21px">'+esc(g.name)+'</h1>'
-    +'<div class="sub" style="color:var(--ink-2);font-size:12.5px">☁ '+g.members.length+' a‘zo · Xarajat '+fmtMoney(total)+(totalIn>0?' · Tushum '+fmtMoney(totalIn):'')+'</div></div></div>';
+  h+='<div data-sv="display:flex;align-items:center;gap:12px;padding:2px 0 14px">'
+    +'<div class="avatar" data-sv="width:44px;height:44px;border-radius:13px;background:'+colorFor(g.id)+'">'+esc(initials(g.name))+'</div>'
+    +'<div><h1 data-sv="font-size:21px">'+esc(g.name)+'</h1>'
+    +'<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px">☁ '+g.members.length+' a‘zo · Xarajat '+fmtMoney(total)+(totalIn>0?' · Tushum '+fmtMoney(totalIn):'')+'</div></div></div>';
 
   if(cloudErr==='load' || cloudErr==='auth'){
-    h+='<div class="note" style="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2)">Bulut bilan aloqa yo‘q — o‘zgarishlar saqlanmasligi mumkin. Internetni tekshiring.</div>';
+    h+='<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2)">Bulut bilan aloqa yo‘q — o‘zgarishlar saqlanmasligi mumkin. Internetni tekshiring.</div>';
   }
   if(!canEdit(g)){
     h+='<div class="note">Sizda «faqat ko‘rish» huquqi bor. Xarajat qo‘shish uchun guruh egasidan ruxsat so‘rang.</div>';
   }
 
-  h+='<div class="balance-hero" style="padding:14px 16px">'
+  h+='<div class="balance-hero" data-sv="padding:14px 16px">'
     +'<span class="eyebrow">Sizning balansingiz</span>'
-    +'<span class="big '+(myNet<-1?'neg':myNet>1?'pos':'')+'" style="font-size:27px">'
+    +'<span class="big '+(myNet<-1?'neg':myNet>1?'pos':'')+'" data-sv="font-size:27px">'
     +(Math.abs(myNet)<1?'Hisob teng':fmtMoney(myNet,true))+'</span>'
-    +'<div class="sub" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">'
+    +'<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px;margin-top:2px">'
     +(myNet>1?'Shu summa sizga qaytarilishi kerak':myNet<-1?'Shu summani qaytarishingiz kerak':'Hech kimga qarzingiz yo‘q')+'</div></div>';
 
   var bch = balanceChart(g, net);
-  if(bch) h += '<div style="margin-top:14px"></div>' + bch;
+  if(bch) h += '<div data-sv="margin-top:14px"></div>' + bch;
 
   h+=notesCard(g);                    /* ikkala tabda ham ko‘rinsin — guruhning o‘ziga tegishli */
-  h+='<div class="seg" style="margin:14px 0 12px">'
+  h+='<div class="seg" data-sv="margin:14px 0 12px">'
     +'<button data-act="gtab" data-tab="expenses" aria-pressed="'+(tab==='expenses')+'">Amaliyotlar</button>'
     +'<button data-act="gtab" data-tab="balances" aria-pressed="'+(tab==='balances')+'">Balanslar</button>'
     +'</div>';
@@ -3680,7 +3720,7 @@ function viewGroup(){
         var payer=memName(g,e.paidBy);
         var av = safeImgSrc(e.receipt)
           ? '<div class="avatar rcimg" data-act="view-receipt" data-id="'+esc(e.id)+'"><img src="'+esc(safeImgSrc(e.receipt))+'" alt=""></div>'
-          : '<div class="avatar" style="background:'+colorFor(e.categoryName||e.categoryId||e.id)+'">'+esc(initials(entryTitle(e)))+'</div>';
+          : '<div class="avatar" data-sv="background:'+colorFor(e.categoryName||e.categoryId||e.id)+'">'+esc(initials(entryTitle(e)))+'</div>';
         h+='<div class="row tap" data-act="edit-expense" data-id="'+e.id+'">'
           +av
           +'<div class="main"><div class="t">'+esc(entryTitle(e))+'</div><div class="s">'+esc(payer)+' · '+fmtDateShort(e.date)+(e.receipt?' · chek':'')+'</div></div>'
@@ -3700,7 +3740,7 @@ function viewGroup(){
         return e.paidBy===m.id || (e.splits||[]).some(function(x){ return x.memberId===m.id; });
       }).length;
       h+='<div class="row tap" data-act="member-view" data-gid="'+g.id+'" data-id="'+m.id+'">'
-        +'<div class="avatar" style="background:'+colorFor(m.id)+'">'+esc(initials(m.name))+'</div>'
+        +'<div class="avatar" data-sv="background:'+colorFor(m.id)+'">'+esc(initials(m.name))+'</div>'
         +'<div class="main"><div class="t">'+esc(m.name)+(m.id===meId(g)?' (siz)':'')+'</div>'
         +'<div class="s">'+lbl+(cnt?(' · '+cnt+' ta amaliyot'):'')+'</div></div>'
         +'<div class="end"><div class="a '+cls+'">'+(Math.abs(v)<1?'—':fmtMoney(v,true))+'</div></div>'
@@ -3709,11 +3749,11 @@ function viewGroup(){
     h+='</div></div>';
 
     var tr=simplify(net);
-    h+='<div class="card" style="margin-top:14px"><div class="card-h"><h2>Eng kam o‘tkazma</h2><button class="link" data-act="manual-settle">Qo‘lda</button></div>';
-    if(!tr.length) h+='<div class="empty" style="padding:14px 0">Hamma hisob-kitob teng 👍</div>';
+    h+='<div class="card" data-sv="margin-top:14px"><div class="card-h"><h2>Eng kam o‘tkazma</h2><button class="link" data-act="manual-settle">Qo‘lda</button></div>';
+    if(!tr.length) h+='<div class="empty" data-sv="padding:14px 0">Hamma hisob-kitob teng 👍</div>';
     tr.forEach(function(x){
       h+='<div class="settle-line tap" data-act="settle" data-from="'+x.from+'" data-to="'+x.to+'" data-amt="'+x.amount+'">'
-        +'<div class="avatar" style="width:30px;height:30px;font-size:11px;background:'+colorFor(x.from)+'">'+esc(initials(memName(g,x.from)))+'</div>'
+        +'<div class="avatar" data-sv="width:30px;height:30px;font-size:11px;background:'+colorFor(x.from)+'">'+esc(initials(memName(g,x.from)))+'</div>'
         +'<div class="txt"><b>'+esc(memName(g,x.from))+'</b> → <b>'+esc(memName(g,x.to))+'</b><br><span class="amt">'+fmtMoney(x.amount)+'</span></div>'
         +'<span class="mini-btn">Hisoblash ›</span>'
         +'</div>';
@@ -3722,14 +3762,14 @@ function viewGroup(){
 
     var owner=isOwner(g), canMng=canEdit(g);
     var ownerCount=g.members.filter(function(x){ return x.role==='owner'; }).length;
-    h+='<div class="card" style="margin-top:14px"><div class="card-h"><h2>A‘zolar</h2>'
+    h+='<div class="card" data-sv="margin-top:14px"><div class="card-h"><h2>A‘zolar</h2>'
       +(owner?'<button class="link" data-act="add-member">A‘zo + taklif</button>':'')+'</div><div class="list">';
     g.members.forEach(function(m){
       var pending = !m.user_id, isMe = (m.id===meId(g));
       /* egasi — hammani (oxirgi egadan tashqari), tahrirlovchi — egadan boshqasini chiqaradi */
       var canDel = canMng && !isMe && (owner ? !(m.role==='owner' && ownerCount<=1) : m.role!=='owner');
       h+='<div class="row">'
-        +'<div class="avatar" style="background:'+colorFor(m.id)+'">'+esc(initials(m.name))+'</div>'
+        +'<div class="avatar" data-sv="background:'+colorFor(m.id)+'">'+esc(initials(m.name))+'</div>'
         +'<div class="main"><div class="t">'+esc(m.name)+(isMe?' (siz)':'')+'</div>'
         +'<div class="s">'+(pending ? 'taklif kutilyapti'
              : (roleLabel(m.role) + (canSeeStock2(g, m) ? '' : ' · ombor yopiq')))+'</div></div>';
@@ -3743,28 +3783,28 @@ function viewGroup(){
         end+='<button class="mini-btn" data-act="invite-member" data-id="'+m.id+'">Taklif havolasi</button>';
       }
       if(owner && isMe){
-        end+='<button class="btn" data-act="edit-member" data-id="'+m.id+'" style="padding:4px 9px;font-size:12px">Ism</button>';
+        end+='<button class="btn" data-act="edit-member" data-id="'+m.id+'" data-sv="padding:4px 9px;font-size:12px">Ism</button>';
       }
       if(canDel && !owner){   /* egada «Chiqarish» Huquqlar oynasining ichida */
-        end+='<button class="btn btn-danger" data-act="del-member" data-id="'+m.id+'" style="padding:3px 7px;font-size:12px">Chiqarish</button>';
+        end+='<button class="btn btn-danger" data-act="del-member" data-id="'+m.id+'" data-sv="padding:3px 7px;font-size:12px">Chiqarish</button>';
       }
-      if(end) h+='<div class="end" style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">'+end+'</div>';
+      if(end) h+='<div class="end" data-sv="display:flex;flex-direction:column;gap:5px;align-items:flex-end">'+end+'</div>';
       h+='</div>';
     });
     h+='</div></div>';
 
     if((g.settlements||[]).length){
-      h+='<div class="card" style="margin-top:14px"><div class="card-h"><h2>To‘lovlar tarixi</h2><span class="eyebrow">tahrirlash uchun bosing</span></div><div class="list">';
+      h+='<div class="card" data-sv="margin-top:14px"><div class="card-h"><h2>To‘lovlar tarixi</h2><span class="eyebrow">tahrirlash uchun bosing</span></div><div class="list">';
       g.settlements.slice().reverse().forEach(function(s){
         h+='<div class="row tap" data-act="edit-settle" data-id="'+s.id+'">'
-          +'<div class="avatar" style="width:30px;height:30px;font-size:11px;background:'+colorFor(s.from)+'">'+esc(initials(memName(g,s.from)))+'</div>'
+          +'<div class="avatar" data-sv="width:30px;height:30px;font-size:11px;background:'+colorFor(s.from)+'">'+esc(initials(memName(g,s.from)))+'</div>'
           +'<div class="main"><div class="t">'+esc(memName(g,s.from))+' → '+esc(memName(g,s.to))+'</div><div class="s">'+fmtDateShort(s.date)+'</div></div>'
           +'<div class="end"><div class="a">'+fmtMoney(s.amount)+'</div></div></div>';
       });
       h+='</div></div>';
     }
 
-    h+='<div style="height:14px"></div><button class="btn btn-block btn-danger" data-act="leave-group">'
+    h+='<div data-sv="height:14px"></div><button class="btn btn-block btn-danger" data-act="leave-group">'
       +(isOwner(g)?'Guruhni butunlay o‘chirish':'Guruhdan chiqish')+'</button>';
   }
   return h;
@@ -3775,7 +3815,7 @@ mountFns.group=function(){};
 /* Hamma sozlama bitta joyda — Profil ekrani faqat «o‘zim» haqida qoladi */
 function viewSettings(){
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="profil">‹ Profil</button></div>'
-       +'<h1 style="margin:2px 0 14px">Sozlamalar</h1><div class="stack">';
+       +'<h1 data-sv="margin:2px 0 14px">Sozlamalar</h1><div class="stack">';
   h+=themeCard();
   h+=langCard();
   h+=lockCard();
@@ -3787,20 +3827,20 @@ function viewSettings(){
     +'<div class="field"><label>Valyuta</label><select id="cur">'
     +['UZS','USD','EUR','RUB','KZT'].map(function(x){return '<option'+(state.currency===x?' selected':'')+'>'+x+'</option>';}).join('')
     +'</select></div>'
-    +'<div class="note" style="margin-top:8px">Bu faqat summalar yonida yoziladigan belgi — '
+    +'<div class="note" data-sv="margin-top:8px">Bu faqat summalar yonida yoziladigan belgi — '
     +'summalar o‘girilmaydi. Dollardagi qiymatni «Valyuta kursi» kartasi ko‘rsatadi.</div>'
-    +'<div style="height:12px"></div>'
+    +'<div data-sv="height:12px"></div>'
     +'<button class="btn btn-block" data-act="data-io">Ma‘lumotni ko‘chirish / joylash</button>'
-    +'<div style="height:8px"></div>'
+    +'<div data-sv="height:8px"></div>'
     +'<button class="btn btn-block" data-act="perm-sql">Serverni yangilash (SQL)</button>'
-    +'<div style="height:8px"></div>'
+    +'<div data-sv="height:8px"></div>'
     +'<button class="btn btn-block btn-danger" data-act="zero-data">Hisobni noldan boshlash</button>'
     + legacyNote()
     +'</div>';
 
   h+='<div class="note">Shaxsiy hamyon va oddiy guruhlar faqat shu qurilmada saqlanadi — boshqa telefonga «Ma‘lumotni ko‘chirish» orqali o‘tkazing. ☁ bilan belgilangan bulutli guruhlar esa a‘zolar bilan avtomatik sinxronlanadi.</div>';
 
-  h+='<button class="btn btn-block" data-act="app-exit" style="margin-top:6px">Ilovadan chiqish</button>';
+  h+='<button class="btn btn-block" data-act="app-exit" data-sv="margin-top:6px">Ilovadan chiqish</button>';
   h+='</div>';
   return h;
 }
@@ -3813,7 +3853,7 @@ function viewProfil(){
        +'<button class="link" data-act="nav" data-screen="settings">Sozlamalar ›</button></div><div class="stack">';
 
   h+='<div class="card"><div class="card-h"><h2>Foydalanuvchi</h2><button class="link" data-act="edit-me">Tahrirlash</button></div>'
-    +'<div class="row" style="border:0;padding:4px 0"><div class="avatar" style="background:'+colorFor('me')+'">'+esc(initials(state.me.name))+'</div>'
+    +'<div class="row" data-sv="border:0;padding:4px 0"><div class="avatar" data-sv="background:'+colorFor('me')+'">'+esc(initials(state.me.name))+'</div>'
     +'<div class="main"><div class="t">'+esc(state.me.name)+'</div><div class="s">Guruhlarda shu nom ko‘rinadi</div></div></div></div>';
 
   h+=profileCard();
@@ -3829,9 +3869,9 @@ function viewProfil(){
   var expc=state.categories.filter(function(c){return c.kind==='expense';});
   var incc=state.categories.filter(function(c){return c.kind==='income';});
   h+='<div class="card"><div class="card-h"><h2>Kategoriyalar</h2><button class="link" data-act="add-category">Qo‘shish</button></div>';
-  h+='<div class="eyebrow" style="margin:6px 0 4px">Chiqim</div><div class="list">';
+  h+='<div class="eyebrow" data-sv="margin:6px 0 4px">Chiqim</div><div class="list">';
   expc.forEach(function(c){ h+=catRow(c); });
-  h+='</div><div class="eyebrow" style="margin:12px 0 4px">Kirim</div><div class="list">';
+  h+='</div><div class="eyebrow" data-sv="margin:12px 0 4px">Kirim</div><div class="list">';
   incc.forEach(function(c){ h+=catRow(c); });
   h+='</div></div>';
 
@@ -3846,7 +3886,7 @@ function profileCard(){
   var cloud = state.groups.filter(function(g){ return !!g.id; });
   var sc = omborScope();
   var h = '<div class="card"><div class="card-h"><h2>Profil</h2></div>'
-    + '<div class="note" style="margin-bottom:10px">Ombor shu profilga tegishli. Guruh profilini tanlasangiz, '
+    + '<div class="note" data-sv="margin-bottom:10px">Ombor shu profilga tegishli. Guruh profilini tanlasangiz, '
     + 'ombor guruh a‘zolari bilan bitta bo‘ladi — har kim o‘zi ruxsat olgan narsani ko‘radi.</div>'
     + '<div class="list">';
   h += profileRow('local', 'Shaxsiy profil', 'faqat shu telefon', sc==='local');
@@ -3855,18 +3895,18 @@ function profileCard(){
     h += profileRow(g.id, g.name, sub, sc===g.id, true);
   });
   h += '</div>';
-  if(cloudOn()) h += '<div style="height:10px"></div><button class="btn btn-block" data-act="new-ombor">+ Yangi guruh profili</button>';
+  if(cloudOn()) h += '<div data-sv="height:10px"></div><button class="btn btn-block" data-act="new-ombor">+ Yangi guruh profili</button>';
   return h + '</div>';
 }
 function profileRow(id, name, sub, on, cloud){
   return '<div class="row tap" data-act="oscope" data-s="'+esc(id)+'">'
-    + '<div class="avatar" style="background:'+colorFor(id)+'">'+esc(initials(name))+'</div>'
+    + '<div class="avatar" data-sv="background:'+colorFor(id)+'">'+esc(initials(name))+'</div>'
     + '<div class="main"><div class="t">'+(cloud?'☁ ':'')+esc(name)+'</div><div class="s">'+esc(sub)+'</div></div>'
     + '<div class="end">'+(on?'<span class="mini-btn">tanlangan</span>':'')+'</div></div>';
 }
 function catRow(c){
   return '<div class="row tap" data-act="edit-category" data-id="'+c.id+'">'
-    +'<div class="avatar" style="width:30px;height:30px;font-size:11px;background:'+colorFor(c.id)+'">'+esc(initials(c.name))+'</div>'
+    +'<div class="avatar" data-sv="width:30px;height:30px;font-size:11px;background:'+colorFor(c.id)+'">'+esc(initials(c.name))+'</div>'
     +'<div class="main"><div class="t">'+esc(c.name)+'</div></div></div>';
 }
 mountFns.profil=function(){};
@@ -3879,6 +3919,7 @@ function openModal(title, body, opts){
     +'<div class="sheet-h"><h2>'+esc(title)+'</h2><button class="close-x" data-act="close-modal" aria-label="Yopish">✕</button></div>'
     +'<div class="sheet-b">'+body+'</div></div>');
   modalEl.hidden=false;
+  applyStyles(modalEl);
   wireCalc(modalEl);
   var form=modalEl.querySelector('form');
   if(form) form.addEventListener('submit', function(ev){ ev.preventDefault(); opts.onSubmit && opts.onSubmit(form); });
@@ -4171,7 +4212,7 @@ function openInviteFor(gid, memberId){
 function openInviteModal(m, link){
   openModal(m.name+' — taklif havolasi',
     '<div class="note">Bu havolani <b>'+esc(m.name)+'</b>ga yuboring (Telegram, WhatsApp, SMS…). U telefonida ochib, ilovani o‘rnatadi va shu guruhga <b>'+esc(m.name)+'</b> sifatida qo‘shiladi. Havola faqat shu odam uchun ishlaydi.</div>'
-    +'<div class="field"><label>Havola</label><textarea class="io" id="ioout" readonly style="min-height:76px">'+esc(link)+'</textarea></div>'
+    +'<div class="field"><label>Havola</label><textarea class="io" id="ioout" readonly data-sv="min-height:76px">'+esc(link)+'</textarea></div>'
     +'<button class="btn btn-primary btn-block" type="button" data-act="share-link" data-link="'+esc(link)+'">Yuborish / ulashish</button>'
     +'<button class="btn btn-block" type="button" data-act="copy-io">Nusxa olish</button>', {});
 }
@@ -4273,7 +4314,7 @@ function openMemberView(gid, mid){
     + '</div>';
 
   if(!rows.length){
-    body += '<div class="empty" style="padding:16px 0">Bu a‘zo hali hech qaysi amaliyotda qatnashmagan.</div>';
+    body += '<div class="empty" data-sv="padding:16px 0">Bu a‘zo hali hech qaysi amaliyotda qatnashmagan.</div>';
   }else{
     body += '<div class="view-split"><div class="eyebrow">Amaliyotlari</div><div class="list">';
     rows.forEach(function(r){
@@ -4282,7 +4323,7 @@ function openMemberView(gid, mid){
       if(r.paid>0)  sub.push((inc?'qabul qildi ':'to‘ladi ')+fmtMoney(r.paid));
       if(r.share>0) sub.push('ulushi '+fmtMoney(r.share));
       body += '<div class="row tap" data-act="entry-view" data-gid="'+g.id+'" data-id="'+r.e.id+'">'
-        + '<div class="avatar" style="background:'+colorFor(r.e.categoryName||r.e.id)+'">'+esc(initials(entryTitle(r.e)))+'</div>'
+        + '<div class="avatar" data-sv="background:'+colorFor(r.e.categoryName||r.e.id)+'">'+esc(initials(entryTitle(r.e)))+'</div>'
         + '<div class="main"><div class="t">'+esc(entryTitle(r.e))+'</div>'
         + '<div class="s">'+fmtDateShort(r.e.date)+(sub.length?(' · '+esc(sub.join(' · '))):'')+'</div></div>'
         + '<div class="end"><div class="a '+(inc?'pos':'')+'">'+(inc?'+':'')+fmtMoney(r.e.amount)+'</div></div>'
@@ -4480,10 +4521,10 @@ function openExpenseModal(groupId, existing){
              + '<button type="button" class="all" data-bact="all" data-i="'+i+'">hammasi</button>'
              + '</div></div>';
         });
-        h += '</div><button type="button" class="btn btn-block" data-bact="add" style="margin-top:10px">+ Qator</button>'
+        h += '</div><button type="button" class="btn btn-block" data-bact="add" data-sv="margin-top:10px">+ Qator</button>'
            + '<div class="bill-foot"><label>Xizmat haqi (%) — chekdagi «обслуживание»</label>'
            + '<input id="bsvc" inputmode="decimal" placeholder="0" value="'+esc(billSvc)+'"></div>'
-           + '<div class="split-list" style="margin-top:12px">'
+           + '<div class="split-list" data-sv="margin-top:12px">'
            + g.members.map(function(m){
                return '<div class="split-line"><span class="nm">'+esc(m.name)+'</span>'
                     + '<span class="calc" data-id="'+m.id+'"></span></div>';
@@ -4869,7 +4910,7 @@ function openDataIO(){
   openModal('Shaxsiy ma‘lumot','<div class="note">Bu faqat shaxsiy hamyoningiz (hisoblar, kategoriyalar, amaliyotlar). Guruhlar bulutda — boshqa telefonda o‘sha taklif havolasi bilan kirasiz.</div>'
     +'<div class="field"><label>Nusxa oling</label><textarea class="io" id="ioout" readonly>'+esc(json)+'</textarea></div>'
     +'<button class="btn btn-block" data-act="copy-io">Nusxa olish</button>'
-    +'<div style="height:14px"></div>'
+    +'<div data-sv="height:14px"></div>'
     +'<form><div class="field"><label>Boshqa qurilmadan joylang</label><textarea class="io" name="in" placeholder=\'{"version":1,...}\'></textarea></div>'
     +'<button class="btn btn-primary btn-block" type="submit">Joylash va almashtirish</button></form>',{
     onSubmit:function(f){
@@ -4937,7 +4978,7 @@ function openDataIO(){
 function legacyNote(){
   var n = legacyGroupTx().length;
   if(!n) return '';
-  return '<div class="note" style="margin-top:12px">Eski nusxadan qolgan '+n+' ta guruh yozuvi saqlanib turibdi. '
+  return '<div class="note" data-sv="margin-top:12px">Eski nusxadan qolgan '+n+' ta guruh yozuvi saqlanib turibdi. '
        + 'Ular hisobga qo‘shilmaydi (guruh ulushi baribir guruhdan hisoblanadi), lekin o‘chirilgani ham yo‘q — '
        + '«Ma‘lumotni ko‘chirish» orqali zaxirasini olsangiz, hammasi o‘z joyida.</div>';
 }
@@ -5305,10 +5346,10 @@ function dropMove(id){
 /* ombor bitta: qaysi profilda ishlayotganimiz Profil bo‘limida tanlanadi */
 function openNewOmbor(){
   var body='<form novalidate>'
-    + '<div class="note" style="margin-bottom:12px">Yangi guruh profili bulutda ochiladi: o‘z ombori va hisob-kitobi bilan. '
+    + '<div class="note" data-sv="margin-bottom:12px">Yangi guruh profili bulutda ochiladi: o‘z ombori va hisob-kitobi bilan. '
     + 'A‘zo taklif qilsangiz, u faqat ko‘radi — o‘zgartirish va omborni ko‘rish huquqini siz berasiz.</div>'
     + '<div class="field"><label>Profil nomi</label><input name="name" placeholder="masalan: Do‘kon 2" autofocus></div>'
-    + '<div style="height:8px"></div>'
+    + '<div data-sv="height:8px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">Ochish</button>'
     + '</form>';
   openModal('Yangi guruh profili', body, {
@@ -5333,17 +5374,17 @@ function roleNote(){
   var g=omborGroup();
   if(!g) return '';
   if(!sbHasStock){
-    return '<div class="note" style="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
+    return '<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
          + 'Serverda ombor jadvallari yo‘q. <b>Profil ▸ «Serverni yangilash (SQL)»</b> ni bajaring — '
          + 'shundan keyin guruh ombori ishlaydi.</div>';
   }
   if(canEdit(g) && !sbHasItemCat){
-    return '<div class="note" style="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
+    return '<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
          + 'Turkumlar serverda saqlanmayapti. <b>Profil ▸ «Serverni yangilash (SQL)»</b> ni yana bir marta '
          + 'bajaring — shundan keyin turkum guruh a‘zolariga ham ko‘rinadi.</div>';
   }
   if(canEdit(g)) return '';
-  return '<div class="note" style="margin-bottom:12px">👁 Siz bu omborni <b>faqat ko‘rasiz</b>. '
+  return '<div class="note" data-sv="margin-bottom:12px">👁 Siz bu omborni <b>faqat ko‘rasiz</b>. '
        + 'O‘zgartirish uchun guruh egasidan «Tahrirlaydi» ruxsatini so‘rang.</div>';
 }
 /* Guruhga qo‘shilgan a‘zo Ombor ni ochsa, o‘zining (bo‘sh) SHAXSIY omborini
@@ -5355,11 +5396,11 @@ function groupOmborHint(){
   var open = all.filter(function(g){ return canSeeStock(g); });
   var shut = all.filter(function(g){ return !canSeeStock(g); });
   var h = '<div class="card"><div class="card-h"><h2>Guruh ombori</h2></div>'
-        + '<div class="note" style="margin-bottom:10px">Hozir <b>shaxsiy</b> omboringiz ochiq.'
+        + '<div class="note" data-sv="margin-bottom:10px">Hozir <b>shaxsiy</b> omboringiz ochiq.'
         + (open.length ? ' Guruh omboriga o‘tish uchun bosing; qaytish — Profil ▸ «Profil» dan.' : '')
         + '</div>';
   h += open.map(function(g){
-    return '<button class="btn btn-block" data-act="oscope" data-s="'+g.id+'" style="margin-bottom:6px">'
+    return '<button class="btn btn-block" data-act="oscope" data-s="'+g.id+'" data-sv="margin-bottom:6px">'
          + esc(g.name) + ' omboriga o‘tish</button>';
   }).join('');
   /* Ruxsati yo‘q a‘zoga ILGARI umuman hech narsa aytilmasdi: u Ombor ni
@@ -5367,7 +5408,7 @@ function groupOmborHint(){
      o‘ylardi. Endi guruhda ombor borligi va nimani so‘rash kerakligi
      aniq yoziladi. */
   if(shut.length){
-    h += '<div class="note" style="margin-top:4px">🔒 '
+    h += '<div class="note" data-sv="margin-top:4px">🔒 '
        + shut.map(function(g){ return '«'+esc(g.name)+'»'; }).join(', ')
        + ' guruhida ombor bor, lekin sizga ko‘rsatilmagan.<br>'
        + 'Guruh egasidan so‘rang: <b>Guruh ▸ Balanslar ▸ A‘zolar</b> da sizning '
@@ -5419,7 +5460,7 @@ function viewOmbor(){
     }), '--ch-in');
     if(cbars){
       h += '<div class="card"><div class="card-h"><h2>Turkumlar</h2></div>' + cbars
-         + '<div class="kv" style="border-top:1px solid var(--line);margin-top:6px">'
+         + '<div class="kv" data-sv="border-top:1px solid var(--line);margin-top:6px">'
          + '<span><b>Jami (hammasi birga)</b></span><b>'+fmtMoney(stockTotal())+'</b></div></div>';
     }
   }
@@ -5438,9 +5479,9 @@ function viewOmbor(){
   var och = barList(rows, metric==='profit' ? null : '--ch-in');
   if(och){
     h += '<div class="card"><div class="card-h"><h2>Tovarlar</h2>'
-      + '<span class="chips" style="padding:0;gap:5px">'
-      + '<button class="chip" style="padding:4px 10px;font-size:12px" data-act="schart" data-m="value" aria-pressed="'+(metric!=='profit')+'">Qiymat</button>'
-      + '<button class="chip" style="padding:4px 10px;font-size:12px" data-act="schart" data-m="profit" aria-pressed="'+(metric==='profit')+'">Foyda</button>'
+      + '<span class="chips" data-sv="padding:0;gap:5px">'
+      + '<button class="chip" data-sv="padding:4px 10px;font-size:12px" data-act="schart" data-m="value" aria-pressed="'+(metric!=='profit')+'">Qiymat</button>'
+      + '<button class="chip" data-sv="padding:4px 10px;font-size:12px" data-act="schart" data-m="profit" aria-pressed="'+(metric==='profit')+'">Foyda</button>'
       + '</span></div>' + och + '</div>';
   }
 
@@ -5458,7 +5499,7 @@ mountFns.ombor = function(){};
 /* telefondagi omborni guruhga ko‘chirish taklifi */
 function migrateCard(g){
   return '<div class="card"><div class="card-h"><h2>Ombor ikkiga bo‘lingan</h2></div>'
-    + '<div class="note" style="margin-bottom:10px">Telefoningizda alohida '+state.items.length+' ta tovar va '
+    + '<div class="note" data-sv="margin-bottom:10px">Telefoningizda alohida '+state.items.length+' ta tovar va '
     + state.stock.length+' ta harakat qolgan. Ularni «'+esc(g.name)+'» omboriga ko‘chiring — '
     + 'shunda ombor bitta bo‘ladi va guruh a‘zolari ham ko‘radi.</div>'
     + '<button class="btn btn-primary btn-block" data-act="migrate-stock" data-gid="'+g.id+'">Bitta omborga birlashtirish</button></div>';
@@ -5593,7 +5634,7 @@ function viewItems(){
     else                       sub = 'narx kiritilmagan';
     if(!cf && cl.length>1 && catOf(i)!==NOCAT) sub = esc(catOf(i)) + ' · ' + sub;
     h += '<div class="row tap" data-act="open-item" data-id="'+i.id+'">'
-       + '<div class="avatar" style="background:'+colorFor(i.id)+'">'+esc(initials(i.name))+'</div>'
+       + '<div class="avatar" data-sv="background:'+colorFor(i.id)+'">'+esc(initials(i.name))+'</div>'
        + '<div class="main"><div class="t">'+esc(i.name)+(low?' ⚠':'')+'</div>'
        + '<div class="s">'+sub+'</div></div>'
        + '<div class="end"><div class="a '+(qty<=0?'neg':'')+'">'+fmtQty(qty, i.unit)+'</div>'
@@ -5650,10 +5691,10 @@ function viewItem(){
      + kv('Oxirgi kirim narxi', fmtPrice(lastInPrice(i.id)))
      + kv('O‘rtacha kirim narxi', fmtPrice(avgInPrice(i.id)))
      + kv('Qoldiq qiymati', fmtMoney(F.leftValue)+(F.leftQty>0?' (FIFO)':''))
-     + (F.short>0 ? '<div class="note" style="margin-top:10px">⚠ '+fmtQty(F.short,i.unit)+' qoldiqsiz sotilgan — unga tannarx yozilmagan, foyda shuncha yuqori ko‘rinadi. Yetishmagan prihodni kiriting.</div>' : '')
+     + (F.short>0 ? '<div class="note" data-sv="margin-top:10px">⚠ '+fmtQty(F.short,i.unit)+' qoldiqsiz sotilgan — unga tannarx yozilmagan, foyda shuncha yuqori ko‘rinadi. Yetishmagan prihodni kiriting.</div>' : '')
      + kv('O‘lchov birligi', i.unit||'dona')
      + ((i.min||0)>0 ? kv('Eng kam qoldiq', fmtQty(i.min, i.unit)) : '')
-     + (isLow(i) ? '<div class="note" style="margin-top:10px">⚠ Qoldiq eng kam chegaradan past.</div>' : '')
+     + (isLow(i) ? '<div class="note" data-sv="margin-top:10px">⚠ Qoldiq eng kam chegaradan past.</div>' : '')
      + '</div>';
 
   if(canEd) h += '<div class="two">'
@@ -5749,13 +5790,13 @@ function viewMoves(){
 
   var per = repPeriod(), R = repSel(route.ym || today().slice(0,7));
   var f = mvFilter();
-  h += '<div class="chips" style="padding-bottom:0">'
+  h += '<div class="chips" data-sv="padding-bottom:0">'
      + ['month','year','range'].map(function(x,i){
          return '<button class="chip" data-act="repper" data-p="'+x+'" aria-pressed="'+(per===x)+'">'
               + ['Oy','Yil','Davr'][i] + '</button>';
        }).join('')
      + '</div>'
-     + '<div class="eyebrow" style="margin:7px 0 7px">'+esc(R.label)+'</div>';
+     + '<div class="eyebrow" data-sv="margin:7px 0 7px">'+esc(R.label)+'</div>';
 
   var sups = partyHints('in'), clis = partyHints('out');
   /* nomi yozilmagan harakat bo‘lsa — uni ham topsa bo‘lsin */
@@ -5849,7 +5890,7 @@ function openItemModal(existing, onDone){
     + '<div class="field"><label>Eng kam qoldiq</label><input name="min" inputmode="decimal" value="'+(i.min||'')+'" placeholder="0"></div>'
     + '</div>'
     + '<div class="note">«Turkum» — tovarlarni guruhlash uchun (masalan Tovar, Oziq-ovqat). Omborda har turkumning alohida summasi va hammasining jami chiqadi. «Eng kam qoldiq» — shu chegaraga tushganda ogohlantirish chiqadi. Kerak bo‘lmasa bo‘sh qoldiring.</div>'
-    + '<div style="height:10px"></div>'
+    + '<div data-sv="height:10px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">'+(isEdit?'Saqlash':'Qo‘shish')+'</button>'
     + (isEdit?'<button class="btn btn-danger btn-block" type="button" data-act="del-item" data-id="'+i.id+'">O‘chirish</button>':'')
     + '</form>';
@@ -5906,7 +5947,7 @@ function openStockModal(existing, presetItem, presetType){
     + '<div class="field"><label>Sana</label><input type="date" name="date" value="'+m.date+'"></div>'
     + '<div class="field"><label id="mpartyl">'+partyLabel(m.type)+'</label>'
     + '<select name="party" id="mparty"></select>'
-    + '<input name="partyNew" id="mpartynew" placeholder="Yangi nom" hidden style="margin-top:7px">'
+    + '<input name="partyNew" id="mpartynew" placeholder="Yangi nom" hidden data-sv="margin-top:7px">'
     + '</div>'
     + '<div class="field"><label>Izoh</label>'
     + '<input name="note" list="notehints" value="'+esc(m.note||'')+'" placeholder="ixtiyoriy">'
@@ -5918,14 +5959,14 @@ function openStockModal(existing, presetItem, presetType){
            + '<div class="field" id="maccf"'+(linked?'':' hidden')+'><label>Hisob</label><select name="accountId">'
            + accOptions(linked?linked.accountId:firstAccountId())+'</select></div>'
            + '<div class="note" id="mhint"></div>'))
-    + '<div style="height:10px"></div>'
+    + '<div data-sv="height:10px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">'+(isEdit?'Saqlash':'Qo‘shish')+'</button>'
     + (isEdit?'<button class="btn btn-danger btn-block" type="button" data-act="del-move" data-id="'+m.id+'">O‘chirish</button>':'')
     + '</form>';
 
   if(isEdit){
     var ag=omborGroup(), ab=auditBlock(ag, m);
-    if(ab) body = '<div class="view-meta" style="margin-bottom:12px">'+ab+'</div>' + body;
+    if(ab) body = '<div class="view-meta" data-sv="margin-bottom:12px">'+ab+'</div>' + body;
   }
   openModal(isEdit?'Harakatni tahrirlash':'Prihod / Rasxod', body, {
     onMount:function(root){
@@ -6118,7 +6159,7 @@ function balanceChart(g, net){
   var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'
     + esc('A‘zolar balansi: yuqorida puli borlar, pastda qarzdorlar') + '">';
   /* nol chizig‘i */
-  svg += '<line x1="'+L+'" y1="'+zeroY+'" x2="'+R+'" y2="'+zeroY+'" style="stroke:var(--line)" stroke-width="1"/>';
+  svg += '<line x1="'+L+'" y1="'+zeroY+'" x2="'+R+'" y2="'+zeroY+'" data-sv="stroke:var(--line)" stroke-width="1"/>';
 
   rows.forEach(function(r,i){
     var cx = L + i*band + band/2, x = cx - bw/2;
@@ -6127,23 +6168,23 @@ function balanceChart(g, net){
     var lbl = esc(r.name) + ' · ' + esc(pos ? 'qaytariladi' : neg ? 'qarzdor' : 'hisob teng')
             + (pos||neg ? ' ' + esc(fmtMoney(Math.abs(r.v))) : '');
     if(pos){
-      svg += '<path d="'+colPath(x, zeroY-hgt, bw, hgt, 4)+'" style="fill:var(--ch-in)"><title>'+lbl+'</title></path>';
-      if(showVal) svg += '<text x="'+cx.toFixed(1)+'" y="'+(zeroY-hgt-5).toFixed(1)+'" text-anchor="middle" font-size="9.5" style="fill:var(--ink-2)">+'+fmtCompact(r.v)+'</text>';
+      svg += '<path d="'+colPath(x, zeroY-hgt, bw, hgt, 4)+'" data-sv="fill:var(--ch-in)"><title>'+lbl+'</title></path>';
+      if(showVal) svg += '<text x="'+cx.toFixed(1)+'" y="'+(zeroY-hgt-5).toFixed(1)+'" text-anchor="middle" font-size="9.5" data-sv="fill:var(--ink-2)">+'+fmtCompact(r.v)+'</text>';
     }else if(neg){
-      svg += '<path d="'+colPathDown(x, zeroY, bw, hgt, 4)+'" style="fill:var(--ch-out)"><title>'+lbl+'</title></path>';
-      if(showVal) svg += '<text x="'+cx.toFixed(1)+'" y="'+(zeroY+hgt+12).toFixed(1)+'" text-anchor="middle" font-size="9.5" style="fill:var(--ink-2)">−'+fmtCompact(r.v)+'</text>';
+      svg += '<path d="'+colPathDown(x, zeroY, bw, hgt, 4)+'" data-sv="fill:var(--ch-out)"><title>'+lbl+'</title></path>';
+      if(showVal) svg += '<text x="'+cx.toFixed(1)+'" y="'+(zeroY+hgt+12).toFixed(1)+'" text-anchor="middle" font-size="9.5" data-sv="fill:var(--ink-2)">−'+fmtCompact(r.v)+'</text>';
     }else{
-      svg += '<rect x="'+x.toFixed(1)+'" y="'+(zeroY-1.5)+'" width="'+bw+'" height="3" rx="1.5" style="fill:var(--ink-3)"><title>'+lbl+'</title></rect>';
+      svg += '<rect x="'+x.toFixed(1)+'" y="'+(zeroY-1.5)+'" width="'+bw+'" height="3" rx="1.5" data-sv="fill:var(--ink-3)"><title>'+lbl+'</title></rect>';
     }
     var nm = r.name.length > (n>4 ? 7 : 10) ? r.name.slice(0, (n>4?6:9))+'…' : r.name;
-    svg += '<text x="'+cx.toFixed(1)+'" y="'+nameY+'" text-anchor="middle" font-size="9.5" style="fill:var(--ink-3)">'
+    svg += '<text x="'+cx.toFixed(1)+'" y="'+nameY+'" text-anchor="middle" font-size="9.5" data-sv="fill:var(--ink-3)">'
          + esc(nm) + (r.me ? ' •' : '') + '</text>';
   });
   svg += '</svg>';
 
   return '<div class="card"><div class="card-h"><h2>Kim qancha</h2></div>'
-    + '<div class="chleg"><span><i style="background:var(--ch-in)"></i>Puli bor</span>'
-    + '<span><i style="background:var(--ch-out)"></i>Qarzdor</span></div>'
+    + '<div class="chleg"><span><i data-sv="background:var(--ch-in)"></i>Puli bor</span>'
+    + '<span><i data-sv="background:var(--ch-out)"></i>Qarzdor</span></div>'
     + '<div class="chart">'+svg+'</div></div>';
 }
 
@@ -6198,8 +6239,8 @@ function monthChartList(months, from, to){
   var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Oylar bo‘yicha kassa kirimi va chiqimi">';
   [0,0.5,1].forEach(function(f){
     var y=base-ph*f;
-    svg+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+R+'" y2="'+y.toFixed(1)+'" style="stroke:var(--line)" stroke-width="1"/>'
-       + '<text x="'+(L-6)+'" y="'+(y+3.4).toFixed(1)+'" text-anchor="end" font-size="9" style="fill:var(--ink-3)">'
+    svg+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+R+'" y2="'+y.toFixed(1)+'" data-sv="stroke:var(--line)" stroke-width="1"/>'
+       + '<text x="'+(L-6)+'" y="'+(y+3.4).toFixed(1)+'" text-anchor="end" font-size="9" data-sv="fill:var(--ink-3)">'
        + (f===0 ? '0' : fmtCompact(max*f)) + '</text>';
   });
   data.forEach(function(d,i){
@@ -6208,17 +6249,17 @@ function monthChartList(months, from, to){
     var lab=monthLabel(d.ym);
     var part = (i===0 && from && from > d.ym+'-01') || (i===n-1 && to && to < d.ym+'-31');
     if(part) lab += ' (to‘liq emas)';
-    if(hi>0) svg+='<path d="'+colPath(x,base-hi,bw,hi,4)+'" style="fill:var(--ch-in)">'
+    if(hi>0) svg+='<path d="'+colPath(x,base-hi,bw,hi,4)+'" data-sv="fill:var(--ch-in)">'
                 + '<title>'+esc(lab)+' · Kirim '+esc(fmtMoney(d.inc))+'</title></path>';
-    if(he>0) svg+='<path d="'+colPath(x+bw+gap,base-he,bw,he,4)+'" style="fill:var(--ch-out)">'
+    if(he>0) svg+='<path d="'+colPath(x+bw+gap,base-he,bw,he,4)+'" data-sv="fill:var(--ch-out)">'
                 + '<title>'+esc(lab)+' · Chiqim '+esc(fmtMoney(d.exp))+'</title></path>';
     if(n<=6 || i%2===1)
-      svg+='<text x="'+(x+pair/2).toFixed(1)+'" y="'+(base+15)+'" text-anchor="middle" font-size="9.5" style="fill:var(--ink-3)">'
+      svg+='<text x="'+(x+pair/2).toFixed(1)+'" y="'+(base+15)+'" text-anchor="middle" font-size="9.5" data-sv="fill:var(--ink-3)">'
          + UZMONTH_SHORT[parseInt(d.ym.slice(5,7),10)-1] + '</text>';
   });
   svg+='</svg>';
-  return '<div class="chleg"><span><i style="background:var(--ch-in)"></i>Kirim</span>'
-       + '<span><i style="background:var(--ch-out)"></i>Chiqim</span></div>'
+  return '<div class="chleg"><span><i data-sv="background:var(--ch-in)"></i>Kirim</span>'
+       + '<span><i data-sv="background:var(--ch-out)"></i>Chiqim</span></div>'
        + '<div class="chart">'+svg+'</div>';
 }
 /* oxirgi n oy, ym bilan tugaydi */
@@ -6248,7 +6289,7 @@ function dayChartRange(from, to){
   var ax='<svg class="chaxis" viewBox="0 0 '+L+' '+H+'" width="'+L+'" height="'+H+'">';
   [0,0.5,1].forEach(function(f){
     var yy=base-ph*f;
-    ax+='<text x="'+(L-6)+'" y="'+(yy+3.4).toFixed(1)+'" text-anchor="end" font-size="9" style="fill:var(--ink-3)">'
+    ax+='<text x="'+(L-6)+'" y="'+(yy+3.4).toFixed(1)+'" text-anchor="end" font-size="9" data-sv="fill:var(--ink-3)">'
       + (f===0 ? '0' : fmtCompact(max*f)) + '</text>';
   });
   ax+='</svg>';
@@ -6257,7 +6298,7 @@ function dayChartRange(from, to){
         + ' aria-label="Kunlar bo‘yicha kassa kirimi va chiqimi">';
   [0,0.5,1].forEach(function(f){
     var yy=base-ph*f;
-    svg+='<line x1="0" y1="'+yy.toFixed(1)+'" x2="'+W+'" y2="'+yy.toFixed(1)+'" style="stroke:var(--line)" stroke-width="1"/>';
+    svg+='<line x1="0" y1="'+yy.toFixed(1)+'" x2="'+W+'" y2="'+yy.toFixed(1)+'" data-sv="stroke:var(--line)" stroke-width="1"/>';
   });
   days.forEach(function(dIso, i){
     var x=i*band+off;
@@ -6267,20 +6308,20 @@ function dayChartRange(from, to){
     var mo=parseInt(dIso.slice(5,7),10);
     var dlab=dn+'-'+UZMONTH_SHORT[mo-1];
     svg+='<rect x="'+(i*band).toFixed(1)+'" y="'+top+'" width="'+band+'" height="'+(ph+10)+'"'
-       + ' fill="transparent" style="cursor:pointer" data-act="open-day" data-d="'+dIso+'">'
+       + ' fill="transparent" data-sv="cursor:pointer" data-act="open-day" data-d="'+dIso+'">'
        + '<title>'+esc(dlab)+(vi>0?(' · Kirim '+esc(fmtMoney(vi))):'')
        + (ve>0?(' · Chiqim '+esc(fmtMoney(ve))):'')+' — hisobot uchun bosing</title></rect>';
-    if(hi>0) svg+='<path d="'+colPath(x, base-hi, bw, hi, 4)+'" style="fill:var(--ch-in);pointer-events:none"/>';
-    if(he>0) svg+='<path d="'+colPath(x+bw+gap, base-he, bw, he, 4)+'" style="fill:var(--ch-out);pointer-events:none"/>';
+    if(hi>0) svg+='<path d="'+colPath(x, base-hi, bw, hi, 4)+'" data-sv="fill:var(--ch-in);pointer-events:none"/>';
+    if(he>0) svg+='<path d="'+colPath(x+bw+gap, base-he, bw, he, 4)+'" data-sv="fill:var(--ch-out);pointer-events:none"/>';
     svg+='<text x="'+(x+pair/2).toFixed(1)+'" y="'+(base+16)+'" text-anchor="middle" font-size="'+(oneMonth?10:8.5)+'"'
-       + ' style="fill:var(--ink-'+((vi>0||ve>0)?'2':'3')+');pointer-events:none">'
+       + ' data-sv="fill:var(--ink-'+((vi>0||ve>0)?'2':'3')+');pointer-events:none">'
        + (oneMonth ? dn : (dn+'/'+mo)) + '</text>';
   });
   svg+='</svg>';
 
-  return '<div class="chleg"><span><i style="background:var(--ch-in)"></i>Kirim</span>'
-       + '<span><i style="background:var(--ch-out)"></i>Chiqim</span>'
-       + '<span class="xs" style="margin-left:auto;color:var(--ink-3)">← suring</span></div>'
+  return '<div class="chleg"><span><i data-sv="background:var(--ch-in)"></i>Kirim</span>'
+       + '<span><i data-sv="background:var(--ch-out)"></i>Chiqim</span>'
+       + '<span class="xs" data-sv="margin-left:auto;color:var(--ink-3)">← suring</span></div>'
        + '<div class="chart2">'+ax+'<div class="chscroll" id="chscroll">'+svg+'</div></div>';
 }
 function dayChart(ym){ return dayChartRange(ym+'-01', ym+'-'+String(daysIn(ym)).padStart(2,'0')); }
@@ -6337,7 +6378,7 @@ function viewDay(){
   h += '<div class="balance-hero">'
      + '<span class="eyebrow">'+esc(fmtDateLong(d))+' · '+esc(dayName(d))+'</span>'
      + '<span class="big '+sgn3(C.net)+'">'+fmtMoney(C.net,true)+'</span>'
-     + '<div class="sub" style="color:var(--ink-2);font-size:12.5px;margin-top:2px">Kassa harakati — grafikdagi ustun bilan bir xil</div>'
+     + '<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px;margin-top:2px">Kassa harakati — grafikdagi ustun bilan bir xil</div>'
      + '<div class="flowrow">'
      + '<div class="flowbox"><div class="k">Kirim</div><div class="v pos">'+fmtMoney(C.inc)+'</div></div>'
      + '<div class="flowbox"><div class="k">Chiqim</div><div class="v neg">'+fmtMoney(C.exp)+'</div></div>'
@@ -6380,12 +6421,12 @@ function viewDay(){
       + (dIn>0  ? '<div class="kv"><span>Prihod</span><b class="neg">'+fmtMoney(dIn)+'</b></div>' : '')
       + (dOut>0 ? '<div class="kv"><span>Sotuv</span><b class="pos">'+fmtMoney(dOut)+'</b></div>' : '')
       + (dOut>0 ? '<div class="kv"><span>Foyda (FIFO)</span><b class="'+(dProfit<0?'neg':dProfit>0?'pos':'')+'">'+fmtMoney(dProfit,true)+'</b></div>' : '')
-      + '<div class="list" style="margin-top:6px">';
+      + '<div class="list" data-sv="margin-top:6px">';
     moves.forEach(function(m){
       var it=itm(m.itemId), inn=m.type==='in';
       var F=fifo(m.itemId), pm=F.perMove[m.id];
       h += '<div class="row tap" data-act="open-item" data-id="'+m.itemId+'">'
-        + '<div class="avatar" style="background:'+colorFor(m.itemId)+'">'+esc(initials(it?it.name:'?'))+'</div>'
+        + '<div class="avatar" data-sv="background:'+colorFor(m.itemId)+'">'+esc(initials(it?it.name:'?'))+'</div>'
         + '<div class="main"><div class="t">'+esc(it?it.name:'O‘chirilgan tovar')+'</div>'
         + '<div class="s">'+(inn?'prihod':'rasxod')+(m.note?' · '+esc(m.note):'')
         + (m.price>0?' · '+fmtPrice(m.price):'')+'</div></div>'
@@ -6422,7 +6463,7 @@ function barList(rows, cssVar){
     var col = cssVar ? cssVar : (r.value<0 ? '--ch-out' : '--ch-in');
     return '<div class="blrow"><div class="bltop">'
       + '<span class="bln">'+esc(r.name)+'</span><b class="blv">'+fmtMoney(r.value, !cssVar)+'</b></div>'
-      + '<div class="bltrack"><span style="width:'+w.toFixed(1)+'%;background:var('+col+')"></span></div></div>';
+      + '<div class="bltrack"><span data-sv="width:'+w.toFixed(1)+'%;background:var('+col+')"></span></div></div>';
   }).join('');
 }
 
@@ -6466,7 +6507,7 @@ function installCard(){
       + '<div class="note">✓ Ilova telefonga o‘rnatilgan — shu yerdan ishlayapsiz.</div></div>';
   }
   return '<div class="card"><div class="card-h"><h2>Ilovani o‘rnatish</h2></div>'
-    + '<div class="note" style="margin-bottom:10px">Bosh ekranga ilova bo‘lib tushadi, brauzersiz ochiladi va internetsiz ham ishlaydi.</div>'
+    + '<div class="note" data-sv="margin-bottom:10px">Bosh ekranga ilova bo‘lib tushadi, brauzersiz ochiladi va internetsiz ham ishlaydi.</div>'
     + '<button class="btn btn-primary btn-block" data-act="install-app">Telefonga o‘rnatish</button>'
     + '</div>';
 }
@@ -6479,12 +6520,12 @@ function openInstallHelp(){
       + '2. Ro‘yxatni pastga suring<br>'
       + '3. <b>«Bosh ekranga qo‘shish»</b> ni tanlang<br>'
       + '4. <b>Qo‘shish</b> — tayyor</div>'
-      + '<div class="note" style="margin-top:10px">Chrome yoki boshqa brauzerda bu ishlamaydi — havolani Safari‘da oching.</div>'
+      + '<div class="note" data-sv="margin-top:10px">Chrome yoki boshqa brauzerda bu ishlamaydi — havolani Safari‘da oching.</div>'
     : '<div class="note"><b>Android (Chrome)</b><br><br>'
       + '1. Yuqori o‘ng burchakdagi <b>⋮</b> menyusini bosing<br>'
       + '2. <b>«Ilovani o‘rnatish»</b> yoki <b>«Bosh ekranga qo‘shish»</b> ni tanlang<br>'
       + '3. <b>O‘rnatish</b> — tayyor</div>'
-      + '<div class="note" style="margin-top:10px">Menyuda bunday punkt bo‘lmasa: sahifani yangilang, bir-ikki daqiqa ishlating va qaytadan qarang — Chrome darhol taklif qilmaydi. '
+      + '<div class="note" data-sv="margin-top:10px">Menyuda bunday punkt bo‘lmasa: sahifani yangilang, bir-ikki daqiqa ishlating va qaytadan qarang — Chrome darhol taklif qilmaydi. '
       + 'Samsung Internet‘da: menyu → «Sahifa qo‘shish» → «Bosh ekran».</div>';
   openModal('Qanday o‘rnatiladi', body, {});
 }
@@ -6629,10 +6670,10 @@ function openPermSql(){
     '<div class="note">Guruh ombori, guruhni o‘chirish va a‘zoni chiqarish uchun serverda '
     + 'jadval va ruxsatlar kerak. Quyidagini <b>Supabase ▸ SQL Editor ▸ New query</b> ga '
     + '<b>to‘liq</b> joylab <b>Run</b> bosing. Qayta ishga tushirsa ham xavfsiz.</div>'
-    + '<div style="height:10px"></div>'
-    + '<textarea id="permsql" readonly rows="12" style="font-family:var(--font-mono);font-size:11.5px;line-height:1.5">'
+    + '<div data-sv="height:10px"></div>'
+    + '<textarea id="permsql" readonly rows="12" data-sv="font-family:var(--font-mono);font-size:11.5px;line-height:1.5">'
     + esc(PERM_SQL) + '</textarea>'
-    + '<div style="height:10px"></div>'
+    + '<div data-sv="height:10px"></div>'
     + '<button class="btn btn-primary btn-block" data-act="copy-sql">Nusxa olish</button>', {});
 }
 
@@ -6641,18 +6682,18 @@ function openMonthPicker(){
   var cur = route.ym || today().slice(0,7);
   var year = parseInt(cur.slice(0,4),10);
   var draw = function(){
-    var g='<div class="row" style="justify-content:space-between;border:0;padding:4px 0 12px">'
+    var g='<div class="row" data-sv="justify-content:space-between;border:0;padding:4px 0 12px">'
       + '<button class="icon-btn" data-act="py" data-y="'+(year-1)+'" aria-label="Oldingi yil">‹</button>'
-      + '<b style="font-size:17px">'+year+'</b>'
+      + '<b data-sv="font-size:17px">'+year+'</b>'
       + '<button class="icon-btn" data-act="py" data-y="'+(year+1)+'" aria-label="Keyingi yil">›</button></div>'
-      + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
+      + '<div data-sv="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
     UZMONTH.forEach(function(nm,ix){
       var ym = year+'-'+String(ix+1).padStart(2,'0');
-      g+='<button class="chip" style="justify-content:center;padding:11px 0" data-act="pick-month" data-ym="'+ym+'"'
+      g+='<button class="chip" data-sv="justify-content:center;padding:11px 0" data-act="pick-month" data-ym="'+ym+'"'
        + ' aria-pressed="'+(ym===cur)+'">'+nm.slice(0,3)+'</button>';
     });
     return g+'</div>'
-      + '<div style="height:12px"></div>'
+      + '<div data-sv="height:12px"></div>'
       + '<button class="btn btn-block" data-act="pick-month" data-ym="'+today().slice(0,7)+'">Shu oyga qaytish</button>';
   };
   openModal('Oyni tanlash', draw(), {

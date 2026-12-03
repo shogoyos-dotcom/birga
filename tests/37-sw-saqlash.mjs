@@ -65,7 +65,8 @@ must(keysAfter.indexOf('color-land-v3') >= 0,
      'BOSHQA ilovaning keshi o‘chmadi: ' + keysAfter.join(', '));
 must(keysAfter.indexOf('birga-cloud-v1') < 0,
      'Birga Hamyonning ESKI keshi tozalandi');
-must(keysAfter.some(k => k.indexOf('birga-cloud-v') === 0),
+/* PHASE 03: kesh nomi endi `birga-<build hash>` (avval `birga-cloud-vN`) */
+must(keysAfter.some(k => k.indexOf('birga-') === 0 && k !== 'birga-cloud-v1'),
      'Joriy birga keshi bor: ' + keysAfter.join(', '));
 must(await pg.evaluate(() => localStorage.getItem('color_land_save')) === 'o‘yin holati',
      'Boshqa ilovaning localStorage ma‘lumoti tegilmadi');

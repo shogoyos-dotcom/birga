@@ -33,12 +33,17 @@ if '--check' in sys.argv:
         bad.append('yig‘ilgan HTML da %d ta inline style bloki qolgan' % len(inline_styles))
     if "'unsafe-inline'" in script_src:
         bad.append("script-src da 'unsafe-inline' bor")
+    if "'unsafe-inline'" in style_src:
+        bad.append("style-src da 'unsafe-inline' bor")
+    if re.search(r'\sstyle="', built):
+        bad.append('yig‘ilgan HTML da style="…" atributi qolgan')
     if "'unsafe-eval'" in csp:
         bad.append("CSP da 'unsafe-eval' bor")
     if bad:
         print('CSP TEKSHIRUVI YIQILDI:', '; '.join(bad))
         sys.exit(1)
     print('CSP qat‘iy: script-src =', script_src.strip())
+    print('           style-src  =', style_src.strip())
     sys.exit(0)
 
 print('script-src :', script_src.strip())
@@ -46,4 +51,6 @@ print('style-src  :', style_src.strip())
 print('inline <script> (yig‘ilgan):', len(inline_scripts))
 print('inline <style>  (yig‘ilgan):', len(inline_styles))
 print('style="…" atributlari (manba):', style_attrs,
-      '→ style-src dan unsafe-inline ni olish uchun shular sinflarga ko‘chishi kerak')
+      '→ yig‘ishda data-sv ga aylanadi, qiymat CSSOM orqali qo‘yiladi')
+print('style="…" atributlari (yig‘ilgan):', len(re.findall(r'\sstyle="', built)),
+      '(0 bo‘lishi shart — style-src da unsafe-inline yo‘q)')

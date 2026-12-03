@@ -561,6 +561,45 @@
 (function(){
 "use strict";
 
+/* ================= style="…" → CSSOM (PHASE 03) =====================
+   CSP dan `style-src 'unsafe-inline'` ni olib tashlash uchun yig‘ishda
+   (`tools/build.py`) har bir inline `style` atributi `data-sv` ga
+   aylantiriladi, bu yerda esa qiymat CSSOM orqali qo‘yiladi.
+
+   Nega aynan shunday, sinflar emas: CSSOM orqali qo‘yilgan qiymat
+   inline style BILAN AYNAN bir xil ishlaydi — kaskadga, aniqlikka
+   (specificity) hech qanday ta‘sir qilmaydi. Sinflarga ko‘chirish esa
+   yuzlab joyda ko‘rinishni sezdirmasdan buzishi mumkin edi. */
+function applyStyles(root){
+  try{
+    if(!root) return;
+    if(root.nodeType === 1 && root.hasAttribute && root.hasAttribute('data-sv')){
+      root.style.cssText = root.getAttribute('data-sv');
+      root.removeAttribute('data-sv');
+    }
+    if(!root.querySelectorAll) return;
+    var list = root.querySelectorAll('[data-sv]'), i;
+    for(i = 0; i < list.length; i++){
+      list[i].style.cssText = list[i].getAttribute('data-sv');
+      list[i].removeAttribute('data-sv');
+    }
+  }catch(e){}
+}
+/* Zaxira: qayerdadir `innerHTML` to‘g‘ridan-to‘g‘ri yozilsa ham
+   uslublar qo‘yiladi. Asosiy joylarda esa `applyStyles()` DARHOL
+   chaqiriladi — o‘lchov (scrollWidth va h.k.) to‘g‘ri bo‘lsin. */
+(function watchStyles(){
+  try{
+    if(typeof MutationObserver !== 'function') return;
+    new MutationObserver(function(muts){
+      for(var i = 0; i < muts.length; i++){
+        var ad = muts[i].addedNodes;
+        for(var j = 0; j < ad.length; j++) if(ad[j].nodeType === 1) applyStyles(ad[j]);
+      }
+    }).observe(document.documentElement, {childList:true, subtree:true});
+  }catch(e){}
+})();
+
 /* ================= HTML va JS BITTA VERSIYADANMI? (PHASE 03) =========
    `index.html` «avval tarmoq», `app.<hash>.js` esa «avval kesh» bilan
    beriladi. Fayl nomi hash bilan bo‘lgani uchun eski JS yangi HTML ga
@@ -1761,6 +1800,7 @@ function openImage(src){
     d.textContent='Rasmni ko‘rsatib bo‘lmadi.';
     lb.appendChild(d);
   }
+  applyStyles(lb);
   lb.hidden=false;
   lb.onclick=function(){ lb.hidden=true; lb.innerHTML=''; };
 }
@@ -3194,7 +3234,7 @@ function brokenBanner(){
 function render(){
   try{
     var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil'};
-    tabbar.innerHTML = tr(NAV_HTML);
+    tabbar.innerHTML = tr(NAV_HTML); applyStyles(tabbar);
     Array.prototype.forEach.call(tabbar.children, function(btn){
       btn.setAttribute('aria-current', btn.dataset.screen===map[route.name] ? 'page':'false');
     });
@@ -3215,7 +3255,7 @@ function render(){
     else if(route.name==='reports') html=viewReports();
     else if(route.name==='profil') html=viewProfil();
     else if(route.name==='settings') html=viewSettings();
-    screenEl.innerHTML=tr(brokenBanner() + html);
+    screenEl.innerHTML=tr(brokenBanner() + html); applyStyles(screenEl);
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToDay();
     wireScrollers();
@@ -4436,6 +4476,7 @@ function openModal(title, body, opts){
     +'<div class="sheet-h"><h2>'+esc(title)+'</h2><button class="close-x" data-act="close-modal" aria-label="Yopish">✕</button></div>'
     +'<div class="sheet-b">'+body+'</div></div>');
   modalEl.hidden=false;
+  applyStyles(modalEl);
   wireCalc(modalEl);
   var form=modalEl.querySelector('form');
   if(form) form.addEventListener('submit', function(ev){ ev.preventDefault(); opts.onSubmit && opts.onSubmit(form); });

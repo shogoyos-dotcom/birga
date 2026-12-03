@@ -126,6 +126,15 @@ if "'unsafe-eval'" in csp:
 m_sc = re.search(r"script-src ([^;]*)", csp)
 if not m_sc or "'unsafe-inline'" in m_sc.group(1):
     bad.append("CSP script-src da 'unsafe-inline' bor (PHASE 03 da olib tashlangan edi)")
+# PHASE 03: style-src da ham 'unsafe-inline' BO‘LMASLIGI shart.
+m_st = re.search(r"style-src ([^;]*)", csp)
+if not m_st or "'unsafe-inline'" in m_st.group(1):
+    bad.append("CSP style-src da 'unsafe-inline' bor (PHASE 03 da olib tashlangan edi)")
+if re.search(r'\sstyle="', built):
+    bad.append('yig‘ilgan HTML da style="…" atributi qolgan (data-sv bo‘lishi kerak)')
+if 'function applyStyles(' not in s or 'data-sv' not in s:
+    bad.append('applyStyles() / data-sv mexanizmi yo‘q — qat‘iy style-src ishlamaydi')
+
 if 'cdn.jsdelivr.net' in built and 'integrity="sha384-' not in built:
     bad.append('tashqi kutubxonada SRI (integrity) yo‘q')
 
