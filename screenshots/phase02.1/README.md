@@ -21,6 +21,10 @@ ko‘radigan hech narsani buzmadi.
 | Hisobot ▸ Kassa | [yorug‘](oldin-yangi/oldin-hisobot-kassa-yorug.png) | [yorug‘](oldin-yangi/yangi-hisobot-kassa-yorug.png) |
 | Hisobot ▸ Kategoriyalar | [yorug‘](oldin-yangi/oldin-hisobot-kategoriyalar-yorug.png) | [yorug‘](oldin-yangi/yangi-hisobot-kategoriyalar-yorug.png) |
 
+Oltala juftlikning **sha256 hashi aynan bir xil** — ya‘ni rasmlar
+bayt-baytigacha teng. Bu «ko‘rinishda farq yo‘q» degan gapning
+o‘lchangan dalili.
+
 Xato yo‘llari (taklif havolasini olib bo‘lmaganda, ruxsat yo‘qligida)
 tizimning o‘z oynasi (`alert`) bilan ko‘rsatiladi — uni skrinshotga
 olib bo‘lmaydi, lekin matni `45-rpc-fallback.mjs` da tekshiriladi.
