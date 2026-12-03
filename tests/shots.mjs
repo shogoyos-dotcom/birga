@@ -285,11 +285,13 @@ if (process.env.EXTRA === 'xavfsizlik') {
       await pg.reload({ waitUntil: 'domcontentloaded' });
       await pg.waitForTimeout(900);
       await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-      await nav(pg, 'groups');
-      const row = pg.locator('[data-act="open-group"], .row[data-act]').first();
-      if (await row.count()) { await row.click(); await pg.waitForTimeout(500); }
-      const ent = pg.locator('[data-act="entry-view"]').first();
-      if (await ent.count()) { await ent.click(); await pg.waitForTimeout(500); }
+      /* Chek rasmi «Amaliyotlar» ro'yxatida kichik rasm bo'lib ko'rinadi:
+         eski versiyada buzilgan rasm belgisi, yangisida oddiy avatar. */
+      await nav(pg, 'tx');
+      await pg.waitForTimeout(400);
+      const rc = pg.locator('.avatar.rcimg, .row').first();
+      if (await rc.count()) { await rc.scrollIntoViewIfNeeded().catch(() => {}); }
+      await pg.waitForTimeout(250);
       await pg.screenshot({ path: join(ROOT, 'holatlar', name + '-' + suf + '.png'), fullPage: false });
       console.log('holatlar/' + name + '-' + suf + '.png');
       await pg.close();
@@ -307,11 +309,11 @@ if (process.env.EXTRA === 'xavfsizlik') {
         await pg.reload({ waitUntil: 'domcontentloaded' });
         await pg.waitForTimeout(900);
         await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-        await nav(pg, 'groups');
-        const r2 = pg.locator('[data-act="open-group"], .row[data-act]').first();
-        if (await r2.count()) { await r2.click(); await pg.waitForTimeout(500); }
-        const e2 = pg.locator('[data-act="entry-view"]').first();
-        if (await e2.count()) { await e2.click(); await pg.waitForTimeout(500); }
+        await nav(pg, 'tx');
+        await pg.waitForTimeout(400);
+        const r2 = pg.locator('.avatar.rcimg, .row').first();
+        if (await r2.count()) { await r2.scrollIntoViewIfNeeded().catch(() => {}); }
+        await pg.waitForTimeout(250);
         await pg.screenshot({ path: join(ROOT, 'oldin-yangi', tag + '-chek-zararli-' + suf + '.png'), fullPage: false });
         console.log('oldin-yangi/' + tag + '-chek-zararli-' + suf + '.png');
         await pg.close();
