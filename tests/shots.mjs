@@ -289,8 +289,8 @@ if (process.env.EXTRA === 'xavfsizlik') {
          eski versiyada buzilgan rasm belgisi, yangisida oddiy avatar. */
       await nav(pg, 'tx');
       await pg.waitForTimeout(400);
-      const rc = pg.locator('.avatar.rcimg, .row').first();
-      if (await rc.count()) { await rc.scrollIntoViewIfNeeded().catch(() => {}); }
+      const thumb = pg.locator('.avatar.rcimg, .row').first();
+      if (await thumb.count()) { await thumb.scrollIntoViewIfNeeded().catch(() => {}); }
       await pg.waitForTimeout(250);
       await pg.screenshot({ path: join(ROOT, 'holatlar', name + '-' + suf + '.png'), fullPage: false });
       console.log('holatlar/' + name + '-' + suf + '.png');
