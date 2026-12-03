@@ -138,6 +138,15 @@ if 'function applyStyles(' not in s or 'data-sv' not in s:
 if 'cdn.jsdelivr.net' in built and 'integrity="sha384-' not in built:
     bad.append('tashqi kutubxonada SRI (integrity) yo‘q')
 
+# 2.1) PHASE 03.4: moliyaviy qiymat JIM ravishda 0 ga aylanmaydi
+if 'function sMoney(' not in s:
+    bad.append('sMoney() yo‘q — noto‘g‘ri summa yana 0 ga aylanadi')
+for fld in ('amount:sNum(', 'share:sNum(', 'qty:sNum(', 'price:sNum('):
+    if fld in s:
+        bad.append('moliyaviy maydon hamon sNum() dan o‘tadi: ' + fld)
+if 'function badRowsNote(' not in s or 'BAD_ROWS' not in s:
+    bad.append('o‘qilmagan yozuvlar haqida ogohlantirish yo‘q')
+
 # 3) taklif tokeni — kriptografik
 rt = re.search(r"function randToken\(\)\{(.*?)\n\}", s, re.S)
 if not rt:

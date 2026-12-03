@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'd19a70a7c9';
+window.BIRGA_BUILD = '3503120fa1';
 (function(){
 "use strict";
 
@@ -1892,6 +1892,35 @@ function sText(v, max){
   return t.length > (max || 2000) ? t.slice(0, max || 2000) : t;
 }
 function sNum(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+/* ====== MOLIYAVIY QIYMAT JIM RAVISHDA 0 GA AYLANMAYDI (PHASE 03.4) ======
+   `sNum()` o‘qilmagan qiymatni 0 qilardi. Serverdagi summa biror sababdan
+   son bo‘lmasa (`null`, matn, obyekt), amaliyot ekranda **0 so‘m** bo‘lib
+   ko‘rinardi — ya‘ni noto‘g‘ri raqam to‘g‘ri raqam qiyofasida. Balans ham
+   jim ravishda buzilardi.
+
+   Endi moliyaviy maydonlar `sMoney()` dan o‘tadi: o‘qilmasa `null`
+   qaytadi va **butun yozuv ro‘yxatga kiritilmaydi**. Yozuvning o‘zi
+   serverda joyida qoladi (biz hech narsa o‘chirmaymiz), foydalanuvchiga
+   esa nechta yozuv o‘qilmagani aytiladi — `badRowsNote()`. */
+var BAD_ROWS = 0;
+function sMoney(v){
+  if(v === null || v === undefined || v === '') return null;
+  if(typeof v === 'object' || typeof v === 'boolean') return null;
+  var n = Number(v);
+  if(!isFinite(n)) return null;
+  if(Math.abs(n) > 1e15) return null;        /* ishonchsiz katta son */
+  return n;
+}
+/* `null` qaytargan qatorlar tashlanadi va SANALADI */
+function mapRows(arr, fn){
+  var out = [], i, r;
+  if(!Array.isArray(arr)) return out;
+  for(i = 0; i < arr.length; i++){
+    r = fn(arr[i]);
+    if(r) out.push(r); else BAD_ROWS++;
+  }
+  return out;
+}
 function sId(v){
   var t = (v == null) ? '' : String(v);
   return /^[A-Za-z0-9_-]{1,64}$/.test(t) ? t : '';
@@ -1902,13 +1931,19 @@ function sDate(v){
 }
 function rowToEntry(r){
   r = r || {};
-  return { id:sId(r.id), type:(r.type==='income'?'income':'expense'),
-    title:sText(r.title, 400), amount:sNum(r.amount),
+  var id = sId(r.id), amt = sMoney(r.amount);
+  if(!id || amt === null) return null;              /* o‘qilmadi — ko‘rsatmaymiz */
+  var raw = Array.isArray(r.splits) ? r.splits : [], splits = [], i, sm, mid;
+  for(i = 0; i < raw.length; i++){
+    sm = sMoney(raw[i] && raw[i].share); mid = sId(raw[i] && raw[i].member_id);
+    if(!mid) continue;                              /* a‘zosiz ulush — shunchaki yo‘q */
+    if(sm === null) return null;                    /* ulush o‘qilmadi → BUTUN amaliyot */
+    splits.push({memberId:mid, share:sm});
+  }
+  return { id:id, type:(r.type==='income'?'income':'expense'),
+    title:sText(r.title, 400), amount:amt,
     categoryName:sText(r.category, 120), paidBy:sId(r.paid_by), date:sDate(r.occurred_on),
-    splits:(Array.isArray(r.splits)?r.splits:[]).map(function(s){
-      s = s || {};
-      return {memberId:sId(s.member_id), share:sNum(s.share)};
-    }).filter(function(s){ return !!s.memberId; }),
+    splits:splits,
     receipt:safeImgSrc(r.receipt) || null, createdAt:sText(r.created_at,40), createdBy:sId(r.created_by),
     updatedAt:sText(r.updated_at,40), updatedBy:sId(r.updated_by) };
 }
@@ -1920,8 +1955,10 @@ function entryToRow(g, d){
     receipt:rc, created_by:SB_UID };
 }
 function rowToSettlement(r){ r = r || {};
-  return { id:sId(r.id), from:sId(r.from_member), to:sId(r.to_member),
-           amount:sNum(r.amount), date:sDate(r.occurred_on) }; }
+  var id = sId(r.id), amt = sMoney(r.amount);
+  if(!id || amt === null) return null;
+  return { id:id, from:sId(r.from_member), to:sId(r.to_member),
+           amount:amt, date:sDate(r.occurred_on) }; }
 
 /* Ombor jadvallari serverda bormi. Agar foydalanuvchi yangilangan schema.sql ni
    hali ishga tushirmagan bo‘lsa, so‘rovni ularsiz qaytaramiz — aks holda
@@ -2014,6 +2051,7 @@ function loadGroups(){
     if(bad){ syncErr('Serverdan to‘liqsiz javob keldi'); render(); return; }
     cloudErr=null; syncOk();
     GLOAD_APPLIED = reqNo;
+    BAD_ROWS = 0;                       /* har javob o‘zini o‘zi sanaydi */
     state.groups = (res.data||[]).map(function(row){
       return {
         id:sId(row.id), name:sText(row.name, 200), currency:sText(row.currency,8)||'UZS',
@@ -2025,11 +2063,13 @@ function loadGroups(){
                   can_stock:!!m.can_stock,
                   claim_token:(m.claim_token==null?null:sText(m.claim_token,128))};
         }).filter(function(m){ return !!m.id; }),
-        expenses:(row.entries||[]).map(rowToEntry),
-        settlements:(row.settlements||[]).map(rowToSettlement),
+        expenses:mapRows(row.entries, rowToEntry),
+        settlements:mapRows(row.settlements, rowToSettlement),
         items:(Array.isArray(row.stock_items)?row.stock_items:[]).map(function(x){
           x = x || {};
           return {id:sId(x.id), name:sText(x.name,200), unit:sText(x.unit,40)||'dona',
+                  /* `min` — eslatma chegarasi, pul emas: o‘qilmasa 0
+                     bo‘ladi (eslatma o‘chadi), tovar esa ko‘rinadi */
                   min:sNum(x.min_qty), cat:sText(x.cat,120)};
         }).filter(function(x){ return !!x.id; }),
         notes:(Array.isArray(row.group_notes)?row.group_notes:[]).map(function(x){
@@ -2038,15 +2078,19 @@ function loadGroups(){
                   createdBy:sId(x.created_by), updatedAt:sText(x.updated_at,40),
                   updatedBy:sId(x.updated_by)};
         }).filter(function(x){ return !!x.id; }).sort(function(a,b){ return (a.createdAt||'')<(b.createdAt||'') ? 1 : -1; }),
-        stock:(Array.isArray(row.stock_moves)?row.stock_moves:[]).map(function(x){
+        stock:mapRows(row.stock_moves, function(x){
           x = x || {};
-          return {id:sId(x.id), itemId:sId(x.item_id), type:(x.type==='out'?'out':'in'),
-                  qty:sNum(x.qty), price:sNum(x.price),
+          var id = sId(x.id), q = sMoney(x.qty), pr = sMoney(x.price);
+          /* miqdor yoki narx o‘qilmadi — harakat hisobga kirmaydi:
+             FIFO va qoldiq jim ravishda buzilmasin */
+          if(!id || q === null || pr === null) return null;
+          return {id:id, itemId:sId(x.item_id), type:(x.type==='out'?'out':'in'),
+                  qty:q, price:pr,
                   date:sDate(x.occurred_on), note:sText(x.note, 2000),
                   party:sText(x.party, 200), txId:null,
                   createdAt:sText(x.created_at,40), createdBy:sId(x.created_by),
                   updatedAt:sText(x.updated_at,40), updatedBy:sId(x.updated_by)};
-        }).filter(function(x){ return !!x.id; })
+        })
       };
     }).sort(function(a,b){ return (a.name||'')<(b.name||'')?-1:1; });
     gcacheWrite(reqUid, state.groups);
@@ -2830,6 +2874,16 @@ function infoBtn(k){
   return '<button class="infobtn" data-act="info" data-k="'+k+'" aria-label="Batafsil" title="Batafsil">'
        + '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11.2v5"/><path d="M12 7.6h.01"/></svg>'
        + '</button>';
+}
+/* O‘qilmagan yozuvlar haqida OCHIQ xabar: jim qolish mumkin emas,
+   aks holda guruh balansi sababsiz boshqacha ko‘rinardi (PHASE 03.4). */
+function badRowsNote(){
+  if(!BAD_ROWS) return '';
+  return '<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);'
+       + 'background:var(--surface-2)"><b>'+BAD_ROWS+' ta yozuv o‘qilmadi</b> — '
+       + 'summasi yoki miqdori son emas, shuning uchun hisobga kiritilmadi. '
+       + 'Yozuvlar serverda joyida qoladi: «⟳ Yangilash» ni bosib ko‘ring, '
+       + 'takrorlansa guruh egasiga aytib qo‘ying. Qolgan hisob-kitob to‘g‘ri.</div>';
 }
 function syncChip(){
   var S = syncState();
@@ -3630,6 +3684,7 @@ function viewGroups(){
   }else if(cloudErr==='auth'||cloudErr==='load'){
     h+='<div class="note" data-sv="color:var(--neg)">Bulut bilan aloqa yo‘q — internetni tekshiring.</div>';
   }
+  h+=badRowsNote();
   if(!state.groups.length && !cloudErr){
     h+='<div class="empty">Hali guruh yo‘q.<br>Pastdagi + tugma orqali guruh yarating va a‘zolarni taklif qiling.</div>';
   }
@@ -3693,6 +3748,7 @@ function viewGroup(){
   if(!canEdit(g)){
     h+='<div class="note">Sizda «faqat ko‘rish» huquqi bor. Xarajat qo‘shish uchun guruh egasidan ruxsat so‘rang.</div>';
   }
+  h+=badRowsNote();
 
   h+='<div class="balance-hero" data-sv="padding:14px 16px">'
     +'<span class="eyebrow">Sizning balansingiz</span>'
