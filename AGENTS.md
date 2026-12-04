@@ -206,6 +206,23 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
 
 ---
 
+## 4.1 Backend adapter va ko‘chirish
+
+- Serverga tegadigan **hamma** chaqiruv `BE` adapteridan o‘tadi; `SB`
+  (supabase-js mijozi) ilovaning qolgan qismiga ko‘rinmaydi
+  (`tests/boot-xavfsizligi.py` qo‘riqlaydi).
+- API manzili va **ochiq** kalit faqat `config.js` da. Maxfiy kalit
+  repoda ham, brauzerda ham bo‘lmaydi.
+- Server almashtirilganda **foydalanuvchi ID lari, moliyaviy yozuvlar
+  va bog‘lanishlar saqlanishi SHART**: `tools/backend/zaxira.sh` →
+  `tiklash.sh` zanjiri canonical hash, sonlar va UID larni o‘zi
+  solishtiradi, farq chiqsa `exit 1` qiladi.
+- Ko‘chirish **izolyatsiyalangan** bazada sinaladi
+  (`52-backend-kochirish.mjs`) — production ga ulanilmaydi.
+- **Pullik xizmat foydalanuvchining ruxsatisiz ulanmaydi.**
+
+---
+
 ## 5. O‘chirish amallari
 
 - `zero-data` — faqat foydalanuvchi bosganda, tasdiq bilan.

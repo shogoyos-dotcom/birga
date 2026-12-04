@@ -38,3 +38,9 @@ yozadi — shuning uchun u boshqa muhitlarni to‘smaydi.
 `auth.uid()` `request.jwt.claim.sub` sozlamasidan o‘qiydi, ya‘ni test
 `set role authenticated` + `set_config(...)` bilan istalgan odam
 nomidan so‘rov yuboradi — aynan PostgREST qilganidek.
+
+## Backend ko‘chirish testi ham shu bazadan foydalanadi
+
+`52-backend-kochirish.mjs` xuddi shu vaqtincha klasterda ikkita baza
+yaratadi («eski server» va «yangi server»), `tools/backend/zaxira.sh`
+va `tiklash.sh` ni yuritadi va oxirida ikkalasini ham o‘chiradi.

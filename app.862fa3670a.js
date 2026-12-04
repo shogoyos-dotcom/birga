@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '72ae2a5fad';
+window.BIRGA_BUILD = '862fa3670a';
 (function(){
 "use strict";
 
@@ -1632,7 +1632,100 @@ function isTestEnv(){
 })();
 
 /* ---------- Supabase bulut (guruhlar) ---------- */
+/* `SB` — supabase-js mijozi. Unga FAQAT quyidagi adapter (`BE`)
+   tegadi; ilovaning qolgan qismi uni ko‘rmaydi. */
 var SB=null, SB_UID=null, sbChannels=[], cloudErr=null;
+
+/* ============ BACKEND ADAPTER (BE) ===================================
+   Serverga tegadigan HAMMA chaqiruv shu qatlamdan o‘tadi. Ilovaning
+   qolgan qismi `SB` (supabase-js mijozi) ni UMUMAN bilmaydi —
+   `tests/boot-xavfsizligi.py` buni qo‘riqlaydi.
+
+   NEGA KERAK: bugun Supabase Cloud (Free), ertaga self-hosted
+   Supabase yoki oddiy PostgreSQL + PostgREST bo‘lishi mumkin. Shunda
+   faqat SHU FAYLDAGI adapter almashadi, ilovaning 7 600 qatori emas.
+   Ko‘chirish rejasi: `BACKEND-KOCHIRISH.md`.
+
+   Adapter ATAYLAB yupqa: u supabase-js ning so‘rov quruvchisini
+   tashqariga chiqarmaydi, faqat ilovaga kerak bo‘lgan sakkizta amal
+   beradi. Har bir amal `{data, error}` qaytaradi — PostgREST ning
+   shakli, ya‘ni boshqa drayver ham shuni qaytarishi yetarli. */
+var BE = (function(){
+  /* --- qaysi backend --- */
+  function cfg(){ return window.BIRGA_CONFIG || {}; }
+  function kind(){ return String(cfg().backend || 'supabase').toLowerCase(); }
+  /* Manzil: `apiUrl` yangi nom, `supabaseUrl` — eski (moslik uchun).
+     REST havolasi yoki oxiridagi «/» tozalanadi. */
+  function baseUrl(){
+    var c = cfg(), u = c.apiUrl || c.supabaseUrl || '';
+    return String(u).trim().replace(/\/+$/,'').replace(/\/(rest|auth|realtime|storage)\/v1$/i,'');
+  }
+  function anonKey(){ var c = cfg(); return c.anonKey || c.supabaseAnonKey || ''; }
+
+  var api = {
+    kind: kind,
+    url: baseUrl,
+    /* Sozlanganmi (kalit va manzil bor, namuna qiymat emas) */
+    configured: function(){
+      var u = baseUrl();
+      return !!u && !/XXXX/.test(u) && !!anonKey();
+    },
+    /* Mijozni yaratadi; `false` — sozlanmagan yoki kutubxona yo‘q */
+    init: function(){
+      if(!api.configured()) return false;
+      if(kind() !== 'supabase' && kind() !== 'supabase-selfhosted') return false;
+      if(!window.supabase || typeof window.supabase.createClient !== 'function') return false;
+      try{
+        SB = window.supabase.createClient(baseUrl(), anonKey(),
+              {auth:{persistSession:true, autoRefreshToken:true}});
+      }catch(e){ return false; }
+      return true;
+    },
+    live: function(){ return !!SB; },
+    hasRpc: function(){ return !!SB && typeof SB.rpc === 'function'; },
+
+    /* --- hisob (auth) --- */
+    session:       function(){ return SB.auth.getSession(); },
+    signInAnon:    function(){ return SB.auth.signInAnonymously(); },
+    signIn:        function(email, pass){ return SB.auth.signInWithPassword({email:email, password:pass}); },
+    linkEmail:     function(email, pass){ return SB.auth.updateUser({email:email, password:pass}); },
+    signOut:       function(){ return SB.auth.signOut(); },
+    resetPassword: function(email){ return SB.auth.resetPasswordForEmail(email); },
+    onAuth:        function(cb){ return SB.auth.onAuthStateChange(cb); },
+
+    /* --- ma‘lumot --- */
+    list: function(table, sel){ return SB.from(table).select(sel || '*'); },
+    /* `want`: 'row' — bitta qator qaytsin, 'rows' — ro‘yxat, yo‘q — hech narsa */
+    add: function(table, row, want){
+      var q = SB.from(table).insert(row);
+      if(want === 'row')  return q.select().single();
+      if(want === 'rows') return q.select();
+      return q;
+    },
+    edit: function(table, patch, id){ return SB.from(table).update(patch).eq('id', id); },
+    drop: function(table, id){ return SB.from(table).delete().eq('id', id); },
+    rpc:  function(fn, args){ return SB.rpc(fn, args); },
+
+    /* --- jonli yangilanish --- */
+    watch: function(tables, cb){
+      api.unwatch();
+      if(!SB || typeof SB.channel !== 'function') return;
+      var ch = SB.channel('birga-live-' + SB_UID);
+      (tables||[]).forEach(function(t){
+        ch.on('postgres_changes', {event:'*', schema:'public', table:t}, cb);
+      });
+      ch.subscribe();
+      sbChannels.push(ch);
+    },
+    unwatch: function(){
+      sbChannels.forEach(function(ch){
+        try{ if(SB && SB.removeChannel) SB.removeChannel(ch); }catch(e){}
+      });
+      sbChannels = [];
+    }
+  };
+  return api;
+})();
 /* Sessiya VAQTINCHA o‘qilmadi (tarmoq, token yangilanmadi): qurilmada
    token yotibdi, shuning uchun yangi anonim hisob OCHILMAYDI. Internet
    tiklanganda yoki ilovaga qaytilganda qayta urinib ko‘ramiz
@@ -1640,10 +1733,10 @@ var SB=null, SB_UID=null, sbChannels=[], cloudErr=null;
 var SESSION_PENDING = false;
 var sessionRetrying = false;
 function retrySession(){
-  if(!SESSION_PENDING || sessionRetrying || !SB) return;
+  if(!SESSION_PENDING || sessionRetrying || !BE.live()) return;
   if(!navigator.onLine) return;
   sessionRetrying = true;
-  SB.auth.getSession().then(function(r){
+  BE.session().then(function(r){
     var ses = r && r.data && r.data.session;
     if(!ses){ sessionRetrying = false; return; }
     SESSION_PENDING = false; sessionRetrying = false;
@@ -1663,16 +1756,9 @@ function hasStoredSession(){
   return false;
 }
 var sbReady = (function(){
-  var c = window.BIRGA_CONFIG || {};
-  if(!c.supabaseUrl || /XXXX/.test(c.supabaseUrl) || !window.supabase || typeof window.supabase.createClient!=='function'){
-    cloudErr='config'; return Promise.resolve(false);
-  }
-  /* config.js ga «Project URL» kerak. Agar REST havolasi (.../rest/v1) yoki
-     oxirida «/» bilan yozilgan bo‘lsa, shu yerda tozalaymiz. */
-  var sbUrl = String(c.supabaseUrl).trim().replace(/\/+$/,'').replace(/\/(rest|auth|realtime|storage)\/v1$/i,'');
-  try{ SB = window.supabase.createClient(sbUrl, c.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true}}); }
-  catch(e){ cloudErr='config'; return Promise.resolve(false); }
-  return SB.auth.getSession().then(function(r){
+  /* Manzil, kalit va mijozni yaratish — adapter ichida (BE.init) */
+  if(!BE.init()){ cloudErr='config'; return Promise.resolve(false); }
+  return BE.session().then(function(r){
     if(r.data && r.data.session) return r.data.session;
     /* Sessiya yo‘q ko‘rinadi. Lekin qurilmada Supabase tokeni YOTGAN bo‘lsa,
        bu — vaqtinchalik nosozlik (tarmoq, token yangilanmadi). Bunday
@@ -1684,7 +1770,7 @@ var sbReady = (function(){
       err.keepSession = true;
       throw err;
     }
-    return SB.auth.signInAnonymously().then(function(x){ if(x.error) throw x.error; return x.data.session; });
+    return BE.signInAnon().then(function(x){ if(x.error) throw x.error; return x.data.session; });
   }).then(function(s){ applySession(s); cloudErr=null; return true; })
     .catch(function(e){ console.error('auth', e); cloudErr='auth'; return false; });
 })();
@@ -1768,9 +1854,9 @@ function openLinkEmail(){
       if(p1!==p2){ alert('Parollar mos kelmadi.'); form.pass2.focus(); return; }
       var btn=modalEl.querySelector('button[type="submit"]');
       if(btn){ btn.disabled=true; btn.textContent='Saqlanyapti…'; }
-      SB.auth.updateUser({email:em, password:p1}).then(function(r){
+      BE.linkEmail(em, p1).then(function(r){
         if(r.error) throw r.error;
-        return SB.auth.getSession();
+        return BE.session();
       }).then(function(r){
         applySession(r.data && r.data.session);
         closeModal();
@@ -1809,7 +1895,7 @@ function openSignIn(){
       if(!em || !p){ return; }
       var btn=modalEl.querySelector('button[type="submit"]');
       if(btn){ btn.disabled=true; btn.textContent='Kirilyapti…'; }
-      SB.auth.signInWithPassword({email:em, password:p}).then(function(r){
+      BE.signIn(em, p).then(function(r){
         if(r.error) throw r.error;
         applySession(r.data.session);
         closeModal();
@@ -1826,9 +1912,9 @@ function signOutCloud(){
   if(!confirm('Hisobdan chiqasizmi?\n\nGuruhlaringiz shu qurilmada ko‘rinmay qoladi — qaytib kirish uchun email va parol kerak bo‘ladi.')) return;
   if(!confirm('Hisobdan chiqasizmi?\n\nGuruhlaringiz serverda qoladi — qaytib kirsangiz hammasi joyida bo‘ladi.\nTelefondagi shaxsiy hamyon va «Mening omborim» ham tegilmaydi.')) return;
   var prevUid = SB_UID;
-  SB.auth.signOut().then(function(){
+  BE.signOut().then(function(){
     /* ilova ishlayverishi uchun yana anonim kiramiz */
-    return SB.auth.signInAnonymously();
+    return BE.signInAnon();
   }).then(function(r){
     applySession(r.data && r.data.session);
     state.groups = [];
@@ -1841,7 +1927,7 @@ function signOutCloud(){
 function resetPass(){
   var em = prompt('Qaysi emailga tiklash havolasini yuboraylik?');
   if(!em) return;
-  SB.auth.resetPasswordForEmail(em.trim()).then(function(r){
+  BE.resetPassword(em.trim()).then(function(r){
     if(r.error) throw r.error;
     alert('Tiklash havolasi yuborildi — pochtangizni tekshiring.\n\nXat kelmasa: bepul tarifda Supabase soatiga bir nechta xat yuboradi, biroz kutib qayta urinib ko‘ring.');
   }).catch(authFail);
@@ -1875,7 +1961,7 @@ function accountCard(){
     + '<button class="btn btn-block" data-act="sign-in">Mavjud hisobga kirish</button></div>';
 }
 
-function cloudOn(){ return !!(SB && SB_UID); }
+function cloudOn(){ return !!(BE.live() && SB_UID); }
 function cloudSetupMsg(){ return 'Bulut hali sozlanmagan. config.js faylini Supabase ma‘lumoti bilan to‘ldiring (SETUP.md ga qarang).'; }
 function myMember(g){ return (g.members||[]).filter(function(m){ return m.user_id && m.user_id===SB_UID; })[0]; }
 function meId(g){ var m=myMember(g); return m ? m.id : '__me__'; }
@@ -2068,7 +2154,7 @@ function loadGroups(){
   var sel = '*, members(*), entries(*), settlements(*)'
     + (sbHasStock ? ', stock_items(*), stock_moves(*)' : '')
     + (sbHasNotes ? ', group_notes(*)' : '');
-  return SB.from('groups').select(sel).then(function(res){
+  return BE.list('groups', sel).then(function(res){
     var em = (res.error && res.error.message) || '';
     /* eski sxemada jadval yo‘q bo‘lsa butun so‘rov yiqiladi (PGRST200) —
        aybdorini aniqlab, usiz qayta so‘raymiz */
@@ -2180,22 +2266,18 @@ function loadGroups(){
 var reloadT=null;
 function scheduleReload(){ clearTimeout(reloadT); reloadT=setTimeout(loadGroups, 300); }
 function subscribeCloud(){
-  sbChannels.forEach(function(ch){ try{ SB.removeChannel(ch); }catch(e){} }); sbChannels=[];
+  BE.unwatch();
   if(!cloudOn()) return;
-  var ch=SB.channel('birga-live-'+SB_UID);
-  ['groups','members','entries','settlements','stock_items','stock_moves'].forEach(function(t){
-    ch.on('postgres_changes',{event:'*',schema:'public',table:t}, scheduleReload);
-  });
-  ch.subscribe();
-  sbChannels.push(ch);
+  BE.watch(['groups','members','entries','settlements','stock_items','stock_moves'],
+           scheduleReload);
 }
 
 function createGroupCloud(name, memberNames, done){
   if(!cloudOn()){ alert(cloudSetupMsg()); return; }
   var gid=null;
-  SB.from('groups').insert({name:name, currency:state.currency||'UZS', created_by:SB_UID}).select().single().then(function(r){
+  BE.add('groups', {name:name, currency:state.currency||'UZS', created_by:SB_UID}, 'row').then(function(r){
     if(r.error) throw r.error; gid=r.data.id;
-    return SB.from('members').insert({group_id:gid, name:state.me.name||'Men', user_id:SB_UID, role:'owner'});
+    return BE.add('members', {group_id:gid, name:state.me.name||'Men', user_id:SB_UID, role:'owner'});
   }).then(function(r){
     if(r.error) throw r.error;
     var extra=(memberNames||[]).filter(Boolean);
@@ -2229,12 +2311,11 @@ function isMissingFn(err){
    boshqa odamlarga umuman ko‘rinmaydi. */
 function insertMemberRow(gid, name){
   var direct = function(){
-    return SB.from('members')
-      .insert({group_id:gid, name:name, role:'viewer', claim_token:randToken()})
-      .select().single();
+    return BE.add('members',
+      {group_id:gid, name:name, role:'viewer', claim_token:randToken()}, 'row');
   };
-  if(!SB || typeof SB.rpc !== 'function') return direct();
-  return SB.rpc('add_member', {p_group:gid, p_name:name}).then(function(r){
+  if(!BE.hasRpc()) return direct();
+  return BE.rpc('add_member', {p_group:gid, p_name:name}).then(function(r){
     /* XATO: faqat «funksiya yo‘q» bo‘lsa eski yo‘l */
     if(r && r.error){
       if(isMissingFn(r.error)) return direct();
@@ -2336,7 +2417,7 @@ function openPermModal(g, m){
   });
 }
 function savePerm(g, memberId, role, stock){
-  var send = function(row){ return SB.from('members').update(row).eq('id', memberId); };
+  var send = function(row){ return BE.edit('members', row, memberId); };
   send({role:role, can_stock:!!stock}).then(function(r){
     /* eski serverda can_stock ustuni bo‘lmasligi mumkin — rolni baribir qo‘yamiz */
     if(r.error && /can_stock|column|schema cache/i.test(r.error.message||'')){
@@ -2358,7 +2439,7 @@ function setMemberFull(g, memberId){
   var m = (g.members||[]).filter(function(x){ return x.id===memberId; })[0];
   if(!m) return;
   if(!confirm('«'+m.name+'» ga to‘liq huquq berilsinmi?\n\nU guruh amaliyotlarini ham, omborni ham ko‘radi va o‘zgartiradi. Guruhni o‘chirish va a‘zo chiqarish esa faqat sizda qoladi.')) return;
-  var send = function(row){ return SB.from('members').update(row).eq('id', memberId); };
+  var send = function(row){ return BE.edit('members', row, memberId); };
   send({role:'editor', can_stock:true}).then(function(r){
     /* eski serverda can_stock ustuni bo‘lmasligi mumkin — rolni baribir beramiz */
     if(r.error && /can_stock|column|schema cache/i.test(r.error.message||'')){
@@ -2418,8 +2499,8 @@ function saveNoteCloud(g, existing, txt, done){
   if(!canEdit(g)){ alert('Zametka yozish uchun «Tahrirlaydi» huquqi kerak.'); return; }
   var send = function(){
     var row = stampRow({group_id:g.id, body:txt}, existing);
-    return existing ? SB.from('group_notes').update(row).eq('id', existing.id)
-                    : SB.from('group_notes').insert(row);
+    return existing ? BE.edit('group_notes', row, existing.id)
+                    : BE.add('group_notes', row);
   };
   sendRetry(send).then(function(r){
     if(r.error) throw r.error;
@@ -2429,17 +2510,17 @@ function saveNoteCloud(g, existing, txt, done){
 function deleteNoteCloud(g, id){
   if(!canEdit(g)){ alert('Zametkani o‘chirish uchun «Tahrirlaydi» huquqi kerak.'); return; }
   if(!confirm('Zametka o‘chirilsinmi?')) return;
-  SB.from('group_notes').delete().eq('id', id).then(function(r){
+  BE.drop('group_notes', id).then(function(r){
     if(r.error) throw r.error;
     return loadGroups();
   }).then(function(){ closeModal(); render(); }).catch(sbFail);
 }
 function setMemberRole(g, memberId, role){
-  SB.from('members').update({role:role}).eq('id',memberId).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
+  BE.edit('members', {role:role}, memberId).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
 }
 function setMemberStock(g, memberId, val){
   if(!isOwner(g)){ alert('Ombor ruxsatini faqat guruh egasi beradi.'); return; }
-  SB.from('members').update({can_stock: val}).eq('id', memberId).then(function(r){
+  BE.edit('members', {can_stock: val}, memberId).then(function(r){
     if(r.error){
       if(/can_stock|column|schema cache/i.test(r.error.message||'')) alert(sqlNeeded('Ombor ruxsatini saqlab bo‘lmadi'));
       else sbFail(r.error);
@@ -2455,7 +2536,7 @@ function removeMember(g, memberId){
     var m=(g.members||[]).filter(function(x){ return x.id===memberId; })[0];
     if(m && m.role==='owner' && !isOwner(g)){ alert('Guruh egasini faqat boshqa ega chiqara oladi.'); return; }
   }
-  SB.from('members').delete().eq('id',memberId).then(function(r){
+  BE.drop('members', memberId).then(function(r){
     if(r.error) throw r.error;
     return loadGroups();
   }).then(function(){
@@ -2466,13 +2547,13 @@ function removeMember(g, memberId){
   }).catch(sbFail);
 }
 function renameMemberCloud(g, memberId, name){
-  SB.from('members').update({name:name}).eq('id',memberId).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
+  BE.edit('members', {name:name}, memberId).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
 }
 function updateGroupMeta(g, patch){
-  SB.from('groups').update(patch).eq('id',g.id).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
+  BE.edit('groups', patch, g.id).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
 }
 function deleteGroupCloud(g, done){
-  SB.from('groups').delete().eq('id',g.id).then(function(r){
+  BE.drop('groups', g.id).then(function(r){
     if(r.error) throw r.error;
     return loadGroups();
   }).then(function(){
@@ -2488,8 +2569,8 @@ function saveExpenseTo(g, existing, data, done){
   if(!canEdit(g)){ alert('Sizda tahrirlash huquqi yo‘q — guruh egasidan so‘rang.'); return; }
   var send=function(){
     var row=stampRow(entryToRow(g, data), existing);
-    return existing ? SB.from('entries').update(row).eq('id', existing.id)
-                    : SB.from('entries').insert(row).select().single();
+    return existing ? BE.edit('entries', row, existing.id)
+                    : BE.add('entries', row, 'row');
   };
   var newId = null;
   send().then(function(r){
@@ -2502,7 +2583,7 @@ function saveExpenseTo(g, existing, data, done){
   }).then(function(){ done && done(newId); }).catch(sbFail);
 }
 function deleteExpenseFrom(g, id){
-  SB.from('entries').delete().eq('id',id).then(function(r){
+  BE.drop('entries', id).then(function(r){
     if(r.error) return sbFail(r.error);
     dropEntryTx(id);                 /* kassadagi nusxasi ham ketsin */
     loadGroups();
@@ -2609,11 +2690,11 @@ function syncEntryTx(g, entryId, data, want, accountId){
 function saveSettlementTo(g, existing, s, done){
   if(!canEdit(g)){ alert('Sizda tahrirlash huquqi yo‘q.'); return; }
   var row={group_id:g.id, from_member:s.from, to_member:s.to, amount:s.amount, occurred_on:s.date};
-  var q = existing ? SB.from('settlements').update(row).eq('id', existing.id) : SB.from('settlements').insert(row);
+  var q = existing ? BE.edit('settlements', row, existing.id) : BE.add('settlements', row);
   q.then(function(r){ if(r.error) throw r.error; return loadGroups(); }).then(function(){ done&&done(); }).catch(sbFail);
 }
 function deleteSettlementFrom(g, id){
-  SB.from('settlements').delete().eq('id',id).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
+  BE.drop('settlements', id).then(function(r){ if(r.error) return sbFail(r.error); loadGroups(); });
 }
 
 /* auth user id → guruhdagi ismi */
@@ -2652,9 +2733,9 @@ function inviteLink(m, token){
 function inviteToken(m, cb){
   var done = false;
   var fin = function(v, err){ if(!done){ done = true; cb(v, err || null); } };
-  if(!cloudOn() || !SB || typeof SB.rpc !== 'function'){ fin(m.claim_token || ''); return; }
+  if(!cloudOn() || !BE.hasRpc()){ fin(m.claim_token || ''); return; }
   try{
-    SB.rpc('invite_link', {p_member: m.id}).then(function(r){
+    BE.rpc('invite_link', {p_member: m.id}).then(function(r){
       if(r && r.error){
         /* Faqat «funksiya yo‘q» bo‘lsa eski yo‘l; qolgan xatoni YUTMAYMIZ */
         if(isMissingFn(r.error)) fin(m.claim_token || '');
@@ -2690,7 +2771,7 @@ function handleInviteHash(){
   try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
   sbReady.then(function(ok){
     if(!ok){ alert(cloudSetupMsg()); return; }
-    SB.rpc('invite_preview',{p_member:memberId, p_token:token}).then(function(r){
+    BE.rpc('invite_preview', {p_member:memberId, p_token:token}).then(function(r){
       if(r.error || !r.data || !r.data.length){ alert('Taklif havolasi yaroqsiz.'); return; }
       var pv=r.data[0];
       if(pv.already_claimed){ alert('Bu taklif allaqachon ishlatilgan.'); loadGroups().then(function(){ go('groups'); }); return; }
@@ -5619,8 +5700,8 @@ function saveItemCloud(g, existing, data, done){
   if(!canEdit(g)){ stockDenied(); return; }
   var send = function(){
     var row = itemRow(g, data);
-    return existing ? SB.from('stock_items').update(row).eq('id',existing.id)
-                    : SB.from('stock_items').insert(row).select().single();
+    return existing ? BE.edit('stock_items', row, existing.id)
+                    : BE.add('stock_items', row, 'row');
   };
   send().then(function(r){
     if(r.error && isMissingCat(r.error)){ sbHasItemCat=false; catSqlHint(); return send(); }
@@ -5632,7 +5713,7 @@ function saveItemCloud(g, existing, data, done){
 }
 function deleteItemCloud(g, id, done){
   if(!canEdit(g)){ stockDenied(); return; }
-  SB.from('stock_items').delete().eq('id',id).then(function(r){
+  BE.drop('stock_items', id).then(function(r){
     if(r.error) throw r.error;
     return loadGroups();
   }).then(function(){
@@ -5645,8 +5726,8 @@ function saveMoveCloud(g, existing, data, done){
   if(!canEdit(g)){ stockDenied(); return; }
   var send=function(){
     var row=moveRow(g, data, existing);
-    return existing ? SB.from('stock_moves').update(row).eq('id',existing.id)
-                    : SB.from('stock_moves').insert(row);
+    return existing ? BE.edit('stock_moves', row, existing.id)
+                    : BE.add('stock_moves', row);
   };
   sendRetry(send).then(function(r){
     if(r.error) throw r.error;
@@ -5655,7 +5736,7 @@ function saveMoveCloud(g, existing, data, done){
 }
 function deleteMoveCloud(g, id, done){
   if(!canEdit(g)){ stockDenied(); return; }
-  SB.from('stock_moves').delete().eq('id',id).then(function(r){
+  BE.drop('stock_moves', id).then(function(r){
     if(r.error) throw r.error;
     return loadGroups();
   }).then(function(){
@@ -6035,7 +6116,7 @@ function migrateStock(g){
       return itemRow(g, {name:i.name, unit:i.unit||'dona', min:i.min||0, cat:i.cat||''});
     });
   };
-  var sendItems = function(){ return SB.from('stock_items').insert(mkRows()).select(); };
+  var sendItems = function(){ return BE.add('stock_items', mkRows(), 'rows'); };
   sendItems().then(function(r){
     /* eski serverda 'cat' ustuni yo‘q — turkumsiz qayta yuboramiz, ko‘chirish yiqilmasin */
     if(r.error && isMissingCat(r.error)){ sbHasItemCat=false; catSqlHint(); return sendItems(); }
@@ -6048,7 +6129,7 @@ function migrateStock(g){
     var src = state.stock.filter(function(m){ return map[m.itemId]; });
     if(!src.length) return {error:null};
     var sendMoves = function(){
-      return SB.from('stock_moves').insert(src.map(function(m){
+      return BE.add('stock_moves', src.map(function(m){
         var row = {group_id:g.id, item_id:map[m.itemId], type:m.type, qty:m.qty,
                    price:m.price||0, occurred_on:m.date, note:m.note||null, created_by:SB_UID};
         if(sbHasParty) row.party = (m.party||'').trim() || null;
@@ -7511,7 +7592,7 @@ document.addEventListener('click', function(e){
   }
   if(a==='do-claim'){
     el.textContent='Qo‘shilyapti…';
-    SB.rpc('claim_member',{p_member:el.dataset.m, p_token:el.dataset.t}).then(function(r){
+    BE.rpc('claim_member', {p_member:el.dataset.m, p_token:el.dataset.t}).then(function(r){
       if(r.error){ sbFail(r.error); return; }
       closeModal();
       loadGroups().then(function(){ if(r.data && r.data.group_id) go('group',{id:r.data.group_id,tab:'expenses'}); else go('groups'); });
@@ -7890,7 +7971,7 @@ setTimeout(function(){ ratesLoad(false, function(){ render(); }); }, 1200);
 sbReady.then(function(ok){
   if(ok){
     subscribeCloud(); loadGroups();
-    SB.auth.onAuthStateChange(function(ev, sess){
+    BE.onAuth(function(ev, sess){
       if(ev==='SIGNED_IN' || ev==='SIGNED_OUT' || ev==='USER_UPDATED' || ev==='TOKEN_REFRESHED'){
         var before = SB_UID;
         applySession(sess);

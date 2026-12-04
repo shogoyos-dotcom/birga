@@ -1,9 +1,9 @@
 // Birga Hamyon — yig'ilgan fayl. MANBASI: src/sw.js
 // Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi.
 // Birga Hamyon — service worker (oflayn qobiq)
-const CACHE = 'birga-72ae2a5fad';
+const CACHE = 'birga-862fa3670a';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
-  './app.72ae2a5fad.js', './app.72ae2a5fad.css',
+  './app.862fa3670a.js', './app.862fa3670a.css',
   './icon-192.png', './icon-512.png', './icon-180.png'];
 
 // YANGI VERSIYA TO'LIQ YUKLANMAGUNCHA eskisi ishlayveradi (PHASE 03).

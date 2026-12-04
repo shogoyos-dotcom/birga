@@ -63,7 +63,7 @@ qo‘lda tahrirlamang (CI `--check` bilan yiqitadi).
 | `index.html` | yig‘ilgan: qat‘iy CSP, inline skript yo‘q, `<link>` + `<script src>` |
 | `app.<hash>.js` / `.css` | butun JS va CSS. Hash **ikkisidan birga** olinadi, ya‘ni HTML/CSS/JS doim bitta to‘plam |
 | `sw.js` | yig‘ilgan: `CACHE = 'birga-<hash>'`, SHELL versiyalangan fayllar bilan |
-| `config.js` | Supabase Project URL va anon kalit |
+| `config.js` | **backend sozlamasi**: `backend`, `apiUrl`, `anonKey` (markazlashgan) |
 | `schema.sql` | Supabase jadvallari, RLS siyosatlari, taklif RPC lari |
 | `tests/` | Brauzer testlari — `tests/README.md` ga qarang |
 
@@ -133,6 +133,32 @@ budget, groups, items, stock, settings}`
 - `stock` — harakatlar `{id, itemId, type:'in'|'out', qty, price, date, note, txId}`
 - `txId` — «Kassaga ham yozilsin» orqali bog‘langan amaliyot; harakat
   tahrirlansa/o‘chsa u ham o‘zgaradi (`syncMoveTx`, `dropMove`)
+
+## Backend adapter (`BE`) — serverga tegadigan YAGONA joy
+
+Supabase ga (yoki ertaga boshqa PostgreSQL backendga) tegadigan
+**hamma** chaqiruv `BE` obyektidan o‘tadi. Ilovaning qolgan qismi
+`SB` (supabase-js mijozi) ni **ko‘rmaydi** —
+`tests/boot-xavfsizligi.py` buni har CI da tekshiradi va regressiya
+qo‘yib sinalgan.
+
+| Guruh | Amallar |
+|---|---|
+| Ulanish | `init()`, `live()`, `configured()`, `kind()`, `url()`, `hasRpc()` |
+| Hisob | `session()`, `signInAnon()`, `signIn()`, `linkEmail()`, `signOut()`, `resetPassword()`, `onAuth()` |
+| Ma‘lumot | `list(jadval, select)`, `add(jadval, qator, 'row'\|'rows')`, `edit(jadval, patch, id)`, `drop(jadval, id)` |
+| RPC | `rpc(nom, args)` |
+| Jonli | `watch(jadvallar, cb)`, `unwatch()` |
+
+**Yangi joyda `SB.from(...)` yozmang** — `BE.list/add/edit/drop` bor.
+Adapter so‘rov quruvchini (`.eq()`, `.gte()`) tashqariga chiqarmaydi:
+shu sababli ilova biror backend ning o‘ziga xos imkoniyatiga yopishib
+qolmaydi. Har bir amal `{data, error}` qaytaradi — PostgREST shakli.
+
+Sozlama `config.js` da markazlashgan: `backend`, `apiUrl`, `anonKey`
+(eski `supabaseUrl` / `supabaseAnonKey` ham ishlaydi). Ko‘chirish
+rejasi va zaxira zanjiri — [`BACKEND-KOCHIRISH.md`](BACKEND-KOCHIRISH.md),
+vositalar `tools/backend/` da, sinovi `52-backend-kochirish.mjs`.
 
 ## Hisob (auth)
 
@@ -1272,6 +1298,8 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 | `tools/csp-hash.py` | inline skriptlarning sha256 hashi; `--check` CI da |
 | `CSP-REJA.md` | `unsafe-inline` dan voz kechish: baholash va PHASE 03 rejasi |
 | `MIGRATSIYA-ANDROID.md` | PWA → Android ma‘lumot ko‘chirish rejasi |
+| `BACKEND-KOCHIRISH.md` | backend ko‘chirish rejasi (Cloud → self-hosted / boshqa PostgreSQL) |
+| `tools/backend/` | `zaxira.sh`, `tiklash.sh`, `hisob.sh`, `huquqlar.sql` |
 
 **Serverda nima qo‘riqlaydi (02.1):** `claim_token` ga qayta yozishni
 ustun huquqi **va** trigger to‘sadi; `add_member()` / `invite_link()`
@@ -1462,7 +1490,7 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da 51 ta to‘plam (shundan `40-rls.mjs` va `44-migratsiya.mjs`
+6. Chromium da 52 ta to‘plam (shundan `40-rls.mjs` va `44-migratsiya.mjs`
    — `services: postgres` dagi **vaqtincha** bazada; production ga
    ulanmaydi)
 

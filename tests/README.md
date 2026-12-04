@@ -112,6 +112,18 @@ Bitta faylni alohida: `node 02-fifo.mjs`
   tekshiruvi joyida (PHASE 01.4), moliyaviy maydon `sMoney()` dan
   o‘tadi va `save()` yiqilganda holat tiklanadi (PHASE 03)
 
+## Backend ko‘chirish testi (`52-backend-kochirish.mjs`)
+
+`tools/backend/` dagi zaxira/tiklash zanjirini **vaqtincha mahalliy**
+PostgreSQL da yuritadi: eski server → zaxira → yangi server → tiklash
+→ solishtirish. Production ga ulanmaydi, Postgres topilmasa test
+**o‘tkazib yuboriladi** (`exit 0`). Ishga tushirish `40-rls.mjs`
+bilan bir xil (`tests/rls/README.md`).
+
+Tekshiradi: canonical hash, foydalanuvchi UID lari, FK bog‘lanishlari,
+RLS siyosatlari, RPC funksiyalari va `anon`/`authenticated`
+huquqlari — PHASE 02 migratsiyasi qo‘llangan baza uchun ham.
+
 ## Haqiqiy yangilanish testlari — qotirilgan commit
 
 `35-data-integrity.mjs` va `39-sw-yangilanish.mjs` «eski versiya» ni

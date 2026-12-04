@@ -179,6 +179,33 @@ if not re.search(r"catch\(e\)\{\s*saveFail\(", s):
     bad.append('save() dagi catch jim o‘tib ketadi')
 if 'lastSavedJson = json; saveFailed = false; return true;' not in s:
     bad.append('save() muvaffaqiyatni qaytarmaydi')
+# ---------- BACKEND ADAPTER: server chaqiruvi faqat `BE` orqali -------
+# Supabase mijozi (`SB`) ilovaning qolgan qismiga KO'RINMAYDI — aks
+# holda backend almashtirilganda 46 ta joyni qidirish kerak bo'lardi.
+i0 = s.find('var BE = (function(){')
+i1 = s.find('  return api;\n})();')
+if i0 < 0 or i1 < 0:
+    bad.append('Backend adapter (BE) topilmadi')
+else:
+    outside = s[:i0] + s[i1:]
+    stray = [m.group(0) for m in re.finditer(r'\bSB\.(from|rpc|auth|channel|removeChannel|storage)\b', outside)]
+    if stray:
+        bad.append('adapter TASHQARISIDA to‘g‘ridan-to‘g‘ri server chaqiruvi: '
+                   + ', '.join(sorted(set(stray))))
+    for frag, msg in [
+        ('BE.list(', 'BE.list() ishlatilmayapti'),
+        ('BE.add(', 'BE.add() ishlatilmayapti'),
+        ('BE.rpc(', 'BE.rpc() ishlatilmayapti'),
+        ('BE.session(', 'BE.session() ishlatilmayapti'),
+    ]:
+        if frag not in s:
+            bad.append(msg)
+cfg = rd('config.js')
+if re.search(r'service_role|"sb_secret|SUPABASE_SERVICE', cfg):
+    bad.append('config.js da maxfiy kalit bor')
+if 'anonKey' not in cfg or 'apiUrl' not in cfg:
+    bad.append('config.js markazlashgan nomlarsiz (apiUrl / anonKey)')
+
 # PHASE 03.1: service worker qo‘riqchilari (sw.js manbasi)
 sw_src = rd(os.path.join('src', 'sw.js'))
 if "if (url.pathname.endsWith('/config.js'))" not in sw_src:
