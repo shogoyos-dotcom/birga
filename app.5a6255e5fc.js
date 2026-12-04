@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'bad619c077';
+window.BIRGA_BUILD = '5a6255e5fc';
 (function(){
 "use strict";
 
@@ -7957,4 +7957,24 @@ window.addEventListener('offline', function(){ render(); });
 
 })();
 ;
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+/* Service worker ro‘yxatdan o‘tkaziladi va SW ga BU OYNA QAYSI
+   VERSIYADA ishlayotgani aytiladi (PHASE 03.1): shunda yangi versiya
+   faollashganda eski oynaning `app.<hash>.js` keshi o‘chirilmaydi va
+   u ishlashda davom etadi. */
+if("serviceWorker" in navigator){
+  var birgaTellBuild = function(){
+    try{
+      var c = navigator.serviceWorker.controller;
+      if(c && window.BIRGA_BUILD) c.postMessage({type:"birga-build", build:window.BIRGA_BUILD});
+    }catch(e){}
+  };
+  navigator.serviceWorker.addEventListener("message", function(e){
+    if(e.data && e.data.type === "birga-which-build") birgaTellBuild();
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", birgaTellBuild);
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+    navigator.serviceWorker.ready.then(birgaTellBuild).catch(function(){});
+    birgaTellBuild();
+  });
+}

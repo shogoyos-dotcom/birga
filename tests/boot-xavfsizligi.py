@@ -66,8 +66,12 @@ for name, src in (('src/index.html', s), ('sw.js', sw)):
 swc = nocomment(sw)
 if re.search(r"localStorage|sessionStorage", swc):
     bad.append('sw.js foydalanuvchi storage iga tegadi')
-if "CACHE_PREFIX" not in swc or not re.search(r"indexOf\(CACHE_PREFIX\)\s*===?\s*0", swc):
+# Tozalash FAQAT `birga-` prefiksi bo‘yicha (PHASE 03.1 da shart
+# teskari yozildi: `indexOf(...) !== 0` bo‘lsa — tegmaymiz)
+if "CACHE_PREFIX" not in swc or not re.search(r"indexOf\(CACHE_PREFIX\)\s*!?===?\s*0", swc):
     bad.append('sw.js da kesh tozalash prefiks bilan cheklanmagan')
+if re.search(r"caches\.delete\(", swc) and "sweep" not in swc:
+    bad.append('sw.js da kesh o‘chirish `sweep()` dan tashqarida')
 
 # boot yo‘lida hech narsa o‘chirilmaydi
 boot = s[s.find('function bootLoad'):demo_hi] if demo_hi > 0 else ''
@@ -175,6 +179,15 @@ if not re.search(r"catch\(e\)\{\s*saveFail\(", s):
     bad.append('save() dagi catch jim o‘tib ketadi')
 if 'lastSavedJson = json; saveFailed = false; return true;' not in s:
     bad.append('save() muvaffaqiyatni qaytarmaydi')
+# PHASE 03.1: service worker qo‘riqchilari (sw.js manbasi)
+sw_src = rd(os.path.join('src', 'sw.js'))
+if "if (url.pathname.endsWith('/config.js'))" not in sw_src:
+    bad.append('sw.js: config.js alohida yo‘ldan o‘tmaydi — xatoda HTML qaytishi mumkin')
+if "resp && resp.ok && resp.type !== 'opaque'" not in sw_src:
+    bad.append('sw.js: xato javob (404) keshlanishi mumkin')
+if 'IN_USE' not in sw_src or 'birga-which-build' not in sw_src:
+    bad.append('sw.js: ochiq oynalarning keshi qo‘riqlanmaydi')
+
 # PHASE 03.1: parallel yozish qo‘riqchilari
 for frag, msg in [
     ('function mergeStates(', 'parallel yozishda birlashtirish yo‘q'),

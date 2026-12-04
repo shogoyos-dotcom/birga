@@ -18,7 +18,11 @@ await pg.route('**/cbu.uz/**', r => r.abort());
 /* ---- sw.js manbasini tekshiramiz ---- */
 const sw = await (await fetch(BASE + '/sw.js')).text();
 must(/CACHE_PREFIX\s*=\s*'birga-'/.test(sw), 'sw.js da kesh prefiksi belgilangan');
-must(/k\.indexOf\(CACHE_PREFIX\) === 0/.test(sw), 'Faqat birga- keshlari o‘chiriladi');
+/* PHASE 03.1: tozalash `sweep()` ichida — faqat `birga-` prefiksli va
+   OCHIQ OYNA ISHLATMAYOTGAN keshlar o‘chiriladi */
+must(/k\.indexOf\(CACHE_PREFIX\) !== 0 \|\| k === CACHE\) return false;/.test(sw),
+     'Faqat birga- keshlari o‘chiriladi');
+must(/!IN_USE\[b\]/.test(sw), 'Ochiq oyna ishlatayotgan kesh saqlanadi');
 // izohlarni olib tashlab, KODNING o'zini tekshiramiz
 const swCode = sw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 must(!/localStorage|indexedDB|sessionStorage/i.test(swCode),
