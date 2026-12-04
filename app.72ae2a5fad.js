@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '5a6255e5fc';
+window.BIRGA_BUILD = '72ae2a5fad';
 (function(){
 "use strict";
 
@@ -2891,6 +2891,9 @@ function mergeMaps(base, mine, theirs, allowDelete){
 function mergeStates(base, mine, theirs, allowDelete){
   var out = {}, k, i, f;
   for(k in theirs) if(Object.prototype.hasOwnProperty.call(theirs,k)) out[k] = theirs[k];
+  /* Ularda UMUMAN yo‘q maydon bizdan olinadi — hech narsa tushib
+     qolmasin (masalan eski nusxadagi qo‘shimcha kalitlar) */
+  for(k in mine) if(Object.prototype.hasOwnProperty.call(mine,k) && !(k in out)) out[k] = mine[k];
   for(i=0;i<MERGE_FIELDS.length;i++){
     f = MERGE_FIELDS[i];
     if(!same(mine[f], base ? base[f] : undefined)) out[f] = mine[f];
@@ -2902,7 +2905,14 @@ function mergeStates(base, mine, theirs, allowDelete){
   }
   return out;
 }
-/* Diskdagi nusxani o‘zimiznikiga qo‘shamiz. `false` — disk buzuq
+/* BOSHQA OYNA MA'LUMOTNI TOZALAGAN BO'LSA (`birga_v1` o‘chirilgan):
+   biz hech narsa qilmaymiz va o‘z nusxamizni saqlab qolamiz. Keyingi
+   yozishda u qaytib yoziladi — bu ataylab: bizdagi nusxa oxirgi
+   qolgan nusxa bo‘lishi mumkin, «konfliktda yozuv jim yo‘qolmasin»
+   qoidasi esa saqlashni talab qiladi. Tozalash o‘sha oynada sahifani
+   qayta yuklaydi, ya‘ni odatda bu holat umuman yuzaga kelmaydi.
+
+   Diskdagi nusxani o‘zimiznikiga qo‘shamiz. `false` — disk buzuq
    bo‘lgani uchun unga TEGMAYMIZ (ustiga yozish — ma‘lumot yo‘qotish). */
 function mergeDisk(raw, allowDelete){
   var theirs = null, base = null;
@@ -2928,7 +2938,10 @@ function save(){
     try{ disk = localStorage.getItem(STORE_KEY); }catch(e){ disk = null; }
     st = readStamp();
     diskN = (st && st.n) || 0;
-    if(disk != null && lastSavedJson != null && disk !== lastSavedJson){
+    /* `lastSavedJson` bo‘lmasa ham (bu oyna hali yozmagan, lekin
+       boshqasi yozib ulgurgan) birlashtiramiz: bazaviy nusxa yo‘qligi
+       hamma yozuvni «yangi» qiladi, ya‘ni hech narsa o‘chirilmaydi. */
+    if(disk != null && disk !== lastSavedJson){
       /* O‘chirish faqat ular BIZNING yozuvimizni ko‘rgan bo‘lsa qabul
          qilinadi (muhr raqami biznikidan katta). Aks holda — bir
          vaqtda yozish: hech narsa o‘chirilmaydi. */

@@ -154,6 +154,41 @@ must(all.indexOf('Birinchi') >= 0 && all.indexOf('A dan') >= 0
      'Boshidagi va uchala oynaning yozuvlari joyida: ' + notes(s5));
 must(errs.length === 0, 'JS xatolari yo‘q' + (errs.length ? ': ' + errs[0].slice(0, 140) : ''));
 
+/* ---------- 7. IKKALA OYNA HAM BO'SH HOLATDAN BOSHLASA ----------
+   Hech biri hali yozmagan (`lastSavedJson` yo'q): bazaviy nusxa
+   bo'lmasa ham birlashtirish ishlashi kerak. */
+{
+  const ctx2 = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const open2 = async () => {
+    const pg = await ctx2.newPage();
+    pg.on('pageerror', e => errs.push(String(e)));
+    pg.on('dialog', dd => dd.accept().catch(() => {}));
+    await pg.route('**/supabase*.js', r => r.abort());
+    await pg.route('**/cbu.uz/**', r => r.abort());
+    await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+    await pg.waitForTimeout(600);
+    return pg;
+  };
+  const P = await open2();
+  /* hisob kerak — ikkala oyna ham ochilishidan OLDIN qo'yamiz, lekin
+     `birga_v1` ni o'qigan holda emas: shuning uchun qayta yuklaymiz */
+  await P.evaluate(() => localStorage.setItem('birga_v1', JSON.stringify({
+    version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
+    accounts: [{ id: 'a', name: 'Naqd', opening: 0 }],
+    categories: [{ id: 'ce', name: 'Oziq-ovqat', kind: 'expense' }],
+    transactions: [], budget: { monthly: 0 }, groups: [], items: [], stock: [],
+    entryTx: {}, settings: {}
+  })));
+  await P.reload({ waitUntil: 'domcontentloaded' }); await P.waitForTimeout(500);
+  const Q = await open2();
+  await Q.waitForTimeout(300);
+  await Promise.all([addTx(P, 31000, 'P dan'), addTx(Q, 32000, 'Q dan')]);
+  await P.waitForTimeout(900);
+  const s7 = await disk(P);
+  must(notes(s7) === 'P dan,Q dan', 'Bo‘sh holatdan boshlagan ikki oyna: ' + notes(s7));
+  await ctx2.close();
+}
+
 await b.close();
 console.log('\n' + (fails ? fails + ' TA YIQILDI' : 'HAMMASI O‘TDI'));
 process.exit(fails ? 1 : 0);

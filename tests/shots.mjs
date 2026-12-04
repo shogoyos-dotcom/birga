@@ -458,6 +458,57 @@ if (process.env.EXTRA === 'barqarorlik') {
   }
 }
 
+/* ---------- MAXSUS HOLATLAR (PHASE 03.1) ----------
+   Ikkita yangi ogohlantirish: egasi noma'lum guruhlar va serverdan
+   kelgan to'liqsiz javob. */
+if (process.env.EXTRA === 'daxlsizlik') {
+  const ORPHAN = (() => {
+    const s2 = JSON.parse(JSON.stringify(SEED));
+    s2.groups = [{ id: 'gx1', name: 'Eski hisob guruhi', currency: 'UZS',
+                   members: [], expenses: [], settlements: [], items: [], stock: [], notes: [] },
+                 { id: 'gx2', name: 'Yana bir guruh', currency: 'UZS',
+                   members: [], expenses: [], settlements: [], items: [], stock: [], notes: [] }];
+    return s2;
+  })();
+  const BADROW = [{
+    id: 'g1', name: 'Ofis xarajatlari', currency: 'UZS', created_by: 'u1',
+    members: [{ id: 'm1', name: 'Demo foydalanuvchi', user_id: 'u1', role: 'owner', can_stock: true }],
+    entries: null,                 /* massiv emas — TO'LIQSIZ javob */
+    settlements: [], stock_items: [], stock_moves: [], group_notes: []
+  }];
+  for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
+    /* 07 — egasi noma'lum guruhlar ko'rsatilmaydi, lekin saqlanadi */
+    {
+      const pg = await openApp(BASE, 390, 2);
+      pg.on('dialog', d => d.accept().catch(() => {}));
+      await pg.evaluate(v => localStorage.setItem('birga_v1', JSON.stringify(v)), ORPHAN);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await pg.waitForTimeout(1100);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await nav(pg, 'groups');
+      await shot(pg, 'holatlar', '07-egasi-nomalum-' + suf);
+      await shotView(pg, '07-egasi-nomalum-' + suf);
+      console.log('holatlar/07-egasi-nomalum-' + suf + '.png');
+      await pg.close();
+    }
+    /* 08 — to'liqsiz javob: hisobot YAKUNIY emas */
+    {
+      const pg = await openApp(BASE, 390, 2, BADROW);
+      pg.on('dialog', d => d.accept().catch(() => {}));
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await pg.waitForTimeout(1200);
+      await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await nav(pg, 'reports', 'all');
+      await shot(pg, 'holatlar', '08-toliqsiz-javob-' + suf);
+      await shotView(pg, '08-toliqsiz-javob-' + suf);
+      console.log('holatlar/08-toliqsiz-javob-' + suf + '.png');
+      await pg.close();
+    }
+  }
+}
+
 /* ---------- oldin / yangi ---------- */
 if (OLD) {
   const pairs = [['oldin', OLD], ['yangi', BASE]];
