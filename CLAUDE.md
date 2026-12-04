@@ -1614,6 +1614,13 @@ cd tests && PHASE=phase01.1 node shots.mjs
 # OLD_URL=http://127.0.0.1:8097 PHASE=phase01.1 node shots.mjs
 ```
 
+**Ikki bosqichni solishtirganda avval IKKALASINI ham siqing.** Yangi
+rasmlar 24 bitli (~2 600 rang), repodagi eskilari esa PNG8 (~212
+rang): kvantlash deyarli har bir pikselni bir pog‘ona siljitadi va
+`compare -metric AE` **50–76 % «farq»** ko‘rsatadi. Bu dizayn
+o‘zgarishi emas. Bir xil siqishdan o‘tkazgandan keyin PHASE 03.2 da
+48 ta rasmning hammasi piksel-pikselgacha **teng** chiqdi.
+
 Rasmlarni repoga qo‘shishdan oldin **siqing** (PNG8, 256 rang — uch barobar
 kichrayadi, ko‘z bilan farqi bilinmaydi):
 
