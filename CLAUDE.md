@@ -1570,7 +1570,13 @@ sinflarga ko‘chirilishi kerak.
     «sekinlashgan» ko‘rinardi). Sinov qatorlari har o‘lchovdan keyin
     darhol olib tashlanadi.
 
-26. **Bitta hujjatda hash ni almashtirsangiz sahifa QAYTA
+26. **Sobit `waitForTimeout` bilan ekran almashishini kutmang.**
+    `15-kalkulyator-foiz.mjs` da guruh ekrani hali chizilmaganda
+    `#fab` bosilardi: bitta commit CI ning bir yurgizishida o‘tib,
+    ikkinchisida yiqilgan. O‘sha ekranga XOS elementni kutib oling
+    (guruh ekrani uchun `[data-act="gtab"]`).
+
+27. **Bitta hujjatda hash ni almashtirsangiz sahifa QAYTA
     YUKLANMAYDI.** `pg.goto(BASE+'/index.html#invite=…')` ikkinchi marta
     chaqirilsa brauzer faqat fragmentni almashtiradi va boot kodi
     ishlamaydi — test yolg‘on o‘tib ketadi. Har holatga boshqa manzil

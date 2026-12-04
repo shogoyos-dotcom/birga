@@ -161,6 +161,20 @@ o‘chib ketardi va «ma‘lumot o‘zgardi» degan yolg‘on xato chiqardi.
 qo‘riqchisi o‘tib ketadi va bitta «tick» ikki marta hisoblanadi —
 so‘rov sonini o‘lchaydigan tekshiruv yolg‘on natija beradi.
 
+**Sobit `waitForTimeout` — CI dagi beqarorlik manbasi.** Bitta
+commit bir yurgizishda o‘tib, boshqasida yiqilgan edi
+(`15-kalkulyator-foiz.mjs`): guruh ekrani hali chizilmaganda `#fab`
+bosilib, boshqa oyna ochilardi. Ekran almashishini **sobit kutish
+bilan emas**, o‘sha ekranga xos element bilan kutib oling —
+masalan `[data-act="gtab"]` faqat guruh ekranida bor:
+
+```js
+await pg.click('[data-screen="groups"]');
+await pg.locator('#screen .row.tap').first().waitFor({ state: 'visible', timeout: 15000 });
+await pg.click('#screen .row.tap');
+await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 15000 });
+```
+
 **So‘rovlar birlashtirilgani** 34- va 38-testlarga ta‘sir qildi:
 avval ular «ikkita so‘rov parallel ketdi» ni talab qilardi, endi
 aynan teskarisi — bir vaqtda **bitta** so‘rov va kutganlar uchun
