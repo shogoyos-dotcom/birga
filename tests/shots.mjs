@@ -96,7 +96,10 @@ async function openApp(url, w, scale, sbRows) {
       }) };
     }, sbRows);
   }
-  await pg.route('**/app.*.js', async route => {
+  /* SB_UID yamog'i — faqat dublyor BO'LMAGANDA. Dublyor bo'lsa
+     sessiya haqiqiy yo'ldan (`applySession`) keladi, aks holda
+     birinchi autentifikatsiya mantig'i ishlamay qolardi. */
+  if (!sbRows) await pg.route('**/app.*.js', async route => {
     const res = await route.fetch();
     const body = (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
     await route.fulfill({ response: res, body });
@@ -479,7 +482,9 @@ if (process.env.EXTRA === 'daxlsizlik') {
   for (const [theme, suf] of [['light', 'yorug'], ['dark', 'qorongi']]) {
     /* 07 — egasi noma'lum guruhlar ko'rsatilmaydi, lekin saqlanadi */
     {
-      const pg = await openApp(BASE, 390, 2);
+      /* bulut ULANGAN (dublyor) va server BO'SH ro'yxat qaytaradi —
+         shunda egasi noma'lum guruhlar ko'rsatilmaydi */
+      const pg = await openApp(BASE, 390, 2, []);
       pg.on('dialog', d => d.accept().catch(() => {}));
       await pg.evaluate(v => localStorage.setItem('birga_v1', JSON.stringify(v)), ORPHAN);
       await pg.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
