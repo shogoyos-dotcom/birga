@@ -160,6 +160,16 @@ const stored = pg => pg.evaluate(() => localStorage.getItem('birga_v1'));
   const msgs = await doImport(pg, NEW, ['ok', 'ok', 'ok']);
   must(/bajarilmadi/i.test(msgs[msgs.length - 1] || ''), 'Yozish yiqilgani aytildi: ' + (msgs[msgs.length - 1] || '').slice(0, 40));
   must(await stored(pg) === before, 'Yozish yiqilsa ESKI ma‘lumot joyida qoldi');
+  /* PHASE 03.1: EKRANDA ham yarim tiklangan holat qolmasligi kerak */
+  await pg.evaluate(() => {
+    const x = document.querySelector('#modal [data-act="close-modal"]');
+    if (x) x.click();
+  });
+  await pg.waitForTimeout(300);
+  await pg.click('[data-act="nav"][data-screen="tx"]'); await pg.waitForTimeout(400);
+  must((await pg.locator('#screen .row').count()) === 2,
+       'Yiqilgan importdan keyin ekranda ham eski ma‘lumot: '
+       + (await pg.locator('#screen .row').count()) + ' qator');
   await pg.evaluate(() => { delete Storage.prototype.setItem; });
   await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700);
   must(JSON.parse(await stored(pg)).transactions.length === 2, 'Qayta ochilganda ham eski ma‘lumot');

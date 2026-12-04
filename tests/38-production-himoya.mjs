@@ -127,6 +127,42 @@ const stub = async (cfg) => {
   await ctx.close();
 }
 
+/* ---- ANDROID (Capacitor) — `https://localhost`: demo YO'Q (PHASE 03.1) ----
+ * Capacitor ilovasi `https://localhost` originida ishlaydi. Avval
+ * `isTestEnv()` faqat hostname ga qarardi, ya'ni PRODUCTION Android
+ * buildда `?demo=1` bilan namuna yozuvlar yaratilishi mumkin edi.
+ */
+for (const [name, origin, native] of [
+  ['Android (https://localhost)', 'https://localhost', false],
+  ['Android + Capacitor obyekti', 'https://localhost', true]
+]) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const pg = await ctx.newPage();
+  const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+  await pg.route('**/cbu.uz/**', r => r.abort());
+  await pg.route('**/supabase*.js', r => r.abort());
+  await pg.route('**/*.supabase.co/**', r => r.abort());
+  await pg.route(origin + '/**', route => {
+    const u = new URL(route.request().url());
+    let f = u.pathname.replace(/^\/+/, '');
+    if (!f) f = 'index.html';
+    const path = resolve('..', f);
+    if (!existsSync(path) || f.indexOf('..') >= 0) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ status: 200, contentType: MIME[extname(f)] || 'text/plain',
+                           body: readFileSync(path) });
+  });
+  if (native) await pg.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; });
+  await pg.goto(origin + '/index.html?demo=1', { waitUntil: 'domcontentloaded' });
+  await pg.waitForTimeout(900);
+  must(await pg.evaluate(() => location.hostname) === 'localhost', name + ': manzil taqlid qilindi');
+  must(await pg.evaluate(() => localStorage.getItem('birga_v1')) === null,
+       name + ': `?demo=1` HECH NARSA yozmadi');
+  must(!/Kvartira ijarasi|Sentabr oyligi/.test(await pg.locator('#screen').textContent()),
+       name + ': ekranda namuna yozuvlari yo‘q');
+  must(errs.length === 0, name + ': JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
+  await ctx.close();
+}
+
 /* ================= 2. EGASI NOMA'LUM KESH KO'RSATILMAYDI ================= */
 {
   const { pg, ctx } = await stub({ uid: 'u1', byUid: {}, err: 'uzilish' });
@@ -160,8 +196,11 @@ const stub = async (cfg) => {
   must(/Mening keshdagi guruhim/.test(await pg.locator('#screen').textContent()),
        'Egasi mos keshdan guruhlar ko‘rindi (oflayn ham ishlaydi)');
 
-  /* Birinchi kirishda (oldingi uid yo'q) mavjud ro'yxatga TEGILMAYDI:
-     eski nusxadagi mahalliy guruhlar bekorga yo'qolmasin */
+  /* BIRINCHI AUTENTIFIKATSIYA (oldingi uid yo'q) va egasi noma'lum
+     ro'yxat. PHASE 03.1 auditi: bunday guruhlar BOSHQA hisobniki
+     bo'lishi mumkin, shuning uchun EKRANDA KO'RSATILMAYDI — lekin
+     diskdan O'CHIRILMAYDI ham va foydalanuvchiga aytiladi.
+     (PHASE 01.4 da ular ko'rsatilardi; audit buni o'zgartirdi.) */
   await pg.evaluate(() => {
     localStorage.removeItem('birga_groups_cache_u1');
     const st = JSON.parse(localStorage.getItem('birga_v1'));
@@ -171,8 +210,12 @@ const stub = async (cfg) => {
   await pg.reload({ waitUntil: 'domcontentloaded' });
   await pg.waitForTimeout(1100);
   await pg.click('[data-act="nav"][data-screen="groups"]'); await pg.waitForTimeout(400);
-  must(/Eski mahalliy guruh/.test(await pg.locator('#screen').textContent()),
-       'Birinchi kirishda mahalliy guruhlar YO‘QOLMADI');
+  const gtxt = await pg.locator('#screen').textContent();
+  must(!/Eski mahalliy guruh/.test(gtxt),
+       'Egasi noma‘lum guruh birinchi kirishda KO‘RSATILMADI');
+  must(/saqlanib turibdi/.test(gtxt), 'Foydalanuvchiga saqlanib turgani aytildi');
+  must(/"id":"gloc"/.test(await pg.evaluate(() => localStorage.getItem('birga_v1'))),
+       'Diskda esa O‘CHIRILMADI');
   await ctx.close();
 }
 

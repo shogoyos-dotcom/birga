@@ -92,6 +92,129 @@ const addTx = async (pg, amount, note) => {
   await ctx.close();
 }
 
+/* ===== 1.1 BIRINCHI AMALIYOT SAQLANMASA HAM EKRANDA QOLMAYDI =====
+ * Diskda hech qanday nusxa yo'q: avval `saveFail()` tiklash uchun
+ * diskka qarardi va topa olmay, saqlanmagan yozuvni ekranda
+ * qoldirardi (PHASE 03.1 auditi).
+ */
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const dialogs = [];
+  const pg = await open(ctx, () => {
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'birga_v1') { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; }
+      return real.call(this, k, v);
+    };
+  });
+  pg.on('dialog', d => { dialogs.push(d.message()); d.accept().catch(() => {}); });
+  /* localStorage BO'SH — birinchi amaliyot */
+  must(await pg.evaluate(() => localStorage.getItem('birga_v1')) === null,
+       'Boshlanishda diskda nusxa yo‘q');
+  await pg.click('[data-act="nav"][data-screen="profil"]'); await pg.waitForTimeout(300);
+  /* hisob qo'shish ham saqlanmaydi; amaliyot uchun hisob kerak, shuning
+     uchun to'g'ridan-to'g'ri FAB dan boramiz */
+  await pg.click('[data-act="nav"][data-screen="home"]'); await pg.waitForTimeout(300);
+  await pg.click('#fab');
+  const amt = pg.locator('#modal input[name="amount"]');
+  if (await amt.count()) {
+    await pg.fill('#modal input[name="amount"]', '123000');
+    await pg.click('#modal button[type="submit"]');
+    await pg.waitForTimeout(500);
+  }
+  const t1 = nb(await pg.locator('#screen').textContent());
+  must(t1.indexOf('123 000') < 0, 'Saqlanmagan BIRINCHI amaliyot ekranda qolmadi');
+  must(/Oxirgi amal saqlanmadi/.test(t1) || dialogs.length > 0,
+       'Foydalanuvchiga aytildi: ' + (dialogs[0] || '').slice(0, 50));
+  must(await pg.evaluate(() => localStorage.getItem('birga_v1')) === null,
+       'Diskka ham hech narsa yozilmadi');
+  await ctx.close();
+}
+
+/* ===== 1.2 O'QISH VA YOZISH IKKALASI HAM ISHLAMAYDI ===== */
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const dialogs = [];
+  const pg = await open(ctx);
+  pg.on('dialog', d => { dialogs.push(d.message()); d.accept().catch(() => {}); });
+  await pg.evaluate(s => localStorage.setItem('birga_v1', JSON.stringify(s)), SEED);
+  await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+  await addTx(pg, 10000, 'Saqlangan');
+  /* endi ikkalasi ham yiqiladi */
+  await pg.evaluate(() => {
+    const g = Storage.prototype.getItem, s2 = Storage.prototype.setItem;
+    Storage.prototype.getItem = function (k) {
+      if (k === 'birga_v1') throw new Error('TEST-read-blocked');
+      return g.call(this, k);
+    };
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'birga_v1') throw new Error('TEST-write-blocked');
+      return s2.call(this, k, v);
+    };
+  });
+  dialogs.length = 0;
+  await addTx(pg, 55000, 'Yo‘qolishi kerak');
+  const t2 = nb(await pg.locator('#screen').textContent());
+  must(t2.indexOf('55 000') < 0,
+       'O‘qish ham, yozish ham ishlamaganda saqlanmagan amal ekranda qolmadi');
+  must(t2.indexOf('10 000') >= 0, 'Oldingi (saqlangan) amal xotiradan tiklandi');
+  must(dialogs.length > 0, 'Sabab aytildi');
+  await ctx.close();
+}
+
+/* ===== 1.3 JSON.stringify YIQILSA ===== */
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const dialogs = [];
+  const pg = await open(ctx);
+  pg.on('dialog', d => { dialogs.push(d.message()); d.accept().catch(() => {}); });
+  await pg.evaluate(s => localStorage.setItem('birga_v1', JSON.stringify(s)), SEED);
+  await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+  await addTx(pg, 44000, 'Avvalgi');
+  await pg.evaluate(() => {
+    const real = JSON.stringify;
+    JSON.stringify = function (v) {
+      if (window.__breakJson && v && typeof v === 'object' && Array.isArray(v.transactions))
+        throw new TypeError('TEST-stringify');
+      return real.apply(JSON, arguments);
+    };
+    window.__breakJson = true;
+  });
+  dialogs.length = 0;
+  await addTx(pg, 66000, 'Stringify xatosi');
+  const t3 = nb(await pg.locator('#screen').textContent());
+  must(t3.indexOf('66 000') < 0, 'stringify yiqilganda amal ekranda qolmadi');
+  must(t3.indexOf('44 000') >= 0, 'Oldingi amal joyida');
+  must(dialogs.length > 0, 'Sabab aytildi: ' + (dialogs[0] || '').slice(0, 50));
+  await ctx.close();
+}
+
+/* ===== 1.4 SAQLANMAGAN AMAL KEYINGI AMAL BILAN SAQLANIB KETMAYDI ===== */
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+  const pg = await open(ctx, () => {
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'birga_v1' && window.__full) {
+        const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e;
+      }
+      return real.call(this, k, v);
+    };
+  });
+  pg.on('dialog', d => d.accept().catch(() => {}));
+  await pg.evaluate(s => localStorage.setItem('birga_v1', JSON.stringify(s)), SEED);
+  await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(600);
+  await pg.evaluate(() => { window.__full = true; });
+  await addTx(pg, 71000, 'Saqlanmagan');
+  await pg.evaluate(() => { window.__full = false; });
+  await addTx(pg, 72000, 'Saqlangan');
+  const disk = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_v1')).transactions);
+  const amts = disk.map(t => t.amount);
+  must(amts.indexOf(71000) < 0, 'Saqlanmagan amal keyin ham yozilmadi: ' + amts.join(','));
+  must(amts.indexOf(72000) >= 0, 'Keyingi amal esa saqlandi');
+  await ctx.close();
+}
+
 /* ============ 2. BIR NECHTA OYNA ============ */
 {
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });

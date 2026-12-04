@@ -2086,6 +2086,8 @@ function emptyState(){
            accounts:[], categories:[], transactions:[], budget:{monthly:0},
            groups:[], items:[], stock:[], entryTx:{}, settings:{} };
 }
+var BOOT_RAW = null;
+var lastSavedJson = null;        /* diskda bizning bilishimizcha nima turibdi */
 (function bootLoad(){
   var raw = null, readErr = false;
   try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ readErr = true; }
@@ -2111,7 +2113,12 @@ function emptyState(){
   }
   state = parsed;
   if(!state.version) state.version = 1;     /* eski nusxa — MIGRATSIYA, almashtirish emas */
+  BOOT_RAW = raw;                            /* parallel yozish uchun bazaviy nusxa */
 })();
+/* `lastSavedJson` — diskda nima turganini BILISHIMIZ. Saqlash xatosida
+   holat shundan tiklanadi, parallel yozishda esa birlashtirish uchun
+   bazaviy nusxa bo‘lib xizmat qiladi. */
+lastSavedJson = BOOT_RAW;
 
 /* Faqat YETISHMAYDIGAN idishlarni qo‘shamiz — hech narsa olib tashlanmaydi */
 function normalizeState(){
@@ -2137,6 +2144,17 @@ normalizeState();
    (PHASE 01.4 auditi). */
 function isTestEnv(){
   try{
+    /* NATIVE QOBIQ (Capacitor/Cordova) — HECH QACHON test muhiti emas.
+       Android ilovasi `https://localhost` originida ishlaydi, ya‘ni
+       faqat hostname bo‘yicha tekshirish production buildда demo
+       yaratishga yo‘l ochardi (PHASE 03.1 auditi). */
+    if(window.Capacitor || window.cordova || window.Ionic) return false;
+    var proto = String(location.protocol||'').toLowerCase();
+    /* `https:` — jonli joylash belgisi (GitHub Pages, Android WebView).
+       Mahalliy test serveri `http:`, `file://` esa bo‘sh protokol.
+       Shuning uchun demo yo‘li `https:` da UMUMAN ochilmaydi. */
+    if(proto === 'https:') return false;
+    if(proto && proto !== 'http:' && proto !== 'file:') return false;
     var h = String(location.hostname||'').toLowerCase();
     if(h === '' || h === 'localhost' || h === '127.0.0.1'
        || h === '::1' || h === '[::1]') return true;                 /* file:// va mahalliy server */
@@ -2174,6 +2192,25 @@ function isTestEnv(){
 
 /* ---------- Supabase bulut (guruhlar) ---------- */
 var SB=null, SB_UID=null, sbChannels=[], cloudErr=null;
+/* Sessiya VAQTINCHA o‘qilmadi (tarmoq, token yangilanmadi): qurilmada
+   token yotibdi, shuning uchun yangi anonim hisob OCHILMAYDI. Internet
+   tiklanganda yoki ilovaga qaytilganda qayta urinib ko‘ramiz
+   (PHASE 03.1 auditi — avval faqat qayta yuklash yordam berardi). */
+var SESSION_PENDING = false;
+var sessionRetrying = false;
+function retrySession(){
+  if(!SESSION_PENDING || sessionRetrying || !SB) return;
+  if(!navigator.onLine) return;
+  sessionRetrying = true;
+  SB.auth.getSession().then(function(r){
+    var ses = r && r.data && r.data.session;
+    if(!ses){ sessionRetrying = false; return; }
+    SESSION_PENDING = false; sessionRetrying = false;
+    cloudErr = null;
+    applySession(ses);
+    loadGroups();
+  }, function(){ sessionRetrying = false; });
+}
 /* Qurilmada Supabase sessiya tokeni bormi (sb-<ref>-auth-token) */
 function hasStoredSession(){
   try{
@@ -2201,6 +2238,7 @@ var sbReady = (function(){
        paytda YANGI ANONIM HISOB OCHMAYMIZ: aks holda foydalanuvchi o‘z
        guruhlarini yo‘qotadi (PHASE 01.3 auditi). */
     if(hasStoredSession()){
+      SESSION_PENDING = true;           /* internet tiklanganda qayta urinamiz */
       var err = new Error('Sessiya vaqtincha o‘qilmadi — yangi hisob ochilmadi');
       err.keepSession = true;
       throw err;
@@ -2227,13 +2265,25 @@ function applySession(s){
      (bo‘lsa) qo‘yiladi (PHASE 01.4 auditi). */
   if(prev !== SB_UID){
     try{
-      /* `prev` bo‘lsa — hisob ALMASHDI: ekranni darhol bo‘shatamiz.
-         Birinchi kirishda (prev yo‘q) mavjud ro‘yxatga TEGMAYMIZ —
-         eski nusxadagi mahalliy guruhlar bekorga yo‘qolmasin. */
-      if(prev) state.groups = [];
+      /* HISOB ALMASHDI yoki BIRINCHI MARTA kirildi — ikkala holatda
+         ham ekrandagi ro‘yxat egasi aniq bo‘lishi kerak (PHASE 03.1
+         auditi): avval birinchi kirishda eski nusxadagi guruhlar
+         ko‘rinib turardi, ular esa BOSHQA hisobniki bo‘lishi mumkin.
+
+         Diskdagi nusxa O‘CHIRILMAYDI: `GROUPS_KEPT` orqali u yozishda
+         saqlanib qoladi, faqat ekranda ko‘rsatilmaydi. */
       if(SB_UID){
         var c = gcacheRead(SB_UID);
-        if(c && c.length) state.groups = c;
+        if(c && c.length){
+          GROUPS_KEPT = null;
+          state.groups = c;
+        }else{
+          if((state.groups || []).length && !GROUPS_KEPT) GROUPS_KEPT = state.groups;
+          state.groups = [];
+        }
+      }else if(prev){
+        if((state.groups || []).length && !GROUPS_KEPT) GROUPS_KEPT = state.groups;
+        state.groups = [];
       }
       if(typeof render === 'function' && document.getElementById('screen')) render();
     }catch(e){}
@@ -2598,18 +2648,42 @@ function loadGroups(){
     if(res.error){ cloudErr='load'; syncErr(em || 'Guruhlarni o‘qib bo‘lmadi'); console.error(res.error); render(); return; }
     /* Javob massiv bo‘lmasa (to‘liqsiz javob) — ham tegmaymiz */
     if(!res.data || typeof res.data.length !== 'number'){
-      syncErr('Serverdan to‘liqsiz javob keldi'); render(); return;
+      syncStale = true; syncErr('Serverdan to‘liqsiz javob keldi'); render(); return;
     }
     /* Qatorlar shakli ham tekshiriladi: biri ham obyekt/id siz bo‘lsa,
        javob to‘liqsiz — kesh va ekrandagi guruhlar JOYIDA QOLADI. */
     var rows = res.data, bad = false;
+    /* ICHKI MASSIVLAR HAM TEKSHIRILADI (PHASE 03.1 auditi): `entries`
+       yoki `stock_moves` massiv o‘rniga `null`/obyekt bo‘lib kelsa,
+       avval ular JIM ravishda bo‘sh ro‘yxatga aylanardi — guruh
+       xarajatsiz ko‘rinib, ISHONCHLI KESH shu bo‘sh holat bilan
+       almashtirilardi. Endi bunday javob «to‘liqsiz» hisoblanadi. */
+    var INNER = ['members','entries','settlements'];
+    if(sbHasStock) INNER = INNER.concat(['stock_items','stock_moves']);
+    if(sbHasNotes) INNER = INNER.concat(['group_notes']);
     for(var ri=0; ri<rows.length; ri++){
       var rr = rows[ri];
       if(!rr || typeof rr !== 'object' || Array.isArray(rr) || !rr.id){ bad = true; break; }
+      for(var ii=0; ii<INNER.length; ii++){
+        var key = INNER[ii];
+        if(rr[key] === undefined) continue;          /* so‘ralmagan — normal */
+        if(!Array.isArray(rr[key])){ bad = true; break; }
+      }
+      if(bad) break;
     }
-    if(bad){ syncErr('Serverdan to‘liqsiz javob keldi'); render(); return; }
+    if(bad){ syncStale = true; syncErr('Serverdan to‘liqsiz javob keldi'); render(); return; }
+    syncStale = false;
     cloudErr=null; syncOk();
     GLOAD_APPLIED = reqNo;
+    /* Server ro‘yxati keldi: egasi aniqlangan guruhlar «noma‘lum»
+       ro‘yxatidan chiqadi, qolgani esa DISKDA saqlanib turaveradi
+       (PHASE 03.1: egasi noma‘lum ma‘lumot o‘chirilmaydi). */
+    if(GROUPS_KEPT){
+      var srv = {}, sri;
+      for(sri=0; sri<rows.length; sri++) if(rows[sri] && rows[sri].id) srv[rows[sri].id] = 1;
+      GROUPS_KEPT = GROUPS_KEPT.filter(function(g){ return g && !srv[g.id]; });
+      if(!GROUPS_KEPT.length) GROUPS_KEPT = null;
+    }
     BAD_ROWS = 0;                       /* har javob o‘zini o‘zi sanaydi */
     state.groups = (res.data||[]).map(function(row){
       return {
@@ -3186,60 +3260,312 @@ function handleInviteHash(){
     }).catch(sbFail);
   });
 }
-/* ============ SAQLANMAGAN AMAL «SAQLANDI» DEB KO'RINMAYDI ============
-   PHASE 03.7. Avval xotira to‘lganda `save()` jim o‘tib ketardi
-   (ogohlantirish ham faqat BIR MARTA chiqardi): ekranda yangi amaliyot
-   turardi, diskda esa yo‘q. Foydalanuvchi ishini bajarilgan deb o‘ylab
-   ketardi, keyingi ochilishda esa amaliyot yo‘q bo‘lardi.
+/* ============ SAQLASH: PARALLEL OYNALAR VA XATOLAR (PHASE 03.1) =======
 
-   Endi yozish muvaffaqiyatsiz bo‘lsa holat DISKDAGI nusxadan
-   QAYTA O‘QILADI — ya‘ni ekranda ko‘rinadigan narsa diskda ham bor.
-   Saqlanmagan o‘zgarish yo‘qoladi, lekin foydalanuvchi buni BILADI. */
+   Ikki muammo bitta joyda hal qilinadi.
+
+   1) PARALLEL YOZISH. `storage` hodisasi atomarlikni KAFOLATLAMAYDI:
+      ikki oyna bir vaqtda o‘qib, ketma-ket yozsa, keyingisi
+      birinchisining amalini bosib ketardi. Endi har yozishda:
+        • diskdagi nusxa bizning oxirgi yozganimizdan farq qilsa —
+          BIRLASHTIRILADI (`mergeStates`), ustiga yozilmaydi;
+        • yozgandan keyin qayta o‘qib tekshiriladi — kimdir oradan
+          yozib ulgurgan bo‘lsa, yana birlashtirib qayta yoziladi;
+        • har yozuvga «kim va nechanchi» muhri qo‘yiladi
+          (`birga_v1_w`), shuning uchun BIR VAQTDA qilingan ikki yozuv
+          ajratiladi: bunday holatda hech bir yozuv o‘chirilmaydi
+          (`allowDelete=false`).
+      Web Locks API ham ishlatiladi — lekin u ASINXRON, `save()` esa
+      yuzlab joydan sinxron chaqiriladi. Shuning uchun qulf faqat
+      «tuzatish» (heal) bosqichida: ikki oyna bir vaqtda tiklashga
+      urinmasin.
+
+   2) SAQLASH XATOSI. Avval xotira to‘lganda `save()` jim o‘tib ketardi:
+      ekranda yangi amaliyot turardi, diskda esa yo‘q. Endi holat
+      XOTIRADAGI oxirgi saqlangan nusxadan tiklanadi (`lastSavedJson`),
+      ya‘ni:
+        • birinchi amaliyot saqlanmasa ham ekranda qolmaydi (diskda
+          nusxa bo‘lmasa ham — xotiradagi bazaviy holat ishlatiladi);
+        • `getItem` ham ishlamay qolsa ham tiklanadi;
+        • `JSON.stringify` yiqilsa ham shunday;
+        • saqlanmagan amal keyingi amal bilan BIRGA saqlanib ketmaydi —
+          u xotiradan ham olib tashlangan. */
 var saveFailed = false;
+/* `lastSavedJson` yuqorida, boot bilan birga e‘lon qilingan */
+/* Egasi aniqlanmaguncha EKRANDA ko‘rsatilmaydigan guruhlar. Diskda
+   ular JOYIDA QOLADI — `stateForDisk()` yozishda shularni qaytaradi
+   (PHASE 03.1: «egasi noma‘lum mahalliy ma‘lumotni o‘chirma»). */
+var GROUPS_KEPT = null;
+function stateForDisk(){
+  if(!GROUPS_KEPT || !GROUPS_KEPT.length) return state;
+  var copy = {}, k, have = {}, cur = Array.isArray(state.groups) ? state.groups : [], i;
+  for(k in state) if(Object.prototype.hasOwnProperty.call(state,k)) copy[k] = state[k];
+  for(i=0;i<cur.length;i++) if(cur[i] && cur[i].id) have[cur[i].id] = 1;
+  copy.groups = cur.concat(GROUPS_KEPT.filter(function(g){ return g && !have[g.id]; }));
+  return copy;
+}
+var WSTAMP_KEY = 'birga_v1_w';   /* yozuv muhri: {i: oyna, n: raqam} */
+var TAB_ID = (function(){
+  try{
+    var a = new Uint8Array(4);
+    if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for(var i=0;i<4;i++) a[i] = Math.floor(Math.random()*256);
+    return Array.prototype.map.call(a, function(x){ return (x+256).toString(16).slice(1); }).join('');
+  }catch(e){ return String(Math.random()).slice(2,10); }
+})();
+var myN = 0;
+function readStamp(){
+  try{
+    var v = JSON.parse(localStorage.getItem(WSTAMP_KEY) || 'null');
+    if(v && typeof v === 'object' && typeof v.n === 'number') return v;
+  }catch(e){}
+  return null;
+}
+function writeStamp(n){
+  try{ localStorage.setItem(WSTAMP_KEY, JSON.stringify({i:TAB_ID, n:n})); }catch(e){}
+}
+/* Web Locks bo‘lsa — undan, bo‘lmasa shunchaki chaqiramiz */
+function withLock(fn){
+  try{
+    if(navigator.locks && typeof navigator.locks.request === 'function'){
+      navigator.locks.request('birga_v1', function(){
+        return new Promise(function(res){ try{ fn(); }finally{ res(); } });
+      }).catch(function(){ });
+      return;
+    }
+  }catch(e){}
+  fn();
+}
+
+/* ---- O‘ZIM YOZGAN YOZUVLAR (PHASE 03.1) ----
+   Muhrning o‘zi yetmaydi: boshqa oyna bizning yozuvimizni bosib
+   ketgandan KEYIN yozsa, uning muhri biznikidan katta bo‘ladi va biz
+   o‘z yozuvimizni «ataylab o‘chirilgan» deb qabul qilardik.
+
+   Shuning uchun har bir oyna O‘ZI yozgan yozuvlarni eslab turadi:
+   ular boshqa oynaning nusxasida yo‘q bo‘lsa — O‘CHIRILMAYDI, qaytarib
+   yoziladi. Yozuv boshqa oynaning nusxasida ko‘ringan zahoti (ya‘ni
+   tasdiqlangach) ro‘yxatdan chiqadi. Ro‘yxat `WRITE_TTL` dan keyin ham
+   eskiradi — aks holda keyinchalik ataylab o‘chirilgan yozuv qayta
+   tirilib qolardi. */
+var MY_WRITES = {};
+var WRITE_TTL = 8000;
+function isMyFreshWrite(id){
+  var t = MY_WRITES[id];
+  return !!t && (Date.now() - t) < WRITE_TTL;
+}
+function markWrites(base){
+  var i, j, f, cur, B, id, now = Date.now();
+  for(i=0;i<MERGE_LISTS.length;i++){
+    f = MERGE_LISTS[i];
+    if(f === 'groups') continue;             /* guruhlar bulutdan keladi */
+    cur = Array.isArray(state[f]) ? state[f] : [];
+    B = idMap(base && base[f]);
+    for(j=0;j<cur.length;j++){
+      id = cur[j] && cur[j].id;
+      if(id == null) continue;
+      if(!B[id] || !same(cur[j], B[id])) MY_WRITES[id] = now;   /* yangi yoki tahrirlangan */
+    }
+    for(id in B) if(Object.prototype.hasOwnProperty.call(B,id)){
+      if(!idMap(cur)[id]) delete MY_WRITES[id];                 /* o‘zim o‘chirdim */
+    }
+  }
+}
+/* Yozuvimiz boshqa oynaning nusxasida AYNAN shunday turgan bo‘lsa —
+   tasdiqlangan: endi uni qo‘riqlash shart emas. Boshqacha (eski)
+   nusxa bo‘lsa, qo‘riqlash davom etadi. */
+function ackWrites(theirs){
+  var i, f, T, M, id;
+  for(i=0;i<MERGE_LISTS.length;i++){
+    f = MERGE_LISTS[i];
+    T = idMap(theirs && theirs[f]);
+    M = idMap(state && state[f]);
+    for(id in T) if(Object.prototype.hasOwnProperty.call(T,id)){
+      if(!M[id] || same(T[id], M[id])) delete MY_WRITES[id];
+    }
+  }
+}
+
+/* ---- birlashtirish ---- */
+var MERGE_LISTS = ['accounts','categories','transactions','items','stock','groups'];
+var MERGE_FIELDS = ['version','currency','me','budget','settings'];
+function idMap(a){
+  var m = {}, i;
+  for(i=0;i<(a||[]).length;i++) if(a[i] && a[i].id != null) m[a[i].id] = a[i];
+  return m;
+}
+function same(a, b){
+  try{ return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+  catch(e){ return false; }
+}
+/* `theirs` — diskdagi (boshqa oyna yozgan), `mine` — bizdagi,
+   `base` — ikkalamiz ham ko‘rgan oxirgi umumiy nusxa.
+   `allowDelete=false` bo‘lsa, ularda yo‘q yozuv O‘CHIRILGAN deb
+   hisoblanmaydi (bir vaqtda yozish — ular bizning yozuvimizni
+   ko‘rmagan bo‘lishi mumkin). */
+function mergeLists(base, mine, theirs, allowDelete){
+  base = Array.isArray(base) ? base : [];
+  mine = Array.isArray(mine) ? mine : [];
+  theirs = Array.isArray(theirs) ? theirs : [];
+  var B = idMap(base), M = idMap(mine), T = idMap(theirs);
+  var out = [], seen = {}, i, r, id;
+  for(i=0;i<theirs.length;i++){
+    r = theirs[i]; id = (r && r.id != null) ? r.id : null;
+    if(id == null){ out.push(r); continue; }
+    if(seen[id]) continue;
+    seen[id] = 1;
+    if(B[id] && !M[id]) continue;                 /* MEN o‘chirganman */
+    if(M[id] && !same(M[id], B[id])) out.push(M[id]);   /* men tahrirladim */
+    /* Men hozirgina yozgan yozuv, ular esa uni KO‘RMAGAN (muhr
+       eskiroq) — eski nusxasi bilan almashtirib yubormaymiz */
+    else if(M[id] && !allowDelete && isMyFreshWrite(id)) out.push(M[id]);
+    else out.push(r);
+  }
+  for(i=0;i<mine.length;i++){
+    r = mine[i]; id = (r && r.id != null) ? r.id : null;
+    if(id == null) continue;
+    if(seen[id]) continue;
+    /* O‘ZIM yozgan yozuv — ular ko‘rmagan bo‘lishi mumkin: qoldiramiz */
+    if(B[id] && allowDelete && same(M[id], B[id]) && !isMyFreshWrite(id)) continue;
+    out.push(r); seen[id] = 1;                    /* yangi yoki tiklangan */
+  }
+  return out;
+}
+function mergeMaps(base, mine, theirs, allowDelete){
+  base = (base && typeof base === 'object') ? base : {};
+  mine = (mine && typeof mine === 'object') ? mine : {};
+  theirs = (theirs && typeof theirs === 'object') ? theirs : {};
+  var out = {}, k;
+  for(k in theirs) if(Object.prototype.hasOwnProperty.call(theirs,k)) out[k] = theirs[k];
+  for(k in mine) if(Object.prototype.hasOwnProperty.call(mine,k)){
+    if(!same(mine[k], base[k]) || !(k in out)) out[k] = mine[k];
+  }
+  if(allowDelete){
+    for(k in base) if(Object.prototype.hasOwnProperty.call(base,k)){
+      if(!(k in mine) && (k in out)) delete out[k];     /* men o‘chirganman */
+    }
+  }
+  return out;
+}
+function mergeStates(base, mine, theirs, allowDelete){
+  var out = {}, k, i, f;
+  for(k in theirs) if(Object.prototype.hasOwnProperty.call(theirs,k)) out[k] = theirs[k];
+  for(i=0;i<MERGE_FIELDS.length;i++){
+    f = MERGE_FIELDS[i];
+    if(!same(mine[f], base ? base[f] : undefined)) out[f] = mine[f];
+  }
+  out.entryTx = mergeMaps(base && base.entryTx, mine.entryTx, theirs.entryTx, allowDelete);
+  for(i=0;i<MERGE_LISTS.length;i++){
+    f = MERGE_LISTS[i];
+    out[f] = mergeLists(base && base[f], mine[f], theirs[f], allowDelete);
+  }
+  return out;
+}
+/* Diskdagi nusxani o‘zimiznikiga qo‘shamiz. `false` — disk buzuq
+   bo‘lgani uchun unga TEGMAYMIZ (ustiga yozish — ma‘lumot yo‘qotish). */
+function mergeDisk(raw, allowDelete){
+  var theirs = null, base = null;
+  try{ theirs = JSON.parse(raw); }catch(e){ return false; }
+  if(!theirs || typeof theirs !== 'object' || Array.isArray(theirs) || badShape(theirs)) return false;
+  try{ base = lastSavedJson ? JSON.parse(lastSavedJson) : null; }catch(e){ base = null; }
+  ackWrites(theirs);                 /* ularda bor — demak tasdiqlandi */
+  state = mergeStates(base, state, theirs, allowDelete !== false);
+  normalizeState();
+  return true;
+}
+
 function save(){
   /* Buzilgan ma‘lumot ustiga HECH QACHON yozmaymiz — avval foydalanuvchi
      nima qilishni hal qilsin (nusxa olish yoki ataylab tozalash). */
   if(bootIssue){ return false; }
-  var json;
-  try{ json = JSON.stringify(state); }
-  catch(e){ saveFail('Ma‘lumotni saqlashga tayyorlab bo‘lmadi — amal bajarilmadi.'); return false; }
-  try{ localStorage.setItem(STORE_KEY, json); }
-  catch(e){
-    saveFail('Qurilma xotirasi to‘ldi — OXIRGI AMAL SAQLANMADI.\n\n'
-      + 'Ba‘zi chek rasmlarini o‘chiring yoki Sozlamalar ▸ «Shaxsiy ma‘lumot» '
-      + 'orqali zaxira oling, keyin qaytadan urinib ko‘ring.');
-    return false;
+  var tries = 0, json, disk, back, st, n, diskN;
+  while(tries++ < 4){
+    disk = null;
+    /* MUHR DISK BILAN BIRGA o‘qiladi: keyin o‘qilsa, boshqa oyna
+       oradan yozib ulgursa, «ular bizni ko‘rgan» degan noto‘g‘ri
+       xulosa chiqardi va yozuvimiz o‘chirilgan deb qabul qilinardi. */
+    try{ disk = localStorage.getItem(STORE_KEY); }catch(e){ disk = null; }
+    st = readStamp();
+    diskN = (st && st.n) || 0;
+    if(disk != null && lastSavedJson != null && disk !== lastSavedJson){
+      /* O‘chirish faqat ular BIZNING yozuvimizni ko‘rgan bo‘lsa qabul
+         qilinadi (muhr raqami biznikidan katta). Aks holda — bir
+         vaqtda yozish: hech narsa o‘chirilmaydi. */
+      var allowDel = !!(st && st.i !== TAB_ID && st.n > myN);
+      if(!mergeDisk(disk, allowDel)){
+        saveFail('Qurilma xotirasidagi nusxa o‘qilmadi — OXIRGI AMAL SAQLANMADI.\n\n'
+          + 'Mavjud ma‘lumotga tegilmadi. Ilovani qayta oching.');
+        return false;
+      }
+    }
+    try{ json = JSON.stringify(stateForDisk()); }
+    catch(e){
+      saveFail('Ma‘lumotni saqlashga tayyorlab bo‘lmadi — OXIRGI AMAL SAQLANMADI.');
+      return false;
+    }
+    try{ localStorage.setItem(STORE_KEY, json); }
+    catch(e){
+      saveFail('Qurilma xotirasi to‘ldi — OXIRGI AMAL SAQLANMADI.\n\n'
+        + 'Ba‘zi chek rasmlarini o‘chiring yoki Sozlamalar ▸ «Shaxsiy ma‘lumot» '
+        + 'orqali zaxira oling, keyin qaytadan urinib ko‘ring.');
+      return false;
+    }
+    n = Math.max(myN, diskN) + 1;
+    writeStamp(n);
+    myN = n;
+    back = json;
+    try{ back = localStorage.getItem(STORE_KEY); }catch(e){ back = json; }
+    if(back === json){
+      var prevBase = null;
+      try{ prevBase = lastSavedJson ? JSON.parse(lastSavedJson) : null; }catch(e){ prevBase = null; }
+      markWrites(prevBase);
+      lastSavedJson = json; saveFailed = false; return true;
+    }
+    /* Kimdir oradan yozib ulgurdi — birlashtirib qayta urinamiz */
   }
-  saveFailed = false;
-  return true;
+  saveFail('Saqlashning iloji bo‘lmadi — boshqa oyna bir vaqtda yozyapti.\n\n'
+    + 'OXIRGI AMAL SAQLANMADI. Boshqa oynalarni yopib, qaytadan urinib ko‘ring.');
+  return false;
 }
+
 function saveFail(msg){
   saveFailed = true;
-  /* Diskdagi holatga qaytamiz. Bulutdan o‘qilgan guruhlar esa
-     xotirada qoladi — ular baribir serverda, diskdagi nusxasi
-     eskiroq bo‘lishi mumkin. */
+  /* Ekranda turgan holat DISKDAGI holat bilan bir xil bo‘lishi kerak,
+     aks holda foydalanuvchi amalni bajarilgan deb o‘ylaydi. Avval
+     XOTIRADAGI oxirgi saqlangan nusxa (`lastSavedJson`) — u `getItem`
+     ishlamay qolganda ham bor; bo‘lmasa diskdan o‘qiymiz. */
   var keepGroups = state && state.groups;
-  var raw = null;
-  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){}
-  if(raw){
+  var raw = lastSavedJson;
+  if(raw == null){ try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ raw = null; } }
+  var done = false;
+  if(raw != null){
     try{
       var o = JSON.parse(raw);
       if(o && typeof o === 'object' && !badShape(o)){
-        state = o;
-        normalizeState();
+        state = o; normalizeState();
         if(Array.isArray(keepGroups)) state.groups = keepGroups;
+        done = true;
       }
     }catch(e){}
   }
+  /* Diskda ham, xotirada ham nusxa yo‘q (birinchi amaliyot saqlanmadi):
+     bo‘sh holatga qaytamiz — saqlanmagan yozuv ekranda QOLMAYDI. */
+  if(!done){
+    state = emptyState(); normalizeState();
+    if(Array.isArray(keepGroups)) state.groups = keepGroups;
+  }
   try{ alert(msg); }catch(e){}
 }
+/* Bu oyna ochilgan paytdagi muhr raqami — parallel yozishni aniqlash
+   uchun boshlang‘ich nuqta */
+myN = (readStamp() || {}).n || 0;
 function saveBanner(){
   if(!saveFailed) return '';
   return '<div class="note" style="color:var(--neg);border:1px solid var(--neg);'
     + 'background:var(--surface-2)"><b>Oxirgi amal saqlanmadi</b> — qurilma '
-    + 'xotirasi to‘ldi. Ekranda ko‘rinadigan ma‘lumot diskdagi bilan bir xil, '
-    + 'ya‘ni hech narsa yarim holatda qolmadi. Joy bo‘shatib qaytadan '
-    + 'urinib ko‘ring.</div>';
+    + 'xotirasiga yozib bo‘lmadi. Ekranda ko‘rinadigan ma‘lumot diskdagi '
+    + 'bilan bir xil, ya‘ni hech narsa yarim holatda qolmadi. Joy bo‘shatib '
+    + 'qaytadan urinib ko‘ring.</div>';
 }
 function commit(){ save(); render(); }
 
@@ -3517,6 +3843,27 @@ function badRowsNote(){
        + 'summasi yoki miqdori son emas, shuning uchun hisobga kiritilmadi. '
        + 'Yozuvlar serverda joyida qoladi: «⟳ Yangilash» ni bosib ko‘ring, '
        + 'takrorlansa guruh egasiga aytib qo‘ying. Qolgan hisob-kitob to‘g‘ri.</div>';
+}
+/* To‘liqsiz javob keldi va ekranda eski (ishonchli) kesh turibdi */
+var syncStale = false;
+/* Hisobot NOTO‘LIQ ma‘lumotdan hisoblangan bo‘lsa, uni yakuniy
+   natija sifatida ko‘rsatmaymiz (PHASE 03.1 auditi): yo o‘qilmagan
+   yozuvlar bor, yo bulut javob bermayapti va ekranda eski kesh turibdi. */
+function staleNote(){
+  var h = badRowsNote();
+  if(syncStale){
+    h += '<div class="note" style="color:var(--neg);border:1px solid var(--neg);'
+      + 'background:var(--surface-2)"><b>Serverdan to‘liqsiz javob keldi</b> — '
+      + 'ekrandagi guruh raqamlari oxirgi ISHONCHLI nusxadan olingan va '
+      + 'YAKUNIY emas. «⟳ Yangilash» ni bosib qayta urinib ko‘ring.</div>';
+  }
+  if(cloudErr === 'load' || cloudErr === 'auth'){
+    h += '<div class="note" style="color:var(--neg);border:1px solid var(--neg);'
+      + 'background:var(--surface-2)"><b>Bulut bilan aloqa yo‘q</b> — guruh '
+      + 'raqamlari oxirgi saqlangan nusxadan olingan va YAKUNIY emas. '
+      + 'Aloqa tiklangach «⟳ Yangilash» ni bosing.</div>';
+  }
+  return h;
 }
 function syncChip(){
   var S = syncState();
@@ -3924,6 +4271,7 @@ function viewReports(){
          return '<button class="subtab" data-act="reptab" data-t="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>';
        }).join('') + '</div></div></div>';
   h += '<div class="stack">';
+  h += staleNote();                 /* ma‘lumot to‘liqmi — ochiq aytiladi */
   if(tab==='cash')       h += repCash(ym, R);
   else if(tab==='stock') h += repStock(ym, R);
   else if(tab==='grp')   h += repGroups(ym, R);
@@ -4337,6 +4685,12 @@ function viewGroups(){
     h+='<div class="note" style="color:var(--neg)">Bulut bilan aloqa yo‘q — internetni tekshiring.</div>';
   }
   h+=badRowsNote();
+  if(GROUPS_KEPT && GROUPS_KEPT.length){
+    h+='<div class="note">Bu qurilmada avvalgi hisobning <b>'+GROUPS_KEPT.length
+      +' ta guruhi</b> saqlanib turibdi. Ular <b>o‘chirilmadi</b>, lekin hozirgi '
+      +'hisobga tegishli emas, shuning uchun ko‘rsatilmayapti. Ularni ko‘rish '
+      +'uchun o‘sha hisobga kiring.</div>';
+  }
   if(!state.groups.length && !cloudErr){
     h+='<div class="empty">Hali guruh yo‘q.<br>Pastdagi + tugma orqali guruh yarating va a‘zolarni taklif qiling.</div>';
   }
@@ -5675,6 +6029,10 @@ function openDataIO(){
       if(bootIssue){ try{ keepBroken(prevRaw); }catch(e){} bootIssue = null; }
       state = next;
       normalizeState();
+      /* Diskda endi SHU nusxa turibdi — parallel yozish mexanizmi ham
+         shuni bazaviy deb bilsin (PHASE 03.1) */
+      try{ lastSavedJson = JSON.stringify(stateForDisk()); }catch(e){ lastSavedJson = null; }
+      try{ myN = Math.max(myN, (readStamp()||{}).n || 0) + 1; writeStamp(myN); }catch(e){}
       closeModal(); go('home');
     }
   });
@@ -8088,7 +8446,11 @@ sbReady.then(function(ok){
     });
     // realtime ishlamay qolsa — zaxira sifatida vaqti-vaqti bilan yangilash
     setInterval(function(){ if(document.hidden || !modalEl.hidden) return; loadGroups(); }, 25000);
-    document.addEventListener('visibilitychange', function(){ if(!document.hidden) loadGroups(); });
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden) return;
+      retrySession();
+      loadGroups();
+    });
   } else {
     var cached = gcacheRead(SB_UID);
     if(cached) state.groups = cached;
@@ -8102,33 +8464,54 @@ sbReady.then(function(ok){
    YUKLAMAYDI — faqat hash o‘zgaradi. Shunda havola hech qachon
    ishlamasdi va manzilda osilib qolardi (PHASE 02). */
 window.addEventListener('hashchange', function(){ handleInviteHash(); });
-/* ============ BIR NECHTA OYNA / TAB (PHASE 03.7) =====================
-   Har oynaning o‘z `state` i bor va har amal darhol diskka yoziladi.
-   Ikkinchi oyna eski holatni ushlab turgan bo‘lsa, keyingi yozishda
-   birinchi oynaning amalini BOSIB KETARDI.
+/* ============ BIR NECHTA OYNA / TAB (PHASE 03.1) =====================
+   Boshqa oyna diskka yozsa, biz uni BIRLASHTIRIB olamiz (almashtirib
+   emas): shunda ikkala oynaning amali ham qoladi va keyingi
+   yozishimiz yangi holat ustiga tushadi.
 
-   Shuning uchun boshqa oyna diskka yozsa, biz ham darhol diskdan
-   o‘qib olamiz: shunda keyingi yozishimiz yangi holat ustiga tushadi.
-   Hech narsa o‘chirilmaydi va birlashtirilmaydi — faqat eng oxirgi
-   saqlangan nusxa o‘qiladi. */
+   Muhr (`birga_v1_w`) ikki holatni ajratadi:
+     • ular bizning yozuvimizni ko‘rgan (n > bizniki) — o‘chirish ham
+       qabul qilinadi;
+     • BIR VAQTDA yozilgan (n ≤ bizniki) — u holda ularda yo‘q yozuv
+       «o‘chirilgan» deb hisoblanmaydi va biz uni qaytarib yozamiz.
+   Tuzatish Web Locks ichida: ikki oyna bir vaqtda tiklashga urinmasin. */
 window.addEventListener('storage', function(e){
-  if(!e || e.key !== STORE_KEY) return;
+  if(!e || (e.key !== STORE_KEY && e.key !== WSTAMP_KEY)) return;
   if(bootIssue) return;                 /* faqat o‘qish rejimi — tegmaymiz */
-  if(!e.newValue) return;               /* o‘chirildi: biz hech narsa qilmaymiz */
-  try{
-    var o = JSON.parse(e.newValue);
-    if(!o || typeof o !== 'object' || badShape(o)) return;
-    var keep = state && state.groups;
-    state = o;
-    normalizeState();
-    /* Guruhlar bulutdan keladi: boshqa oynada bo‘sh bo‘lsa, bizdagini
-       saqlab qolamiz — ekranda sababsiz yo‘qolib qolmasin. */
-    if(Array.isArray(keep) && keep.length && !(state.groups || []).length)
-      state.groups = keep;
-    render();
-  }catch(err){}
+  var raw = (e.key === STORE_KEY) ? e.newValue : null;
+  if(raw == null){ try{ raw = localStorage.getItem(STORE_KEY); }catch(err){ return; } }
+  if(raw == null || raw === lastSavedJson) return;   /* o‘zimizniki yoki o‘chirilgan */
+  withLock(function(){ adoptDisk(); });
 });
-window.addEventListener('online',  function(){ render(); if(cloudOn()) loadGroups(); });
+function adoptDisk(){
+  var raw = null;
+  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ return; }
+  if(raw == null || raw === lastSavedJson) return;
+  var st = readStamp();
+  /* O‘chirish faqat ular bizning yozuvimizni ko‘rgan bo‘lsa */
+  var allowDel = !!(st && st.i !== TAB_ID && st.n > myN);
+  if(!mergeDisk(raw, allowDel)) return;        /* disk buzuq — TEGMAYMIZ */
+  var json;
+  try{ json = JSON.stringify(stateForDisk()); }catch(e){ return; }
+  if(json !== raw){
+    /* Bizning yozuvimiz ularnikida yo‘q edi — qaytarib yozamiz,
+       ya‘ni konfliktda hech narsa jim yo‘qolmaydi. */
+    try{
+      localStorage.setItem(STORE_KEY, json);
+      myN = Math.max(myN, (st && st.n) || 0) + 1;
+      writeStamp(myN);
+    }catch(e){ json = raw; }
+  }else{
+    myN = Math.max(myN, (st && st.n) || 0);
+  }
+  lastSavedJson = json;
+  render();
+}
+window.addEventListener('online',  function(){
+  render();
+  retrySession();                   /* sessiya o‘qilmagan bo‘lsa — qayta */
+  if(cloudOn()) loadGroups();
+});
 window.addEventListener('offline', function(){ render(); });
 
 })();

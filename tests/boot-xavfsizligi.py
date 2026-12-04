@@ -75,6 +75,12 @@ if re.search(r"removeItem|\.clear\(", boot):
     bad.append('boot yo‘lida ma‘lumot o‘chirilmoqda')
 
 # ---------- PHASE 01.4 qo‘riqchilari ----------
+# 0.1) PHASE 03.1: native qobiq va `https:` — demo yo‘li UMUMAN ochilmaydi
+if "if(window.Capacitor || window.cordova || window.Ionic) return false;" not in s:
+    bad.append('isTestEnv(): native qobiq (Capacitor) tekshirilmaydi — Android da demo ochilishi mumkin')
+if "if(proto === 'https:') return false;" not in s:
+    bad.append('isTestEnv(): `https:` da demo yo‘li yopilmagan')
+
 # 1) demo faqat izolyatsiyalangan muhitda (productionда `?demo=1` ham ishlamaydi)
 if dm:
     if 'isTestEnv()' not in dm.group(1):
@@ -167,8 +173,18 @@ if 'function saveFail(' not in s or 'function saveBanner(' not in s:
     bad.append('save() yiqilganda holat tiklanmaydi / ogohlantirish yo‘q')
 if not re.search(r"catch\(e\)\{\s*saveFail\(", s):
     bad.append('save() dagi catch jim o‘tib ketadi')
-if 'saveFailed = false;\n  return true;' not in s:
+if 'lastSavedJson = json; saveFailed = false; return true;' not in s:
     bad.append('save() muvaffaqiyatni qaytarmaydi')
+# PHASE 03.1: parallel yozish qo‘riqchilari
+for frag, msg in [
+    ('function mergeStates(', 'parallel yozishda birlashtirish yo‘q'),
+    ('function isMyFreshWrite(', 'o‘z yozuvini qo‘riqlash yo‘q — bosib ketilishi mumkin'),
+    ('writeStamp(n);', 'yozuv muhri (`birga_v1_w`) qo‘yilmaydi'),
+    ('function withLock(', 'Web Locks ishlatilmayapti'),
+    ('function stateForDisk(', 'egasi noma‘lum guruhlar diskda saqlanmaydi'),
+]:
+    if frag not in s:
+        bad.append(msg)
 
 # ---------- PHASE 02.1 qo‘riqchilari ----------
 # RPC xatosida ko‘r-ko‘rona eski yo‘lga qaytmaslik. Ikkala yo‘l ham
