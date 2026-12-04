@@ -452,6 +452,18 @@ tanlovini ustun qo‘yardi.
 `data-act="set-theme"`) va `.acgrid` (rang doirachalari,
 `data-act="set-accent"`).
 
+## Service worker — nimaga tegmaslik kerak (PHASE 03.1)
+
+| Qoida | Nega |
+|---|---|
+| `config.js` **alohida shoxda** | avval HTML bilan birga edi va xatoda `index.html` qaytarilardi — brauzer HTML ni JS deb o‘qib, ilova ishga tushmay qolardi |
+| Faqat `resp.ok` javob keshlanadi | bir martalik 404 abadiy keshlanib qolardi |
+| `sweep()` faqat `birga-` prefiksli **va ochiq oyna ishlatmayotgan** keshni o‘chiradi | `skipWaiting()` sababli yangi SW darhol boshqaruvni oladi, eski oynada esa ESKI JS ishlaydi. Keshi o‘chsa, u o‘z `app.<eskihash>.js` ini topa olmaydi (joylashdan keyin serverda ham yo‘q) |
+| Oyna o‘z versiyasini **aytadi** | SW `birga-which-build` so‘rab, javobni `IN_USE` ga yozadi; ilova tomoni `window.BIRGA_BUILD` ni yuboradi |
+| `withAssets()` — yarim yangilanish bermaydi | yangi HTML keldi-yu, `app.<hash>.js` kelmasa, keshdagi ISHLAYDIGAN HTML beriladi |
+
+`51-sw-tiklanish.mjs` shu beshtasini ham tekshiradi.
+
 ## Pastga tortish (pull-to-refresh) o‘chirilgan
 
 Androidda ro‘yxatni pastga tortsa brauzer sahifani qayta yuklardi —
@@ -526,6 +538,19 @@ tugmasi tablar bo‘ylab ham qaytaradi.
 «Ha, chiqaman» deyilganda `history.go(-2)` — qo‘riqchi va sahifa
 yozuvidan oldingisiga o‘tadi, shunda ilova yopiladi. Brauzerda (PWA emas) bu shunchaki oldingi sahifaga
 olib boradi; zaxira sifatida `window.close()` ham urinib ko‘riladi.
+
+## Demo ma‘lumot — qayerda ochiladi (PHASE 03.1)
+
+`isTestEnv()` uchta shartni ketma-ket tekshiradi:
+
+1. **native qobiq** (`window.Capacitor` / `cordova` / `Ionic`) → `false`;
+2. protokol `https:` → `false`;
+3. shundan keyingina hostname (`localhost`, `127.*`, ichki tarmoq, `file://`).
+
+Sabab: **Capacitor Android ilovasi `https://localhost` originida
+ishlaydi**. Faqat hostname ga qaralsa, production Android buildда
+`?demo=1` bilan namuna yozuvlar yaratish mumkin bo‘lardi.
+`38-production-himoya.mjs` ikkala holatni ham tekshiradi.
 
 ## Qulf (PIN / grafik kalit / barmoq izi)
 
@@ -881,6 +906,27 @@ Filtr yoki qidiruv o‘zgarsa chegara **boshidan** boshlanadi.
 amaliy chegara ≈ 25 000–30 000. Shundan oshsa SQLite kerak
 (`ANDROID-CAPACITOR-REJA.md` ▸ 3).
 
+## Serverdan kelgan javob — nima «to‘liqsiz» (PHASE 03.1)
+
+`loadGroups()` javobni uch bosqichda tekshiradi: xato bormi →
+massivmi → **har qatorning ichki massivlari** (`entries`,
+`settlements`, `members`, va so‘ralgan bo‘lsa `stock_items`,
+`stock_moves`, `group_notes`) haqiqatan massivmi. Biri massiv
+bo‘lmasa — javob **to‘liqsiz**: `syncStale = true`, ishonchli kesh
+**joyida qoladi**, hisobot va dashboard ustida `staleNote()`
+«YAKUNIY emas» deb ogohlantiradi.
+
+Shu yerda **egasi noma‘lum guruhlar** qoidasi ham bor: birinchi
+autentifikatsiyada `gcacheRead(uid)` bo‘sh bo‘lsa, ekrandagi ro‘yxat
+**bo‘shatiladi** (u boshqa hisobniki bo‘lishi mumkin), lekin
+`GROUPS_KEPT` ga olinadi va `stateForDisk()` har yozishda uni
+**diskka qaytarib yozadi** — ya‘ni ma‘lumot o‘chmaydi. Server
+ro‘yxati kelgach, unda bor guruhlar «noma‘lum» ro‘yxatidan chiqadi.
+
+Sessiya vaqtincha o‘qilmasa (`SESSION_PENDING`), `retrySession()`
+internet tiklanganda va ilovaga qaytilganda qayta urinib ko‘radi —
+**yangi anonim hisob ochilmaydi**.
+
 ## Serverdan kelgan summa — `sMoney()` (PHASE 03.4)
 
 `sNum()` o‘qilmagan qiymatni **0** qilardi: buzilgan summa ekranda
@@ -894,25 +940,54 @@ joyida qoladi**.
 `min_qty` — eslatma chegarasi, pul emas: o‘qilmasa 0 bo‘ladi va tovar
 baribir ko‘rinadi.
 
-## `save()` yiqilsa — amal «saqlandi» deb KO‘RINMAYDI (PHASE 03.7)
+## `save()` yiqilsa — amal «saqlandi» deb KO‘RINMAYDI (PHASE 03.1)
 
-Avval xotira to‘lganda `save()` jim o‘tib ketardi (ogohlantirish ham
-faqat bir marta): ekranda yangi amaliyot turardi, diskda esa yo‘q.
-Endi `saveFail()` holatni **diskdagi nusxadan qayta o‘qiydi** —
-ekranda ko‘rinadigan narsa diskda ham bor. `saveBanner()` esa
-sababini yozib turadi. `save()` endi `true`/`false` qaytaradi.
+Avval xotira to‘lganda `save()` jim o‘tib ketardi: ekranda yangi
+amaliyot turardi, diskda esa yo‘q. Endi `saveFail()` holatni
+**`lastSavedJson`** dan — ya‘ni XOTIRADAGI oxirgi saqlangan
+nusxadan — tiklaydi. Shuning uchun u quyidagi hamma holatda ishlaydi:
 
-Bulutdan o‘qilgan `state.groups` tiklashda **saqlanib qoladi** — ular
-baribir serverda va diskdagi nusxasi eskiroq bo‘lishi mumkin.
+| Holat | Nima bo‘ladi |
+|---|---|
+| Xotira to‘ldi | holat tiklanadi, `saveBanner()` sababini yozadi |
+| **Birinchi amaliyot** saqlanmadi (diskda nusxa yo‘q) | `emptyState()` ga qaytiladi — saqlanmagan yozuv ekranda QOLMAYDI |
+| `getItem` ham, `setItem` ham ishlamaydi | xotiradagi nusxa yetarli |
+| `JSON.stringify` yiqildi | xuddi shunday |
+| Import paytida yozish yiqildi | eski nusxa diskka QAYTARILADI (`openDataIO`) |
 
-## Bir nechta oyna (PHASE 03.7)
+**Saqlanmagan amal keyingi amal bilan BIRGA saqlanib ketmaydi** — u
+xotiradan ham olib tashlangan. `save()` `true`/`false` qaytaradi.
 
-Har oynaning o‘z `state` i bor va har amal darhol diskka yoziladi —
-ikkinchi oyna eski holatni ushlab turgan bo‘lsa, keyingi yozishda
-birinchisining amalini **bosib ketardi**. Endi `storage` hodisasi
-tinglanadi: boshqa oyna yozsa, biz ham darhol diskdan o‘qiymiz.
-Hech narsa birlashtirilmaydi — faqat eng oxirgi saqlangan nusxa
-o‘qiladi.
+## Parallel yozish — bir nechta oyna (PHASE 03.1)
+
+`storage` hodisasi **atomarlikni kafolatlamaydi**: uch oynada bir
+vaqtda amaliyot qo‘shilganda biri jim yo‘qolardi. Hozirgi mexanizm —
+to‘rt qatlam:
+
+| Qatlam | Nima qiladi |
+|---|---|
+| **Birlashtirish** (`mergeStates`) | diskdagi nusxa ustiga yozilmaydi — qo‘shiladi. Ro‘yxatlar `id` bo‘yicha, skalyar maydonlar «men o‘zgartirdimmi» bo‘yicha |
+| **Qayta tekshirish** | yozgandan keyin diskdan qayta o‘qiladi; kimdir oradan yozgan bo‘lsa — yana birlashtirib yoziladi (4 martagacha) |
+| **Muhr** (`birga_v1_w`) | `{i: oyna, n: raqam}` — **disk bilan BIRGA o‘qiladi**. `n` biznikidan katta bo‘lsa, ular bizning yozuvimizni ko‘rgan: o‘chirish qabul qilinadi. Aks holda — bir vaqtda yozish, hech narsa o‘chirilmaydi |
+| **`MY_WRITES`** | har oyna O‘ZI yozgan yozuvlarni 8 soniya qo‘riqlaydi: boshqa nusxada ular yo‘q bo‘lsa — qaytariladi, eski nusxasi bilan ham almashtirilmaydi |
+
+«Tuzatish» (`adoptDisk`) **Web Locks** ichida bajariladi
+(`navigator.locks.request('birga_v1', …)`) — ikki oyna bir vaqtda
+tiklashga urinmasin.
+
+**Nega Web Locks ning o‘zi yetmaydi:** u asinxron, `save()` esa
+yuzlab joydan sinxron chaqiriladi. Qulfni `save()` ichiga qo‘yish
+butun ilovani asinxronga aylantirardi, shuning uchun qulf +
+birlashtirish + qayta tekshirish birga ishlatildi.
+
+**Konflikt qoidalari** (`49-parallel-yozish.mjs` qo‘riqlaydi):
+
+- ikki oyna **har xil yozuv** qo‘shdi → ikkalasi ham qoladi;
+- bir oyna **tahrirladi**, ikkinchisi eski nusxani yozdi → tahrir
+  qoladi;
+- boshqa oyna bizning holatimizni **ko‘rib** o‘chirgan bo‘lsa (muhr
+  kattaroq) → o‘chirish qabul qilinadi;
+- **ko‘rmagan** bo‘lsa (bir vaqtda yozish) → yozuv qaytariladi.
 
 ## Hisobotlar ekrani
 
@@ -1387,7 +1462,7 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da 48 ta to‘plam (shundan `40-rls.mjs` va `44-migratsiya.mjs`
+6. Chromium da 51 ta to‘plam (shundan `40-rls.mjs` va `44-migratsiya.mjs`
    — `services: postgres` dagi **vaqtincha** bazada; production ga
    ulanmaydi)
 
@@ -1403,7 +1478,11 @@ Settings ▸ Pages ▸ Source ni «GitHub Actions» ga o‘tkazadi. Biz
 production sozlamalariga **tegmaymiz**.
 
 Oxirgi mahalliy yurgizish loglari `tests/logs/` da saqlanadi
-(`00-xulosa.txt` — qisqacha jadval).
+(`00-xulosa.txt` — qisqacha jadval). Xulosani `tools/test-log.py`
+yasaydi: u `run.sh` chiqishini to‘plamlarga bo‘ladi va **aynan
+`HAMMASI O‘TDI`** satriga qarab hisoblaydi — shuning uchun har bir
+to‘plam oxirida shu satr bo‘lishi shart (`01-ombor.mjs` avval
+boshqacha yozardi va xulosada «yiqilgan» ko‘rinardi).
 
 ## Ishni tekshirish
 

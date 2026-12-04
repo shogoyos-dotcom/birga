@@ -128,5 +128,9 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/tovar.png' });
 
 await b.close();
 console.log(log.join('\n'));
-console.log('\n' + (fails ? fails + ' TA TEST YIQILDI' : 'HAMMA TEST O\'TDI (' + log.length + ' ta)'));
+/* Yakuniy satr HAMMA to'plamda BIR XIL bo'lishi kerak: avval bu test
+   «HAMMA TEST O'TDI» deb yozardi va umumiy xulosa uni «yiqilgan» deb
+   hisoblardi (PHASE 03.1 auditi — loglardagi nomuvofiqlik). */
+console.log('\n' + (fails ? fails + ' TA YIQILDI'
+                          : 'HAMMASI O\u2018TDI (' + log.length + ' ta)'));
 process.exit(fails ? 1 : 0);

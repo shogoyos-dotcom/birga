@@ -51,7 +51,11 @@ nashr qilma.**
 | 11 | yangilanishdan oldin/keyin kanonik JSON + SHA-256 solishtirish | `35-data-integrity.mjs`, `39-sw-yangilanish.mjs` (yarim yangilanish ham) |
 | 1, 12 | `save()` yiqilsa amal **«saqlandi» deb ko‘rinmaydi**: holat diskdan qayta o‘qiladi (`saveFail`) | `48-barqarorlik.mjs` |
 | 1, 9 | serverdan kelgan noto‘g‘ri summa **nolga almashtirilmaydi** — yozuv ko‘rsatilmaydi va sanaladi (`sMoney`, `BAD_ROWS`) | `46-qiymat-validatsiya.mjs` |
-| 1, 9 | bir nechta oyna: biri ikkinchisining amalini **bosib ketmaydi** (`storage` hodisasi) | `48-barqarorlik.mjs` |
+| 1, 9 | bir nechta oyna: yozuvlar **birlashtiriladi**, bosib ketilgani **qaytariladi** (`mergeStates`, `MY_WRITES`, `birga_v1_w` muhri, Web Locks) | `49-parallel-yozish.mjs`, `48-barqarorlik.mjs` |
+| 1, 12 | `save()` yiqilganda holat **xotiradagi** oxirgi saqlangan nusxadan tiklanadi — birinchi amaliyotda ham, `getItem` ishlamaganda ham | `48-barqarorlik.mjs` |
+| 1, 2 | egasi noma‘lum guruhlar **ko‘rsatilmaydi, lekin o‘chirilmaydi** (`GROUPS_KEPT` → `stateForDisk`) | `50-sinxron-qatiy.mjs`, `38-production-himoya.mjs` |
+| 3, 4 | demo yo‘li native qobiqda (Capacitor) va `https:` da **umuman ochilmaydi** | `38-production-himoya.mjs` |
+| 8 | SW: `config.js` xatosida HTML qaytmaydi, 404 keshlanmaydi, **ochiq oynalarning keshi o‘chirilmaydi** | `51-sw-tiklanish.mjs` |
 
 ---
 
@@ -164,6 +168,19 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   yo‘qolmasin.
 - Sessiya o‘qilmasa, lekin qurilmada Supabase tokeni bo‘lsa —
   **yangi anonim hisob ochilmaydi** (`hasStoredSession()`).
+- **Javobning ICHKI MASSIVLARI ham tekshiriladi** (PHASE 03.1):
+  `entries`, `settlements`, `members`, `stock_items`, `stock_moves`,
+  `group_notes` — so‘ralgan bo‘lsa, massiv bo‘lishi SHART. Aks holda
+  javob «to‘liqsiz» hisoblanadi va **ishonchli kesh joyida qoladi**;
+  hisobot ustida «YAKUNIY emas» ogohlantirishi chiqadi (`staleNote`).
+- **Birinchi autentifikatsiyada** egasi aniqlanmagan guruhlar
+  **ko‘rsatilmaydi** (ular boshqa hisobniki bo‘lishi mumkin), lekin
+  **diskdan o‘chirilmaydi**: `GROUPS_KEPT` ularni saqlaydi,
+  `stateForDisk()` esa har yozishda qaytarib yozadi. Foydalanuvchiga
+  Guruhlar ekranida aytiladi.
+- **Sessiya vaqtincha o‘qilmasa** (`SESSION_PENDING`), internet
+  tiklanganda va ilovaga qaytilganda **qayta urinib ko‘riladi**
+  (`retrySession`) — yangi anonim hisob baribir ochilmaydi.
 - **Noto‘g‘ri moliyaviy qiymat jim ravishda 0 ga aylanmaydi** (PHASE 03.4).
   Summa, ulush, miqdor va narx `sMoney()` dan o‘tadi: son bo‘lmasa
   (`null`, matn, obyekt, 10¹⁵ dan katta) `null` qaytadi va **butun
@@ -177,9 +194,15 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   `insert` ni **takrorlamaydi** (a‘zo serverda bo‘lishi mumkin);
   ro‘yxat qaytadan o‘qiladi va holat aytiladi. `invite_link` bo‘sh
   javobda eski ustunga qaytmaydi.
-- **Bir nechta oyna** (PHASE 03.7): boshqa oyna diskka yozsa,
-  `storage` hodisasi orqali biz ham darhol diskdan o‘qib olamiz —
-  keyingi yozishimiz uning amalini **bosib ketmaydi**.
+- **Bir nechta oyna** (PHASE 03.1 da qayta ishlangan). `storage`
+  hodisasi atomarlikni KAFOLATLAMAYDI, shuning uchun:
+  har yozishda diskdagi nusxa **birlashtiriladi**, yozgandan keyin
+  **qayta o‘qib tekshiriladi**, har yozuvga **muhr** qo‘yiladi
+  (`birga_v1_w`: kim va nechanchi), har oyna **o‘zi yozgan**
+  yozuvlarni 8 soniya qo‘riqlaydi (`MY_WRITES`), «tuzatish» esa
+  **Web Locks** ichida bajariladi. Natija: qo‘shish, tahrirlash va
+  o‘chirish bir vaqtda bo‘lsa ham hech narsa jim yo‘qolmaydi
+  (`49-parallel-yozish.mjs`).
 
 ---
 
@@ -199,6 +222,15 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
 - Storage kalitlari va origin o‘zgarmaydi.
 - **Install xatoni yutmaydi** (PHASE 03): `addAll` yarmida uzilsa install
   yiqiladi va eski, **ishlaydigan** SW joyida qoladi.
+- **`config.js` alohida yo‘ldan o‘tadi** (PHASE 03.1): xatoda HTML
+  qaytarilmaydi (brauzer uni JS deb o‘qib ilovani buzardi) — tarmoq →
+  keshdagi config → bo‘sh JS.
+- **Xato javob keshlanmaydi** (PHASE 03.1): faqat `resp.ok` javoblar
+  keshga tushadi, ya‘ni bir martalik 404 abadiy qolib ketmaydi.
+- **Ochiq oynalarning keshi o‘chirilmaydi** (PHASE 03.1): faollashuvda
+  SW oynalardan qaysi versiyada ekanini so‘raydi
+  (`birga-which-build`) va ular ishlatayotgan `birga-<build>` keshini
+  saqlab qoladi.
 - **Yarim yangilanish berilmaydi** (PHASE 03.5): yangi `index.html`
   keldi, lekin uning `app.<hash>.js` / `.css` fayllari hali yo‘q bo‘lsa,
   SW avval juftlikni to‘liq olib keladi; kelmasa — **keshdagi eski,
@@ -229,8 +261,16 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   qaytmaslik, **bo‘sh javobda qayta insert qilmaslik**) qo‘riqlaydi.
 - PHASE 03 dan beri: `46-qiymat-validatsiya.mjs` (noto‘g‘ri moliyaviy
   qiymat), `47-uzun-royxat.mjs` (uzun ro‘yxat bo‘lib chiziladi, jami
-  esa to‘liq hisoblanadi) va `48-barqarorlik.mjs` (xotira to‘lishi,
-  bir nechta oyna, katta summa, tarmoq uzilishi, uzoq ishlash).
+  esa to‘liq hisoblanadi) va `48-barqarorlik.mjs` (saqlash xatolarining
+  to‘rt holati, bir nechta oyna, katta summa, tarmoq uzilishi, uzoq
+  ishlash).
+- PHASE 03.1 dan beri: `49-parallel-yozish.mjs` (uch oyna bir vaqtda
+  qo‘shadi/tahrirlaydi/o‘chiradi — hech narsa yo‘qolmaydi),
+  `50-sinxron-qatiy.mjs` (to‘liqsiz javob, egasi noma‘lum guruhlar,
+  sessiyani qayta tekshirish) va `51-sw-tiklanish.mjs`
+  (`config.js` xatosi, 404 keshlanmasligi, eski oynaning ishlashi).
+- **Har bir to‘plam oxirida AYNAN `HAMMASI O‘TDI` yoziladi** — umumiy
+  xulosa (`tools/test-log.py`) shu satrga qarab hisoblaydi.
 - **Yig‘ilgan fayllar manbaga mos** bo‘lishi CI da tekshiriladi:
   `python3 tools/build.py --check` va `python3 tools/csp-hash.py --check`.
   Manba — `src/index.html` va `src/sw.js`; ildizdagi `index.html`,
