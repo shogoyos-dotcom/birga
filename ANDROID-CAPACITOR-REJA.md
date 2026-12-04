@@ -53,6 +53,18 @@ tomonni solishtiradi.
 `androidScheme: 'https'` qilinadi: `http` da WebView `localStorage` ni
 «insecure» deb cheklaydi va `crypto.subtle` (qulf hashi) ishlamaydi.
 
+## 2.1 WebView va Chrome — ALOHIDA xotira (eng muhim band)
+
+Origin bir xil bo‘lsa ham, **Android System WebView va Chrome
+brauzerining `localStorage` i boshqa-boshqa**: WebView ilovaning o‘z
+papkasida (`/data/data/<applicationId>/app_webview/`), Chrome esa o‘z
+profilida saqlaydi. Ya‘ni telefondagi PWA ma‘lumoti Capacitor ilovasi
+ichida **ko‘rinmaydi** va aksincha.
+
+Xulosa: **ma‘lumot faqat FAYL orqali ko‘chadi**
+([`MIGRATSIYA-ANDROID.md`](MIGRATSIYA-ANDROID.md)), canonical hash
+bilan solishtirilgan holda. PWA dagi nusxa **o‘chirilmaydi**.
+
 ## 3. Saqlash — WebView bilan farqlar
 
 | Narsa | Holat | Nima qilinadi |
@@ -63,11 +75,117 @@ tomonni solishtiradi.
 | IndexedDB | ishlaydi | hozir ishlatilmaydi va ishlatilmaydi ham |
 | `sessionStorage` | ilova yopilsa yo‘qoladi | faqat `birga_reload` bayrog‘i uchun (versiya qo‘riqchisi) |
 
-**Qoida:** SQLite ga o‘tish — alohida PHASE. `localStorage` dan
-o‘qilgan holat avval **o‘zi joyida qoladi**, SQLite ga nusxa olinadi,
-ikkala tomon canonical hash bilan solishtiriladi, shundan keyingina
-yozish SQLite ga o‘tadi. Hashlar mos kelmasa — `localStorage` asosiy
-bo‘lib qoladi.
+**Qoida:** SQLite ga o‘tish — alohida PHASE. Batafsil reja pastda
+(«3.1 SQLite migratsiyasi»).
+
+## 3.1 SQLite migratsiyasi — texnik reja (alohida PHASE)
+
+### Nega kerak
+
+PHASE 03 o‘lchovi: `localStorage` ≈ 5 MB, ya‘ni **50 000 amaliyot
+sig‘maydi** (25 000 da ≈ 4,6 MB). Android da ham shu chegara.
+`@capacitor-community/sqlite` esa yuzlab megabaytni ko‘taradi va
+indekslangan so‘rov beradi.
+
+### Jadval tuzilishi (birinchi variant)
+
+```sql
+create table tx(            -- state.transactions
+  id text primary key, account_id text, category_id text,
+  amount integer not null, type text not null,
+  occurred_on text not null, note text
+);
+create index tx_date on tx(occurred_on);
+create index tx_acc  on tx(account_id);
+
+create table accounts(id text primary key, name text, opening integer);
+create table categories(id text primary key, name text, kind text);
+create table items(id text primary key, name text, unit text, min_qty real, cat text);
+create table moves(                -- state.stock
+  id text primary key, item_id text not null, type text not null,
+  qty real not null, price integer not null,
+  occurred_on text not null, note text, party text, tx_id text
+);
+create index moves_item on moves(item_id, occurred_on);
+
+create table kv(k text primary key, v text);   -- budget, settings, me, entryTx
+create table meta(k text primary key, v text); -- schema_version, canonical_hash
+```
+
+Guruhlar SQLite ga **yozilmaydi**: ular Supabase da, keshi esa
+`localStorage` da qolaveradi (hajmi kichik).
+
+### Ko‘chirish tartibi — faqat NUSXA, almashtirish emas
+
+1. **O‘qish.** `localStorage['birga_v1']` o‘qiladi va **tegilmaydi**.
+2. **Yozish.** Bitta tranzaksiyada SQLite ga yoziladi
+   (`BEGIN … COMMIT`): yarim ko‘chgan holat bo‘lmasin.
+3. **Solishtirish.** SQLite dan holat qayta yig‘iladi va **canonical
+   hash** `localStorage` dagisi bilan solishtiriladi.
+4. **Hash mos kelmasa** — SQLite bazasi o‘chiriladi, ilova
+   `localStorage` da ishlashda davom etadi, foydalanuvchiga xabar
+   beriladi. **Ma‘lumot yo‘qolmaydi.**
+5. **Mos kelsa** — `meta.schema_version = 1` yoziladi va yozish
+   SQLite ga o‘tadi. `localStorage['birga_v1']` **o‘chirilmaydi**:
+   u zaxira sifatida qoladi (kamida bir necha versiya davomida).
+6. **Orqaga qaytish yo‘li.** `meta` da bayroq bo‘lsa ham, ilova
+   `localStorage` dagi nusxani o‘qiy oladi — ya‘ni SQLite buzilsa
+   eski yo‘lga qaytish mumkin.
+
+### Kodga ta‘siri
+
+Hozir butun holat bitta obyekt (`state`) va `save()` uni to‘liq
+yozadi. SQLite da esa **amal darajasida** yozish kerak. Shuning uchun
+avval `save()` ustiga yupqa qatlam qo‘yiladi:
+
+```js
+/* bitta joy: hozir localStorage, keyin SQLite */
+var STORE = {
+  load: function(){ … },
+  saveAll: function(stateObj){ … },      /* hozirgi yo‘l */
+  upsert: function(table, row){ … },     /* SQLite uchun */
+  remove: function(table, id){ … }
+};
+```
+
+`PHASE 03.1` dagi birlashtirish mexanizmi (`mergeStates`) SQLite da
+**kerak bo‘lmaydi**: bitta ilova, bitta jarayon, yozuvlar
+tranzaksiyada. Lekin kod saqlanadi — PWA versiyasi baribir
+`localStorage` da ishlaydi.
+
+### Testlar (SQLite PHASE ida yoziladi)
+
+| Test | Nima |
+|---|---|
+| ko‘chirish | 1 000 / 25 000 / **50 000** / **100 000** amaliyot: hash teng |
+| yarim ko‘chirish | tranzaksiya o‘rtasida uzilsa — SQLite bo‘sh qoladi, `localStorage` butun |
+| orqaga qaytish | SQLite o‘chirilsa ilova `localStorage` dan ishlaydi |
+| tezlik | 100 000 amaliyotda dashboard va hisobot ≤ 1 s |
+
+## 3.2 50 000 va 100 000 amaliyot — rejalashtirilgan chegaralar
+
+| Hajm | Hozir (PWA, `localStorage`) | SQLite dan keyin |
+|---|---|---|
+| 1 000 | ✅ 100 ms | ✅ |
+| 25 000 | ✅ ≈ 4,6 MB, 117 ms | ✅ |
+| **50 000** | ❌ **sig‘maydi** (kvota) | ✅ rejalashtirilgan |
+| **100 000** | ❌ | ✅ rejalashtirilgan, indekslar bilan |
+
+Shu hajmlarga tayyorgarlik PHASE 03 da **allaqachon boshlangan**:
+
+- ro‘yxatlar bo‘lib chiziladi (`LIST_STEP`), ya‘ni DOM hajmi
+  yozuvlar soniga bog‘liq emas (25 000 da ham 2 522 element);
+- hisob-kitob to‘liq ro‘yxatdan boradi, ya‘ni aniqlik hajmga bog‘liq
+  emas;
+- `save()` yiqilsa amal «saqlandi» deb ko‘rinmaydi — kvota
+  chegarasiga yetilganda ham ma‘lumot jim yo‘qolmaydi.
+
+SQLite ga o‘tilgach qo‘shiladi:
+
+- amaliyotlarni **sahifalab o‘qish** (`limit/offset` yoki kursor);
+- oylik yig‘indilarni **jadvalda saqlash** (materialized), shunda
+  hisobot butun tarixni qayta sanamaydi;
+- FIFO ni **tovar bo‘yicha** hisoblash va natijani keshlash.
 
 ## 4. Supabase sessiyasi
 
@@ -193,10 +311,12 @@ Zaxira faqat ilovaning o‘z «Shaxsiy ma‘lumot» oynasi orqali.
 
 1. `tools/build.py --dist` natijasi APK ichida to‘liq (JS, CSS, ikonka,
    `config.js`).
-2. Birinchi ochilish — **bo‘sh** holat, demo ma‘lumot **qo‘shilmaydi**
-   (`isTestEnv()` `https://localhost` ni test muhiti deb hisoblamasligi
-   **alohida tekshiriladi** — aks holda Android da `?demo=1` ishlab
-   ketardi; `38-production-himoya.mjs` ga shu holat qo‘shiladi).
+2. Birinchi ochilish — **bo‘sh** holat, demo ma‘lumot **qo‘shilmaydi**.
+   ✅ **Bajarildi (PHASE 03.1):** `isTestEnv()` endi native qobiqda
+   (`window.Capacitor`) va `https:` protokolida **har doim `false`**
+   qaytaradi, ya‘ni `https://localhost` da `?demo=1` hech narsa
+   yaratmaydi. `38-production-himoya.mjs` ikkala holatni ham
+   tekshiradi.
 3. Fayl orqali ko‘chirish: canonical hash ikkala tomonda bir xil.
 4. Supabase ga kirish, guruhlar ko‘rinishi, ombor huquqlari.
 5. Orqaga tugmasi — 6 ta holat (`24-orqaga.mjs`).
