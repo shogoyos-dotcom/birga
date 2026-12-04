@@ -56,6 +56,11 @@ nashr qilma.**
 | 1, 2 | egasi noma‘lum guruhlar **ko‘rsatilmaydi, lekin o‘chirilmaydi** (`GROUPS_KEPT` → `stateForDisk`) | `50-sinxron-qatiy.mjs`, `38-production-himoya.mjs` |
 | 3, 4 | demo yo‘li native qobiqda (Capacitor) va `https:` da **umuman ochilmaydi** | `38-production-himoya.mjs` |
 | 8 | SW: `config.js` xatosida HTML qaytmaydi, 404 keshlanmaydi, **ochiq oynalarning keshi o‘chirilmaydi** | `51-sw-tiklanish.mjs` |
+| 1, 12 | saqlagandan keyin oyna **darhol yopilsa**, fonga o‘tsa yoki internet uzilsa — yozuv diskda qoladi | `54-uzilish-va-hisob.mjs` |
+| 1, 7 | LocalStorage **o‘qilmasa**, diskdagi ma‘lumot ustiga **yozilmaydi** (faqat o‘qish rejimi) | `54-uzilish-va-hisob.mjs` |
+| 1, 2, 9 | `mergeStates` **boshqa hisobning guruhini ekranga qaytarmaydi**, lekin diskdan ham o‘chirmaydi (`mergeGroups` → `GROUPS_KEPT`) | `54-uzilish-va-hisob.mjs` |
+| 1, 9 | sinxronni tejash **moliyaviy aniqlikni pasaytirmaydi**: `sync_probe()` tahrir, o‘chirish va ruxsat o‘zgarishini ham sezadi | `55-sinxron-tejash.mjs` |
+| 10 | `schema-03-indekslar.sql` — **taklif**, avtomatik ishlamaydi; ruxsatlarni o‘zgartirmaydi va ma‘lumotga tegmaydi | `53-indeks-taklifi.mjs` |
 
 ---
 
@@ -220,6 +225,44 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
 - Ko‘chirish **izolyatsiyalangan** bazada sinaladi
   (`52-backend-kochirish.mjs`) — production ga ulanilmaydi.
 - **Pullik xizmat foydalanuvchining ruxsatisiz ulanmaydi.**
+- Serverni almashtirishning batafsil tartibi, parol xeshlari, sessiyalar
+  va qaytish yo‘li — [`BACKEND-MIGRATION.md`](BACKEND-MIGRATION.md).
+  **Sessiyalar ataylab ko‘chmaydi** (JWT secret boshqa), shuning uchun
+  ko‘chirishdan oldin foydalanuvchiga «hisobni emailga bog‘lang»
+  deyiladi — anonim hisobning paroli yo‘q.
+
+---
+
+## 4.2 Sinxronni tejash (PHASE 03.2)
+
+- Avval har **25 s** da HAMMA guruh qaytadan yuklanardi: o‘lchovda bu
+  bitta foydalanuvchiga ~720 KB javob, soatiga ~100 MB
+  (`tests/logs/phase03.2/yuklama-oldin.md`).
+- Endi avval **`sync_probe()`** so‘raladi — foydalanuvchi ko‘radigan
+  hamma qatorning nazorat summasi (32 belgi). Summa o‘zgarmagan bo‘lsa
+  to‘liq sinxron **qilinmaydi**.
+- **Nazorat summasi `max(updated_at)` dan ko‘ra ishonchli:**
+  `groups`, `members`, `settlements`, `stock_items` da `updated_at`
+  ustuni yo‘q; o‘chirish hech qanday vaqt belgisini o‘zgartirmaydi;
+  guruhdan chiqarilganda esa ko‘rinadigan qatorlar kamayadi. Summa
+  uchala holatni ham ushlaydi.
+- Eski serverda funksiya yo‘q (`sbHasProbe = false`) — o‘shanda
+  **avvalgidek** to‘liq sinxron ishlaydi.
+- Summa **to‘liq sinxrondan oldin** o‘qiladi va faqat sinxron
+  muvaffaqiyatli bo‘lsa eslab qolinadi. Xato bu tomonga ketadi:
+  **ortiqcha** sinxron bo‘lishi mumkin, o‘tkazib yuborilgan o‘zgarish
+  esa — yo‘q.
+- Har **10 daqiqada** baribir bitta to‘liq sinxron bo‘ladi (zaxira yo‘l).
+- So‘rovlar **birlashtiriladi**: bir vaqtda bitta so‘rov ketadi. Lekin
+  uchayotgan so‘rov javobi shunchaki qaytarilmaydi — u bizdan oldin
+  boshlangan bo‘lishi mumkin, shuning uchun tugagach **yana bir marta**
+  so‘raladi (nechta parallel chaqiruv bo‘lsa ham — ortiqcha so‘rov
+  aynan bitta).
+- Xatoda interval **eksponenta + jitter** bilan o‘sadi (25 s → 400 s);
+  internet yo‘q bo‘lsa so‘rov **umuman yuborilmaydi**.
+- **Yangi joyda `loadGroups()` ni to‘g‘ridan-to‘g‘ri chaqirish mumkin**
+  (u baribir birlashtiriladi), lekin davriy tekshiruv uchun
+  **`syncIfChanged()`** ishlatilsin.
 
 ---
 

@@ -95,8 +95,14 @@ await pg.waitForTimeout(250);
 must(await txt() === 'Sinxronlanmoqda', 'So‘rov ketayotganda «Sinxronlanmoqda»: ' + await txt());
 must(await pg.locator('.synced.busy').count() === 1, 'Sariq, pulsatsiyali holat');
 await pg.waitForTimeout(1400);
+/* PHASE 03.2 dan beri so'rovlar BIRLASHTIRILADI: bir vaqtda ikkita
+   bir xil so'rov ketmaydi (server yuklamasi shu sababli kamaydi).
+   Ikkala tugma bosilsa — biri uchadi, ikkinchisi uning tugashini
+   kutib YANA BIR MARTA so'raydi, ya'ni yangi yozuv ham ko'rinadi.
+   Avval bu satr `peak >= 2` ni talab qilardi; endi aynan teskarisi
+   qo'riqlanadi. */
 const peak = await pg.evaluate(() => window.__SB.peak);
-must(peak >= 2, 'Ikkita so‘rov haqiqatan parallel ketdi (peak=' + peak + ')');
+must(peak === 1, 'Bir vaqtda BITTA so‘rov ketadi — parallel takror yo‘q (peak=' + peak + ')');
 must(/Sinxron/.test(await txt()) && !/lanmoqda/.test(await txt()),
      'Parallel so‘rovdan keyin holat qotib qolmaydi: ' + await txt());
 

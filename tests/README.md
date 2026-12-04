@@ -55,6 +55,24 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 | `35-data-integrity.mjs` | PHASE 01.3: **haqiqiy yangilanish** — bir originda eski dasturdan yangisiga o‘tish, canonical hash bilan solishtirish, bo‘sh hisobga demo tushmasligi, buzilgan JSON, oflayn, productionга so‘rov ketmasligi |
 | `36-sinxron-daxlsizlik.mjs` | PHASE 01.3: kechikkan javob, foydalanuvchi kesimidagi keshlar, xatoda kesh saqlanishi, yangi anonim hisob ochilmasligi |
 | `37-sw-saqlash.mjs` | PHASE 01.3: service worker faqat `birga-` keshlarini tozalaydi, localStorage va IndexedDB ga tegmaydi |
+| `38-production-himoya.mjs` | PHASE 03.1: jonli manzilda `?demo=1` hech narsa yozmaydi, Capacitor/`https://localhost` da ham; egasi noma‘lum kesh ko‘rsatilmaydi (lekin o‘chirilmaydi); so‘rovlar serializatsiyasi; faqat o‘qish rejimi |
+| `39-sw-yangilanish.mjs` | PHASE 03: haqiqiy SW yangilanishi, yarim yangilanish bo‘lmasligi, ma‘lumot saqlanishi |
+| `40-rls.mjs` | PHASE 02: RLS siyosatlari **mahalliy, vaqtincha** Postgres da — kim nimani ko‘radi va yozadi |
+| `41-xavfsizlik.mjs` | PHASE 02: XSS (chek rasmi), CSP, SRI, import qo‘riqchilari, taklif tokeni |
+| `42-zaxira.mjs` | PHASE 02: zaxira olish / tiklash, `__proto__` to‘silishi, «hozir / bo‘ladi» ogohlantirishi |
+| `43-ombor-huquqi.mjs` | PHASE 02: ombor ko‘rish/yozish huquqi, qulf ekrani, `can_stock` |
+| `44-migratsiya.mjs` | PHASE 02: `schema-02-security.sql` **vaqtincha** bazada — idempotent, rollback, zaifliklar yopilgani |
+| `45-rpc-fallback.mjs` | PHASE 02: RPC bo‘lmasa eski yo‘lga qaytish, lekin ruxsat/tarmoq xatosida QAYTMASLIK |
+| `46-qiymat-validatsiya.mjs` | PHASE 03.4: serverdan kelgan noto‘g‘ri summa nolga almashtirilmaydi (`sMoney`, `BAD_ROWS`) |
+| `47-uzun-royxat.mjs` | PHASE 03.3: 25 000 amaliyotda ro‘yxat bo‘lib chiziladi, lekin jami va grafik TO‘LIQ hisoblanadi |
+| `48-barqarorlik.mjs` | PHASE 03.1: `save()` yiqilsa amal «saqlandi» deb ko‘rinmaydi — hamma holatda |
+| `49-parallel-yozish.mjs` | PHASE 03.1: bir nechta oyna — birlashtirish, muhr, `MY_WRITES`, Web Locks |
+| `50-sinxron-qatiy.mjs` | PHASE 03.1: to‘liqsiz javob keshni almashtirmaydi, `staleNote()`, boshqa hisobning guruhi ko‘rinmaydi, `retrySession()` |
+| `51-sw-tiklanish.mjs` | PHASE 03.1: `config.js` xatosida HTML qaytmaydi, 404 keshlanmaydi, ochiq oynaning keshi o‘chirilmaydi |
+| `52-backend-kochirish.mjs` | Backend ko‘chirish: zaxira → tiklash zanjiri **vaqtincha** bazada; kanonik xesh, UID lar, RLS matni, RPC huquqlari |
+| `53-indeks-taklifi.mjs` | PHASE 03.2: `schema-03-indekslar.sql` **ruxsatlarni o‘zgartirmaydi** (101 ta tekshiruv oldin/keyin/qaytargandan keyin bir xil), ma‘lumotga tegmaydi, o‘qish kamida 2× tezlashadi, rollback ishlaydi |
+| `54-uzilish-va-hisob.mjs` | PHASE 03.2: saqlagandan keyin oyna yopilsa / fonga o‘tsa / internet uzilsa yozuv diskda qoladi; LocalStorage o‘qilmasa disk ustiga yozilmaydi; boshqa hisobning guruhi ekranga qaytmaydi (lekin diskda qoladi) |
+| `55-sinxron-tejash.mjs` | PHASE 03.2: `sync_probe()` — o‘zgarmasa yuklanmaydi, o‘zgarsa darhol; o‘chirish va tekshirgich xatosi ham ushlanadi; eski serverda avvalgidek; internet yo‘q bo‘lsa so‘rov yuborilmaydi |
 
 ## Yozish qoidalari
 
@@ -123,6 +141,30 @@ bilan bir xil (`tests/rls/README.md`).
 Tekshiradi: canonical hash, foydalanuvchi UID lari, FK bog‘lanishlari,
 RLS siyosatlari, RPC funksiyalari va `anon`/`authenticated`
 huquqlari — PHASE 02 migratsiyasi qo‘llangan baza uchun ham.
+
+## PHASE 03.2 testlari — nimaga e‘tibor berish kerak
+
+**`53-indeks-taklifi.mjs` Postgres talab qiladi** (`40-rls.mjs` va
+`44-migratsiya.mjs` kabi) va topilmasa **o‘tkazib yuboriladi**.
+Tartib muhim: `schema.sql` → `rls/grants.sql` → `schema-02-security.sql`.
+Teskari qilsa Supabase ning huquqlari PHASE 02 ning `revoke` larining
+**ustiga** tushadi va `anon` ga EXECUTE qaytib qoladi.
+
+Ruxsat matritsasi yozish amallarini ham sinaydi, shuning uchun har
+amaldan keyin holat **ID bo‘yicha** asliga qaytariladi va faqat
+**o‘z guruhiga** tegiladi — aks holda sun‘iy ma‘lumot (seed) ham
+o‘chib ketardi va «ma‘lumot o‘zgardi» degan yolg‘on xato chiqardi.
+
+**`55-sinxron-tejash.mjs` da `tick()`** `visibilitychange` yuboradi.
+`document.hidden` **ham** almashtirilishi shart: faqat
+`visibilityState` ni almashtirsa, ilovadagi `if(document.hidden)`
+qo‘riqchisi o‘tib ketadi va bitta «tick» ikki marta hisoblanadi —
+so‘rov sonini o‘lchaydigan tekshiruv yolg‘on natija beradi.
+
+**So‘rovlar birlashtirilgani** 34- va 38-testlarga ta‘sir qildi:
+avval ular «ikkita so‘rov parallel ketdi» ni talab qilardi, endi
+aynan teskarisi — bir vaqtda **bitta** so‘rov va kutganlar uchun
+**bitta** qayta so‘rov qo‘riqlanadi.
 
 ## Haqiqiy yangilanish testlari — qotirilgan commit
 

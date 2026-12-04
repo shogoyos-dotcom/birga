@@ -59,9 +59,35 @@ if [ -f "$SRC/auth.dump" ]; then
 fi
 
 # 2) PUBLIC — jadvallar, RLS, RPC
+#
+# `pg_restore` BENIGN xatolarda ham nolga teng bo'lmagan kod qaytaradi.
+# Eng tipik holat: zaxira YANGI `pg_dump` bilan olingan (masalan 17),
+# tiklanadigan server esa ESKIROQ (16) — o'shanda dump ichidagi
+# `SET transaction_timeout = 0` «unrecognized configuration parameter»
+# beradi. Ma'lumotga aloqasi yo'q: pg_restore o'zi «errors ignored»
+# deb davom etadi. Shuning uchun chiqish kodining o'zi hukm emas —
+# haqiqiy hukm pastdagi NAZORAT SUMMASI (hisob.sh) solishtiruvida.
+# Boshqa xatolar esa yashirilmaydi: ular ro'yxat bo'lib chiqariladi.
 echo "▸ public sxemasi…"
+RLOG="$(mktemp)"
+set +e
 pg_restore --dbname="$DB" --no-owner --no-privileges --clean --if-exists \
-           "$SRC/public.dump"
+           "$SRC/public.dump" 2>"$RLOG"
+RRC=$?
+set -e
+# Versiya farqidan kelib chiqqan zararsiz satrlarni chiqarib tashlaymiz
+OTHER="$(grep -v 'unrecognized configuration parameter' "$RLOG" \
+          | grep -v 'errors ignored on restore' \
+          | grep -E 'error|ERROR' || true)"
+if [ -n "$OTHER" ]; then
+  echo "  ⚠ pg_restore xatolari:"
+  echo "$OTHER" | sed 's/^/    /'
+fi
+if [ "$RRC" -ne 0 ] && [ -z "$OTHER" ]; then
+  echo "  (pg_restore $RRC qaytardi, lekin faqat versiya farqidan"
+  echo "   kelgan zararsiz \`SET\` xatolari — davom etamiz)"
+fi
+rm -f "$RLOG"
 
 # 2.1) ROL HUQUQLARI. `pg_dump --no-privileges` ularni ko'chirmaydi,
 #      ya'ni tiklangan bazada `anon`/`authenticated` hech narsani

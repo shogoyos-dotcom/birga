@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 
 /* ================= PHASE 01.4 — QOLGAN DAXLSIZLIK TUZATISHLARI =================
- * 1. Productionда `?demo=1` bilan ham demo ma'lumot YARATILMAYDI
+ * 1. Productionda `?demo=1` bilan ham demo ma'lumot YARATILMAYDI
  * 2. Egasi noma'lum (eski umumiy) kesh KO'RSATILMAYDI, lekin o'chmaydi
  * 3. Hisob almashganda oldingi hisob guruhlari VAQTINCHA ham ko'rinmaydi
  * 4. Bitta foydalanuvchining eski javobi yangi holat ustiga yozilmaydi
@@ -103,7 +103,7 @@ const stub = async (cfg) => {
   must(await pg.evaluate(() => location.hostname) === 'shogoyos-dotcom.github.io',
        'Jonli manzil taqlid qilindi: ' + await pg.evaluate(() => location.hostname));
   const prod = await pg.evaluate(() => localStorage.getItem('birga_v1'));
-  must(prod === null, 'Productionда `?demo=1` HECH NARSA yozmadi (birga_v1 yo‘q)');
+  must(prod === null, 'Productionda `?demo=1` HECH NARSA yozmadi (birga_v1 yo‘q)');
   const txt = await pg.locator('#screen').textContent();
   must(!/Kvartira ijarasi|Sentabr oyligi|Plastik karta/.test(txt),
        'Ekranda namuna amaliyotlari yo‘q');
@@ -130,7 +130,7 @@ const stub = async (cfg) => {
 /* ---- ANDROID (Capacitor) — `https://localhost`: demo YO'Q (PHASE 03.1) ----
  * Capacitor ilovasi `https://localhost` originida ishlaydi. Avval
  * `isTestEnv()` faqat hostname ga qarardi, ya'ni PRODUCTION Android
- * buildда `?demo=1` bilan namuna yozuvlar yaratilishi mumkin edi.
+ * buildda `?demo=1` bilan namuna yozuvlar yaratilishi mumkin edi.
  */
 for (const [name, origin, native] of [
   ['Android (https://localhost)', 'https://localhost', false],
@@ -264,17 +264,29 @@ for (const [name, origin, native] of [
   await pg.click('[data-act="nav"][data-screen="groups"]'); await pg.waitForTimeout(300);
   must(/Boshlangich guruh/.test(await pg.locator('#screen').textContent()), 'Boshlang‘ich holat yuklandi');
 
+  /* PHASE 03.2: so'rovlar BIRLASHTIRILADI, ya'ni ikkita «⟳ Yangilash»
+     bir vaqtda ketmaydi. Ikkinchi bosish uchayotgan so'rovni kutadi va
+     u tugagach AYNAN BIR MARTA qayta so'raydi — shunda hozirgina
+     yozilgan yozuv ham ko'rinadi. Avval bu yerda «tez javob sekinini
+     bosib ketdi» tekshirilardi; endi aynan SERIALIZATSIYA
+     qo'riqlanadi, `GLOAD_SEQ`/`GLOAD_APPLIED` esa ikkinchi qatlam
+     bo'lib qoladi. */
+  const c0 = await pg.evaluate(() => window.__SB.calls);
   await pg.click('[data-act="cloud-refresh"]');      /* sekin so'rov */
   await pg.waitForTimeout(60);
-  await pg.click('[data-act="cloud-refresh"]');      /* tez so'rov */
+  await pg.click('[data-act="cloud-refresh"]');      /* kutadi, keyin qayta so'raydi */
   await pg.waitForTimeout(500);
-  must(/YANGI javob guruhi/.test(await pg.locator('#screen').textContent()),
-       'Tez javob qo‘llandi');
-  await pg.waitForTimeout(1500);                     /* sekin javob shu orada keladi */
+  must(await pg.evaluate(() => window.__SB.calls) === c0 + 1,
+       'Ikki marta bosilsa ham bir vaqtda BITTA so‘rov ketdi');
+  must(/Boshlangich guruh/.test(await pg.locator('#screen').textContent()),
+       'Javob kelmaguncha ekranda eski ISHONCHLI holat turadi');
+  await pg.waitForTimeout(2600);                     /* sekin javob, keyin qayta so'rov */
+  must(await pg.evaluate(() => window.__SB.calls) === c0 + 2,
+       'Ikkinchi bosish ortiqcha emas, AYNAN BITTA qayta so‘rov berdi');
   const t = await pg.locator('#screen').textContent();
-  must(/YANGI javob guruhi/.test(t), 'Eskirgan javob kelgach ham YANGI holat joyida');
+  must(/YANGI javob guruhi/.test(t), 'Oxirida eng YANGI holat turadi');
   must(!/ESKI javob guruhi/.test(t),
-       'Bitta foydalanuvchining ESKIRGAN javobi yangi holat ustiga YOZILMADI');
+       'Eskirgan javob yangi holat ustiga YOZILMADI');
   const cache = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_groups_cache_u1')).groups[0].name);
   must(cache === 'YANGI javob guruhi', 'Keshda ham yangi holat: ' + cache);
   await ctx.close();

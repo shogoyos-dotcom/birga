@@ -158,7 +158,114 @@ qolmaydi. Har bir amal `{data, error}` qaytaradi — PostgREST shakli.
 Sozlama `config.js` da markazlashgan: `backend`, `apiUrl`, `anonKey`
 (eski `supabaseUrl` / `supabaseAnonKey` ham ishlaydi). Ko‘chirish
 rejasi va zaxira zanjiri — [`BACKEND-KOCHIRISH.md`](BACKEND-KOCHIRISH.md),
-vositalar `tools/backend/` da, sinovi `52-backend-kochirish.mjs`.
+batafsil ish tartibi (parol xeshlari, sessiyalar, cutover, rollback) —
+[`BACKEND-MIGRATION.md`](BACKEND-MIGRATION.md), vositalar
+`tools/backend/` da, sinovi `52-backend-kochirish.mjs`.
+
+## Sinxron har 25 sekundda HAMMASINI yuklamaydi (PHASE 03.2)
+
+Avval `setInterval(loadGroups, 25000)` turardi — holatdan qat‘i nazar
+butun guruh ma‘lumoti qaytadan kelardi. O‘lchov
+(`tests/logs/phase03.2/yuklama-oldin.md`): **~720 KB** bitta
+foydalanuvchining javobida, soatiga **144 marta** ≈ **100 MB**. Deyarli
+har safar hech narsa o‘zgarmagan bo‘lardi.
+
+Endi zanjir shunday:
+
+```
+pollTick()  →  syncIfChanged()  →  sync_probe()  →  summa o‘zgardimi?
+                                      │ yo‘q → HECH NARSA yuklanmaydi
+                                      └ ha  → loadGroups(summa)
+```
+
+| Nima | Qiymat |
+|---|---|
+| `sync_probe()` | serverdagi funksiya (`schema-03-indekslar.sql`): foydalanuvchi **ko‘radigan** hamma qatorning MD5 i |
+| `PROBE_LAST` | oxirgi **muvaffaqiyatli** sinxron paytidagi summa |
+| `PROBE_PENDING` | sinxrondan **oldin** o‘qilgan summa; faqat sinxron o‘tsa `PROBE_LAST` ga ko‘chadi |
+| `sbHasProbe` | eski serverda funksiya yo‘q → `false`, **avvalgidek** to‘liq sinxron |
+| `FULL_EVERY` | 10 daqiqa — baribir bitta to‘liq sinxron (zaxira yo‘l) |
+| `POLL_BASE/POLL_MAX` | 25 s → 400 s, xatoda **eksponenta + jitter** |
+| `GLOAD_P` / `GLOAD_NEXT` | so‘rovlarni birlashtirish (pastga qarang) |
+
+**Nega nazorat summasi, `max(updated_at)` emas:** `groups`, `members`,
+`settlements`, `stock_items` da `updated_at` ustuni **yo‘q**;
+o‘chirish hech qanday vaqt belgisini o‘zgartirmaydi; guruhdan
+chiqarilganda esa ko‘rinadigan qatorlar kamayadi. Summa uchala
+holatni ham ushlaydi — ya‘ni **moliyaviy aniqlik pasaymaydi**
+(`55-sinxron-tejash.mjs` aynan shuni tekshiradi).
+
+**Xato xavfsiz tomonga ketadi:** summa sinxrondan **oldin** o‘qiladi.
+Ma‘lumot ikkisining orasida o‘zgarsa, saqlangan summa eski bo‘lib
+qoladi va keyingi tekshiruv «o‘zgargan» deydi — ya‘ni **ortiqcha**
+sinxron bo‘lishi mumkin, **o‘tkazib yuborilgan** o‘zgarish esa yo‘q.
+
+### So‘rovlarni birlashtirish
+
+`loadGroups()` 37 joydan chaqiriladi va ular bir vaqtda tushib
+qolardi. Endi:
+
+- so‘rov uchayotgan bo‘lsa — yangisi **yuborilmaydi**;
+- lekin uchayotgan so‘rovning javobi **shunchaki qaytarilmaydi**: u
+  bizdan oldin boshlangan, ya‘ni hozirgina yozilgan yozuv unda
+  bo‘lmasligi mumkin. Shuning uchun u tugagach **yana bir marta**
+  so‘raladi (`GLOAD_NEXT`) — nechta parallel chaqiruv bo‘lsa ham,
+  ortiqcha so‘rov **aynan bitta**;
+- **boshqa hisobning** so‘rovi uchayotgan bo‘lsa kutilmaydi
+  (`GLOAD_UID`), chunki uning javobi bizga tegishli emas.
+
+**Testda:** `34-sinxron-xato.mjs` endi `peak === 1` ni talab qiladi
+(avval `peak >= 2` edi — parallel so‘rov ataylab yo‘qotilgan).
+Davriy yo‘lni sinash uchun `visibilitychange` yuboriladi, va
+`document.hidden` ni ham almashtirish kerak — faqat `visibilityState`
+ni almashtirsa qo‘riqchi o‘tib ketadi va bitta «tick» ikki marta
+hisoblanadi.
+
+## Diskdan birlashtirishda guruhlar — alohida qoida (PHASE 03.2)
+
+`stateForDisk()` `GROUPS_KEPT` ni **ataylab diskka yozadi** (egasi
+noma‘lum guruh o‘chirilmasin). Lekin `mergeStates` ularni oddiy
+ro‘yxat sifatida birlashtirsa, hisob almashgandan keyin **boshqa
+odamning guruhlari ekranda paydo bo‘lardi** — `applySession()`
+`state.groups` ni bo‘shatgani bekorga ketardi.
+
+Shuning uchun `groups` uchun `mergeGroups()` bor:
+
+| Diskdagi guruh | Nima bo‘ladi |
+|---|---|
+| bizda allaqachon bor | odatdagidek birlashtiriladi |
+| `mineGroup(g)` — joriy `SB_UID` a‘zo | birlashtiriladi |
+| qolgani (begona yoki egasi noma‘lum) | **`GROUPS_KEPT` ga** — diskda qoladi, ekranda yo‘q |
+
+`54-uzilish-va-hisob.mjs` ▸ 5 shuni qo‘riqlaydi: begona guruh diskda
+**qoladi**, ekranda **ko‘rinmaydi** va foydalanuvchiga «avvalgi
+hisobning 1 ta guruhi saqlanib turibdi» deb aytiladi.
+
+## Siyosat va indeks taklifi — `schema-03-indekslar.sql`
+
+**Avtomatik ishlamaydi** (PHASE 02 dagi `schema-02-security.sql` kabi):
+foydalanuvchi zaxira olib, SQL Editor da o‘zi run qiladi. Ilova usiz
+ham ishlaydi.
+
+Nima sekinlashtirardi va nima qilindi:
+
+| Muammo | Yechim |
+|---|---|
+| `... for all using (member_role(...))` siyosati **SELECT ga ham** tegardi (siyosatlar OR bilan qo‘shiladi), ya‘ni har o‘qilgan qatorda funksiya chaqirilardi | yozish siyosatlari INSERT / UPDATE / DELETE ga **ajratildi** |
+| `is_member(group_id)` — har qatorga bitta chaqiruv, indeks ishlatilmaydi | `group_id = any (my_groups())` — bir marta hisoblanadi, `*_group_idx` dan o‘tadi |
+| `members` ning O‘Z siyosatida `select ... from members` yozib bo‘lmaydi («infinite recursion») | `my_groups()` / `my_stock_groups()` — **SECURITY DEFINER**, RLS ni chetlab o‘tadi va faqat `auth.uid()` ning guruhlarini qaytaradi |
+| delta sinxron uchun indeks yo‘q | `entries_sync_idx`, `stock_moves_sync_idx`, … |
+| «o‘zgardimi?» degan savol uchun yo‘l yo‘q | `sync_probe()` |
+
+**Ruxsat o‘zgarmaydi** va buni test isbotlaydi: `53-indeks-taklifi.mjs`
+101 ta tekshiruvdan iborat ruxsat matritsasini taklifdan **oldin**,
+**keyin** va **qaytargandan keyin** yig‘adi va uchalasi aynan bir xil
+bo‘lishini talab qiladi; ma‘lumot soni va yig‘indisi ham
+solishtiriladi. Sabab oddiy: `owner` va `editor` baribir guruh
+a‘zosi, ya‘ni `is_member()` ularni allaqachon kiritadi.
+
+O‘lchov: `tests/logs/phase03.2/indekslar.md` (oldin/keyin EXPLAIN
+ANALYZE). Qaytarish: `schema-03-rollback.sql`.
 
 ## Hisob (auth)
 
@@ -574,7 +681,7 @@ olib boradi; zaxira sifatida `window.close()` ham urinib ko‘riladi.
 3. shundan keyingina hostname (`localhost`, `127.*`, ichki tarmoq, `file://`).
 
 Sabab: **Capacitor Android ilovasi `https://localhost` originida
-ishlaydi**. Faqat hostname ga qaralsa, production Android buildда
+ishlaydi**. Faqat hostname ga qaralsa, production Android buildda
 `?demo=1` bilan namuna yozuvlar yaratish mumkin bo‘lardi.
 `38-production-himoya.mjs` ikkala holatni ham tekshiradi.
 
@@ -1299,7 +1406,14 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 | `CSP-REJA.md` | `unsafe-inline` dan voz kechish: baholash va PHASE 03 rejasi |
 | `MIGRATSIYA-ANDROID.md` | PWA → Android ma‘lumot ko‘chirish rejasi |
 | `BACKEND-KOCHIRISH.md` | backend ko‘chirish rejasi (Cloud → self-hosted / boshqa PostgreSQL) |
+| `BACKEND-MIGRATION.md` | serverni almashtirish qo‘llanmasi: parol xeshlari, sessiyalar, cutover, rollback |
+| `schema-03-indekslar.sql` | siyosat + indeks + `sync_probe()` **taklifi**, idempotent |
+| `schema-03-rollback.sql` | 03.2 taklifini qaytarish (xavfsizlikka ta‘siri yo‘q) |
+| `ROADMAP.md` | monetizatsiya va AI rejasi (**faqat hujjat**, kodda yo‘q) |
 | `tools/backend/` | `zaxira.sh`, `tiklash.sh`, `hisob.sh`, `huquqlar.sql` |
+| `tools/yuklama.sh`, `tools/yuklama/` | server yuklamasini o‘lchash (vaqtincha mahalliy bazada) |
+| `tools/indeks-audit.sh` | `schema-03` ning oldin/keyin EXPLAIN ANALYZE auditi |
+| `tools/chek-olchov.mjs` | chek rasmlari hajmi va trafigi (brauzerda o‘lchanadi) |
 
 **Serverda nima qo‘riqlaydi (02.1):** `claim_token` ga qayta yozishni
 ustun huquqi **va** trigger to‘sadi; `add_member()` / `invite_link()`
@@ -1418,7 +1532,45 @@ sinflarga ko‘chirilishi kerak.
     boshqa odam yozadigan maydon. `src="'+x+'"` → saqlanadigan XSS.
     `esc(safeImgSrc(x))` yoki DOM orqali.
 
-20. **Bitta hujjatda hash ni almashtirsangiz sahifa QAYTA
+20. **`document.hidden` va `document.visibilityState` — IKKI xossa.**
+    Testda faqat `visibilityState` ni almashtirsangiz, ilovadagi
+    `if(document.hidden) return` qo‘riqchisi o‘tib ketadi va bitta
+    «tick» ikki marta hisoblanadi — so‘rov sonini o‘lchaydigan test
+    yolg‘on natija beradi (`55-sinxron-tejash.mjs` dagi `tick()` ga
+    qarang).
+
+21. **`members` ning O‘Z RLS siyosatida `select ... from members`
+    yozmang** — PostgreSQL «infinite recursion detected in policy»
+    beradi. Ro‘yxat SECURITY DEFINER funksiyadan olinadi
+    (`my_groups()`), u RLS ni chetlab o‘tadi va faqat `auth.uid()`
+    ning guruhlarini qaytaradi.
+
+22. **`... for all using (...)` siyosati SELECT ga HAM tegadi.**
+    PostgreSQL siyosatlarni OR bilan qo‘shadi, ya‘ni yozish
+    siyosatidagi `member_role()` har o‘qilgan qatorda chaqirilardi:
+    20 000 amaliyotda to‘liq sinxron 158 ms dan 5,7 ms ga tushdi
+    (`53-indeks-taklifi.mjs`). Yozish uchun INSERT / UPDATE / DELETE
+    siyosatlarini alohida yozing.
+
+23. **RLS narxini «RLS ni o‘chirib» o‘lchamang.** O‘chirilganda
+    foydalanuvchi HAMMA guruhni ko‘radi va natija hajmi o‘zgaradi —
+    o‘lchov hajm farqini «RLS narxi» deb ko‘rsatadi (bir marta
+    4 052 ms va 139 ms chiqib, teskari xulosa bergan). Ikkala
+    o‘lchovda ham **ayni o‘sha qatorlar** olinishi kerak: siyosat
+    bilan va qo‘lda yozilgan bir xil `WHERE` bilan.
+
+24. **`GROUPS` — bash ning O‘ZINING o‘zgaruvchisi** (guruh id lari),
+    unga yozib bo‘lmaydi: `GROUPS=20` jim e‘tiborsiz qoldiriladi va
+    `${GROUPS:-20}` `0` beradi (`tools/yuklama.sh` da «division by
+    zero» shundan chiqqan). Skriptlarda boshqa nom ishlating.
+
+25. **Yozish o‘lchovi jadvalni O‘STIRADI.** `pgbench` sekundiga
+    minglab qator qo‘shadi, keyingi o‘lchovlar esa butunlay boshqa
+    hajmda ishlab qoladi (delta so‘rovi 1,4 ms dan 243 ms ga
+    «sekinlashgan» ko‘rinardi). Sinov qatorlari har o‘lchovdan keyin
+    darhol olib tashlanadi.
+
+26. **Bitta hujjatda hash ni almashtirsangiz sahifa QAYTA
     YUKLANMAYDI.** `pg.goto(BASE+'/index.html#invite=…')` ikkinchi marta
     chaqirilsa brauzer faqat fragmentni almashtiradi va boot kodi
     ishlamaydi — test yolg‘on o‘tib ketadi. Har holatga boshqa manzil
@@ -1490,7 +1642,8 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da 52 ta to‘plam (shundan `40-rls.mjs` va `44-migratsiya.mjs`
+6. Chromium da 55 ta to‘plam (shundan `40-rls.mjs`, `44-migratsiya.mjs`,
+   `52-backend-kochirish.mjs` va `53-indeks-taklifi.mjs`
    — `services: postgres` dagi **vaqtincha** bazada; production ga
    ulanmaydi)
 

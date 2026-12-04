@@ -2146,7 +2146,7 @@ function isTestEnv(){
   try{
     /* NATIVE QOBIQ (Capacitor/Cordova) — HECH QACHON test muhiti emas.
        Android ilovasi `https://localhost` originida ishlaydi, ya‘ni
-       faqat hostname bo‘yicha tekshirish production buildда demo
+       faqat hostname bo‘yicha tekshirish production buildda demo
        yaratishga yo‘l ochardi (PHASE 03.1 auditi). */
     if(window.Capacitor || window.cordova || window.Ionic) return false;
     var proto = String(location.protocol||'').toLowerCase();
@@ -2702,8 +2702,78 @@ function gcacheWrite(uid, groups){
    (PHASE 01.4 auditi). */
 var GLOAD_SEQ = 0, GLOAD_APPLIED = 0;
 
-function loadGroups(){
+/* ---- SINXRON TEKSHIRGICHI (PHASE 03.2) ----
+   Avval har 25 sekundda HAMMA guruh qaytadan yuklanardi: o‘lchovda
+   bitta foydalanuvchiga ~720 KB javob, soatiga ~100 MB
+   (`tests/logs/phase03.2/yuklama-oldin.md`). Deyarli har safar
+   ma‘lumot O‘ZGARMAGAN bo‘lardi.
+
+   Endi avval `sync_probe()` so‘raladi — u foydalanuvchi ko‘radigan
+   hamma qatorning nazorat summasini qaytaradi (32 belgi). Summa
+   o‘zgarmagan bo‘lsa, to‘liq sinxron QILINMAYDI.
+
+   MOLIYAVIY ANIQLIK PASAYMAYDI: summa qator ichidagi har bir
+   maydondan hisoblanadi, ya‘ni tahrir ham, o‘chirish ham, guruhdan
+   chiqarish ham seziladi. «O‘zgarmagan» degani — haqiqatan
+   o‘zgarmagan. Eski serverda funksiya yo‘q (`sbHasProbe=false`) —
+   o‘shanda avvalgidek to‘liq sinxron ishlaydi.
+
+   `PROBE_PENDING` summasi to‘liq sinxrondan OLDIN o‘qiladi va faqat
+   sinxron muvaffaqiyatli bo‘lsa eslab qolinadi. Agar ma‘lumot
+   ikkisining orasida o‘zgarsa, saqlangan summa ESKI bo‘lib qoladi —
+   ya‘ni keyingi tekshiruv «o‘zgargan» deydi va yana yuklaydi. Xato
+   bu tomonga ketadi: ortiqcha sinxron bo‘lishi mumkin, O‘TKAZIB
+   YUBORILGAN o‘zgarish esa — yo‘q. */
+var sbHasProbe = true;
+var PROBE_LAST = null, PROBE_PENDING = null, PROBE_SKIPS = 0;
+var FULL_AT = 0;
+function probeAsk(){
+  if(!sbHasProbe || !cloudOn() || !BE.hasRpc()) return Promise.resolve(null);
+  try{
+    return BE.rpc('sync_probe', {}).then(function(r){
+      if(r && r.error){
+        if(isMissingFn(r.error)) sbHasProbe = false;   /* eski server */
+        return null;
+      }
+      return (r && typeof r.data === 'string' && r.data) ? r.data : null;
+    }, function(){ return null; });
+  }catch(e){ sbHasProbe = false; return Promise.resolve(null); }
+}
+/* Tekshirib ko‘rib, KERAK BO‘LSA yuklaydi. `force` — vaqti kelgan
+   to‘liq sinxron (zaxira yo‘l: har `FULL_EVERY` da bir marta). */
+function syncIfChanged(force){
   if(!cloudOn()) return Promise.resolve();
+  if(!sbHasProbe || force || !PROBE_LAST || (Date.now() - FULL_AT) > FULL_EVERY){
+    return loadGroups();
+  }
+  var reqUid = SB_UID;
+  return probeAsk().then(function(h){
+    if(reqUid !== SB_UID) return;
+    if(!h) return loadGroups();                 /* tushunarsiz javob — to‘liq */
+    if(h === PROBE_LAST){
+      PROBE_SKIPS++;
+      var hadErr = !!SYNC.lastErr;
+      SYNC.lastErr = ''; SYNC.errAt = 0;        /* server javob berdi */
+      SYNC.lastOk = Date.now();                 /* aloqa bor, ma‘lumot joyida */
+      try{ localStorage.setItem(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
+      /* Xato yozuvi ekranda turgan bo‘lsa — darhol o‘chirib qo‘yamiz.
+         Aks holda «Sinxron xatosi» keyingi `render()` gacha qolardi,
+         holbuki server hozirgina javob berdi. */
+      if(hadErr) render();
+      return;
+    }
+    return loadGroups(h);
+  });
+}
+
+function loadGroupsFull(probe){
+  if(!cloudOn()) return Promise.resolve();
+  /* Summa berilmagan bo‘lsa — avval o‘zimiz o‘qib olamiz, shunda
+     muvaffaqiyatli sinxrondan keyin «hozirgi holat» eslab qoladi. */
+  if(probe === undefined && sbHasProbe){
+    return probeAsk().then(function(h){ return loadGroupsFull(h || null); });
+  }
+  PROBE_PENDING = probe || null;
   syncStart();
   /* So‘rov KIMNING nomidan ketayotganini eslab qolamiz: javob kechikib
      kelsa va shu orada foydalanuvchi almashgan bo‘lsa, eski javob yangi
@@ -2722,18 +2792,19 @@ function loadGroups(){
     /* ESKIRGAN javob — yangirog‘i allaqachon qo‘llangan */
     if(reqNo < GLOAD_APPLIED){ return; }
     if(res.error && sbHasNotes && /group_notes/i.test(em)){
-      sbHasNotes = false; return loadGroups();
+      sbHasNotes = false; return loadGroupsFull(probe);
     }
     if(res.error && sbHasStock && /stock_items|stock_moves|relationship|schema cache/i.test(em)){
       sbHasStock = false;                 /* eski sxema — omborsiz davom etamiz */
-      return loadGroups();
+      return loadGroupsFull(probe);
     }
     /* XATO: mavjud kesh JOYIDA QOLADI. Avval ham shunday edi, lekin
        endi buni test ham qo‘riqlaydi — RLS yoki tarmoq xatosi tufayli
        guruhlar ekrandan yo‘qolmasligi kerak. */
-    if(res.error){ cloudErr='load'; syncErr(em || 'Guruhlarni o‘qib bo‘lmadi'); console.error(res.error); render(); return; }
+    if(res.error){ PROBE_PENDING = null; cloudErr='load'; syncErr(em || 'Guruhlarni o‘qib bo‘lmadi'); console.error(res.error); render(); return; }
     /* Javob massiv bo‘lmasa (to‘liqsiz javob) — ham tegmaymiz */
     if(!res.data || typeof res.data.length !== 'number'){
+      PROBE_PENDING = null;
       syncStale = true; syncErr('Serverdan to‘liqsiz javob keldi'); render(); return;
     }
     /* Qatorlar shakli ham tekshiriladi: biri ham obyekt/id siz bo‘lsa,
@@ -2757,7 +2828,7 @@ function loadGroups(){
       }
       if(bad) break;
     }
-    if(bad){ syncStale = true; syncErr('Serverdan to‘liqsiz javob keldi'); render(); return; }
+    if(bad){ PROBE_PENDING = null; syncStale = true; syncErr('Serverdan to‘liqsiz javob keldi'); render(); return; }
     syncStale = false;
     cloudErr=null; syncOk();
     GLOAD_APPLIED = reqNo;
@@ -2813,17 +2884,88 @@ function loadGroups(){
       };
     }).sort(function(a,b){ return (a.name||'')<(b.name||'')?-1:1; });
     gcacheWrite(reqUid, state.groups);
+    FULL_AT = Date.now();
+    PROBE_LAST = PROBE_PENDING;        /* faqat MUVAFFAQIYATLI sinxronda */
+    PROBE_PENDING = null;
     render();
   }, function(err){
     /* tarmoq uzildi — kesh va ekrandagi guruhlar joyida qoladi */
     if(reqUid !== SB_UID) return;
     if(reqNo < GLOAD_APPLIED) return;
+    PROBE_PENDING = null;              /* xato — summa eslanmaydi */
     syncErr((err && err.message) || 'Tarmoq xatosi');
     console.error(err); render();
   });
 }
 var reloadT=null;
-function scheduleReload(){ clearTimeout(reloadT); reloadT=setTimeout(loadGroups, 300); }
+function scheduleReload(){ clearTimeout(reloadT); reloadT=setTimeout(function(){ loadGroups(); }, 300); }
+
+/* ---- SO‘ROVLARNI BIRLASHTIRISH (PHASE 03.2) ----
+   Jonli hodisa, «⟳ Yangilash», fonga qaytish va yozishdan keyingi
+   sinxron bir vaqtda tushib qolardi: bir xil 720 KB javob bir necha
+   marta so‘ralardi. Endi so‘rov UCHAYOTGAN bo‘lsa, yangisi o‘sha
+   so‘rovning o‘zini kutadi. */
+var GLOAD_P = null, GLOAD_UID = null, GLOAD_NEXT = null;
+function gloadRun(probe){
+  var p = loadGroupsFull(probe), q;
+  if(!p || typeof p.then !== 'function') return Promise.resolve();
+  function fin(v){ if(GLOAD_P === q){ GLOAD_P = null; GLOAD_UID = null; } return v; }
+  q = p.then(fin, function(e){ fin(); throw e; });
+  GLOAD_P = q; GLOAD_UID = SB_UID;
+  return q;
+}
+function loadGroups(probe){
+  /* Boshqa hisobning so‘rovi uchayotgan bo‘lsa — KUTMAYMIZ, chunki
+     uning javobi bizga umuman tegishli emas. */
+  if(GLOAD_P && GLOAD_UID === SB_UID){
+    /* Uchayotgan so‘rov bizdan OLDIN boshlangan, ya‘ni hozirgina
+       yozilgan yozuv unda bo‘lmasligi mumkin — javobni shunchaki
+       qaytarib bo‘lmaydi (moliyaviy aniqlik pasayardi). Shuning
+       uchun u tugagach YANA BIR MARTA so‘raladi; nechta parallel
+       chaqiruv bo‘lsa ham — ortiqcha so‘rov aynan BITTA. */
+    if(!GLOAD_NEXT){
+      GLOAD_NEXT = GLOAD_P.then(function(){
+        GLOAD_NEXT = null; return gloadRun(undefined);
+      }, function(){ GLOAD_NEXT = null; return gloadRun(undefined); });
+    }
+    return GLOAD_NEXT;
+  }
+  return gloadRun(probe);
+}
+
+/* ---- POLLING: zaxira yo‘l, ENDI ORTIQCHA SO‘ROV YUBORMAYDI ----
+   Oldin: har 25 s da to‘liq sinxron, holatdan qat‘i nazar.
+   Endi:
+     * fonda va modal ochiq bo‘lsa — so‘rov yo‘q (avvalgidek);
+     * internet yo‘q bo‘lsa — so‘rov umuman yuborilmaydi;
+     * avval `sync_probe()` so‘raladi, o‘zgarmagan bo‘lsa — tinch;
+     * xatoda interval EKSPONENTA bilan o‘sadi (25 s → 400 s) va
+       tasodifiy «jitter» qo‘shiladi, shunda hamma mijoz bir vaqtda
+       serverga urilmaydi;
+     * har `FULL_EVERY` da bir marta baribir TO‘LIQ sinxron bo‘ladi —
+       tekshirgich noto‘g‘ri ishlasa ham ma‘lumot eskirib qolmasin. */
+var POLL_BASE = 25000, POLL_MAX = 400000, FULL_EVERY = 600000;
+var POLL_T = null, POLL_FAILS = 0;
+function pollDelay(){
+  var d = POLL_BASE * Math.pow(2, POLL_FAILS > 4 ? 4 : POLL_FAILS);
+  if(d > POLL_MAX) d = POLL_MAX;
+  return Math.round(d * (0.85 + Math.random() * 0.3));
+}
+function pollSchedule(){
+  clearTimeout(POLL_T);
+  POLL_T = setTimeout(pollTick, pollDelay());
+}
+function pollTick(){
+  pollSchedule();
+  if(document.hidden || !modalEl.hidden) return;
+  if(!navigator.onLine) return;
+  if(!cloudOn()) return;
+  var before = SYNC.lastErr;
+  syncIfChanged().then(function(){
+    if(SYNC.lastErr) POLL_FAILS++; else POLL_FAILS = 0;
+    if(!SYNC.lastErr && before) pollSchedule();   /* tuzaldi — yana tez */
+  }, function(){ POLL_FAILS++; });
+}
 function subscribeCloud(){
   BE.unwatch();
   if(!cloudOn()) return;
@@ -3528,6 +3670,46 @@ function mergeMaps(base, mine, theirs, allowDelete){
   }
   return out;
 }
+/* ---- GURUHLAR — diskdan birlashtirishning ALOHIDA qoidasi (03.2) ----
+   Diskdagi nusxada BOSHQA hisobning guruhlari turishi mumkin:
+   `stateForDisk()` `GROUPS_KEPT` ni ataylab diskka yozadi (ma‘lumot
+   yo‘qolmasin). Ularni oddiy ro‘yxat sifatida birlashtirsak, hisob
+   almashgandan keyin boshqa odamning guruhlari EKRANDA paydo bo‘lardi
+   — `applySession()` `state.groups` ni bo‘shatgani bekorga ketardi.
+
+   Shuning uchun diskdan kelgan guruh ekranga faqat JORIY foydalanuvchi
+   a‘zo bo‘lsa chiqadi. Qolgani `GROUPS_KEPT` ga o‘tadi: diskda
+   QOLADI (hech narsa o‘chirilmaydi), lekin ko‘rinmaydi. */
+function mineGroup(g){
+  var ms, i;
+  if(!g || !SB_UID) return false;
+  ms = Array.isArray(g.members) ? g.members : [];
+  for(i=0;i<ms.length;i++) if(ms[i] && ms[i].user_id === SB_UID) return true;
+  return false;
+}
+function rememberKept(rows){
+  var cur = Array.isArray(GROUPS_KEPT) ? GROUPS_KEPT : [];
+  var have = idMap(cur), out = cur.slice(), i;
+  for(i=0;i<rows.length;i++){
+    if(rows[i] && rows[i].id != null && !have[rows[i].id]){
+      out.push(rows[i]); have[rows[i].id] = 1;
+    }
+  }
+  GROUPS_KEPT = out.length ? out : null;
+}
+function mergeGroups(base, mine, theirs, allowDelete){
+  mine   = Array.isArray(mine) ? mine : [];
+  theirs = Array.isArray(theirs) ? theirs : [];
+  var have = idMap(mine), kept = idMap(GROUPS_KEPT), ok = [], keep = [], i, r;
+  for(i=0;i<theirs.length;i++){
+    r = theirs[i];
+    if(!r || r.id == null) continue;
+    if(have[r.id] || mineGroup(r)) ok.push(r);      /* bizniki — birlashtiriladi */
+    else if(!kept[r.id]) keep.push(r);              /* begona — diskda saqlanadi */
+  }
+  if(keep.length) rememberKept(keep);
+  return mergeLists(base, mine, ok, allowDelete);
+}
 function mergeStates(base, mine, theirs, allowDelete){
   var out = {}, k, i, f;
   for(k in theirs) if(Object.prototype.hasOwnProperty.call(theirs,k)) out[k] = theirs[k];
@@ -3541,7 +3723,9 @@ function mergeStates(base, mine, theirs, allowDelete){
   out.entryTx = mergeMaps(base && base.entryTx, mine.entryTx, theirs.entryTx, allowDelete);
   for(i=0;i<MERGE_LISTS.length;i++){
     f = MERGE_LISTS[i];
-    out[f] = mergeLists(base && base[f], mine[f], theirs[f], allowDelete);
+    out[f] = (f === 'groups')
+      ? mergeGroups(base && base[f], mine[f], theirs[f], allowDelete)
+      : mergeLists(base && base[f], mine[f], theirs[f], allowDelete);
   }
   return out;
 }
@@ -8538,12 +8722,15 @@ sbReady.then(function(ok){
         else render();
       }
     });
-    // realtime ishlamay qolsa — zaxira sifatida vaqti-vaqti bilan yangilash
-    setInterval(function(){ if(document.hidden || !modalEl.hidden) return; loadGroups(); }, 25000);
+    // realtime ishlamay qolsa — zaxira sifatida vaqti-vaqti bilan tekshirish
+    pollSchedule();
     document.addEventListener('visibilitychange', function(){
       if(document.hidden) return;
       retrySession();
-      loadGroups();
+      /* Fonga qaytganda ham avval TEKSHIRILADI: telefon cho‘ntakda
+         turgan 10 daqiqada hech narsa o‘zgarmagan bo‘lishi mumkin. */
+      syncIfChanged();
+      pollSchedule();
     });
   } else {
     var cached = gcacheRead(SB_UID);
