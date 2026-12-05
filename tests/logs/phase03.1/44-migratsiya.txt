@@ -1,0 +1,43 @@
+✓ Boshlang‘ich sxema + Supabase huquq modeli qo‘llandi
+✓ pgcrypto `extensions` sxemasida (Supabase dagidek)
+✓ Boshlang‘ich holat: 2/1/2/1/3/1 · hash 824d1dad23c4bf11
+✓ Migratsiyadan keyin canonical hash O‘ZGARMADI: 824d1dad23c4bf11
+✓ Yozuvlar soni o‘zgarmadi: 2/1/2/1/3/1
+✓ Token `member_invites` ga ko‘chdi
+✓ Token qiymati aynan o‘sha
+✓ `members.claim_token` bo‘sh
+✓ Migratsiyani IKKINCHI marta yurgizish xatosiz: ok
+✓ Qayta yurgizgandan keyin ham hash bir xil
+✓ Token ikki marta ko‘chmadi
+✓ add_member() pgcrypto siz ishladi: 3058cd7d
+✓ Token 64 belgili olti burchakli (244 bit): 581dafb02489…
+✓ Har safar boshqa token
+✓ Eski ilova yozgan token SAQLANMADI (tozalandi)
+✓ Yuborilgan ESKI taklif havolasi ishlayveradi
+✓ Eski havola bilan guruhga qo‘shilish ishlaydi
+✓ (a) eski ilova + yangi SQL: a‘zo baribir yaratildi
+✓ (a) eski ilova guruh amaliyotlarini oldingidek o‘qiydi
+✓ (a) eski yo‘l bilan token O‘QILMAYDI — havola jim buzuq bo‘lmaydi
+✓ (b) yangi ilova + eski SQL: add_member yo‘q — function add_member(unknown, unknown) does not exi
+✓ (b) invite_link ham yo‘q — function invite_link(unknown) does not exist
+✓ (b) eski yo‘l eski SQL da ishlayveradi — ilova yiqilmaydi
+✓ (c) add_member aynan bitta qator qaytardi: 1
+✓ (c) qaytgan qatorda `id` bor — javob bo‘sh emas
+✓ (c) takroriy qabul qilish bitta a‘zolikdan ortiq yozmaydi
+✓ (c) matritsa moliyaviy ma‘lumotga tegmadi: 1170000
+✓ Xavfsiz rollback: moliyaviy hash o‘zgarmadi
+✓ Xavfsiz rollback: tokenlar hamon yashirin
+✓ Xavfsiz rollback: `claim_token` hamon bo‘sh (zaiflik QAYTMADI)
+✓ Xavfsiz rollback: cheklov indeksi olib tashlandi
+✓ Xavfsiz rollback: guruhlararo trigger olib tashlandi
+✓ Xavfsiz rollback: EXECUTE huquqlari hamon cheklangan
+✓ To‘liq rollback: canonical hash o‘zgarmadi: 763b6cff6013c6ca
+✓ To‘liq rollback: yozuvlar soni o‘zgarmadi: 2/1/2/1/8/1
+✓ To‘liq rollback: `member_invites` olib tashlandi
+✓ To‘liq rollback: tokenlar `members` ga qaytdi — ESKI ZAIFLIK HAM QAYTADI (hujjatda yozilgan)
+✓ To‘liq rollback: token qo‘riqchisi olib tashlandi
+✓ Rollbackdan keyin qayta migratsiya: hash o‘zgarmadi
+✓ Qayta migratsiya tokenlarni yana yashirdi
+✓ Tokenlar yana ko‘chdi
+
+HAMMASI O‘TDI

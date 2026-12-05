@@ -1,0 +1,19 @@
+✓ u1 guruhlari yuklandi
+✓ u2 guruhlari ko‘rindi
+✓ Kechikkan javob kelgach ham u2 guruhlari joyida
+✓ ESKI foydalanuvchining kechikkan javobi yangi holatni ALMASHTIRMADI
+✓ Har foydalanuvchining keshi alohida kalitda: birga_groups_cache_u1, birga_groups_cache_u2
+✓ Keshda egasining uid i yozilgan: u1,u2
+✓ Keshlar aralashmagan
+✓ Guruh yuklandi
+✓ RLS xatosidan keyin ham guruh ekranda qoldi
+✓ Xato keshni o‘zgartirmadi
+✓ Oflaynda ham guruh joyida
+✓ Oflaynda kesh o‘zgarmadi
+   (console) auth Error: Sessiya vaqtincha o‘qilmadi — yangi hisob ochilmadi
+    at http://127.0.0.1:8099/index.html:2147:17
+✓ Sessiya vaqtincha o‘qilmaganda YANGI ANONIM HISOB ochilmadi
+✓ Mavjud sessiya tokeni joyida qoldi
+✓ Token umuman bo‘lmasa — birinchi o‘rnatish, anonim hisob ochiladi
+
+HAMMASI O‘TDI

@@ -11,6 +11,7 @@ pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to l
 const now = new Date(), ym = now.toISOString().slice(0, 7);
 const back = k => { const d = new Date(now.getFullYear(), now.getMonth() - k, 10); return d.toISOString().slice(0, 10); };
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(d => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
@@ -39,10 +40,19 @@ await pg.click('[data-act="pick-ym"]'); await pg.waitForTimeout(300);
 await pg.click('[data-act="pick-month"][data-ym="' + ym + '"]'); await pg.waitForTimeout(400);
 must(new RegExp(String(yearNow)).test(await pg.locator('.month-label').textContent()), '«Shu oyga qaytish» ishlaydi');
 
-// ---------- grafik davri ----------
+// ---------- grafik davri: endi Hisobotlar ▸ Kassa da ----------
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 let t = await pg.locator('#screen').textContent();
 must(/Oxirgi 6 oy/.test(t), 'Boshida 6 oy');
-must(!/sakkiz oy oldin/.test(t) || true, '');
+/* Avval shu yerda `... || true` turgan va xabari bo'sh «tekshiruv»
+   bor edi — u HAR QANDAY holatda o'tib ketardi, ya'ni hech narsani
+   qo'riqlamasdi. O'rniga haqiqiy tekshiruv: 6 oy tanlangan bo'lsa,
+   6 oy tugmasi BOSILGAN holatda turadi va 12 oy tugmasi bosilmagan. */
+must(await pg.locator('[data-act="chmon"][data-n="6"][aria-pressed="true"]').count() === 1,
+     '«6 oy» tugmasi bosilgan holatda');
+must(await pg.locator('[data-act="chmon"][data-n="12"][aria-pressed="true"]').count() === 0,
+     '«12 oy» tugmasi bosilmagan');
 await pg.click('[data-act="chmon"][data-n="12"]'); await pg.waitForTimeout(400);
 t = await pg.locator('#screen').textContent();
 must(/Oxirgi 12 oy/.test(t), '12 oyga o‘tdi');
@@ -58,6 +68,8 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/x-12oy.png' });
 const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_v1')).settings.chartMonths);
 must(saved === 12, 'Tanlov saqlanadi (chartMonths=' + saved + ')');
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(800);
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 must(/Oxirgi 12 oy/.test(await pg.locator('#screen').textContent()), 'Qayta yuklangandan keyin ham 12 oy');
 
 // ---------- profil: o'rnatish va SQL ----------

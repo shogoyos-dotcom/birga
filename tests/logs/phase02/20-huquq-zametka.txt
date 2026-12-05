@@ -1,0 +1,36 @@
+✓ Shaxsiy profilda turganda guruh ombori haqida aytiladi
+✓ Hozir qaysi ombor ochiqligi yozilgan
+✓ Bir bosishda o‘tish tugmasi bor
+✓ O‘tgandan keyin eslatma yo‘qoladi: guruh ombori ochiq
+✓ Guruh omborida ham Harakatlar bor
+✓ Zametka guruh ekranida ko‘rinadi
+✓ Zametka matni ko‘rinadi
+✓ Ko‘p qatorli matn ham to‘liq
+✓ Kim va qachon yozgani ko‘rinadi: ZametkalarZametka +Nurikka 500 000 qarz Seshanba kuni beriladiIzzat · 26-noy 10:40
+✓ Balanslar tabida ham ko‘rinadi
+✓ Zametka oynasi ochildi
+✓ Matn oynaga tushdi
+✓ Oynada ham kim qo‘shgani yozilgan
+✓ «O‘chirish» bor
+✓ Har a‘zoda «Huquqlar» tugmasi
+✓ Tahrirlovchida ham bor
+✓ Qatorda holat ko‘rinadi: Ismoilga ombor yopiq
+✓ Tahrirlovchida bunday yozuv yo‘q
+✓ To‘rtta huquq qatori
+✓ «Amaliyotlarni ko‘radi» doim yoqiq va o‘zgarmas
+✓ Ko‘ruvchida «yozadi» yoqilmagan
+✓ Ombor ham yopiq
+✓ Ega emas
+✓ Yozuvchida ombor baribir ochiq — galochka o‘zgarmas
+✓ Egada «yozadi» ham yoqiq va o‘zgarmas
+✓ Egalik berishdan oldin so‘raladi: «Ismoil» guruh egasi bo‘lsinmi?
+✓ Rad etilsa oyna yopilmaydi
+✓ Oynada «Guruhdan chiqarish» ham bor
+✓ Chiqish tugmasi yo‘q (bulut ulanmagan) — o‘tkazib yuborildi
+✓ Ruxsatsiz a‘zoga ham «Guruh ombori» kartasi chiqadi
+✓ Ombor borligi, lekin yopiqligi aytiladi
+✓ Egadan nimani so‘rash kerakligi aniq yozilgan
+✓ O‘tish tugmasi yo‘q — ruxsati yo‘q
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

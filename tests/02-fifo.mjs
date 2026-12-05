@@ -14,6 +14,8 @@ const base = (items, stock) => ({
   transactions: [], budget: { monthly: 0 }, groups: [], items, stock
 });
 const load = async (items, stock) => {
+  await pg.route('**/supabase*.js', r => r.abort());
+  await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
   await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
   await pg.evaluate(s => localStorage.setItem('birga_v1', JSON.stringify(s)), base(items, stock));
   await pg.reload({ waitUntil: 'domcontentloaded' });

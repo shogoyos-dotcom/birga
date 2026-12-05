@@ -1,0 +1,19 @@
+✓ Asosiyda «Kunlar» ro‘yxati yo‘q
+✓ Kun qatorlari yo‘q
+✓ Grafik ustunlari bosiladigan
+✓ Hisobotda kirim 2 000 000
+✓ Hisobotda chiqim 550 000
+✓ Sof natija +1 450 000
+✓ Kategoriyalar grafigi bor
+✓ Ikkala kategoriya ham ko‘rinadi
+✓ Ombor bo‘limi bor (o‘sha kuni prihod bo‘lgan)
+✓ Uchala amaliyot ro‘yxatda
+✓ Keyingi kunga o‘tdi: 4-dek
+✓ Bo‘sh kunda tegishli xabar
+✓ Oldingi kunga qaytdi
+✓ Sotuv kuni: sotuv 900 000 (60 × 15 000)
+✓ O‘sha kunning foydasi +300 000 (900 000 − 60×10 000)
+✓ Kun ekranida + bosilsa sana o‘sha kun: 2026-12-07
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

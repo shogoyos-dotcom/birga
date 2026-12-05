@@ -1,0 +1,140 @@
+name: Brauzer testlari
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  # Joylash qo'riqchisi shu to'plamni chaqiradi (JOYLASH-QORIQCHI.md).
+  # Qo'riqchining o'zi hali yoqilmagan, lekin chaqirishga TAYYOR.
+  workflow_call:
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # 40-rls.mjs RLS siyosatlarini HAQIQIY Postgres da tekshiradi.
+    # Bu — vaqtincha, izolyatsiyalangan baza; production Supabase ga
+    # hech qanday aloqasi yo'q (AGENTS.md ▸ 0.0, 5- va 6-bandlar).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      # 35-data-integrity.mjs va 39-sw-yangilanish.mjs haqiqiy
+      # yangilanishni sinaydi: ularga ESKI index.html kerak bo'ladi —
+      # AYNAN BIR COMMIT (main yangilansa ham test o'zgarmasin)
+      - name: Eski versiyani olish (qotirilgan commit)
+        run: |
+          git fetch --depth=1 origin 752abf1a111637bfd52e21287eb61e4dde6f10ef || true
+          git fetch --depth=1 origin main:refs/remotes/origin/main || true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sintaksisni tekshirish (HTML ichidagi JS)
+        run: |
+          python3 - <<'PY'
+          import io, re
+          s = io.open('src/index.html', encoding='utf-8').read()
+          parts = re.findall(r'<script(?![^>]*src=)[^>]*>(.*?)</script>', s, re.S)
+          io.open('/tmp/app.js', 'w', encoding='utf-8').write('\n;\n'.join(parts))
+          PY
+          node --check /tmp/app.js
+
+      - name: Boot kodi xavfsizligi (ma'lumot daxlsizligi)
+        run: python3 tests/boot-xavfsizligi.py
+
+      # PHASE 03: ilova yig'iladi. Yig'ilgan fayllar manbaga mos
+      # kelmasa, joylashda HTML va JS versiyalari ajralib ketardi.
+      - name: Yig‘ilgan fayllar manbaga mos ekanini tekshirish
+        run: python3 tools/build.py --check
+
+      - name: CSP qat‘iyligini tekshirish
+        run: python3 tools/csp-hash.py --check
+
+      # PHASE 04 B: Android uchun `dist/` yig'iladi. `--dist --debug`
+      # `config.debug.js` bo'lmasa ATAYLAB yiqiladi — ya'ni sinov
+      # APK tasodifan production backend bilan chiqib ketmaydi.
+      - name: Android `dist/` yig‘ilishini tekshirish
+        run: |
+          python3 tools/build.py --dist
+          for f in index.html config.js manifest.webmanifest; do
+            test -s "dist/$f" || { echo "dist/$f yo‘q"; exit 1; }
+          done
+          test -z "$(ls dist/app.*.js 2>/dev/null)" && { echo 'dist/app.<hash>.js yo‘q'; exit 1; }
+          test -e dist/sw.js && { echo 'dist/ ga sw.js tushib qolgan'; exit 1; }
+          rm -rf dist
+          python3 tools/build.py --dist --debug
+          grep -q 'apiUrl: *""' dist/config.js \
+            || { echo 'sinov buildida backend SOZLANGAN — production ga ulanishi mumkin'; exit 1; }
+          rm -rf dist
+
+      - name: Lug‘atda takroriy kalit yo‘qligini tekshirish
+        run: |
+          python3 - <<'PY'
+          import io, re, sys
+          from collections import Counter
+          s = io.open('src/index.html', encoding='utf-8').read()
+          a = s.index('var I18N = {')
+          b = a + re.search(r'\n\s*\};', s[a:]).start()
+          keys = re.findall(r'^\s*"((?:[^"\\]|\\.)*)":\s*\[', s[a:b], re.M)
+          dup = sorted(k for k, c in Counter(keys).items() if c > 1)
+          known = {'ombor yopiq', 'Tovar', 'Oziq-ovqat'}      # eskidan qolgan, zararsiz
+          new = [k for k in dup if k not in known]
+          print('kalitlar:', len(keys), '| takroriy:', dup)
+          if new:
+              print('YANGI TAKRORIY KALIT:', new); sys.exit(1)
+          PY
+
+      - name: Playwright va server
+        run: |
+          npm init -y >/dev/null
+          npm i -D playwright@1.49.1 http-server@14.1.1
+          npx playwright install --with-deps chromium
+
+      - name: Serverni ishga tushirish
+        run: |
+          npx http-server -p 8099 -s . > /tmp/http.log 2>&1 &
+          for i in $(seq 1 20); do
+            curl -sf -o /dev/null http://127.0.0.1:8099/index.html && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:8099/index.html
+
+      - name: Testlar
+        working-directory: tests
+        env:
+          PLAYWRIGHT_PATH: ${{ github.workspace }}/node_modules/playwright/index.mjs
+          BIRGA_URL: http://127.0.0.1:8099
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/test-output"
+          fail=0
+          for f in [0-9]*.mjs; do
+            echo "── $f"
+            node "$f" "$GITHUB_WORKSPACE/test-output" 2>&1 | tee "$GITHUB_WORKSPACE/test-output/$f.log"
+            [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
+          done
+          exit $fail
+
+      - name: Natijalarni saqlash
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: test-output/
+          retention-days: 14

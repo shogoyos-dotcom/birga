@@ -1,0 +1,62 @@
+# JOYLASH QO'RIQCHISI — TAYYOR, LEKIN HALI YOQILMAGAN (PHASE 03.5)
+#
+# Bu fayl ataylab `.yml.namuna` nomi bilan turadi: GitHub faqat `.yml`
+# fayllarni ishga tushiradi, ya'ni HOZIR hech narsa o'zgarmaydi va
+# production sozlamalariga tegilmaydi.
+#
+# Yoqish tartibi JOYLASH-QORIQCHI.md da yozilgan. Yoqilgandan keyin
+# `main` ga tushgan har bir o'zgarish AVVAL 48 ta test to'plamidan
+# o'tadi; birortasi yiqilsa — joylash BO'LMAYDI va jonli ilova
+# oldingi (ishlaydigan) holatida qoladi.
+name: Joylash (testlar o'tsa)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  testlar:
+    uses: ./.github/workflows/tests.yml
+
+  joylash:
+    needs: testlar           # ← QO'RIQCHI: testlar yiqilsa bu ish boshlanmaydi
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Yig'ilgan fayllar manbaga mos kelishi SHART: aks holda jonli
+      # ilovada eski JS yangi HTML bilan juftlashib qolardi.
+      - name: Build mosligi
+        run: |
+          python3 tools/build.py --check
+          python3 tools/csp-hash.py --check
+
+      # Faqat ilovaning o'z fayllari joylanadi (color_land/ va testlar emas)
+      - name: Joylanadigan papkani yig'ish
+        run: |
+          mkdir -p _site
+          cp index.html sw.js config.js manifest.webmanifest _site/
+          cp app.*.js app.*.css _site/
+          cp icon-*.png _site/
+          cp -r color_land _site/ 2>/dev/null || true
+          cp -r color_land_3d _site/ 2>/dev/null || true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: pages
+        uses: actions/deploy-pages@v4

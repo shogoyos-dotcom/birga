@@ -24,7 +24,17 @@ await pg.route('**/cbu.uz/**', async r => {
       { Ccy: 'JPY', Rate: '7534.00',  Nominal: '100', Date: '27.11.2026' }]) });
 });
 
+// Namuna ma'lumot endi avtomatik qo'yilmaydi (PHASE 01.3) — o'zimiz
+// beramiz: naqd 7 710 000 bo'lsin, kurs hisobi shundan tekshiriladi
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+await pg.evaluate(() => localStorage.setItem('birga_v1', JSON.stringify({
+  version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
+  accounts: [{ id: 'a', name: 'Naqd pul', opening: 7710000 }],
+  categories: [], transactions: [], budget: { monthly: 0 },
+  groups: [], items: [], stock: []
+})));
+await pg.reload({ waitUntil: 'domcontentloaded' });
+await pg.waitForTimeout(400);
 await pg.waitForTimeout(2500);
 const cache = JSON.parse(await pg.evaluate(() => localStorage.getItem('birga_rates')) || 'null');
 must(cache && cache.list.USD === 12002.1, 'Markaziy bank kursi olindi va keshlandi');

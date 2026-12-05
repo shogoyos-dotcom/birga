@@ -1,0 +1,46 @@
+✓ «Birlashgan hisobot» kartasi bor
+✓ Yagona davr filtrida 6 ta tugma
+✓ Oy: sotuv 900 000
+✓ Oy: tannarx 600 000
+✓ Oy: ombor foydasi +300 000
+✓ O‘tgan yilning sotuvi aralashmagan
+✓ Hozir ombordagi tovar 1 900 000
+✓ «Ombordan tashqari» bo‘limi bor
+✓ Tashqari tushum 400 000
+✓ Tashqari xarajat 150 000
+✓ Ombor prihodiga bog‘langan amaliyot tashqariga KIRMAYDI
+✓ Tashqari sof +250 000
+✓ Ulush bo‘yicha tushum 0 (pulni men berganman)
+✓ Ulush bo‘yicha xarajat 0
+✓ Menga qaytariladi 568 263
+✓ Guruh bo‘yicha sof +568 263
+✓ Umumiy natija +1 718 263 = sotuv 900 000 + tashqari 250 000 + guruh 568 263
+✓ Foyda emas, aynan SOTUV qo‘shilgan
+✓ Ombordan tashqari sof ham qo‘shilgan
+✓ Guruhda pul bor ekan, jami 0 emas
+✓ Jami qatori bitta
+✓ Sarlavhada yil: Yil 2026
+✓ Yil: sotuv 1 650 000 (900 000 + 750 000)
+✓ Yil: tannarx 1 100 000
+✓ Yil: foyda +550 000
+✓ Yil: o‘tgan yilning sotuvi kirmaydi
+✓ Yil: umumiy +2 468 263 = sotuv 1 650 000 + tashqari 250 000 + guruh 568 263
+✓ Yillik tanlov qayta yuklangandan keyin ham saqlanadi
+✓ Oyga qaytdi
+✓ Davr oynasida ikkita sana maydoni bor
+✓ Davr: chegara kunlari ham kiradi (20+40 = 900 000)
+✓ Davr: tannarx 600 000
+✓ Davr: foyda +300 000
+✓ Davrdan tashqaridagi sotuvlar kirmaydi
+✓ Yorliqda tanlangan sanalar ko‘rinadi:  natijasi (foyda)+300 000 so'mDavr natijasi = 
+✓ Teskari sana berilsa o‘rni almashadi
+✓ Tanlangan davr qayta yuklangandan keyin ham saqlanadi
+✓ Oyga qaytsa butun oy hisoblanadi (2 700 000)
+✓ Ombor ham guruh ham bo‘lmasa, kassa uchun karta chiqadi
+✓ Faqat kassa bo‘limi ko‘rinadi
+✓ Ombor va guruh bo‘limlari yo‘q
+✓ Bitta manba qolsa «Umumiy natija» qatori chiqmaydi
+✓ Hech narsa bo‘lmasa karta chiqmaydi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

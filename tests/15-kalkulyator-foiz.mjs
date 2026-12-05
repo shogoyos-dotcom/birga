@@ -12,13 +12,14 @@ pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to l
 // u esa SB_UID ga qarab ishlaydi. Bulut bloklangani uchun SB_UID normalda null
 // bo'lib qoladi va bu oynalar umuman ochilmaydi. Shuning uchun sahifani yo'lda
 // ushlab, "kirgan foydalanuvchi u1" holatini taqlid qilamiz.
-await pg.route('**/index.html*', async route => {
+await pg.route('**/app.*.js', async route => {
   const res = await route.fetch();
   const body = (await res.text())
     .replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
   await route.fulfill({ response: res, body });
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const ME = '__me__';
 const now = new Date(), ym = now.toISOString().slice(0, 7);
@@ -143,9 +144,18 @@ must(lines.some(x => /8 500/.test(x)), 'Narx maydonida ham: 8 000 + 500 = 8 500'
 await closeModal();
 
 // ================= FOIZ BILAN BO'LISH =================
-await pg.click('[data-screen="groups"]'); await pg.waitForTimeout(400);
-await pg.click('.row.tap'); await pg.waitForTimeout(500);
-await pg.click('#fab'); await pg.waitForTimeout(600);
+/* SOBIT `waitForTimeout` CI da yetmay qolardi: guruh ekrani hali
+   chizilmaganda `#fab` bosilib, BOSHQA oyna ochilardi va
+   «Guruh amaliyoti oynasi ochildi» yiqilardi (bitta commit bir
+   yurgizishda o'tib, boshqasida yiqilgan). Shuning uchun endi
+   HAQIQIY holat kutiladi: guruh ro'yxati, keyin guruh ekrani
+   (`[data-act="gtab"]` faqat o'sha ekranda bor), keyin oyna. */
+await pg.click('[data-screen="groups"]');
+await pg.locator('#screen .row.tap').first().waitFor({ state: 'visible', timeout: 15000 });
+await pg.click('#screen .row.tap');
+await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 15000 });
+await pg.click('#fab');
+await pg.locator('#modal #mseg').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
 must(await pg.locator('#modal #mseg').count() === 1, 'Guruh amaliyoti oynasi ochildi (ega sifatida)');
 must(await pg.locator('#modal [data-m="pct"]').count() === 1, '«Foiz» tugmasi bor');
 

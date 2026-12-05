@@ -1,0 +1,19 @@
+✓ schema.sql + grants + schema-02-security.sql qo‘llandi
+✓ Ruxsat matritsasi yig‘ildi (101 ta tekshiruv)
+✓ schema-03-indekslar.sql qo‘llandi
+✓ ikkinchi marta ham qo‘llandi (idempotent)
+  o‘qish vaqti: 110.8 ms → 5.4 ms
+✓ O‘qish kamida IKKI BAROBAR tezlashdi (110.8 → 5.4 ms)
+✓ RUXSATLAR AYNAN BIR XIL qoldi (taklifdan keyin)
+✓ MA‘LUMOT o‘zgarmadi (soni va yig‘indisi bir xil)
+✓ Jadvallarda `for all` siyosati qolmadi (SELECT da member_role() chaqirilmaydi)
+✓ Yettita yangi indeks yaratildi
+✓ Delta sinxron so‘rovi INDEKS dan o‘tadi (jadvalni to‘liq o‘qimaydi)
+✓ schema-03-rollback.sql qo‘llandi
+✓ Qaytargandan keyin ham ruxsatlar BIR XIL
+✓ Qaytarish ham ma‘lumotga tegmadi
+✓ Qaytarishda yangi indekslar olib tashlandi
+✓ `e_select` asl `is_member()` shakliga qaytdi
+✓ PHASE 02 himoyasi joyida: `anon` claim_member() ni CHAQIRA OLMAYDI
+
+HAMMASI O‘TDI (0 xato)

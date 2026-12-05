@@ -1,0 +1,25 @@
+✓ Service worker boshqaruvda
+✓ A versiyasi ishlayapti: 52994f74df
+✓ config.js o‘rniga HTML QAYTARILMADI
+✓ JavaScript qaytdi: window.BIRGA_CONFIG={supabaseUrl:"",supa
+✓ config.js yiqilganda ham ilova ochildi
+✓ Keshdagi config ishlatildi
+✓ Birinchi so‘rov 404 qaytardi
+✓ 404 KESHLANMADI — qayta so‘rovda haqiqiy fayl keldi
+✓ Keshda xato javob emas, haqiqiy CSS turibdi
+✓ Yangi oyna B versiyasida
+✓ Eski oyna hamon A versiyasida
+✓ ESKI oynaning keshi O‘CHIRILMADI: birga-52994f74df, birga-keep, birga-bbbbbbbbbb
+✓ Eski oyna o‘z JS ini keshdan oldi (server 404 bo‘lsa ham)
+✓ Eski oyna hamon ishlayapti
+✓ HTML yiqilganda keshdagi ishlaydigan nusxa ochildi
+✓ JS ham yuklandi
+✓ Soxta eski kesh qo‘yildi
+✓ Eski keshdagi (to‘liqsiz) sahifa BERILMADI
+✓ Ishlaydigan versiya ochildi: bbbbbbbbbb
+✓ HTML va JS bitta versiyadan
+✓ SW yangilanishi yiqilsa ham eskisi boshqaruvda qoldi
+✓ Ilova ishlayapti
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI

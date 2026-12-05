@@ -1,0 +1,19 @@
+✓ Avval to‘g‘ri javob keldi: 480 000
+✓ TO‘LIQSIZ javob keshni almashtirmadi (480 000 joyida)
+✓ Holat «xato» deb ko‘rsatildi
+✓ Hisobot noto‘liq ma‘lumotdan ekani aytildi
+✓ Javob tuzalgach ogohlantirish ketdi
+✓ Boshqa hisobning guruhi KO‘RSATILMADI
+✓ Uning summasi ham ko‘rinmadi
+✓ Lekin «saqlanib turibdi» deb aytildi
+✓ Diskdagi begona guruh O‘CHIRILMADI
+✓ Yangi amaliyot esa saqlandi
+✓ Token yotgan holda YANGI ANONIM HISOB ochilmadi
+✓ Guruhlar ham so‘ralmadi
+✓ Qurilmadagi token O‘CHIRILMADI
+✓ Internet tiklanishi bilan sessiya QAYTA tekshirildi va guruhlar o‘qildi
+✓ Baribir yangi hisob ochilmadi
+✓ Guruh ma‘lumoti ekranga chiqdi
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI

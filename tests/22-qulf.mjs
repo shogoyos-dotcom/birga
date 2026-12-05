@@ -10,6 +10,7 @@ const pg = await b.newPage({ viewport: { width: 390, height: 1200 }, hasTouch: t
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const locked = async () => (await pg.locator('#lockscreen').getAttribute('hidden')) === null;
 const sub = async () => (await pg.locator('#lockscreen #lksub').textContent()).replace(/\s+/g, ' ');

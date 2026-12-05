@@ -12,7 +12,7 @@ const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
 // guruhning ega oynalari uchun kirgan foydalanuvchini taqlid qilamiz (tests/README.md)
-await pg.route('**/index.html*', async route => {
+await pg.route('**/app.*.js', async route => {
   const res = await route.fetch();
   const body = (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
   // keshga tushsa keyingi yuklashda patchsiz HTML qaytadi
@@ -20,6 +20,7 @@ await pg.route('**/index.html*', async route => {
   await route.fulfill({ response: res, body, headers });
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 // modal yopilishini kutamiz — aks holda scrim keyingi bosishni to'sadi
 const closeSheet = async () => {

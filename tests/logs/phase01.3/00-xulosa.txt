@@ -1,0 +1,44 @@
+Birga Hamyon — brauzer testlari (PHASE 01.3)
+Sana (UTC): 2026-12-02 14:25
+Node: v22.23.5
+
+01-ombor.mjs                   OK     23 ta tekshiruv
+02-fifo.mjs                    OK     13 ta tekshiruv
+03-azolar-summalar.mjs         OK     28 ta tekshiruv
+04-oy-sql-ornatish.mjs         OK     24 ta tekshiruv
+05-tovarlar.mjs                OK     29 ta tekshiruv
+06-kunlik-grafik.mjs           OK     19 ta tekshiruv
+07-kunlik-hisobot.mjs          OK     17 ta tekshiruv
+08-guruh-ombori.mjs            OK     29 ta tekshiruv
+09-hisob.mjs                   OK     12 ta tekshiruv
+10-tillar.mjs                  OK     26 ta tekshiruv
+11-balans-grafigi.mjs          OK     14 ta tekshiruv
+12-turkum.mjs                  OK     19 ta tekshiruv
+13-birlashgan-hisobot.mjs      OK     44 ta tekshiruv
+14-pulim.mjs                   OK     13 ta tekshiruv
+15-kalkulyator-foiz.mjs        OK     46 ta tekshiruv
+16-narx-kim.mjs                OK     13 ta tekshiruv
+17-summa-azo.mjs               OK     26 ta tekshiruv
+18-shaxsiy-teng.mjs            OK     28 ta tekshiruv
+19-kimdan-kimga.mjs            OK     43 ta tekshiruv
+20-huquq-zametka.mjs           OK     34 ta tekshiruv
+21-chek.mjs                    OK     22 ta tekshiruv
+22-qulf.mjs                    OK     28 ta tekshiruv
+23-kurs.mjs                    OK     16 ta tekshiruv
+24-orqaga.mjs                  OK     22 ta tekshiruv
+25-guruh-kassa.mjs             OK     25 ta tekshiruv
+26-dashboard.mjs               OK     23 ta tekshiruv
+27-hisobotlar.mjs              OK     43 ta tekshiruv
+28-mavzu-ekran.mjs             OK     73 ta tekshiruv
+29-regressiya-oqim.mjs         OK     34 ta tekshiruv
+30-grafik-davr.mjs             OK     25 ta tekshiruv
+31-sinxron-oy.mjs              OK     16 ta tekshiruv
+32-uzun-davr.mjs               OK     20 ta tekshiruv
+33-ixcham-ui.mjs               OK     37 ta tekshiruv
+34-sinxron-xato.mjs            OK     22 ta tekshiruv
+35-data-integrity.mjs          OK     46 ta tekshiruv
+36-sinxron-daxlsizlik.mjs      OK     14 ta tekshiruv
+37-sw-saqlash.mjs              OK     12 ta tekshiruv
+
+To'plam: 37 ta o'tdi, 0 ta yiqildi
+Jami tekshiruv: 978

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31) ochilish ekranini TIZIM chizadi: `@drawable/splash`
+     e'tiborga olinmaydi, fon va belgi alohida atributlardan olinadi.
+     Shuning uchun ularni ham brend rangiga qo'yamiz — aks holda
+     Android 12 da oq ekran chaqnab o'tardi. -->
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brandBg</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

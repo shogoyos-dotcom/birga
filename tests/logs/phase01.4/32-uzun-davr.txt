@@ -1,0 +1,22 @@
+✓ 93 kun (93 kun) — karta mustaqil hisob bilan bir xil: {"inc":30000,"exp":9000} = {"inc":30000,"exp":9000}
+✓ 93 kun (93 kun) — GRAFIK jami kartaga teng: {"inc":30000,"exp":9000} vs {"inc":30000,"exp":9000}
+✓ Aynan 93 kun: 93
+✓ 93 kunda grafik OYLIK bo‘ladi
+✓ Birinchi oy «to‘liq emas» deb belgilangan
+✓ Oxirgi oy ham belgilangan
+✓ O‘rtadagi oy to‘liq — belgilanmaydi
+✓ 92 kunda grafik hali KUNLIK
+✓ Chegara aynan 92 kun
+✓ 180 kun (180 kun) — karta mustaqil hisob bilan bir xil: {"inc":60000,"exp":18000} = {"inc":60000,"exp":18000}
+✓ 180 kun (180 kun) — GRAFIK jami kartaga teng: {"inc":60000,"exp":18000} vs {"inc":60000,"exp":18000}
+✓ 365 kun (365 kun) — karta mustaqil hisob bilan bir xil: {"inc":120000,"exp":36000} = {"inc":120000,"exp":36000}
+✓ 365 kun (365 kun) — GRAFIK jami kartaga teng: {"inc":120000,"exp":36000} vs {"inc":120000,"exp":36000}
+✓ ikki yildan ortiq (628 kun) — karta mustaqil hisob bilan bir xil: {"inc":210000,"exp":63000} = {"inc":210000,"exp":63000}
+✓ ikki yildan ortiq (628 kun) — GRAFIK jami kartaga teng: {"inc":210000,"exp":63000} vs {"inc":210000,"exp":63000}
+✓ uch yil (828 kun) — karta mustaqil hisob bilan bir xil: {"inc":270000,"exp":81000} = {"inc":270000,"exp":81000}
+✓ uch yil (828 kun) — GRAFIK jami kartaga teng: {"inc":270000,"exp":81000} vs {"inc":270000,"exp":81000}
+✓ Mart 5-i chegaradan tashqarida — qo‘shilmaydi (aprel+may = 20 000)
+✓ May 25-i ham tashqarida (mart+aprel = 6 000)
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

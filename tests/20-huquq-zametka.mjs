@@ -11,7 +11,7 @@ const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
 // guruh egasi sifatida ishlaymiz
-await pg.route('**/index.html*', async route => {
+await pg.route('**/app.*.js', async route => {
   const res = await route.fetch();
   await route.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',") });
 });
@@ -130,7 +130,7 @@ if (await pg.locator('[data-act="sign-out"]').count()) {
 // endi Ismoilning o'zi bo'lib kiramiz
 const ctx2 = await b.newContext({ viewport: { width: 390, height: 1300 }, serviceWorkers: 'block' });
 const pg2 = await ctx2.newPage();
-await pg2.route('**/index.html*', async r0 => {
+await pg2.route('**/app.*.js', async r0 => {
   const res = await r0.fetch();
   await r0.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u2',") });
 });

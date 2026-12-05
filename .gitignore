@@ -1,56 +1,17 @@
-# Godot 4.x import va kesh fayllari
-.godot/
-*.translation
+tests/node_modules/
+tests/*.png
 
-# Qurish (Build) va eksport natijalari
-build/
-*.apk
-*.aab
-*.ipa
-*.x86_64
-*.exe
-*.zip
-*.tar.gz
-*.bundle
-
-# Android shabloni va gradle keshi
-android/
-.gradle/
-local.properties
-
-# Keystore, maxfiy kalitlar va sertifikatlar
+# ---- PHASE 04: Android / Capacitor ----
+node_modules/
+dist/
+android/local.properties
+android/keystore.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
 *.keystore
 *.jks
-*.key
-*.p12
-*.pem
-*.der
-*.pk8
-
-# Maxfiy konfiguratsiyalar va mahalliy sozlamalar
-*.env
-*.env.*
-*.local.*
-*.local.ps1
-*.local.env
-*.local.cfg
-signing.env
-signing.local.*
-
-# Godot foydalanuvchi ma'lumotlari va loglar
-*.log
-user/
-app_userdata/
-
-# Python va IDE keshlari
-__pycache__/
-*.pyc
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# Operatsion tizim fayllari
-Thumbs.db
-Desktop.ini
-.DS_Store
