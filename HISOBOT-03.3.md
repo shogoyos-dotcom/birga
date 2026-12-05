@@ -208,7 +208,7 @@ izolyatsiyalangan **vaqtincha** bazada.
 | Band | Holati | Qanday |
 |---|---|---|
 | `MY_WRITES` 8 soniya — atomarlik yo‘q | **tuzatildi (chegara bilan)** | diskdagi jurnal `birga_v1_j`: boshqa oyna **ko‘radi**, qayta yuklanishdan keyin **saqlanadi**, TTL bilan **cheklangan**. Hisobotda halol yozilgan: **bu tranzaksiya EMAS** — LocalStorage da atomar ko‘p-kalitli yozish yo‘q, IndexedDB esa **qoida 7** bilan taqiqlangan. To‘liq yechim — SQLite (`ANDROID-CAPACITOR-REJA.md` ▸ 3) |
-| LocalStorage o‘qilmasa ustiga yozilmasin | **avvaldan bor, test qo‘shildi** | `bootIssue='read'` → faqat o‘qish rejimi |
+| LocalStorage o‘qilmasa ustiga yozilmasin | **avvaldan bor** | `bootIssue='read'` → faqat o‘qish rejimi; `38-production-himoya.mjs` ▸ «O‘qish xatosida ham asl ma‘lumot joyida» va `54-uzilish-va-hisob.mjs` qo‘riqlaydi. PHASE 03.3 da **yangi tekshiruv qo‘shilmadi** — mavjudi yetarli |
 | Majburiy massiv `undefined` → sinxron rad etilsin | **HAQIQIY XATO topildi va tuzatildi** | `if(rr[key] === undefined) continue;` turardi: server `entries` ni **umuman yubormasa** javob «to‘liq» hisoblanardi va guruh amaliyotlari ekrandan jim yo‘qolardi. Hozir `Array.isArray` bo‘lmasa — to‘liqsiz, kesh joyida qoladi |
 | Buzilgan moliyaviy qator ishonchli keshni almashtirmasin | **tuzatildi** | `keepTrusted()`: `BAD_ROWS` oshgan va yangi ro‘yxat **qisqargan** bo‘lsa keshdagi guruh qoladi, `syncStale = true` |
 | Hisob almashganda eski kursor/so‘rov ta‘sir qilmasin | **tuzatildi** | `applySession()` da `DELTA_CUR`, `DELTA_REV`, `PROBE_LAST`, `PROBE_PENDING`, `GLOAD_NEXT`, `GLOAD_P`, `GLOAD_UID`, `FULL_AT` — **hammasi** tozalanadi |
