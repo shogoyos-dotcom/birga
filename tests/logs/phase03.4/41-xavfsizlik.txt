@@ -1,4 +1,4 @@
-✓ Repoda maxfiy kalit yo‘q (121 fayl tekshirildi)
+✓ Repoda maxfiy kalit yo‘q (122 fayl tekshirildi)
 ✓ config.js dagi kalit roli «anon» (service_role emas): anon
 ✓ Content-Security-Policy meta bor
 ✓ CSP: object-src none

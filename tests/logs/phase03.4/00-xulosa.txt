@@ -57,10 +57,10 @@ OK   56-delta-server.mjs  (51 tekshiruv)
 OK   57-delta-mijoz.mjs  (40 tekshiruv)
 OK   58-sql-xavfsizligi.mjs  (41 tekshiruv)
 OK   59-barqarorlik-03-3.mjs  (22 tekshiruv)
-OK   60-delta-izchillik.mjs  (33 tekshiruv)
+OK   60-delta-izchillik.mjs  (38 tekshiruv)
 OK   61-delta-urug.mjs  (31 tekshiruv)
 
-JAMI: 61 to‘plam, 1785 tekshiruv
+JAMI: 61 to‘plam, 1790 tekshiruv
 
 PHASE 03.4 — YANGI TO'PLAMLAR
   60-delta-izchillik.mjs   IKKI MUSTAQIL PostgreSQL ulanishi:
@@ -68,7 +68,8 @@ PHASE 03.4 — YANGI TO'PLAMLAR
                            (change_log_seq_seq.last_value),
                            revisiya orqaga qaytmasligi, guruhlar
                            mustaqilligi, retention watermark,
-                           tozalash funksiyasining ruxsatlari
+                           tozalash funksiyasining ruxsatlari,
+                           03.3 USTIGA yangilanish
   61-delta-urug.mjs        urug' sinxrondan OLDIN, kesh/kursor
                            atomarligi, buzilgan va mos kelmaydigan
                            kursor, bo'laklash uzilishi + «YAKUNIY

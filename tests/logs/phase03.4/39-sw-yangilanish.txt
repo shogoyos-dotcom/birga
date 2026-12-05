@@ -29,7 +29,7 @@
 ✓ Yangi kesh yaratildi: birga-52994f74df
 ✓ Eski kesh «da‘vosiz» muddati ichida SAQLANDI: birga-cloud-v9
 ✓ «Da‘vosiz» belgilari keshi yaratildi
-✓ Eski kesh belgilandi: {"cloud-v9":1796452593715}
+✓ Eski kesh belgilandi: {"cloud-v9":1796453823745}
 ✓ Muddat o‘tgach eski kesh tozalandi: boshqa-ilova-v1, birga-52994f74df, birga-keep
 ✓ Boshqa ilovaning keshi o‘shanda ham o‘chmadi
 ✓ Amaliyotlar ekranda ko‘rinadi

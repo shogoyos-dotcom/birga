@@ -13,7 +13,7 @@
 ✓ BOSHQA ilovaning keshi o‘chmadi: birga-52994f74df, birga-keep, color-land-v3, birga-cloud-v1
 ✓ Eski kesh birinchi tozalashda SAQLANDI (kechikkan oyna uchun)
 ✓ «Da‘vosiz» belgilari keshi yaratildi: birga-keep
-✓ Eski kesh belgilandi: {"cloud-v1":1796452554489}
+✓ Eski kesh belgilandi: {"cloud-v1":1796453784508}
 ✓ Muddat o‘tgach eski kesh tozalandi: birga-52994f74df, birga-keep, color-land-v3
 ✓ Boshqa ilovaning keshi o‘shanda ham o‘chmadi
 ✓ Joriy birga keshi bor: birga-52994f74df, birga-keep, color-land-v3, birga-cloud-v1

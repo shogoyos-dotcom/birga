@@ -250,6 +250,16 @@ kursorini qaytaradi. Kursorni `sync_rev()` beradi — mijozdagi
 zanjir ham shunday. Birinchi urinishda bu testni yolg‘on
 yiqitgan edi.
 
+**`60` ▸ 8 — 03.3 USTIGA yangilanish.** 03.3 taklifini allaqachon
+ishga tushirgan foydalanuvchi bor, shuning uchun 03.4 fayli uning
+ustiga toza qo‘llanishi tekshiriladi (eski imzo yo‘qoladi, yangi
+jadval qo‘shiladi, qulf tartibi yangilanadi). «Eski versiya»
+`origin/main` dan emas, **qotirilgan commitdan** olinadi
+(`8d9d56f…`) — 35- va 39-testlardagi qoida bilan bir xil. Sayoz
+klonda test uni `git fetch --depth=1 origin <sha>` bilan o‘zi olib
+keladi; topilmasa tekshiruv **o‘tkazib yuboriladi** va shu haqda
+yoziladi.
+
 **`owner` va `editor` omborni BARIBIR ko‘radi** (`canSeeStock`),
 shuning uchun ombor huquqining o‘zgarishini faqat `viewer` da
 sinash mumkin (`61-delta-urug.mjs` ▸ 5).

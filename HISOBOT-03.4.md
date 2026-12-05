@@ -18,7 +18,7 @@
 | Shu bosqichda topilgan qo‘shimcha xato | **2** |
 | Yangi test to‘plami | **2** (`60`, `61`) |
 | Yangilangan test to‘plami | **4** (`56`, `57`, `58`, `59`) |
-| Jami | **61 to‘plam, 1 785 tekshiruv — hammasi o‘tdi** |
+| Jami | **61 to‘plam, 1 790 tekshiruv — hammasi o‘tdi** |
 
 ---
 
@@ -89,7 +89,7 @@ bilan, `pg_xact_commit_timestamp`) ko‘rib chiqildi va nega rad
 etilgani yozildi — [`kursor-strategiya.md`](tests/logs/phase03.4/kursor-strategiya.md).
 
 Qo‘riqchi: [`60-delta-izchillik.mjs`](tests/60-delta-izchillik.mjs)
-(**ikki mustaqil ulanish**, 33 tekshiruv).
+(**ikki mustaqil ulanish**, 38 tekshiruv).
 
 ---
 
@@ -225,6 +225,27 @@ foydalanuvchiga aytiladi:
 
 ---
 
+## 6b. 03.3 taklifini ishga tushirganlar uchun — o‘rnidan yangilanish
+
+03.3 ning SQL taklifini allaqachon qo‘llagan foydalanuvchi bor.
+`schema-03-delta.sql` ning 03.4 versiyasi uning **ustiga** toza
+qo‘llanadi: eski `sync_delta(bigint, int)` imzosi olib tashlanadi,
+`change_log_floor` qo‘shiladi, `log_change()` esa qulfni `seq` dan
+oldin oladigan variantga almashadi. Jurnaldagi mavjud qatorlarga
+tegilmaydi.
+
+Mexanik tekshiruv — `60-delta-izchillik.mjs` ▸ 8: 03.3 versiyasi
+**qotirilgan commitdan** olinadi (`8d9d56f…`), qo‘llanadi, ustiga
+03.4 qo‘llanadi va natija tekshiriladi.
+
+```
+✓ 03.3 da GLOBAL kursorli imzo bor edi
+✓ Yangilangach eski imzo QOLMADI
+✓ Yangi (guruh bo‘yicha) imzo qo‘yildi
+✓ Watermark jadvali qo‘shildi
+✓ Qulf endi `seq` dan OLDIN olinadi
+```
+
 ## 7. Android uchun qoladigan ishlar
 
 - **Ma‘lumot formatlari o‘zgarmadi**: `birga_v1`, `birga_groups_cache_<uid>`,
@@ -259,8 +280,8 @@ tasdiqlamaguncha moliyaviy yozuv yaratmaydi.
 ## 9. Yakuniy holat
 
 - **Mavjud 59 ta to‘plam saqlandi**, ustiga **2 ta yangi**:
-  `60-delta-izchillik.mjs` (33 tekshiruv), `61-delta-urug.mjs`
-  (31 tekshiruv) — jami **61 to‘plam, 1 785 tekshiruv, hammasi
+  `60-delta-izchillik.mjs` (38 tekshiruv), `61-delta-urug.mjs`
+  (31 tekshiruv) — jami **61 to‘plam, 1 790 tekshiruv, hammasi
   o‘tdi** ([`00-xulosa.txt`](tests/logs/phase03.4/00-xulosa.txt));
 - `56`, `57`, `58`, `59` yangi protokolga moslandi (kursor
   `{gid: seq}`, `change_log_floor`, `change_log_prune`);

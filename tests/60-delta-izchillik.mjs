@@ -236,6 +236,68 @@ must(psql(`select count(*) from pg_proc where proname = 'sync_delta'
        'O‘z guruhlarimiz kursorda qoldi');
 }
 
+/* ===== 8. 03.3 TAKLIFI USTIGA YANGILANISH ==========================
+ * 03.3 ni allaqachon ishga tushirgan foydalanuvchi bor. 03.4 fayli
+ * uning ustiga toza qo'llanishi SHART: eski imzo olib tashlanadi,
+ * yangi jadval qo'shiladi va qulf tartibi yangilanadi.
+ */
+{
+  const DB2 = DB + '_up';
+  raw(`drop database if exists ${DB2}`);
+  raw(`create database ${DB2}`);
+  for (const f of ['rls/supabase-stub.sql', '../schema.sql', 'rls/grants.sql',
+                   '../schema-02-security.sql', '../schema-03-indekslar.sql']) {
+    execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-q', '-d', DB2, '-f', f],
+                 { env, cwd: import.meta.dirname, stdio: 'ignore' });
+  }
+  /* 03.3 versiyasini git dan olamiz — qotirilgan commit (03.4 dan
+     oldingi oxirgisi). Sayoz klonda commit bo'lmasligi mumkin,
+     shuning uchun avval olib kelishga urinamiz (`35-data-integrity`
+     dagidek). */
+  const OLD = '8d9d56f1dad6160ac80868fbc396d07e80db6419';
+  const root = import.meta.dirname + '/..';
+  const show = sha => execFileSync('git', ['show', sha + ':schema-03-delta.sql'],
+                                   { cwd: root, encoding: 'utf8' });
+  let old33 = null;
+  try { old33 = show(OLD); }
+  catch (e) {
+    try {
+      execFileSync('git', ['fetch', '--depth=1', 'origin', OLD],
+                   { cwd: root, stdio: 'ignore' });
+      old33 = show(OLD);
+    } catch (e2) { old33 = null; }
+  }
+  if (!old33) {
+    console.log('⚠ 03.3 versiyasi git da topilmadi — yangilanish tekshiruvi o‘tkazib yuborildi');
+  } else {
+    const tmp = '/tmp/birga-delta-033-' + process.pid + '.sql';
+    execFileSync('sh', ['-c', 'cat > ' + tmp], { input: old33 });
+    execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-q', '-d', DB2, '-f', tmp],
+                 { env, stdio: 'ignore' });
+    must(psql(`select count(*) from pg_proc where proname='sync_delta'
+                 and pg_get_function_arguments(oid) like 'p_cursor bigint%'`, DB2) === '1',
+         '03.3 da GLOBAL kursorli imzo bor edi');
+    /* USTIGA 03.4 */
+    execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-q', '-d', DB2, '-f', '../schema-03-delta.sql'],
+                 { env, cwd: import.meta.dirname, stdio: 'ignore' });
+    must(psql(`select count(*) from pg_proc where proname='sync_delta'
+                 and pg_get_function_arguments(oid) like 'p_cursor bigint%'`, DB2) === '0',
+         'Yangilangach eski imzo QOLMADI');
+    must(psql(`select count(*) from pg_proc where proname='sync_delta'
+                 and pg_get_function_arguments(oid) like 'p_cur jsonb%'`, DB2) === '1',
+         'Yangi (guruh bo‘yicha) imzo qo‘yildi');
+    must(psql("select count(*) from pg_tables where tablename='change_log_floor'", DB2) === '1',
+         'Watermark jadvali qo‘shildi');
+    must(psql(`select (position('values (gid, 0)' in prosrc)
+                     < position('insert into change_log' in prosrc))::text
+                 from pg_proc where proname='log_change'`, DB2) === 'true',
+         'Qulf endi `seq` dan OLDIN olinadi');
+    execFileSync('sh', ['-c', 'rm -f ' + tmp]);
+  }
+  raw(`select pg_terminate_backend(pid) from pg_stat_activity where datname = '${DB2}' and pid <> pg_backend_pid()`);
+  raw(`drop database if exists ${DB2}`);
+}
+
 conns.forEach(c => { try { c.close(); } catch (e) {} });
 raw(`select pg_terminate_backend(pid) from pg_stat_activity where datname = '${DB}' and pid <> pg_backend_pid()`);
 raw(`drop database if exists ${DB}`);
