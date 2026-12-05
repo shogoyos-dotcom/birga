@@ -36,7 +36,7 @@
 ✓ Ega `invite_link()` orqali havolani oladi
 ✓ Ko‘ruvchi `invite_link()` dan token OLOLMAYDI
 ✓ Guruhda allaqachon bor odam ikkinchi o‘rinni EGALLAY OLMAYDI
-✓ Yuborilgan eski taklif havolasi ishlayveradi: 73fbfe0f-9357-45e8-9793-f9cdd1da1215
+✓ Yuborilgan eski taklif havolasi ishlayveradi: 1661acbe-1753-4e37-9fb6-aa8435665a92
 ✓ Taklif BIR MARTALIK — ishlatilgach o‘chadi
 ✓ Rol aniq qaytadi (eng yuqorisi)
 ✓ add_member(): a‘zo bo‘lmagan odam RAD etildi (NULL bilan chetlab o‘tilmadi)

@@ -1,4 +1,4 @@
-✓ Repoda maxfiy kalit yo‘q (438 fayl tekshirildi)
+✓ Repoda maxfiy kalit yo‘q (444 fayl tekshirildi)
 ✓ config.js dagi kalit roli «anon» (service_role emas): anon
 ✓ Content-Security-Policy meta bor
 ✓ CSP: object-src none
@@ -13,7 +13,7 @@
 ✓ Yig‘ilgan HTML da inline skript yo‘q: 0
 ✓ JS versiyalangan faylda
 ✓ CSS versiyalangan faylda
-✓ HTML va JS bitta versiyadan: 8cbff41558 / 8cbff41558
+✓ HTML va JS bitta versiyadan: 7e08d611a0 / 7e08d611a0
 ✓ CSP script-src da 'unsafe-inline' YO‘Q
 ✓ CSP style-src da 'unsafe-inline' YO‘Q
 ✓ Yig‘ilgan HTML da style="…" atributi yo‘q
@@ -53,6 +53,6 @@
 ✓ Hech qanday CSP buzilishi yoki JS xatosi yo‘q
 ✓ Ekranda qo‘llanmagan data-sv qolmadi: 0
 ✓ Uslub inline style sifatida qo‘yildi: display: flex; align-items: center; gap: 9px; flex-wrap: wra
-   (manbadagi style="…": 206 ta — hammasi data-sv orqali CSSOM ga)
+   (manbadagi style="…": 207 ta — hammasi data-sv orqali CSSOM ga)
 
 HAMMASI O‘TDI

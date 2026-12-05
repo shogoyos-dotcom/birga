@@ -1,7 +1,7 @@
 ✓ Eski versiya (752abf1) olindi
 ✓ Eski versiyaning boot kodi o‘z holida (avtomatik seed bor edi)
-✓ Yig‘ilgan fayllar topildi: app.8cbff41558.js, app.8cbff41558.css
-✓ Kesh nomi yangilandi: birga-cloud-v9 → birga-8cbff41558
+✓ Yig‘ilgan fayllar topildi: app.7e08d611a0.js, app.7e08d611a0.css
+✓ Kesh nomi yangilandi: birga-cloud-v9 → birga-7e08d611a0
 ✓ Eski versiyada service worker ishga tushdi
 ✓ Eski versiya ishlayapti (5 bo‘limli menyu): Asosiy Amaliyotlar Ombor Guruhlar Profil
 ✓ Eski versiyada 3 ta amaliyot
@@ -24,13 +24,13 @@
 ✓ Begona kalit ham joyida
 ✓ Buzilgan nusxa yaratilmadi (ma‘lumot butun edi)
 ✓ Yangi kalit QO‘SHILMADI: 4 → 4
-✓ BOSHQA ilovaning keshi o‘chmadi: birga-cloud-v9, boshqa-ilova-v1, birga-8cbff41558, birga-keep
+✓ BOSHQA ilovaning keshi o‘chmadi: birga-cloud-v9, boshqa-ilova-v1, birga-7e08d611a0, birga-keep
 ✓ Begona keshdagi ma‘lumot ham joyida
-✓ Yangi kesh yaratildi: birga-8cbff41558
+✓ Yangi kesh yaratildi: birga-7e08d611a0
 ✓ Eski kesh «da‘vosiz» muddati ichida SAQLANDI: birga-cloud-v9
 ✓ «Da‘vosiz» belgilari keshi yaratildi
-✓ Eski kesh belgilandi: {"cloud-v9":1796489183148}
-✓ Muddat o‘tgach eski kesh tozalandi: boshqa-ilova-v1, birga-8cbff41558, birga-keep
+✓ Eski kesh belgilandi: {"cloud-v9":1796493694787}
+✓ Muddat o‘tgach eski kesh tozalandi: boshqa-ilova-v1, birga-7e08d611a0, birga-keep
 ✓ Boshqa ilovaning keshi o‘shanda ham o‘chmadi
 ✓ Amaliyotlar ekranda ko‘rinadi
 ✓ JS xatosi yo‘q

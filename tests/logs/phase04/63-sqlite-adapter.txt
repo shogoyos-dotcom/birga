@@ -27,4 +27,25 @@ Qurilma bazasi (SQLite) oc
 ✓ bo‘sh hisobga amaliyot QO‘SHILMADI
 ✓ hisob ham qo‘shilmadi
 
+--- 6. Amal faqat COMMIT dan keyin saqlangan hisoblanadi ---
+✓ COMMIT kutilayotgani EKRANDA aytildi
+✓ tasdiqlanmagani ochiq yozilgan
+✓ diskda hali eski nusxa (COMMIT bo‘lmagan)
+✓ COMMIT dan keyin belgi yo‘qoldi
+✓ COMMIT dan keyin diskda 2 ta amaliyot
+
+--- 7. Yozish xatosi navbatni tashlab yuboradi ---
+✓ diskda FAQAT eski nusxa — yarim holat yo‘q: 1
+✓ saqlanmagan ikkala amal ham ekranda qolmadi
+✓ sabab aytildi
+
+--- 8. Token Keystore himoyasidagi bazada ---
+✓ Keystore ga 32 bayt (64 hex) tasodifiy parol yozildi: {"secretLen":64,"stored":64}
+✓ oddiy `kv` jadvalida token YO‘Q: birga_v1
+
+--- 9. Ketma-ket ikki saqlash ---
+✓ uchala amaliyot ham diskda: 3
+✓ ikkala yangi summa ham joyida: 12345678,81000,82000
+✓ navbat bo‘shagach belgi yo‘qoldi
+
 HAMMASI O‘TDI

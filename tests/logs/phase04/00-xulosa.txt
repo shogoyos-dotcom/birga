@@ -60,8 +60,8 @@ OK   59-barqarorlik-03-3.mjs  (22 tekshiruv)
 OK   60-delta-izchillik.mjs  (43 tekshiruv)
 OK   61-delta-urug.mjs  (31 tekshiruv)
 OK   62-delta-himoya.mjs  (23 tekshiruv)
-OK   63-sqlite-adapter.mjs  (18 tekshiruv)
+OK   63-sqlite-adapter.mjs  (31 tekshiruv)
 OK   64-zaxira-kochirish.mjs  (27 tekshiruv)
-OK   65-android-barqarorlik.mjs  (25 tekshiruv)
+OK   65-android-barqarorlik.mjs  (34 tekshiruv)
 
-JAMI: 65 to‘plam, 1891 tekshiruv
+JAMI: 65 to‘plam, 1913 tekshiruv

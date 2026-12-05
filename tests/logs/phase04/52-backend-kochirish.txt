@@ -1,5 +1,5 @@
 ✓ «Eski server» sxemasi qo‘yildi (jadvallar, RLS, RPC)
-✓ Boshlang‘ich canonical hash olindi: 99f617fdce52
+✓ Boshlang‘ich canonical hash olindi: 8dfe48c75c97
 ✓ Moliyaviy sonlar to‘g‘ri: entries     | 2 | sum=800000
 ✓ Ma‘lumot zaxirasi yaratildi
 ✓ AUTH (foydalanuvchi ID lari) zaxiralandi
@@ -10,7 +10,7 @@
 ✓ «--tasdiq» siz quruq yurish
 ✓ Quruq yurishda NISHON bazaga hech narsa yozilmadi
 ✓ Tiklash o‘zi solishtirdi va mos keldi
-✓ Canonical hash AYNAN bir xil: 99f617fdce52
+✓ Canonical hash AYNAN bir xil: 8dfe48c75c97
 ✓ Foydalanuvchi ID lari saqlandi: 11111111-1111-1111-1111-111111111111,222…
 ✓ Amaliyot ↔ a‘zo ↔ guruh bog‘lanishi joyida
 ✓ Ombor harakati ↔ tovar bog‘lanishi joyida

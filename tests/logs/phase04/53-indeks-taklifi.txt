@@ -2,8 +2,8 @@
 ✓ Ruxsat matritsasi yig‘ildi (101 ta tekshiruv)
 ✓ schema-03-indekslar.sql qo‘llandi
 ✓ ikkinchi marta ham qo‘llandi (idempotent)
-  o‘qish vaqti: 92.5 ms → 3.2 ms
-✓ O‘qish kamida IKKI BAROBAR tezlashdi (92.5 → 3.2 ms)
+  o‘qish vaqti: 91.8 ms → 3.3 ms
+✓ O‘qish kamida IKKI BAROBAR tezlashdi (91.8 → 3.3 ms)
 ✓ RUXSATLAR AYNAN BIR XIL qoldi (taklifdan keyin)
 ✓ MA‘LUMOT o‘zgarmadi (soni va yig‘indisi bir xil)
 ✓ Jadvallarda `for all` siyosati qolmadi (SELECT da member_role() chaqirilmaydi)

@@ -3,7 +3,7 @@
 ✓ Birinchi qadamda 300 qator chizildi: 300
 ✓ Nechtadan nechtasi ko‘rsatilgani yozilgan
 ✓ «Yana ko‘rsatish» tugmasi bor
-✓ DOM elementlari soni jilovlangan: 2501 (ekran 92 ms)
+✓ DOM elementlari soni jilovlangan: 2501 (ekran 85 ms)
 ✓ Kategoriya grafigi KO‘RINMAYOTGAN qatorlarni ham hisobladi: 3 000 000 × 2
 ✓ Grafik summasi 300 qatorga emas, 600 ga mos
 ✓ Yana 300 ta qo‘shildi: 600

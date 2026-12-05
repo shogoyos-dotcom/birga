@@ -35,9 +35,22 @@
 ✓ rasm biriktirilmasa ham amaliyot saqlanadi
 
 --- 8. markWrites() O(n²) regressiyasi ---
-✓ 12000 ta yozuvda saqlash < 3 000 ms: 334 ms
+✓ 12000 ta yozuvda saqlash < 3 000 ms: 361 ms
 ✓ amaliyot saqlandi: 4001
 ✓ ombor harakatlari joyida: 8000
+
+--- 9. JSON faylni tanlab import qilish ---
+✓ konvert olindi
+✓ fayl tanlagich bor
+✓ «Fayldan tanlash» tugmasi bor
+✓ fayldan import qilindi: 1 ta amaliyot
+✓ hisob va qoldiq tiklandi
+
+--- 10. Katta nusxa: matn maydoniga tushmaydi ---
+✓ katta nusxa matn maydoniga TUSHMADI (uzunlik 0)
+✓ foydalanuvchiga fayl yo‘li ko‘rsatildi
+✓ faylga TO‘LIQ konvert yozildi: 9001
+✓ faylda SHA-256 bor
 
 HAMMASI O‘TDI
 

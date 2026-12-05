@@ -1,5 +1,5 @@
-✓ Jurnalda aynan bitta oyna bo‘limi bor: ["3804354f"]
-✓ Yangi yozuv jurnalga tushdi: ["7ix34cnk"]
+✓ Jurnalda aynan bitta oyna bo‘limi bor: ["358eb3b6"]
+✓ Yangi yozuv jurnalga tushdi: ["6c2uk9mg"]
 ✓ BOSHQA oyna ham jurnalni DISKDAN ko‘radi (1)
 ✓ Ikki oyna yozdi — ikkalasi ham saqlandi: A dan,B dan,Birinchi
 ✓ To‘rtta yozuv ham joyida: A dan,A yana,B dan,B yana,Birinchi

@@ -1,7 +1,7 @@
 ✓ Boshlang‘ich sxema + Supabase huquq modeli qo‘llandi
 ✓ pgcrypto `extensions` sxemasida (Supabase dagidek)
-✓ Boshlang‘ich holat: 2/1/2/1/3/1 · hash a5a78f58734896d7
-✓ Migratsiyadan keyin canonical hash O‘ZGARMADI: a5a78f58734896d7
+✓ Boshlang‘ich holat: 2/1/2/1/3/1 · hash 3a92cd4f91e54fd7
+✓ Migratsiyadan keyin canonical hash O‘ZGARMADI: 3a92cd4f91e54fd7
 ✓ Yozuvlar soni o‘zgarmadi: 2/1/2/1/3/1
 ✓ Token `member_invites` ga ko‘chdi
 ✓ Token qiymati aynan o‘sha
@@ -9,8 +9,8 @@
 ✓ Migratsiyani IKKINCHI marta yurgizish xatosiz: ok
 ✓ Qayta yurgizgandan keyin ham hash bir xil
 ✓ Token ikki marta ko‘chmadi
-✓ add_member() pgcrypto siz ishladi: f320b8b7
-✓ Token 64 belgili olti burchakli (244 bit): 19048d2ece81…
+✓ add_member() pgcrypto siz ishladi: 799eb897
+✓ Token 64 belgili olti burchakli (244 bit): 8d05017fa180…
 ✓ Har safar boshqa token
 ✓ Eski ilova yozgan token SAQLANMADI (tozalandi)
 ✓ Yuborilgan ESKI taklif havolasi ishlayveradi
@@ -31,7 +31,7 @@
 ✓ Xavfsiz rollback: cheklov indeksi olib tashlandi
 ✓ Xavfsiz rollback: guruhlararo trigger olib tashlandi
 ✓ Xavfsiz rollback: EXECUTE huquqlari hamon cheklangan
-✓ To‘liq rollback: canonical hash o‘zgarmadi: 4529bff74da5a3b9
+✓ To‘liq rollback: canonical hash o‘zgarmadi: d304f4554d8f9b78
 ✓ To‘liq rollback: yozuvlar soni o‘zgarmadi: 2/1/2/1/8/1
 ✓ To‘liq rollback: `member_invites` olib tashlandi
 ✓ To‘liq rollback: tokenlar `members` ga qaytdi — ESKI ZAIFLIK HAM QAYTADI (hujjatda yozilgan)
