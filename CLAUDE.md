@@ -12,6 +12,8 @@
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | bosqichlar tarixi |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | keyingi texnik vazifalar |
 | [`docs/MONETIZATION.md`](docs/MONETIZATION.md) | tariflar va AI rejasi (faqat hujjat) |
+| [`docs/AGENT_RULES.md`](docs/AGENT_RULES.md) | batafsil ish qoidalari (`AGENTS.md` ning davomi) |
+| [`docs/archive/`](docs/archive/README.md) | bosqich hisobotlari |
 
 > **Avval [`AGENTS.md`](AGENTS.md) ni o‘qing.** U yerda ma‘lumot
 > daxlsizligi qoidalari — ular shu fayldagi hamma narsadan ustun va

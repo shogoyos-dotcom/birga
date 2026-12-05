@@ -40,7 +40,7 @@ ishlash.
 | [`HANDOFF.md`](HANDOFF.md) | 100 qator |
 | [`../AGENTS.md`](../AGENTS.md) | qisqa asosiy qoidalar + havolalar |
 
-Katta tarixiy hisobotlar — [`../HISOBOT-ARXIV.md`](../HISOBOT-ARXIV.md)
+Katta tarixiy hisobotlar — [`../HISOBOT-ARXIV.md`](archive/HISOBOT-ARXIV.md)
 va `HISOBOT-<bosqich>.md` fayllarida.
 
 ## 3. Amaliy odatlar

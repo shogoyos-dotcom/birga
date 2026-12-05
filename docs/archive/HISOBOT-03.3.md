@@ -23,11 +23,11 @@ butun kunlik raqamdan ko‘p.
 | Oyiga | **~0,45 GB** | **1,58 GB** |
 | Free (5 GB) ga sig‘adigan foydalanuvchi | ~11 | **3** |
 
-Hisob endi **takrorlanadigan**: [`tools/trafik.py`](tools/trafik.py)
+Hisob endi **takrorlanadigan**: [`tools/trafik.py`](../../tools/trafik.py)
 har bir faraz nomi bilan yozilgan (so‘rov/javob sarlavhalari, Realtime
 ulanishi va heartbeat, auth token yangilanishi, chek rasmlari, poll
 oralig‘i, `FULL_EVERY`, `FULL_SAFETY`). Natija —
-[`tests/logs/phase03.3/trafik.md`](tests/logs/phase03.3/trafik.md):
+[`tests/logs/phase03.3/trafik.md`](../../tests/logs/phase03.3/trafik.md):
 15 daqiqa / 30 daqiqa / 1 soat / 4 soat / 8 soat uchun alohida, va
 100 / 500 / 1000 / 5000 / 10000 foydalanuvchi uchun senariylar.
 
@@ -38,7 +38,7 @@ Eski hujjat **o‘chirilmadi**: `solishtirish.md` ▸ 4 ustiga
 **Delta bilan (03.3 taklifi):** 8 soat/kun → **2,6 MB/kun**,
 oyiga 78,3 MB, Free ga **65** faol foydalanuvchi, Pro ga **3268**.
 Bu raqamlar endi taxmin emas: javob hajmlari o‘lchangan
-([`delta.md`](tests/logs/phase03.3/delta.md)) — `sync_rev()` 58 B,
+([`delta.md`](../../tests/logs/phase03.3/delta.md)) — `sync_rev()` 58 B,
 bitta o‘zgargan qator ~514 B.
 
 ---
@@ -96,7 +96,7 @@ pollTick() → syncIfChanged()
 
 ### O‘lchov — tezlik VA aniqlik
 
-[`delta.md`](tests/logs/phase03.3/delta.md) (20 000 amaliyot,
+[`delta.md`](../../tests/logs/phase03.3/delta.md) (20 000 amaliyot,
 50 guruh, 200 ta chek rasmi):
 
 | O‘zgarish | Delta javobi | To‘liq sinxron javobi | Trafik tejami |
@@ -123,14 +123,14 @@ aynan teng (tahrir, o‘chirish, qo‘shib-darhol-o‘chirish), va delta
 **o‘qish** bazadagi kanonik xeshni o‘zgartirmaydi — to‘rtala
 tekshiruv ham ✅.
 
-Mexanik sinovlar: [`56-delta-server.mjs`](tests/56-delta-server.mjs),
-[`57-delta-mijoz.mjs`](tests/57-delta-mijoz.mjs).
+Mexanik sinovlar: [`56-delta-server.mjs`](../../tests/56-delta-server.mjs),
+[`57-delta-mijoz.mjs`](../../tests/57-delta-mijoz.mjs).
 
 ---
 
 ## 3. Tekshirgich: `sync_probe()` → `sync_rev()`
 
-[`tekshirgich.md`](tests/logs/phase03.3/tekshirgich.md)
+[`tekshirgich.md`](../../tests/logs/phase03.3/tekshirgich.md)
 
 **Birinchi o‘lchov chalg‘itdi:** baza hajmini 20 000 → 1 000 000
 qatorga oshirganda `sync_probe()` deyarli o‘zgarmadi. Sabab —
@@ -152,13 +152,13 @@ da RLS, `select` siyosati `group_id = any (my_groups())`;
 filtrlanadi. Jurnalga **yozish** huquqi hech kimda yo‘q
 (`revoke insert, update, delete`), yozishni faqat
 `log_change()` (SECURITY DEFINER) qiladi —
-[`56-delta-server.mjs`](tests/56-delta-server.mjs) buni tekshiradi.
+[`56-delta-server.mjs`](../../tests/56-delta-server.mjs) buni tekshiradi.
 
 ---
 
 ## 4. Chek rasmlari — REJA, production da YOQILMAGAN
 
-[`chek-hajm.md`](tests/logs/phase03.3/chek-hajm.md) · [`chek-reja.md`](tests/logs/phase03.3/chek-reja.md)
+[`chek-hajm.md`](../../tests/logs/phase03.3/chek-hajm.md) · [`chek-reja.md`](../../tests/logs/phase03.3/chek-reja.md)
 
 Haqiqiy brauzerda o‘lchandi (o‘ylab topilgan namuna rasm):
 
@@ -185,7 +185,7 @@ qisqa muddatli imzolangan havola, siqish matn o‘qiladigan darajada
 
 ## 5. SQL xavfsizligi auditi
 
-[`58-sql-xavfsizligi.mjs`](tests/58-sql-xavfsizligi.mjs) —
+[`58-sql-xavfsizligi.mjs`](../../tests/58-sql-xavfsizligi.mjs) —
 izolyatsiyalangan **vaqtincha** bazada.
 
 | Tekshiruv | Qanday isbotlandi |
@@ -223,18 +223,18 @@ qoladi. Zaxira yo‘l esa `caches.match(req)` edi — u **hamma**
 keshni qaraydi va **birinchi topilganini** beradi. Natijada yarim
 yangilanishda **PHASE 03 dan oldingi sahifa** qaytarilib qoldi
 (inline JS, `meta[name=birga-build]` yo‘q) —
-[`39-sw-yangilanish.mjs`](tests/39-sw-yangilanish.mjs) ushladi.
+[`39-sw-yangilanish.mjs`](../../tests/39-sw-yangilanish.mjs) ushladi.
 
 Tuzatish: `cachedShell()` — joriy kesh birinchi, keyin teskari
 tartibda (yangisidan eskisiga), va kesh faqat **o‘z**
 `app.<hash>.js` / `.css` fayllari ham shu keshda bo‘lsa yaroqli.
-Regressiya testi — [`51-sw-tiklanish.mjs`](tests/51-sw-tiklanish.mjs) ▸ 4b.
+Regressiya testi — [`51-sw-tiklanish.mjs`](../../tests/51-sw-tiklanish.mjs) ▸ 4b.
 
 ---
 
 ## 7. Monetizatsiya — FAQAT HUJJAT
 
-[`ROADMAP.md`](ROADMAP.md) ning boshida:
+[`ROADMAP.md`](../../ROADMAP.md) ning boshida:
 
 > ⚠️ **HAMMA NARX VA LIMIT — TASDIQLANMAGAN**
 
@@ -254,7 +254,7 @@ Regressiya testi — [`51-sw-tiklanish.mjs`](tests/51-sw-tiklanish.mjs) ▸ 4b.
 - **Mavjud 55 ta to‘plam saqlandi**, ustiga **4 ta yangi** qo‘shildi:
   `56-delta-server`, `57-delta-mijoz`, `58-sql-xavfsizligi`,
   `59-barqarorlik-03-3` — jami **59 ta to‘plam, 1715 tekshiruv,
-  hammasi o‘tdi** ([`00-xulosa.txt`](tests/logs/phase03.3/00-xulosa.txt));
+  hammasi o‘tdi** ([`00-xulosa.txt`](../../tests/logs/phase03.3/00-xulosa.txt));
 - `36`, `38`, `39` to‘plamlari yangi, qat‘iyroq qoidalarga moslandi
   (dublyorlar PostgREST ning haqiqiy javob shaklini beradi; SW
   testi «da‘vosiz muddati» ni tekshiradi);

@@ -86,9 +86,9 @@ ketma-ketlikning o‘zi javob beradi.
 
 Boshqa strategiyalar (snapshot kursori `pg_visible_in_snapshot`
 bilan, `pg_xact_commit_timestamp`) ko‘rib chiqildi va nega rad
-etilgani yozildi — [`kursor-strategiya.md`](tests/logs/phase03.4/kursor-strategiya.md).
+etilgani yozildi — [`kursor-strategiya.md`](../../tests/logs/phase03.4/kursor-strategiya.md).
 
-Qo‘riqchi: [`60-delta-izchillik.mjs`](tests/60-delta-izchillik.mjs)
+Qo‘riqchi: [`60-delta-izchillik.mjs`](../../tests/60-delta-izchillik.mjs)
 (**ikki mustaqil ulanish**, 38 tekshiruv).
 
 ---
@@ -257,7 +257,7 @@ Mexanik tekshiruv — `60-delta-izchillik.mjs` ▸ 8: 03.3 versiyasi
   (4-bo‘lim).
 - Zaxira va tiklash mexanizmlari **tegilmadi**.
 - **SQLite migratsiya rejasi tayyor turadi** —
-  [`ANDROID-CAPACITOR-REJA.md`](ANDROID-CAPACITOR-REJA.md) ▸ 3.1
+  [`ANDROID-CAPACITOR-REJA.md`](../../ANDROID-CAPACITOR-REJA.md) ▸ 3.1
   (o‘qish → bitta tranzaksiyada yozish → canonical hash bilan
   solishtirish). LocalStorage ning to‘liq tranzaksiyali saqlash
   muammosi **PHASE 04 da** hal qilinadi.
@@ -282,7 +282,7 @@ tasdiqlamaguncha moliyaviy yozuv yaratmaydi.
 - **Mavjud 59 ta to‘plam saqlandi**, ustiga **2 ta yangi**:
   `60-delta-izchillik.mjs` (38 tekshiruv), `61-delta-urug.mjs`
   (31 tekshiruv) — jami **61 to‘plam, 1 790 tekshiruv, hammasi
-  o‘tdi** ([`00-xulosa.txt`](tests/logs/phase03.4/00-xulosa.txt));
+  o‘tdi** ([`00-xulosa.txt`](../../tests/logs/phase03.4/00-xulosa.txt));
 - `56`, `57`, `58`, `59` yangi protokolga moslandi (kursor
   `{gid: seq}`, `change_log_floor`, `change_log_prune`);
 - **UI o‘zgarmadi** — skrinshotlar olinmadi (talab shunday edi);

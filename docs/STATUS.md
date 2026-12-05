@@ -33,10 +33,10 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 
 | # | Nima | Qayerda yozilgan |
 |---|---|---|
-| 1 | Native SQLite, kamera, WebView — **qurilmada** tekshirish (`/dev/kvm` kerak) | [`HISOBOT-04.md`](../HISOBOT-04.md) ▸ 8 |
+| 1 | Native SQLite, kamera, WebView — **qurilmada** tekshirish (`/dev/kvm` kerak) | [`HISOBOT-04.md`](archive/HISOBOT-04.md) ▸ 8 |
 | 2 | Eksport 100 000 yozuvda 18,7 s — matn maydonisiz, to‘g‘ridan-to‘g‘ri faylga | [`benchmark.md`](../tests/logs/phase04/benchmark.md) |
-| 3 | Fayl tanlagich orqali import (hozir matn maydoniga joylash) | [`HISOBOT-04.md`](../HISOBOT-04.md) ▸ 6 |
-| 4 | Sessiya tokenini Android Keystore bilan shifrlash | [`HISOBOT-04.md`](../HISOBOT-04.md) ▸ 6 |
+| 3 | Fayl tanlagich orqali import (hozir matn maydoniga joylash) | [`HISOBOT-04.md`](archive/HISOBOT-04.md) ▸ 6 |
+| 4 | Sessiya tokenini Android Keystore bilan shifrlash | [`HISOBOT-04.md`](archive/HISOBOT-04.md) ▸ 6 |
 | 5 | R8/minify release da — APK hajmini o‘lchash | [`ANDROID-IMZOLASH.md`](../ANDROID-IMZOLASH.md) ▸ 5 |
 | 6 | `schema-03-delta.sql` — **taklif**, foydalanuvchi o‘zi run qiladi | [`AGENTS.md`](../AGENTS.md) ▸ 4.3 |
 

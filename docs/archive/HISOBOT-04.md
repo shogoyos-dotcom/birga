@@ -48,7 +48,7 @@
 
 ## 2. B — Capacitor Android loyihasi
 
-To‘liq jadval: [`ANDROID-VERSIYALAR.md`](ANDROID-VERSIYALAR.md).
+To‘liq jadval: [`ANDROID-VERSIYALAR.md`](../../ANDROID-VERSIYALAR.md).
 
 | Nima | Qiymat |
 |---|---|
@@ -102,7 +102,7 @@ ko‘rinadi.
 
 ## 4. D — `ST` Storage Adapter
 
-To‘liq qoidalar: [`AGENTS.md`](AGENTS.md) ▸ 4.5.
+To‘liq qoidalar: [`AGENTS.md`](../../AGENTS.md) ▸ 4.5.
 
 **Diskka tegadigan YAGONA joy — `ST`.** `tests/boot-xavfsizligi.py`
 har CI da `ST` dan tashqarida `localStorage` ishlatilmaganini
@@ -208,7 +208,7 @@ so‘ralmaydi (joylashuv, kontaktlar, mikrofon — yo‘q).
 
 ## 7. G — unumdorlik
 
-To‘liq jadval va tahlil: [`tests/logs/phase04/benchmark.md`](tests/logs/phase04/benchmark.md).
+To‘liq jadval va tahlil: [`tests/logs/phase04/benchmark.md`](../../tests/logs/phase04/benchmark.md).
 
 ### Topilgan kamchilik: `markWrites()` O(n²) — TUZATILDI
 
@@ -273,7 +273,7 @@ Qo‘riqchi: `65` ▸ 8.
 Emulator o‘rnatildi (`emulator` + `system-images;android-35;google_apis;x86_64`)
 va **TCG (dasturiy) emulyatsiya** bilan ishga tushirildi, chunki
 konteynerda `/dev/kvm` **yo‘q**, ya‘ni apparat tezlatuvchi mavjud
-emas. To‘liq bayon: [`tests/logs/phase04/emulator.md`](tests/logs/phase04/emulator.md).
+emas. To‘liq bayon: [`tests/logs/phase04/emulator.md`](../../tests/logs/phase04/emulator.md).
 
 | Nima | Natija |
 |---|---|
@@ -306,7 +306,7 @@ yozilmaydi:
 
 ## 9. I — chiqarish
 
-To‘liq qo‘llanma: [`ANDROID-IMZOLASH.md`](ANDROID-IMZOLASH.md).
+To‘liq qo‘llanma: [`ANDROID-IMZOLASH.md`](../../ANDROID-IMZOLASH.md).
 
 | Artefakt | Hajm | Izoh |
 |---|---:|---|

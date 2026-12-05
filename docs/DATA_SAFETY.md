@@ -89,7 +89,7 @@ nashr qilma.**
 | `loadGroups()` — `reqUid`, `GLOAD_APPLIED`, `sMoney()` | eskirgan yoki buzilgan javob keshni almashtirmaydi |
 | `SECRET_FIELDS` / `canonJson()` / `sha256Hex()` | zaxirada qulf va token yo‘q; xesh mos kelmasa import rad etiladi |
 
-Batafsil izohlar: [`../AGENTS.md`](../AGENTS.md) (bo‘limlar 0–8) va
+Batafsil izohlar: [`AGENT_RULES.md`](AGENT_RULES.md) (bo‘limlar 0–8) va
 [`../CLAUDE.md`](../CLAUDE.md).
 
 ## Mexanik tekshiruvlar

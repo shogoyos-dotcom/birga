@@ -36,15 +36,17 @@ Bu hujjat — **xarita**. Har mavzuning batafsil tavsifi bitta joyda
 | Hozirgi holat, ochiq ishlar | [`STATUS.md`](STATUS.md) |
 | Ishni davom ettirish, muhit, buyruqlar | [`HANDOFF.md`](HANDOFF.md) |
 | Bosqichlar tarixi | [`CHANGELOG.md`](CHANGELOG.md) |
+| Batafsil ish qoidalari | [`AGENT_RULES.md`](AGENT_RULES.md) |
+| Bosqich hisobotlari | [`archive/`](archive/README.md) |
 | Monetizatsiya, tariflar, AI | [`MONETIZATION.md`](MONETIZATION.md) |
-| **`ST` Storage Adapter**, boot gate, tranzaksiya | [`../AGENTS.md`](../AGENTS.md) ▸ 4.5 |
-| **Zaxira konverti**, kanonik SHA-256 | [`../AGENTS.md`](../AGENTS.md) ▸ 4.6 |
+| **`ST` Storage Adapter**, boot gate, tranzaksiya | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 4.5 |
+| **Zaxira konverti**, kanonik SHA-256 | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 4.6 |
 | **`BE` Backend Adapter** | [`../CLAUDE.md`](../CLAUDE.md) ▸ «Backend adapter» |
-| Delta sinxron (jurnal, kursor, reviziya) | [`../AGENTS.md`](../AGENTS.md) ▸ 4.3 |
-| Sinxronni tejash (`sync_probe`) | [`../AGENTS.md`](../AGENTS.md) ▸ 4.2 |
+| Delta sinxron (jurnal, kursor, reviziya) | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 4.3 |
+| Sinxronni tejash (`sync_probe`) | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 4.2 |
 | Parallel yozish (muhr, Web Locks) | [`../CLAUDE.md`](../CLAUDE.md) ▸ «Parallel yozish» |
 | Service worker, kesh, yarim yangilanish | [`../CLAUDE.md`](../CLAUDE.md) ▸ «Service worker» |
-| Xavfsizlik (XSS, CSP, SRI, RLS, RPC) | [`../AGENTS.md`](../AGENTS.md) ▸ 7.1 |
+| Xavfsizlik (XSS, CSP, SRI, RLS, RPC) | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 7.1 |
 | Pul oqimi — uchta alohida o‘lchov | [`../CLAUDE.md`](../CLAUDE.md) ▸ «Pul oqimi» |
 | FIFO, ombor, turkumlar | [`../CLAUDE.md`](../CLAUDE.md) ▸ «Ombor hisobi» |
 | Guruhda pulni bo‘lish (besh rejim) | [`../CLAUDE.md`](../CLAUDE.md) ▸ «Guruhda pulni bo‘lish» |
