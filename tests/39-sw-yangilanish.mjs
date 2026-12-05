@@ -219,7 +219,42 @@ must(await pg.evaluate(() => window.caches.open('boshqa-ilova-v1')
        .then(c => c.match('/begona.txt')).then(r => r ? r.text() : '')) === 'tegilmasin',
      'Begona keshdagi ma‘lumot ham joyida');
 must(cAfter.indexOf(NEW_CACHE) >= 0, 'Yangi kesh yaratildi: ' + NEW_CACHE);
-must(cAfter.indexOf(OLD_CACHE) < 0, 'Birga ning eski keshi tozalandi: ' + OLD_CACHE);
+/* PHASE 03.3: eski `birga-` keshi BIRINCHI tozalashda O‘CHIRILMAYDI.
+   600 ms da javob bermagan oyna (fonda, band yoki sekin telefon) o‘z
+   `app.<hash>.js` ini keshdan oladi — darhol o‘chirsak u ishlamay
+   qolardi. Kesh avval «da‘vosiz» deb belgilanadi (`birga-keep`) va
+   faqat `GRACE` (3 kun) dan keyin o‘chadi. */
+must(cAfter.indexOf(OLD_CACHE) >= 0,
+     'Eski kesh «da‘vosiz» muddati ichida SAQLANDI: ' + OLD_CACHE);
+must(cAfter.indexOf('birga-keep') >= 0, '«Da‘vosiz» belgilari keshi yaratildi');
+const mark = await pg.evaluate(() => window.caches.open('birga-keep')
+  .then(c => c.match('https://birga.invalid/keep.json'))
+  .then(r => r ? r.json() : null));
+must(!!mark && mark[OLD_CACHE.replace(/^birga-/, '')] > 0,
+     'Eski kesh belgilandi: ' + JSON.stringify(mark));
+/* Muddat o‘tgan holatni taqlid qilamiz — endi o‘chishi kerak */
+await pg.evaluate(async o => {
+  const c = await window.caches.open('birga-keep');
+  const m = {}; m[o] = Date.now() - 4 * 24 * 3600 * 1000;
+  await c.put('https://birga.invalid/keep.json',
+              new Response(JSON.stringify(m), { headers: { 'content-type': 'application/json' } }));
+}, OLD_CACHE.replace(/^birga-/, ''));
+/* `update()` YETMAYDI: SW fayli bayt-baytigacha o‘sha bo‘lsa yangi
+   SW o‘rnatilmaydi, `activate` ishlamaydi va `sweep()` chaqirilmaydi.
+   Shuning uchun ro‘yxatdan chiqarib, qaytadan yuklaymiz. */
+await pg.evaluate(async () => {
+  const regs = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(regs.map(r => r.unregister()));
+});
+await pg.reload({ waitUntil: 'load' });
+await pg.waitForTimeout(1500);
+await pg.evaluate(() => navigator.serviceWorker.ready);
+await pg.waitForTimeout(900);
+const cGrace = await caches();
+must(cGrace.indexOf(OLD_CACHE) < 0,
+     'Muddat o‘tgach eski kesh tozalandi: ' + cGrace.join(', '));
+must(cGrace.indexOf('boshqa-ilova-v1') >= 0,
+     'Boshqa ilovaning keshi o‘shanda ham o‘chmadi');
 
 /* ---- ekranda ham o'sha raqamlar ---- */
 await pg.click('[data-act="nav"][data-screen="tx"]'); await pg.waitForTimeout(400);

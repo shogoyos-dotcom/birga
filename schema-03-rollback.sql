@@ -9,6 +9,13 @@
 --  faqat so‘rovlar yana sekinlashadi.
 -- =====================================================================
 
+-- HAMMASI BITTA TRANZAKSIYADA: biror qadam yiqilsa, PostgreSQL
+-- butun o'zgarishni qaytaradi va baza AVVALGI holatida qoladi.
+-- Yarim qo'llangan migratsiya eng xavfli holat bo'lardi: masalan
+-- yozish siyosati ajratilib, o'qish siyosati eski qolsa.
+-- `create index` tranzaksiya ichida ishlaydi (CONCURRENTLY emas).
+begin;
+
 -- ---------- O‘qish siyosatlari: asl `is_member()` shakliga ----------
 drop policy if exists g_select on groups;
 create policy g_select on groups for select using (is_member(id));
@@ -93,3 +100,5 @@ drop index if exists stock_moves_group_date_idx;
 drop function if exists sync_probe();
 drop function if exists my_groups();
 drop function if exists my_stock_groups();
+
+commit;

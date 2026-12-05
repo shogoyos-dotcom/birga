@@ -1,9 +1,28 @@
 # Birga Hamyon — ROADMAP (monetizatsiya va AI)
 
 > **Bu hujjat — FAQAT REJA.** Hozircha kodda birorta tarif, reklama,
-> to‘lov yoki AI chaqiruvi **yo‘q** va PHASE 03.2 da qo‘shilmaydi.
+> to‘lov yoki AI chaqiruvi **yo‘q** va bu bosqichda qo‘shilmaydi.
 > Hujjat shuning uchun yoziladi: qaror oldindan yozilib qo‘yilsa,
 > keyin shoshib noto‘g‘ri yechim tanlanmaydi.
+>
+> ## ⚠️ HAMMA NARX VA LIMIT — **TASDIQLANMAGAN**
+>
+> Pastdagi **hamma** son — narx, oylik limit, trafik chegarasi,
+> AI so‘rovlari soni — **taxmin va muhokama uchun**. Birortasi ham
+> tasdiqlanmagan va e‘lon qilinmagan. Ular quyidagilarsiz
+> yakunlanmaydi:
+>
+> | Nima kerak | Nega |
+> |---|---|
+> | Supabase tariflarining **joriy** narxi | hujjatdagi 5 GB / 250 GB raqamlari eskirishi mumkin |
+> | **Haqiqiy** server xarajati o‘lchovi | hozirgi raqamlar mahalliy HISOB (`tests/logs/phase03.3/trafik.md`) |
+> | AI provayderining **joriy** narxi | token narxi tez o‘zgaradi |
+> | Google Play va AdMob **komissiyasi** | daromadga bevosita ta‘sir qiladi |
+> | Soliq va to‘lov tizimi talablari | O‘zbekistonda alohida tartib |
+>
+> **Shuning uchun hech kimga hech narsa va‘da qilinmaydi.** Ilovada
+> narx ko‘rsatiladigan ekran paydo bo‘lishidan oldin bu jadval
+> to‘ldirilishi shart.
 >
 > `AGENTS.md` dagi ma‘lumot daxlsizligi qoidalari bu rejaning
 > **har bir bandiga** tatbiq etiladi. Pullik xizmatlar
@@ -35,21 +54,37 @@ AI javobi hech qachon to‘g‘ridan-to‘g‘ri `commit()` ga bormaydi.
 
 ## 1. Tariflar
 
+> **«Cheksiz» so‘zi ataylab ishlatilmagan.** Har bir bulut resursi
+> va har bir AI so‘rovi **real pul turadi**, shuning uchun hamma
+> qatorda aniq son bor. Cheksiz deb e‘lon qilib, keyin cheklangan
+> qilish — foydalanuvchini aldash.
+
 | | **Free** | **Premium** | **Business** |
 |---|---|---|---|
 | Shaxsiy hamyon, ombor, guruhlar | ✓ | ✓ | ✓ |
-| Guruh soni | 3 ta | cheksiz | cheksiz |
-| Guruhdagi a‘zo | 8 ta | cheksiz | cheksiz |
-| Ombor tovarlari | 50 ta | cheksiz | cheksiz |
+| Guruh soni | 3 ta | 25 ta | 100 ta |
+| Guruhdagi a‘zo | 8 ta | 50 ta | 200 ta |
+| Ombor tovarlari | 50 ta | 2 000 ta | 20 000 ta |
+| Guruhdagi amaliyot | 1 000 ta | 25 000 ta | 100 000 ta |
 | Hisobotlar | asosiylari | hammasi + eksport | hammasi + eksport |
-| Chek rasmlari | 20 ta/oy | 300 ta/oy | cheksiz |
+| Chek rasmlari | 20 ta/oy | 300 ta/oy | 2 000 ta/oy |
 | **Reklama (AdMob)** | bor | **yo‘q** | **yo‘q** |
 | AI Smart Check | 5 ta/oy | 100 ta/oy | 500 ta/oy |
 | AI Voice | — | 100 ta/oy | 500 ta/oy |
-| AI Finance Assistant | — | ✓ | ✓ |
-| AI Business (prognoz, ombor tavsiyasi) | — | — | ✓ |
+| AI Finance Assistant | — | 200 savol/oy | 1 000 savol/oy |
+| AI Business (prognoz, ombor tavsiyasi) | — | — | 100 hisobot/oy |
 | Ko‘p qurilma / rol boshqaruvi | — | ✓ | ✓ + audit jurnali |
 | Qo‘llab-quvvatlash | hujjat | email | email + ustuvor |
+
+**Limitlar qanday tanlanadi:** har bir son **server xarajatidan**
+kelib chiqadi, raqobatchidan emas. Hisob: `trafik.md` dagi kunlik
+trafik × 30 kun × tarif narxi + AI tokenlari narxi. Xarajat
+oshsa — **narx emas, limit** qayta ko‘riladi (§4.4).
+
+**Chegaraga yetganda nima bo‘ladi:** ochiq xabar va «keyingi oyda
+yangilanadi» yoziladi. Mavjud yozuvlar **o‘chirilmaydi,
+yashirilmaydi va faqat o‘qishga o‘tkazilmaydi** — faqat yangisini
+qo‘shish so‘raladi.
 
 **Free hech qachon cheklanmaydi:** bugun ishlayotgan hamma narsa
 (hamyon, ombor, guruhlar, hisobotlar, oflayn ish, zaxira) Free da

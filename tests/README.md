@@ -73,6 +73,10 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 | `53-indeks-taklifi.mjs` | PHASE 03.2: `schema-03-indekslar.sql` **ruxsatlarni o‘zgartirmaydi** (101 ta tekshiruv oldin/keyin/qaytargandan keyin bir xil), ma‘lumotga tegmaydi, o‘qish kamida 2× tezlashadi, rollback ishlaydi |
 | `54-uzilish-va-hisob.mjs` | PHASE 03.2: saqlagandan keyin oyna yopilsa / fonga o‘tsa / internet uzilsa yozuv diskda qoladi; LocalStorage o‘qilmasa disk ustiga yozilmaydi; boshqa hisobning guruhi ekranga qaytmaydi (lekin diskda qoladi) |
 | `55-sinxron-tejash.mjs` | PHASE 03.2: `sync_probe()` — o‘zgarmasa yuklanmaydi, o‘zgarsa darhol; o‘chirish va tekshirgich xatosi ham ushlanadi; eski serverda avvalgidek; internet yo‘q bo‘lsa so‘rov yuborilmaydi |
+| `56-delta-server.mjs` | PHASE 03.3: `schema-03-delta.sql` **vaqtincha** bazada — o‘chirish, qo‘shib-o‘chirish, o‘chirib-qayta qo‘shish, a‘zolik va ombor huquqi bekor qilinishi, bo‘laklash, `too_old`, jurnalga yozishning taqiqlanishi |
+| `57-delta-mijoz.mjs` | PHASE 03.3: mijoz tomoni — kursor saqlanishi, reviziya o‘zgarmasa so‘rov yo‘q, o‘zgarsa **aynan bitta** delta, bo‘laklash, `too_old`/xato → to‘liq sinxron, hisob almashganda kursor ishlatilmasligi |
+| `58-sql-xavfsizligi.mjs` | PHASE 03.3: SQL takliflari **atomar** (ataylab buzilgan nusxa hech narsa qoldirmaydi), `EXECUTE` huquqlari auditi, hamma SECURITY DEFINER da `search_path`, idempotentlik, kanonik moliyaviy xesh o‘zgarmasligi |
+| `59-barqarorlik-03-3.mjs` | PHASE 03.3: yozish jurnali oynalar orasida ko‘rinadi va cheklangan, majburiy massiv `undefined` bo‘lsa javob rad etiladi, buzilgan moliyaviy qator ishonchli keshni almashtirmaydi, hisob almashganda to‘liq sinxron, bekor qilingan guruh eski kesh orqali qaytmaydi |
 
 ## Yozish qoidalari
 
@@ -219,3 +223,44 @@ test «faqat ko'radi» holatiga tushib qolgan edi.
 A'zoning `user_id` si `'u1'` bo'lsa, u endi «men» hisoblanadi va ega oynalari
 ochiladi. **Saqlashni sinab bo'lmaydi** — `SB` baribir `null`, bulutga yozish
 yiqiladi. Shuning uchun natijani `modalEl._readSplits()` orqali tekshiring.
+
+## PHASE 03.3 testlari — nimaga e‘tibor berish kerak
+
+**`56-delta-server.mjs` va `58-sql-xavfsizligi.mjs` Postgres talab
+qiladi** (`40`, `44`, `53` kabi) va topilmasa **o‘tkazib yuboriladi**.
+Tartib: `schema.sql` → `rls/grants.sql` → `schema-02-security.sql` →
+`schema-03-indekslar.sql` → `schema-03-delta.sql`.
+
+**Jurnal faqat KEYIN yozilgan o‘zgarishlarni ko‘radi.** `change_log`
+triggerlar qo‘yilgandan keyin to‘lib boradi, ya‘ni **migratsiyadan
+oldin** mavjud bo‘lgan qatorda jurnal yozuvi yo‘q (va bo‘lmasligi
+kerak — aks holda birinchi delta butun bazani qaytarardi). Shuning
+uchun delta testlari o‘z qatorlarini **migratsiyadan keyin**
+qo‘shadi. Avvalgi tovar (`I1`) bilan tekshirilganda test bekordan
+yiqilgan edi.
+
+**Server dublyorining holati qayta yuklanishda yo‘qoladi.**
+`addInitScript` har navigatsiyada ASL konfiguratsiyani qaytaradi,
+ya‘ni «a‘zolik bekor qilindi» holati yo‘qoladi va dublyor huquqni
+**qaytarib beradi**. `59-barqarorlik-03-3.mjs` dublyor
+konfiguratsiyasini `localStorage['__sbcfg']` dan **ustiga** o‘qiydi:
+
+```js
+try {
+  const ov = JSON.parse(localStorage.getItem('__sbcfg') || 'null');
+  if (ov && typeof ov === 'object') Object.assign(window.__SB, ov);
+} catch (e) {}
+```
+
+**Atomarlikni ataylab buzilgan nusxa bilan sinang.**
+`58-sql-xavfsizligi.mjs` SQL faylining nusxasiga `commit;` dan oldin
+`select 1/0;` qo‘yadi va keyin **hech narsa qolmaganini** tekshiradi
+(jadval, funksiya, trigger, siyosat). «`begin` bor» deb ko‘z bilan
+tekshirish atomarlikni isbotlamaydi.
+
+**`|| true` yozmang.** `04-oy-sql-ornatish.mjs` va
+`55-sinxron-tejash.mjs` da shunday tekshiruvlar bor edi — ular
+**doim o‘tardi** va hech narsani qo‘riqlamasdi. Tekshiruvni
+yozishning iloji bo‘lmasa, uni **yozmang** (va nima
+tekshirilmaganini izohda ayting), lekin o‘tib ketadigan qilib
+qoldirmang.

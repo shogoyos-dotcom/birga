@@ -146,7 +146,19 @@ must(s2.calls === s1.calls + 1, 'Summa o‘zgargach AYNAN BIR MARTA to‘liq sin
      + s1.calls + ' → ' + s2.calls + ')');
 txt = await screen(pg);
 must(/605 000/.test(txt), 'Yangi jami ekranda: 605 000 (480 000 + 125 000)');
-must(/Kartridj/.test(txt) || true, 'Yangi amaliyot keldi');
+/* Avval shu yerda `... || true` turgan va u HAR QANDAY holatda
+   o'tib ketardi — ya'ni hech narsani qo'riqlamasdi. Endi haqiqiy
+   tekshiruv: guruh ekraniga kirib, YANGI amaliyotning o'zini
+   ko'ramiz (jami emas, aynan qator). */
+await pg.locator('#screen .row.tap').first().waitFor({ state: 'visible', timeout: 10000 });
+await pg.click('#screen .row.tap');
+await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 10000 });
+const gtxt = nb(await pg.locator('#screen').textContent());
+must(/Kartridj/.test(gtxt), 'Yangi amaliyot guruh ekranida ko‘rinadi');
+must(/Kanselyariya/.test(gtxt), 'Eski amaliyot ham joyida');
+must(/125 000/.test(gtxt), 'Yangi amaliyotning summasi to‘g‘ri: 125 000');
+await pg.click('#tabbar [data-screen="groups"]');
+await pg.locator('#screen .row.tap').first().waitFor({ state: 'visible', timeout: 10000 });
 
 await tick(pg);
 let s3 = await stat(pg);

@@ -10,7 +10,14 @@ let fails = 0;
 const must = (c, m) => { const l = (c ? '✓ ' : '✗ FAIL ') + m; console.log(l); if (!c) fails++; };
 const b = await chromium.launch();
 
-const G = (id, name) => ({ id, name, currency: 'UZS', created_by: 'x', members: [], entries: [], settlements: [] });
+/* PostgREST so'ralgan hamma bog'langan jadvalni MASSIV bo'lib
+   qaytaradi (bo'sh bo'lsa ham). PHASE 03.3 dan beri ilova shuni
+   TALAB qiladi: majburiy massiv yo'q bo'lsa javob «to'liqsiz»
+   deb hisoblanadi va kesh joyida qoladi (`59-barqarorlik-03-3.mjs`
+   ▸ 3). Shuning uchun dublyor ham to'liq shakl beradi. */
+const G = (id, name) => ({ id, name, currency: 'UZS', created_by: 'x',
+  members: [], entries: [], settlements: [],
+  stock_items: [], stock_moves: [], group_notes: [] });
 
 const mkPage = async (cfg) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });

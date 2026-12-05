@@ -221,6 +221,85 @@ Davriy yo‘lni sinash uchun `visibilitychange` yuboriladi, va
 ni almashtirsa qo‘riqchi o‘tib ketadi va bitta «tick» ikki marta
 hisoblanadi.
 
+## Haqiqiy delta sinxron (PHASE 03.3)
+
+PHASE 03.2 dagi `sync_probe()` «o‘zgardimi?» ni arzon aytardi, lekin
+o‘zgargan bo‘lsa **butun** ma‘lumot qaytadan kelardi. Endi faqat
+o‘zgargan qatorlar keladi.
+
+```
+pollTick() → syncIfChanged()
+   ├─ delta bor + kursor bor → sync_rev()   ── rev o‘zgarmadi → HECH NARSA
+   │                                        └─ o‘zgardi → sync_delta() × N
+   ├─ delta yo‘q → sync_probe()             (PHASE 03.2 yo‘li)
+   └─ ikkisi ham yo‘q → to‘liq sinxron      (eski server)
+```
+
+| Nima | Qiymat |
+|---|---|
+| `sbHasDelta` | serverda `sync_rev`/`sync_delta` bormi |
+| `DELTA_CUR` | oxirgi qo‘llangan `change_log.id` (kursor) |
+| `DELTA_REV` | `{group_id: rev}` — oxirgi ko‘rilgan reviziyalar |
+| `birga_delta` | kursor va reviziyalar diskda, **uid kesimida** |
+| `DELTA_STEP` | 400 — bitta bo‘lakdagi o‘zgarish soni |
+| `POLL_DELTA` | 60 s (delta ishlayotganda; probe da 25 s) |
+| `FULL_SAFETY` | 6 soat — baribir bitta to‘liq sinxron |
+
+**`applyDelta()` atomar:** holatning **chuqur nusxasi** ustida
+ishlanadi, hammasi o‘tgandan keyingina haqiqiy holatga o‘tadi. O‘rtada
+xato chiqsa — hech narsa o‘zgarmaydi va to‘liq sinxronga qaytiladi.
+
+**Atomarlik HAR BO‘LAK darajasida.** `more: true` bo‘lsa keyingi
+bo‘lak so‘raladi; har bo‘lak to‘liq qo‘llanadi, keyin `DELTA_CUR`
+yangilanib diskka yoziladi. Butun zanjir bitta tranzaksiya **emas** —
+lekin kursor faqat qo‘llangandan keyin siljiganidan, uzilish
+o‘zgarishni **o‘tkazib yubormaydi**: keyingi sinxron o‘sha joydan
+davom etadi (ko‘pi bilan bitta bo‘lak ortiqcha so‘raladi).
+
+**Delta va to‘liq sinxron BITTA mapperdan o‘tadi.** `rowToGroup`,
+`rowToMember`, `rowToEntry`, `rowToItem`, `rowToMove`, `rowToNote`,
+`rowToSettlement` — ikkisi ham shulardan. Yangi maydon qo‘shsangiz
+**mapperga** qo‘shing; ikki joyga yozsangiz delta bilan to‘liq sinxron
+bir-biridan ajralib ketadi va bu eng yomon xato turi (ma‘lumot
+«bir xil emas» bo‘lib qoladi).
+
+**Nega timestamp emas** — `AGENTS.md` ▸ 4.3 dagi jadvalga qarang:
+o‘chirish vaqt belgisini o‘zgartirmaydi, to‘rt jadvalda `updated_at`
+umuman yo‘q, guruhdan chiqarilganda qator o‘chmaydi — shunchaki
+ko‘rinmay qoladi. Shuning uchun jurnal (`change_log`) + reviziya
+(`group_rev`) ishlatiladi.
+
+**Mijoz tomonidagi uchta alohida holat:**
+
+| Holat | Kod |
+|---|---|
+| Guruhdan chiqarildi | `dropGoneGroups(srv)` — `sync_rev()` da yo‘q guruh o‘chiriladi |
+| Ombor huquqi bekor qilindi | `applyDelta` da `!canSeeStock(copy[i])` → keshdagi `items`/`stock` **tozalanadi** |
+| Jurnal kesilgan | `too_old: true` → `deltaReset()` + to‘liq sinxron |
+
+Server tomoni — `schema-03-delta.sql` (**taklif**, avtomatik
+ishlamaydi), qaytarish — `schema-03-delta-rollback.sql`.
+
+## Yozish jurnali `birga_v1_j` — tranzaksiya EMAS (PHASE 03.3)
+
+`MY_WRITES` faqat xotirada edi: boshqa oyna uni ko‘rmasdi, qayta
+yuklanishda yo‘qolardi. Endi yozuvlar diskka ham belgilanadi:
+
+```
+localStorage['birga_v1_j'] = { "<jadval>": { at: <ms>, rows: { "<id>": 1 } } }
+```
+
+`jrnMark` → yozishdan oldin, `jrnAck` → tasdiqlangach o‘chiradi,
+`jrnPrune` → `JRN_TTL` (120 s) dan oshganini tashlaydi.
+`isPendingWrite(id)` **hamma jadvalni** tekshiradi.
+
+**Buni «tranzaksiya» deb yozmang.** LocalStorage da atomar ko‘p-kalitli
+yozish yo‘q, haqiqiy tranzaksiya IndexedDB yoki SQLite talab qiladi,
+**MAJBURIY QOIDA 7** esa IndexedDB ni taqiqlaydi. Jurnal boshqa
+oynaning ko‘rishini va qayta yuklanishdan keyin saqlanishini beradi —
+butun holatning atomarligini **bermaydi**. To‘liq yechim —
+`ANDROID-CAPACITOR-REJA.md` ▸ 3 (SQLite).
+
 ## Diskdan birlashtirishda guruhlar — alohida qoida (PHASE 03.2)
 
 `stateForDisk()` `GROUPS_KEPT` ni **ataylab diskka yozadi** (egasi
@@ -594,6 +673,8 @@ tanlovini ustun qo‘yardi.
 | `sweep()` faqat `birga-` prefiksli **va ochiq oyna ishlatmayotgan** keshni o‘chiradi | `skipWaiting()` sababli yangi SW darhol boshqaruvni oladi, eski oynada esa ESKI JS ishlaydi. Keshi o‘chsa, u o‘z `app.<eskihash>.js` ini topa olmaydi (joylashdan keyin serverda ham yo‘q) |
 | Oyna o‘z versiyasini **aytadi** | SW `birga-which-build` so‘rab, javobni `IN_USE` ga yozadi; ilova tomoni `window.BIRGA_BUILD` ni yuboradi |
 | `withAssets()` — yarim yangilanish bermaydi | yangi HTML keldi-yu, `app.<hash>.js` kelmasa, keshdagi ISHLAYDIGAN HTML beriladi |
+| **600 ms da javob bermagan oyna** (PHASE 03.3) | kesh darhol o‘chmaydi: avval `birga-keep` da «da‘vosiz» deb belgilanadi va faqat `GRACE` (3 kun) dan keyin o‘chadi. Fonda turgan yoki sekin telefondagi oyna ulgurmasligi mumkin |
+| **`cachedShell()`** — zaxira qobiq (PHASE 03.3) | `caches.match(req)` hamma keshni qaraydi va BIRINCHI topilganini beradi, ya‘ni eski kesh saqlanib qolgach eski sahifa qaytarilardi. Endi joriy kesh birinchi, keyin teskari tartibda, va kesh faqat **o‘z** `app.<hash>` fayllari bilan birga yaroqli |
 
 `51-sw-tiklanish.mjs` shu beshtasini ham tekshiradi.
 
@@ -1409,6 +1490,10 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 | `BACKEND-MIGRATION.md` | serverni almashtirish qo‘llanmasi: parol xeshlari, sessiyalar, cutover, rollback |
 | `schema-03-indekslar.sql` | siyosat + indeks + `sync_probe()` **taklifi**, idempotent |
 | `schema-03-rollback.sql` | 03.2 taklifini qaytarish (xavfsizlikka ta‘siri yo‘q) |
+| `schema-03-delta.sql` | `change_log` + `group_rev` + `sync_rev()` + `sync_delta()` **taklifi**, `begin/commit` ichida, idempotent |
+| `schema-03-delta-rollback.sql` | delta taklifini qaytarish — foydalanuvchi ma‘lumotiga **tegmaydi** |
+| `tools/trafik.py` | trafik hisobi (takrorlanadigan; `FULL_EVERY` hisobga olingan) |
+| `tools/probe-olchov.sh` | `sync_probe()` ↔ `sync_rev()` o‘lchovi (20k / 100k / 1M) |
 | `ROADMAP.md` | monetizatsiya va AI rejasi (**faqat hujjat**, kodda yo‘q) |
 | `tools/backend/` | `zaxira.sh`, `tiklash.sh`, `hisob.sh`, `huquqlar.sql` |
 | `tools/yuklama.sh`, `tools/yuklama/` | server yuklamasini o‘lchash (vaqtincha mahalliy bazada) |
@@ -1582,6 +1667,50 @@ sinflarga ko‘chirilishi kerak.
     ishlamaydi — test yolg‘on o‘tib ketadi. Har holatga boshqa manzil
     bering (`?x=1`, `?x=2`). Ilovada esa `hashchange` tinglanadi.
 
+28. **PL/pgSQL `case` ning TANLANMAGAN shoxi ham tekshiriladi.**
+    Triggerda `case tg_table_name when 'groups' then new.id
+    else new.group_id end` yozilgan edi — `groups` jadvalida
+    «record new has no field group_id» xatosi chiqdi, chunki
+    PL/pgSQL maydonni **ishga tushirish paytida** hal qiladi.
+    Yechim: `to_jsonb(new) ->> 'group_id'` — jsonb da yo‘q kalit
+    shunchaki `null` beradi.
+
+29. **`STABLE` funksiyada `create temp table` qilib bo‘lmaydi.**
+    «CREATE TABLE is not allowed in a non-volatile function».
+    `sync_delta()` da vaqtincha jadval o‘rniga **jsonb o‘zgaruvchi**
+    va jadval nomi bo‘yicha `execute format('... %I ...', t)`
+    ishlatilgan (jadval nomlari qotirilgan ro‘yxatdan — SQL
+    inyeksiya yo‘q).
+
+30. **Delta va to‘liq sinxron uchun IKKI xil mapper yozmang.**
+    Shunday bo‘lsa bir xil qator ikki yo‘ldan har xil o‘qiladi va
+    ma‘lumot jim «ajralib» ketadi. `rowToGroup`, `rowToEntry`,
+    `rowToMove`, … — ikkisi ham shulardan o‘tadi.
+
+31. **Testdagi server dublyori QAYTA YUKLANGANDA asl holatiga
+    qaytadi.** `addInitScript` har navigatsiyada qayta ishlaydi,
+    ya‘ni «a‘zolik bekor qilindi» holati yo‘qoladi va dublyor
+    huquqni **qaytarib beradi** — test yolg‘on yiqiladi.
+    `59-barqarorlik-03-3.mjs` dublyor konfiguratsiyasini
+    `localStorage['__sbcfg']` dan ustiga o‘qiydi, shuning uchun
+    holat qayta yuklanishdan keyin ham qoladi.
+
+32. **Massiv `undefined` bo‘lsa ham javob TO‘LIQSIZ.** Qator
+    tekshiruvida `if(rr[key] === undefined) continue;` turardi:
+    server `entries` ni **umuman yubormasa** javob «to‘liq» deb
+    qabul qilinardi va guruh amaliyotlari ekrandan yo‘qolardi
+    (jim, xatosiz). Hozir `Array.isArray(rr[key])` bo‘lmasa —
+    to‘liqsiz, kesh joyida qoladi (`59-barqarorlik-03-3.mjs` ▸ 3).
+
+33. **`caches.match(req)` — HAMMA keshdan, BIRINCHI topilganini
+    beradi.** Eski keshlar darhol o‘chirilgani uchun bu ko‘rinmasdi;
+    «da‘vosiz» muddati (PHASE 03.3) qo‘shilgach yarim yangilanishda
+    **PHASE 03 dan oldingi sahifa** qaytarilib qoldi (inline JS,
+    `meta[name=birga-build]` yo‘q). Zaxira qobiq uchun
+    `cachedShell()` ishlatiladi: joriy kesh birinchi, keyin teskari
+    tartibda, va kesh faqat o‘z `app.<hash>.js`/`.css` fayllari ham
+    shu keshda bo‘lsa yaroqli (`51-sw-tiklanish.mjs` ▸ 4b).
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -1655,10 +1784,11 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da 55 ta to‘plam (shundan `40-rls.mjs`, `44-migratsiya.mjs`,
-   `52-backend-kochirish.mjs` va `53-indeks-taklifi.mjs`
-   — `services: postgres` dagi **vaqtincha** bazada; production ga
-   ulanmaydi)
+6. Chromium da **59 ta** to‘plam (shundan `40-rls.mjs`,
+   `44-migratsiya.mjs`, `52-backend-kochirish.mjs`,
+   `53-indeks-taklifi.mjs`, `56-delta-server.mjs` va
+   `58-sql-xavfsizligi.mjs` — `services: postgres` dagi
+   **vaqtincha** bazada; production ga ulanmaydi)
 
 Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`
 dan oladi, shuning uchun workflow avval `git fetch --depth=1 origin main`

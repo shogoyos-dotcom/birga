@@ -18,8 +18,12 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
                '.json': 'application/json', '.css': 'text/css', '.png': 'image/png',
                '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
+/* So'ralgan hamma bog'langan jadval MASSIV bo'lib qaytadi — PHASE
+   03.3 dan beri ilova shuni talab qiladi (yetishmasa javob
+   «to'liqsiz»). Dublyor ham to'liq shakl beradi. */
 const G = (id, name) => ({ id, name, currency: 'UZS', created_by: 'x',
-                           members: [], entries: [], settlements: [] });
+                           members: [], entries: [], settlements: [],
+                           stock_items: [], stock_moves: [], group_notes: [] });
 
 const ST = (extra) => Object.assign({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },

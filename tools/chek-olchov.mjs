@@ -52,7 +52,9 @@ const R = await pg.evaluate(async () => {
      kengligi 1600 emas, 1200 chiqadi — qatorni kenglik bo'yicha
      qidirsa topilmaydi. */
   rows.push({ nom: 'Kameradan (3024×4032, q=0,92)', edge: 4032, b64: b64len(full, 0.92) });
-  [[2048, 0.8], [1600, 0.7], [1280, 0.6], [1024, 0.5]].forEach(([e, q]) => {
+  [[2048, 0.8], [1600, 0.7], [1280, 0.6], [1024, 0.5],
+   /* THUMBNAIL variantlari — ro'yxatda ko'rsatish uchun (PHASE 03.3) */
+   [480, 0.5], [320, 0.45], [200, 0.4]].forEach(([e, q]) => {
     const c = scale(full, e);
     rows.push({ nom: c.width + '×' + c.height + ', q=' + String(q).replace('.', ','),
                 edge: e, b64: b64len(c, q) });

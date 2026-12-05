@@ -111,9 +111,26 @@ raqam **hisob-kitob**, o‘lchov emas.
 
 ## 4. Taxminiy xarajat — Free va Pro
 
-> Narxlar **2026-yil boshidagi** e‘lon qilingan tariflarga ko‘ra va
-> **taxminiy**. Haqiqiy hisob Supabase sahifasida tekshirilishi kerak.
-> **Hech qanday pullik xizmat ulanmagan.**
+> ⚠️ **BU BO‘LIM XATO BO‘LGAN va PHASE 03.3 da QAYTA HISOBLANDI.**
+> To‘g‘ri hisob: [`tests/logs/phase03.3/trafik.md`](../phase03.3/trafik.md).
+>
+> Xatoning sababi: hisobda **`FULL_EVERY = 600000`** — har
+> **10 daqiqada** bajariladigan **majburiy** to‘liq sinxron —
+> hisobga olinmagan edi. U esa eng katta qism bo‘lib chiqdi
+> (8 soatlik sessiyada 48 marta × 721 kB ≈ 34 MB, kunlik
+> trafikning ~95 %).
+>
+> | 8 soat/kun foydalanuvchi | Shu yerda yozilgan edi | **To‘g‘ri** |
+> |---|---:|---:|
+> | Kunlik trafik | ~15 MB | **~54 MB** |
+> | Oylik trafik | ~0,45 GB | **~1,58 GB** |
+> | Free (5 GB/oy) ga sig‘adi | ~11 ta | **~3 ta** |
+> | Pro (250 GB/oy) ga sig‘adi | ~550 ta | **~158 ta** |
+>
+> Pastdagi asl jadval **tarix uchun** qoldirildi — nima noto‘g‘ri
+> hisoblangani ko‘rinib turishi uchun.
+
+<details><summary>Asl (XATO) jadval</summary>
 
 Taxmin: bitta faol foydalanuvchi kuniga **8 soat** ilovani ochiq
 tutadi, kuniga **20 marta** haqiqiy o‘zgarish bo‘ladi, javob
@@ -141,6 +158,8 @@ javobni yana **~23 barobar** kichraytiradi (`chek-rasmlari.md`).
 | Loyihaning to‘xtatilishi | 1 hafta faolsizlikda | yo‘q | Free da e‘tiborda tutish kerak |
 
 ---
+
+</details>
 
 ## 5. Nima BAJARILMADI
 

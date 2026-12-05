@@ -43,13 +43,54 @@ function askClients() {
       return new Promise(function (res) { setTimeout(res, cs.length ? 600 : 0); });
     }).catch(function () {});
 }
+
+// ---- 600 ms YETMASA NIMA BO'LADI (PHASE 03.3) ------------------------
+// Oyna javob berishga 600 ms oladi. Lekin fonda turgan yoki band
+// bo'lgan oyna ulgurmasligi mumkin (brauzer timerlarni sekinlashtiradi,
+// telefon sekin bo'lishi mumkin). O'shanda kesh darhol o'chib, oyna
+// o'z `app.<hash>.js` ini topa olmay qolardi.
+//
+// Shuning uchun kesh BIR MAROTABALIK javobsizlikdan keyin
+// O'CHIRILMAYDI: u avval «da'vosiz» deb BELGILANADI va faqat
+// `GRACE` muddati o'tgandan keyin o'chadi. Belgilar kesh ichida
+// saqlanadi, chunki service worker global o'zgaruvchilari uyqudan
+// keyin yo'qoladi.
+var KEEP_CACHE = CACHE_PREFIX + 'keep';
+var KEEP_URL = 'https://birga.invalid/keep.json';   // soxta kalit
+var GRACE = 3 * 24 * 60 * 60 * 1000;                // 3 kun
+function keepRead() {
+  return caches.open(KEEP_CACHE).then(function (c) {
+    return c.match(KEEP_URL).then(function (r) {
+      if (!r) return {};
+      return r.json().catch(function () { return {}; });
+    });
+  }).catch(function () { return {}; });
+}
+function keepWrite(o) {
+  return caches.open(KEEP_CACHE).then(function (c) {
+    return c.put(KEEP_URL, new Response(JSON.stringify(o),
+      { headers: { 'content-type': 'application/json' } }));
+  }).catch(function () {});
+}
 function sweep() {
-  return caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) {
-      if (k.indexOf(CACHE_PREFIX) !== 0 || k === CACHE) return false;   // begona yoki joriy
+  return Promise.all([caches.keys(), keepRead()]).then(function (r) {
+    var keys = r[0], seen = (r[1] && typeof r[1] === 'object') ? r[1] : {};
+    var now = Date.now(), mark = {}, kill = [];
+    keys.forEach(function (k) {
+      if (k.indexOf(CACHE_PREFIX) !== 0 || k === CACHE) return;  // begona yoki joriy
+      if (k === KEEP_CACHE) return;                              // belgilar keshi
       var b = k.slice(CACHE_PREFIX.length);
-      return !IN_USE[b];                       // ochiq oyna ishlatmayapti
-    }).map(function (k) { return caches.delete(k); }));
+      if (!IN_USE[b]) {                        // ochiq oyna ishlatmayapti
+        var first = seen[b];
+        if (!first) { mark[b] = now; return; }           // BIRINCHI marta — saqlaymiz
+        if (now - first > GRACE) { kill.push(k); return; }
+        mark[b] = first;                                  // muddati tugamagan
+      }
+      // IN_USE bo'lsa belgisi ham tashlanadi (ishlatilmoqda)
+    });
+    return keepWrite(mark).then(function () {
+      return Promise.all(kill.map(function (k) { return caches.delete(k); }));
+    });
   });
 }
 self.addEventListener('activate', function (e) {
@@ -81,6 +122,56 @@ function withAssets(req, resp) {
       });
     });
   });
+}
+
+// ---- KESHDAGI ISHLAYDIGAN QOBIQ (PHASE 03.3) -----------------------
+// `caches.match(req)` KESHLARNING HAMMASINI qaraydi va BIRINCHI topilgan
+// javobni beradi — ya'ni eng ESKI keshdagi `index.html` ni ham. Avval
+// bu ko'rinmasdi, chunki `sweep()` eski keshlarni darhol o'chirardi;
+// «da'vosiz» muddati (GRACE) qo'shilgandan keyin esa eski kesh joyida
+// qoladi va yarim yangilanishda PHASE 03 dan OLDINGI sahifa
+// qaytarilib qoldi (`39-sw-yangilanish.mjs` shuni ushladi).
+//
+// Shuning uchun qobiqni O'ZIMIZ tanlaymiz:
+//   • faqat `birga-` keshlari;
+//   • JORIY kesh birinchi, keyin teskari tartibda (CacheStorage
+//     kalitlarni qo'shilish tartibida saqlaydi, ya'ni teskarisi —
+//     yangisidan eskisiga);
+//   • kesh FAQAT o'zining `app.<hash>.js` / `.css` fayllari ham
+//     shu keshda bo'lsa yaroqli — aks holda sahifa JS siz ochilardi.
+// Versiyalangan fayl umuman yo'q bo'lsa (PHASE 03 dan oldingi, bitta
+// fayllik versiya) HTML o'zi to'liq, shuning uchun yaroqli.
+function shellFrom(cacheName, req) {
+  return caches.open(cacheName).then(function (c) {
+    return c.match(req).then(function (r) {
+      return r || c.match('./index.html');
+    }).then(function (r) {
+      if (!r) return null;
+      return r.clone().text().then(function (body) {
+        var names = body.match(/app\.[0-9a-f]{10}\.(?:js|css)/g) || [];
+        var uniq = names.filter(function (n, i) { return names.indexOf(n) === i; });
+        if (!uniq.length) return r;
+        return Promise.all(uniq.map(function (n) { return c.match('./' + n); }))
+          .then(function (hits) {
+            return hits.every(function (h) { return !!h; }) ? r : null;
+          });
+      });
+    });
+  }).catch(function () { return null; });
+}
+function cachedShell(req) {
+  return caches.keys().then(function (keys) {
+    var mine = keys.filter(function (k) {
+      return k.indexOf(CACHE_PREFIX) === 0 && k !== KEEP_CACHE;
+    }).reverse();
+    mine = [CACHE].concat(mine.filter(function (k) { return k !== CACHE; }));
+    return (function next(i) {
+      if (i >= mine.length) return caches.match(req);   // oxirgi chora
+      return shellFrom(mine[i], req).then(function (r) {
+        return r || next(i + 1);
+      });
+    })(0);
+  }).catch(function () { return caches.match(req); });
 }
 
 self.addEventListener('fetch', function (e) {
@@ -135,7 +226,7 @@ self.addEventListener('fetch', function (e) {
         /* Tarmoq yo'q yoki yangi versiya to'liq emas — keshdagi ISHLAYDIGAN
            HTML. U o'z `app.<hash>` fayllari bilan birga keshda, demak
            oflaynda ham to'liq juftlik ochiladi. */
-        return caches.match(req).then(function (r) { return r || caches.match('./index.html'); });
+        return cachedShell(req);
       })
     );
     return;

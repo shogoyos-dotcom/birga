@@ -154,6 +154,45 @@ must(await A.evaluate(() => window.BIRGA_BUILD) === HASH, 'A versiyasi ishlayapt
   delete FAIL['/index.html'];
 }
 
+/* ---------- 4b. ESKI KESHDAGI BOSHQA SAHIFA BERILMAYDI (03.3) ----------
+ * `caches.match(req)` HAMMA keshni qaraydi va BIRINCHI topilganini
+ * beradi. «Da'vosiz» muddati (GRACE) qo'shilgandan keyin eski kesh
+ * joyida qoladi, ya'ni zaxira yo'l eski — hatto PHASE 03 dan oldingi
+ * — sahifani qaytarib qo'yishi mumkin edi (`39-sw-yangilanish.mjs`
+ * shuni ushladi). Endi qobiq `cachedShell()` orqali tanlanadi: joriy
+ * kesh birinchi, va kesh faqat O'Z `app.<hash>.js` fayllari ham shu
+ * keshda bo'lsa yaroqli.
+ */
+{
+  /* Qo'shilish tartibida ENG BIRINCHI bo'ladigan keshka soxta sahifa
+     qo'yamiz — eski `caches.match()` aynan shuni qaytarardi. */
+  await A.evaluate(async o => {
+    const c = await caches.open('birga-juda-eski');
+    const html = '<!doctype html><html><head>'
+      + '<meta name="birga-build" content="eskieskies">'
+      + '</head><body><div id="screen">ESKI SAHIFA — BERILMASIN</div>'
+      + '<script src="./app.yoqyoqyoq0.js"><\/script></body></html>';
+    await c.put(o + '/index.html',
+                new Response(html, { headers: { 'content-type': 'text/html' } }));
+  }, ORIGIN);
+  must((await A.evaluate(() => caches.keys())).indexOf('birga-juda-eski') >= 0,
+       'Soxta eski kesh qo‘yildi');
+
+  FAIL['/index.html'] = 500;
+  await A.reload({ waitUntil: 'load' });
+  await A.waitForTimeout(1200);
+  must(!/ESKI SAHIFA/.test(await A.locator('#screen').textContent()),
+       'Eski keshdagi (to‘liqsiz) sahifa BERILMADI');
+  const bld = await A.evaluate(() => window.BIRGA_BUILD);
+  must(!!bld && bld !== 'eskieskies', 'Ishlaydigan versiya ochildi: ' + bld);
+  must(await A.evaluate(() => {
+    const m = document.querySelector('meta[name="birga-build"]');
+    return !!m && m.content === window.BIRGA_BUILD;
+  }), 'HTML va JS bitta versiyadan');
+  delete FAIL['/index.html'];
+  await A.evaluate(() => caches.delete('birga-juda-eski'));
+}
+
 /* ---------- 5. SW FAYLINING O'ZI YIQILSA ---------- */
 {
   FAIL['/sw.js'] = 500;

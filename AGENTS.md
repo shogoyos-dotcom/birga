@@ -266,6 +266,105 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
 
 ---
 
+## 4.3 Haqiqiy delta sinxron (PHASE 03.3)
+
+PHASE 03.2 da `sync_probe()` «o‘zgardimi?» degan savolga javob berardi,
+lekin o‘zgargan bo‘lsa **butun** ma‘lumot qaytadan kelardi. Endi faqat
+**o‘zgargan qatorlar** keladi.
+
+### Server tomoni — `schema-03-delta.sql` (TAKLIF, avtomatik ishlamaydi)
+
+| Nima | Vazifasi |
+|---|---|
+| `change_log` | **qo‘shib boriladigan** jurnal: `(id, group_id, tbl, row_id, op, at)`. `op` — `'u'` (qo‘shildi/tahrirlandi) yoki `'d'` (o‘chirildi) |
+| `group_rev` | guruhning **reviziyasi**: har o‘zgarishda `rev` bittaga oshadi |
+| `log_change()` | AFTER trigger, **SECURITY DEFINER**, 7 jadvalda. `to_jsonb(new)`/`to_jsonb(old)` orqali ishlaydi |
+| `sync_rev()` | foydalanuvchi **ko‘radigan** guruhlarning `{group_id, rev}` ro‘yxati |
+| `sync_delta(cursor, limit)` | kursordan keyingi o‘zgarishlar: `{cursor, more, too_old, rev, del, upd}` |
+
+**Nega timestamp emas:** o‘chirish hech qanday `updated_at` ni
+o‘zgartirmaydi, `groups`/`members`/`settlements`/`stock_items` da u
+ustun **umuman yo‘q**, guruhdan chiqarilganda esa qator o‘chmaydi —
+shunchaki **ko‘rinmay qoladi**. Uchala holat ham jurnal va reviziya
+orqali ushlanadi:
+
+| Holat | Qanday yetib keladi |
+|---|---|
+| Yangi / tahrirlangan yozuv | `change_log.op='u'` → `upd` da to‘liq qator |
+| O‘chirilgan yozuv | `change_log.op='d'` → `del` da `{tbl, id}` |
+| Guruhdan chiqarildi | `sync_rev()` da **o‘sha guruh yo‘q** → mijoz uni o‘chiradi (`dropGoneGroups`) |
+| Omborni ko‘rish huquqi bekor qilindi | `members` qatori `can_stock=false` bo‘lib keladi, RLS esa `stock_*` qatorlarini bermaydi → mijoz keshdagi omborni **tozalaydi** |
+| Jurnal kesilgan (kursor juda eski) | `too_old: true` → **to‘liq sinxron** |
+
+### Mijoz tomoni
+
+```
+pollTick() → syncIfChanged()
+   ├─ sbHasDelta && kursor bor → sync_rev()  ── reviziya o‘zgarmadi → HECH NARSA
+   │                                         └─ o‘zgardi → sync_delta() (bo‘lak-bo‘lak)
+   ├─ sbHasDelta yo‘q → sync_probe() (PHASE 03.2 yo‘li)
+   └─ ikkisi ham yo‘q → to‘liq sinxron (eski server)
+```
+
+- `DELTA_CUR` / `DELTA_REV` — kursor va reviziyalar,
+  `localStorage['birga_delta']` da **foydalanuvchi kesimida** saqlanadi.
+- `applyDelta()` **atomar**: holatning chuqur nusxasi ustida ishlaydi va
+  faqat hammasi muvaffaqiyatli bo‘lsa haqiqiy holatga o‘tadi. O‘rtada
+  xato chiqsa — hech narsa o‘zgarmaydi va **to‘liq sinxronga** qaytiladi.
+- **Bo‘laklash:** `more: true` bo‘lsa keyingi bo‘lak so‘raladi
+  (`DELTA_STEP = 400`). Atomarlik **har bo‘lak** darajasida: bo‘lak
+  to‘liq qo‘llanadi, keyin kursor yangilanadi va diskka yoziladi.
+  Zanjir o‘rtasida uzilsa keyingi sinxron **aynan o‘sha joydan**
+  davom etadi — o‘zgarish o‘tkazib yuborilmaydi.
+- **To‘liq sinxron zaxira yo‘l bo‘lib QOLADI:** `too_old`, delta xatosi,
+  yangi guruh, hisob almashishi va har **6 soatda** bir marta
+  (`FULL_SAFETY`) baribir to‘liq sinxron bo‘ladi.
+- **Delta va to‘liq sinxron BITTA mapperdan o‘tadi** (`rowToGroup`,
+  `rowToEntry`, `rowToMove`, …) — ikkisi bir-biridan ajralib
+  ketmasligi uchun. Yangi maydon qo‘shsangiz mapperga qo‘shing,
+  ikki joyga emas.
+- Hisob almashganda `DELTA_CUR`, `DELTA_REV`, `PROBE_LAST`,
+  `PROBE_PENDING`, `GLOAD_NEXT`, `GLOAD_P`, `GLOAD_UID`, `FULL_AT`
+  **hammasi tozalanadi** — boshqa hisobning kursori ishlatilmaydi.
+
+Sinovlar: `56-delta-server.mjs` (server semantikasi),
+`57-delta-mijoz.mjs` (mijoz), `58-sql-xavfsizligi.mjs` (SQL),
+`59-barqarorlik-03-3.mjs` (barqarorlik).
+
+---
+
+## 4.4 Yozish jurnali — `birga_v1_j` (PHASE 03.3)
+
+PHASE 03.1 da `MY_WRITES` **faqat xotirada** turardi va 8 soniya
+ishlardi. Ikki kamchiligi bor edi: boshqa oyna uni **ko‘rmasdi**, va
+qayta yuklanishdan keyin **yo‘qolardi**.
+
+Endi yozuvlar **diskka** ham belgilanadi:
+
+```
+localStorage['birga_v1_j'] = { "<jadval>": { at: <ms>, rows: { "<id>": 1 } } }
+```
+
+- `jrnMark(tbl, id)` — yozishdan oldin belgilaydi, `jrnAck` — tasdiqlab
+  o‘chiradi, `jrnPrune` — `JRN_TTL` (120 s) dan oshganini tashlaydi.
+- `isPendingWrite(id)` **hamma jadvalni** tekshiradi.
+- Jurnal **cheklangan**: TTL bilan tozalanadi, ya‘ni cheksiz o‘smaydi.
+
+**BU TRANZAKSIYA EMAS va shunday deb yozilmaydi.** LocalStorage da
+atomar ko‘p-kalitli yozish **yo‘q**; haqiqiy tranzaksiya IndexedDB yoki
+SQLite talab qiladi, **qoida 7** esa IndexedDB ni taqiqlaydi. Jurnal
+nima beradi:
+
+| Beradi | Bermaydi |
+|---|---|
+| boshqa oyna bizning yozuvimizni **ko‘radi** | bir vaqtda yozishda butun holatning atomarligi |
+| qayta yuklanishdan keyin ham **saqlanadi** | yozish o‘rtasida uzilganda yarim holatdan qutqarish |
+| soat sakrasa ham TTL bilan **tozalanadi** | — |
+
+To‘liq tranzaksion saqlash — `ANDROID-CAPACITOR-REJA.md` ▸ 3 (SQLite).
+
+---
+
 ## 5. O‘chirish amallari
 
 - `zero-data` — faqat foydalanuvchi bosganda, tasdiq bilan.
@@ -291,6 +390,17 @@ mumkin — lekin **asl yozuvlar** o‘zgarmaydi.
   SW oynalardan qaysi versiyada ekanini so‘raydi
   (`birga-which-build`) va ular ishlatayotgan `birga-<build>` keshini
   saqlab qoladi.
+- **600 ms da javob bermagan oynaning keshi DARHOL o‘chirilmaydi**
+  (PHASE 03.3): fonda turgan yoki band oyna ulgurmasligi mumkin.
+  Shuning uchun kesh avval «da‘vosiz» deb **belgilanadi**
+  (`birga-keep` keshida, chunki SW global o‘zgaruvchilari uyqudan keyin
+  yo‘qoladi) va faqat **3 kundan** keyin (`GRACE`) o‘chadi.
+- **Zaxira qobiq `caches.match()` dan olinmaydi** (PHASE 03.3):
+  u HAMMA keshni qarab, eski — hatto PHASE 03 dan oldingi —
+  `index.html` ni qaytarib qo‘yishi mumkin (eski kesh endi
+  «da‘vosiz» muddati ichida saqlanadi). `cachedShell()` joriy keshni
+  birinchi qaraydi va keshni faqat **o‘z** `app.<hash>.js` / `.css`
+  fayllari ham shu keshda bo‘lsa yaroqli deb hisoblaydi.
 - **Yarim yangilanish berilmaydi** (PHASE 03.5): yangi `index.html`
   keldi, lekin uning `app.<hash>.js` / `.css` fayllari hali yo‘q bo‘lsa,
   SW avval juftlikni to‘liq olib keladi; kelmasa — **keshdagi eski,

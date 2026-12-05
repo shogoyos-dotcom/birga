@@ -35,6 +35,13 @@
 --  kimga QO‘SHIMCHA ruxsat bermasdi — faqat sekinlashtirardi.
 -- =====================================================================
 
+-- HAMMASI BITTA TRANZAKSIYADA: biror qadam yiqilsa, PostgreSQL
+-- butun o'zgarishni qaytaradi va baza AVVALGI holatida qoladi.
+-- Yarim qo'llangan migratsiya eng xavfli holat bo'lardi: masalan
+-- yozish siyosati ajratilib, o'qish siyosati eski qolsa.
+-- `create index` tranzaksiya ichida ishlaydi (CONCURRENTLY emas).
+begin;
+
 -- ---------- 0. Yordamchi funksiyalar ----------
 -- `members` jadvalining O‘ZIDAGI siyosatda `select ... from members`
 -- yozib bo‘lmaydi — PostgreSQL «infinite recursion» xatosi beradi.
@@ -242,3 +249,5 @@ analyze settlements;
 analyze stock_items;
 analyze stock_moves;
 analyze group_notes;
+
+commit;

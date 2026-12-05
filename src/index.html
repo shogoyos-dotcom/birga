@@ -2350,6 +2350,23 @@ function applySession(s){
      o‘chirilmaydi: faqat ekrandan olinadi va yangi egasining keshi
      (bo‘lsa) qo‘yiladi (PHASE 01.4 auditi). */
   if(prev !== SB_UID){
+    /* HISOB ALMASHDI — BOSHQA HISOBNING SINXRON HOLATI QOLMASIN
+       (PHASE 03.3). Bu holat uchta joyda turadi va uchalasi ham
+       hisobga bog‘liq:
+         `PROBE_LAST`  — «o‘zgarmagan» degan xulosa ESKI hisobning
+                         ma‘lumoti bo‘yicha chiqarilgan edi;
+         `GLOAD_NEXT`  — uchayotgan so‘rovdan keyingi qayta so‘rov
+                         ESKI hisob nomidan boshlangan;
+         delta kursori  — boshqa hisobning kursori bilan delta
+                         so‘rash o‘zgarishlarni O‘TKAZIB YUBORISH
+                         degani.
+       Kechikkan javoblar baribir `reqUid !== SB_UID` da tashlanadi,
+       lekin holatni ham tozalash kerak — aks holda birinchi
+       tekshiruv yolg‘on «o‘zgarmagan» deb qaytardi. */
+    PROBE_LAST = null; PROBE_PENDING = null;
+    GLOAD_NEXT = null; GLOAD_P = null; GLOAD_UID = null;
+    FULL_AT = 0;
+    deltaLoad(SB_UID);
     try{
       /* HISOB ALMASHDI yoki BIRINCHI MARTA kirildi — ikkala holatda
          ham ekrandagi ro‘yxat egasi aniq bo‘lishi kerak (PHASE 03.1
@@ -2702,6 +2719,89 @@ function gcacheWrite(uid, groups){
    (PHASE 01.4 auditi). */
 var GLOAD_SEQ = 0, GLOAD_APPLIED = 0;
 
+/* ---- SERVER QATORINI ILOVA SHAKLIGA O‘GIRISH (PHASE 03.3) ----
+   Avval bu o‘girish `loadGroups()` ning ichida, bitta uzun
+   `map()` da turardi. Delta sinxron HAM shu o‘girishdan o‘tishi
+   kerak — aks holda ikkita yo‘l vaqt o‘tib bir-biridan ajralib
+   ketardi va delta boshqa raqam ko‘rsatardi. Shuning uchun nomli
+   funksiyalarga ajratildi va IKKALA yo‘l ham shularni ishlatadi. */
+function byGroupName(a, b){ return (a.name||'') < (b.name||'') ? -1 : 1; }
+function rowToMember(m){
+  m = m || {};
+  var id = sId(m.id);
+  if(!id) return null;
+  return {id:id, name:sText(m.name,120), user_id:sId(m.user_id),
+          role:(m.role==='owner'||m.role==='editor')?m.role:'viewer',
+          can_stock:!!m.can_stock,
+          claim_token:(m.claim_token==null?null:sText(m.claim_token,128))};
+}
+function rowToItem(x){
+  x = x || {};
+  var id = sId(x.id);
+  if(!id) return null;
+  /* `min` — eslatma chegarasi, pul emas: o‘qilmasa 0 bo‘ladi
+     (eslatma o‘chadi), tovar esa ko‘rinadi */
+  return {id:id, name:sText(x.name,200), unit:sText(x.unit,40)||'dona',
+          min:sNum(x.min_qty), cat:sText(x.cat,120)};
+}
+function rowToNote(x){
+  x = x || {};
+  var id = sId(x.id);
+  if(!id) return null;
+  return {id:id, body:sText(x.body, 20000), createdAt:sText(x.created_at,40),
+          createdBy:sId(x.created_by), updatedAt:sText(x.updated_at,40),
+          updatedBy:sId(x.updated_by)};
+}
+function byNoteDate(a, b){ return (a.createdAt||'') < (b.createdAt||'') ? 1 : -1; }
+function rowToMove(x){
+  x = x || {};
+  var id = sId(x.id), q = sMoney(x.qty), pr = sMoney(x.price);
+  /* miqdor yoki narx o‘qilmadi — harakat hisobga kirmaydi:
+     FIFO va qoldiq jim ravishda buzilmasin */
+  if(!id || q === null || pr === null) return null;
+  return {id:id, itemId:sId(x.item_id), type:(x.type==='out'?'out':'in'),
+          qty:q, price:pr,
+          date:sDate(x.occurred_on), note:sText(x.note, 2000),
+          party:sText(x.party, 200), txId:null,
+          createdAt:sText(x.created_at,40), createdBy:sId(x.created_by),
+          updatedAt:sText(x.updated_at,40), updatedBy:sId(x.updated_by)};
+}
+/* Serverdan kelgan guruhda moliyaviy qator O‘QILMAGAN bo‘lsa
+   (`BAD_ROWS` oshgan), yangi ro‘yxat ESKISIDAN kam bo‘lishi mumkin —
+   ya‘ni ekranda pul yo‘qolgandek ko‘rinadi. Shunday guruh uchun
+   HOZIRGI (ishonchli) nusxa saqlanadi va hisobot «YAKUNIY emas»
+   deb belgilanadi. Yozuvning o‘zi serverda joyida qoladi. */
+function listLen(g, f){ return (g && Array.isArray(g[f])) ? g[f].length : 0; }
+function keepTrusted(fresh){
+  var cur = Array.isArray(state.groups) ? state.groups : [];
+  if(!cur.length) return fresh;
+  var FIN = ['expenses', 'settlements', 'stock'], i, j, old, lost;
+  for(i = 0; i < fresh.length; i++){
+    old = null;
+    for(j = 0; j < cur.length; j++) if(cur[j] && cur[j].id === fresh[i].id){ old = cur[j]; break; }
+    if(!old) continue;
+    lost = false;
+    for(j = 0; j < FIN.length; j++){
+      if(listLen(old, FIN[j]) > listLen(fresh[i], FIN[j])){ lost = true; break; }
+    }
+    if(lost){ fresh[i] = old; syncStale = true; }
+  }
+  return fresh;
+}
+function rowToGroup(row){
+  row = row || {};
+  return {
+    id:sId(row.id), name:sText(row.name, 200),
+    currency:sText(row.currency,8)||'UZS', createdBy:sId(row.created_by),
+    members:mapRows(row.members, rowToMember),
+    expenses:mapRows(row.entries, rowToEntry),
+    settlements:mapRows(row.settlements, rowToSettlement),
+    items:mapRows(row.stock_items, rowToItem),
+    notes:mapRows(row.group_notes, rowToNote).sort(byNoteDate),
+    stock:mapRows(row.stock_moves, rowToMove)
+  };
+}
+
 /* ---- SINXRON TEKSHIRGICHI (PHASE 03.2) ----
    Avval har 25 sekundda HAMMA guruh qaytadan yuklanardi: o‘lchovda
    bitta foydalanuvchiga ~720 KB javob, soatiga ~100 MB
@@ -2743,6 +2843,32 @@ function probeAsk(){
    to‘liq sinxron (zaxira yo‘l: har `FULL_EVERY` da bir marta). */
 function syncIfChanged(force){
   if(!cloudOn()) return Promise.resolve();
+  /* ---- 1) DELTA YO‘LI (PHASE 03.3) ----
+     Shartlar: server biladi, kursor bor (ya‘ni to‘liq sinxron
+     allaqachon bo‘lgan, kesh ishonchli) va zaxira to‘liq sinxron
+     vaqti kelmagan. `FULL_EVERY` endi FAQAT zaxira: delta ishlasa
+     har 10 daqiqada 720 kB tortib olish shart emas, shuning uchun
+     delta yo‘lida chegara `FULL_SAFETY` (6 soat). */
+  if(sbHasDelta && !force && DELTA_CUR > 0 && DELTA_REV
+     && (Date.now() - FULL_AT) <= FULL_SAFETY){
+    var dUid = SB_UID;
+    return revAsk().then(function(srv){
+      if(dUid !== SB_UID) return;
+      if(!srv) return loadGroups();              /* javob tushunarsiz */
+      var plan = revPlan(srv);
+      if(plan === 'none'){
+        DELTA_HITS++;
+        var hadErr0 = !!SYNC.lastErr;
+        SYNC.lastErr = ''; SYNC.errAt = 0; SYNC.lastOk = Date.now();
+        try{ localStorage.setItem(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
+        if(hadErr0) render();
+        return;
+      }
+      if(plan === 'full') return loadGroups();   /* YANGI guruh */
+      return deltaSync(srv);
+    });
+  }
+  /* ---- 2) TEKSHIRGICH YO‘LI (PHASE 03.2) ---- */
   if(!sbHasProbe || force || !PROBE_LAST || (Date.now() - FULL_AT) > FULL_EVERY){
     return loadGroups();
   }
@@ -2763,6 +2889,265 @@ function syncIfChanged(force){
       return;
     }
     return loadGroups(h);
+  });
+}
+
+/* ================= HAQIQIY DELTA SINXRON (PHASE 03.3) =================
+   `sync_probe()` faqat «o‘zgardimi?» deb aytardi; o‘zgargan bo‘lsa
+   BARCHA ma‘lumot qaytadan yuklanardi (~720 kB). Va har 10 daqiqada
+   majburiy to‘liq sinxron bor edi — o‘lchovda kunlik trafikning
+   ~95 % shundan (`tests/logs/phase03.3/trafik.md`).
+
+   Endi server `change_log` jurnalini yuritadi
+   (`schema-03-delta.sql`) va ilova faqat O‘ZGARGANINI oladi:
+
+     sync_rev()   → {guruh: revisiya}   — qaysi guruh o‘zgardi
+     sync_delta() → {cursor, more, too_old, rev, del, upd}
+
+   TIMESTAMP GA TAYANMAYDI. O‘chirish vaqt belgisini o‘zgartirmaydi,
+   shuning uchun u jurnaldan olinadi; a‘zolik bekor qilinishi esa
+   `sync_rev()` ro‘yxatidan tushib qolishi bilan bilinadi.
+
+   XAVFSIZLIK QOIDALARI:
+   * qatorlar AYNI o‘sha `rowTo*()` funksiyalaridan o‘tadi — ya‘ni
+     delta va to‘liq sinxron bir xil tozalash va bir xil
+     `sMoney()` tekshiruvidan foydalanadi;
+   * qo‘llash ATOMAR: nusxa ustida ishlanadi va faqat hammasi
+     muvaffaqiyatli bo‘lsa `state.groups` ga o‘tadi;
+   * kursor faqat qo‘llanilgandan KEYIN saqlanadi, shuning uchun
+     uzilgan sinxron keyingi safar o‘sha joydan davom etadi;
+   * `too_old` (jurnal tozalangan) yoki tushunarsiz javobda ilova
+     TO‘LIQ sinxronga qaytadi — ma‘lumot jim yo‘qolmaydi;
+   * YANGI guruh delta bilan to‘ldirilmaydi (uning hamma tarixi
+     kerak) — bitta to‘liq sinxron qilinadi. */
+var sbHasDelta = true;
+var DELTA_CUR = 0;                 /* qo‘llangan oxirgi jurnal raqami */
+var DELTA_REV = null;              /* {gid: rev} — oxirgi ko‘rilgani */
+var DELTA_KEY = 'birga_delta';
+var DELTA_STEP = 400;              /* bir qadamda nechta o‘zgarish */
+var DELTA_HITS = 0, DELTA_FULLS = 0;
+
+function deltaLoad(uid){
+  DELTA_CUR = 0; DELTA_REV = null;
+  if(!uid) return;
+  try{
+    var v = JSON.parse(localStorage.getItem(DELTA_KEY) || 'null');
+    /* Kursor FOYDALANUVCHI kesimida: boshqa hisobning kursori bilan
+       delta so‘rash — boshqa odamning o‘zgarishlarini o‘tkazib
+       yuborish degani. */
+    if(v && typeof v === 'object' && v.uid === uid && typeof v.cur === 'number'){
+      DELTA_CUR = v.cur;
+      DELTA_REV = (v.rev && typeof v.rev === 'object') ? v.rev : null;
+    }
+  }catch(e){}
+}
+function deltaSave(){
+  if(!SB_UID) return;
+  try{
+    localStorage.setItem(DELTA_KEY, JSON.stringify(
+      {uid:SB_UID, cur:DELTA_CUR, rev:DELTA_REV || {}}));
+  }catch(e){}
+}
+function deltaReset(){
+  DELTA_CUR = 0; DELTA_REV = null;
+  try{ localStorage.removeItem(DELTA_KEY); }catch(e){}
+}
+/* Guruhni id bo‘yicha topish (nusxa ichida) */
+function findGrp(list, id){
+  for(var i = 0; i < list.length; i++) if(list[i] && list[i].id === id) return list[i];
+  return null;
+}
+/* Ro‘yxatga qo‘shish yoki almashtirish; `null` bo‘lsa — tegilmaydi */
+function putRow(list, row){
+  if(!row || !row.id) return;
+  for(var i = 0; i < list.length; i++){
+    if(list[i] && list[i].id === row.id){ list[i] = row; return; }
+  }
+  list.push(row);
+}
+function dropRows(list, ids){
+  if(!ids || !ids.length) return list;
+  var kill = {}, i;
+  for(i = 0; i < ids.length; i++) kill[ids[i]] = 1;
+  return list.filter(function(r){ return !(r && kill[r.id]); });
+}
+var DELTA_TABS = [
+  ['members',     'members', rowToMember],
+  ['entries',     'expenses', null],      /* rowToEntry — pastda */
+  ['settlements', 'settlements', null],
+  ['stock_items', 'items', rowToItem],
+  ['stock_moves', 'stock', rowToMove],
+  ['group_notes', 'notes', rowToNote]
+];
+function deltaMapper(tbl){
+  if(tbl === 'entries')     return rowToEntry;
+  if(tbl === 'settlements') return rowToSettlement;
+  if(tbl === 'members')     return rowToMember;
+  if(tbl === 'stock_items') return rowToItem;
+  if(tbl === 'stock_moves') return rowToMove;
+  if(tbl === 'group_notes') return rowToNote;
+  return null;
+}
+/* Delta ni NUSXA ustida qo‘llaydi. Muvaffaqiyatda yangi ro‘yxatni,
+   xatoda `null` qaytaradi — o‘shanda holat tegilmaydi. */
+function applyDelta(d){
+  var i, j, t, fld, map, gid, g, rows, ids, copy;
+  try{
+    copy = JSON.parse(JSON.stringify(Array.isArray(state.groups) ? state.groups : []));
+  }catch(e){ return null; }
+  try{
+    /* 1) guruhning o‘z maydonlari (nom, valyuta) */
+    rows = (d.upd && Array.isArray(d.upd.groups)) ? d.upd.groups : [];
+    for(i = 0; i < rows.length; i++){
+      gid = sId(rows[i] && rows[i].id);
+      g = gid ? findGrp(copy, gid) : null;
+      if(!g) continue;                       /* yangi guruh — to‘liq sinxron */
+      g.name = sText(rows[i].name, 200);
+      g.currency = sText(rows[i].currency, 8) || 'UZS';
+      g.createdBy = sId(rows[i].created_by);
+    }
+    /* 2) o‘chirilganlar */
+    for(j = 0; j < DELTA_TABS.length; j++){
+      t = DELTA_TABS[j][0]; fld = DELTA_TABS[j][1];
+      ids = (d.del && Array.isArray(d.del[t])) ? d.del[t] : [];
+      if(!ids.length) continue;
+      for(i = 0; i < copy.length; i++){
+        copy[i][fld] = dropRows(Array.isArray(copy[i][fld]) ? copy[i][fld] : [], ids);
+      }
+    }
+    /* 3) qo‘shilgan va tahrirlanganlar */
+    for(j = 0; j < DELTA_TABS.length; j++){
+      t = DELTA_TABS[j][0]; fld = DELTA_TABS[j][1]; map = deltaMapper(t);
+      rows = (d.upd && Array.isArray(d.upd[t])) ? d.upd[t] : [];
+      for(i = 0; i < rows.length; i++){
+        gid = sId(rows[i] && rows[i].group_id);
+        g = gid ? findGrp(copy, gid) : null;
+        if(!g) continue;                     /* bizda yo‘q guruh — tegmaymiz */
+        if(!Array.isArray(g[fld])) g[fld] = [];
+        var mapped = map(rows[i]);
+        /* Qator o‘qilmadi (masalan summa son emas) — uni JIM
+           qo‘shmaymiz va sanab qo‘yamiz, to‘liq sinxrondagidek. */
+        if(!mapped){ BAD_ROWS++; continue; }
+        putRow(g[fld], mapped);
+      }
+    }
+    /* 4) zametkalar tartibi to‘liq sinxrondagidek bo‘lsin */
+    for(i = 0; i < copy.length; i++){
+      if(Array.isArray(copy[i].notes)) copy[i].notes.sort(byNoteDate);
+    }
+    /* 5) OMBOR HUQUQI BEKOR QILINGAN BO‘LSA keshni tozalaymiz.
+       Server endi ombor qatorlarini bermaydi, lekin bizdagi eski
+       nusxa qolib ketardi va yopiq ombor ko‘rinib turardi. */
+    for(i = 0; i < copy.length; i++){
+      if(!canSeeStock(copy[i])){ copy[i].items = []; copy[i].stock = []; }
+    }
+    return copy.sort(byGroupName);
+  }catch(e){ console.error(e); return null; }
+}
+/* To‘liq sinxrondan keyin delta uchun boshlang‘ich kursor.
+   `sync_rev()` dagi eng katta revisiya — ya‘ni «shu paytgacha
+   hammasini ko‘rdim» degan nuqta. Revisiyalar to‘liq sinxrondan
+   KEYIN o‘qilgani uchun oradagi o‘zgarish ikki marta qo‘llanishi
+   mumkin, lekin `putRow()` id bo‘yicha almashtiradi — takror
+   yozuv paydo bo‘lmaydi. Teskarisi (o‘tkazib yuborish) esa
+   bo‘lmaydi. */
+function deltaSeed(uid){
+  if(!sbHasDelta) return;
+  revAsk().then(function(srv){
+    if(!srv || uid !== SB_UID) return;
+    var k, mx = 0;
+    for(k in srv) if(Object.prototype.hasOwnProperty.call(srv, k)){
+      if(typeof srv[k] === 'number' && srv[k] > mx) mx = srv[k];
+    }
+    DELTA_CUR = mx; DELTA_REV = srv; deltaSave();
+  });
+}
+/* `sync_rev()` — arzon tekshirgich. `null` — javob tushunarsiz. */
+function revAsk(){
+  if(!sbHasDelta || !cloudOn() || !BE.hasRpc()) return Promise.resolve(null);
+  try{
+    return BE.rpc('sync_rev', {}).then(function(r){
+      if(r && r.error){
+        if(isMissingFn(r.error)) sbHasDelta = false;
+        return null;
+      }
+      return (r && r.data && typeof r.data === 'object' && !Array.isArray(r.data))
+             ? r.data : null;
+    }, function(){ return null; });
+  }catch(e){ sbHasDelta = false; return Promise.resolve(null); }
+}
+/* Revisiyalarni solishtiradi: nima qilish kerak?
+     'none'  — hech narsa o‘zgarmagan
+     'delta' — mavjud guruhlar o‘zgardi
+     'full'  — YANGI guruh paydo bo‘ldi (butun tarixi kerak) */
+function revPlan(srv){
+  var gid, have = {}, i, k, needFull = false, changed = false;
+  for(i = 0; i < (state.groups||[]).length; i++){
+    if(state.groups[i] && state.groups[i].id) have[state.groups[i].id] = 1;
+  }
+  for(k in srv) if(Object.prototype.hasOwnProperty.call(srv, k)){
+    if(!have[k]){ needFull = true; continue; }
+    if(!DELTA_REV || DELTA_REV[k] !== srv[k]) changed = true;
+  }
+  /* Bizda bor, serverda YO‘Q guruh — a‘zolik bekor qilingan yoki
+     guruh o‘chirilgan. Uni keshdan chiqarish ham «o‘zgarish». */
+  for(gid in have) if(Object.prototype.hasOwnProperty.call(have, gid)){
+    if(!Object.prototype.hasOwnProperty.call(srv, gid)) changed = true;
+  }
+  if(needFull) return 'full';
+  return changed ? 'delta' : 'none';
+}
+/* Serverda yo‘q guruhlarni EKRANDAN chiqaradi (diskdagi keshga
+   tegmaydi — u `gcacheWrite` bilan yangilanadi). */
+function dropGoneGroups(srv){
+  var before = (state.groups||[]).length;
+  state.groups = (state.groups||[]).filter(function(g){
+    return g && g.id && Object.prototype.hasOwnProperty.call(srv, g.id);
+  });
+  return before !== state.groups.length;
+}
+/* Bir yoki bir necha qadamda deltani oladi va qo‘llaydi. */
+function deltaSync(srv){
+  var reqUid = SB_UID, steps = 0;
+  syncStart();
+  function step(){
+    if(++steps > 40) return 'err';          /* cheksiz aylanmaslik uchun */
+    return BE.rpc('sync_delta', {p_cursor: DELTA_CUR, p_limit: DELTA_STEP})
+      .then(function(r){
+        if(reqUid !== SB_UID) return 'uid';
+        if(r && r.error){
+          if(isMissingFn(r.error)){ sbHasDelta = false; return 'full'; }
+          return 'err';
+        }
+        var d = r && r.data;
+        if(!d || typeof d !== 'object' || Array.isArray(d)) return 'err';
+        if(d.too_old) return 'full';
+        if(typeof d.cursor !== 'number') return 'err';
+        var next = applyDelta(d);
+        if(!next) return 'err';
+        state.groups = next;
+        DELTA_CUR = d.cursor;
+        if(d.rev && typeof d.rev === 'object') DELTA_REV = d.rev;
+        deltaSave();
+        gcacheWrite(reqUid, state.groups);
+        return d.more ? step() : 'ok';
+      }, function(){ return 'err'; });
+  }
+  return step().then(function(res){
+    if(res === 'uid') return;
+    if(res === 'ok'){
+      DELTA_HITS++;
+      if(srv) dropGoneGroups(srv);
+      cloudErr = null; syncStale = false; syncOk();
+      gcacheWrite(reqUid, state.groups);
+      render();
+      return;
+    }
+    /* ZAXIRA YO‘L: to‘liq sinxron. Kursor bekor qilinadi, chunki
+       u qaysi joyda uzilganini bilmaymiz. */
+    deltaReset();
+    DELTA_FULLS++;
+    return loadGroups();
   });
 }
 
@@ -2823,7 +3208,15 @@ function loadGroupsFull(probe){
       if(!rr || typeof rr !== 'object' || Array.isArray(rr) || !rr.id){ bad = true; break; }
       for(var ii=0; ii<INNER.length; ii++){
         var key = INNER[ii];
-        if(rr[key] === undefined) continue;          /* so‘ralmagan — normal */
+        /* MAJBURIY MASSIV `undefined` BO‘LSA HAM JAVOB TO‘LIQSIZ
+           (PHASE 03.3). Avval `undefined` «so‘ralmagan — normal»
+           deb o‘tkazib yuborilardi: server `entries` ni UMUMAN
+           yubormasa, guruh amaliyotlari jim yo‘qolardi va ekranda
+           «0 so‘m» turardi. `INNER` ro‘yxatining o‘zi allaqachon
+           shartli yig‘iladi (`sbHasStock` / `sbHasNotes`), ya‘ni
+           unda faqat BIZ SO‘RAGAN kalitlar bor — demak ularning
+           har biri massiv bo‘lishi SHART. Bo‘sh guruhda PostgREST
+           `[]` qaytaradi, `undefined` emas. */
         if(!Array.isArray(rr[key])){ bad = true; break; }
       }
       if(bad) break;
@@ -2842,51 +3235,26 @@ function loadGroupsFull(probe){
       if(!GROUPS_KEPT.length) GROUPS_KEPT = null;
     }
     BAD_ROWS = 0;                       /* har javob o‘zini o‘zi sanaydi */
-    state.groups = (res.data||[]).map(function(row){
-      return {
-        id:sId(row.id), name:sText(row.name, 200), currency:sText(row.currency,8)||'UZS',
-        createdBy:sId(row.created_by),
-        members:(Array.isArray(row.members)?row.members:[]).map(function(m){
-          m = m || {};
-          return {id:sId(m.id), name:sText(m.name,120), user_id:sId(m.user_id),
-                  role:(m.role==='owner'||m.role==='editor')?m.role:'viewer',
-                  can_stock:!!m.can_stock,
-                  claim_token:(m.claim_token==null?null:sText(m.claim_token,128))};
-        }).filter(function(m){ return !!m.id; }),
-        expenses:mapRows(row.entries, rowToEntry),
-        settlements:mapRows(row.settlements, rowToSettlement),
-        items:(Array.isArray(row.stock_items)?row.stock_items:[]).map(function(x){
-          x = x || {};
-          return {id:sId(x.id), name:sText(x.name,200), unit:sText(x.unit,40)||'dona',
-                  /* `min` — eslatma chegarasi, pul emas: o‘qilmasa 0
-                     bo‘ladi (eslatma o‘chadi), tovar esa ko‘rinadi */
-                  min:sNum(x.min_qty), cat:sText(x.cat,120)};
-        }).filter(function(x){ return !!x.id; }),
-        notes:(Array.isArray(row.group_notes)?row.group_notes:[]).map(function(x){
-          x = x || {};
-          return {id:sId(x.id), body:sText(x.body, 20000), createdAt:sText(x.created_at,40),
-                  createdBy:sId(x.created_by), updatedAt:sText(x.updated_at,40),
-                  updatedBy:sId(x.updated_by)};
-        }).filter(function(x){ return !!x.id; }).sort(function(a,b){ return (a.createdAt||'')<(b.createdAt||'') ? 1 : -1; }),
-        stock:mapRows(row.stock_moves, function(x){
-          x = x || {};
-          var id = sId(x.id), q = sMoney(x.qty), pr = sMoney(x.price);
-          /* miqdor yoki narx o‘qilmadi — harakat hisobga kirmaydi:
-             FIFO va qoldiq jim ravishda buzilmasin */
-          if(!id || q === null || pr === null) return null;
-          return {id:id, itemId:sId(x.item_id), type:(x.type==='out'?'out':'in'),
-                  qty:q, price:pr,
-                  date:sDate(x.occurred_on), note:sText(x.note, 2000),
-                  party:sText(x.party, 200), txId:null,
-                  createdAt:sText(x.created_at,40), createdBy:sId(x.created_by),
-                  updatedAt:sText(x.updated_at,40), updatedBy:sId(x.updated_by)};
-        })
-      };
-    }).sort(function(a,b){ return (a.name||'')<(b.name||'')?-1:1; });
+    /* NOTO‘G‘RI MOLIYAVIY QATOR ISHONCHLI KESHNI ALMASHTIRMASIN
+       (PHASE 03.3). `mapRows()` o‘qilmagan qatorni ro‘yxatga
+       kiritmaydi va `BAD_ROWS` ni oshiradi. Avval shu kesilgan
+       ro‘yxat baribir ekranga chiqardi: foydalanuvchi 480 000
+       o‘rniga 0 ko‘rardi va buni «pulim yo‘qoldi» deb o‘qirdi.
+       Endi shunday javob ISHONCHLI nusxani almashtirmaydi. */
+    var badBefore = BAD_ROWS;
+    var fresh = (res.data||[]).map(rowToGroup).sort(byGroupName);
+    if(BAD_ROWS > badBefore) fresh = keepTrusted(fresh);
+    state.groups = fresh;
     gcacheWrite(reqUid, state.groups);
     FULL_AT = Date.now();
     PROBE_LAST = PROBE_PENDING;        /* faqat MUVAFFAQIYATLI sinxronda */
     PROBE_PENDING = null;
+    /* To‘liq sinxrondan keyin delta uchun boshlang‘ich nuqta
+       belgilanadi: `sync_rev()` dagi eng katta revisiya. Shu
+       raqamdan keyingi o‘zgarishlar delta bilan keladi. Agar
+       `sync_rev()` ni o‘qib bo‘lmasa, kursor QO‘YILMAYDI va ilova
+       tekshirgich/to‘liq yo‘lida qoladi — xato xavfsiz tomonga. */
+    deltaSeed(reqUid);
     render();
   }, function(err){
     /* tarmoq uzildi — kesh va ekrandagi guruhlar joyida qoladi */
@@ -2944,10 +3312,21 @@ function loadGroups(probe){
        serverga urilmaydi;
      * har `FULL_EVERY` da bir marta baribir TO‘LIQ sinxron bo‘ladi —
        tekshirgich noto‘g‘ri ishlasa ham ma‘lumot eskirib qolmasin. */
-var POLL_BASE = 25000, POLL_MAX = 400000, FULL_EVERY = 600000;
+var POLL_BASE = 25000, POLL_DELTA = 60000, POLL_MAX = 400000, FULL_EVERY = 600000;
+/* Delta ishlayotganda zaxira to‘liq sinxron KAM kerak: delta
+   o‘chirishni ham, ruxsat bekor qilinishini ham o‘zi aytadi.
+   Shuning uchun 10 daqiqa emas, 6 soat. */
+var FULL_SAFETY = 6 * 3600 * 1000;
 var POLL_T = null, POLL_FAILS = 0;
 function pollDelay(){
-  var d = POLL_BASE * Math.pow(2, POLL_FAILS > 4 ? 4 : POLL_FAILS);
+  /* Delta ishlayotganda davriy so‘rov KAMROQ kerak: o‘zgarishni
+     Realtime darhol aytadi, polling esa faqat ZAXIRA yo‘l.
+     Trafik hisobida (`tests/logs/phase03.3/trafik.md`) delta
+     yoqilgandan keyin eng katta qism tekshirgichning HTTP
+     sarlavhalari bo‘lib qoldi (har so‘rovda ~1,5 kB), shuning
+     uchun oraliq 25 s dan 60 s ga uzaytiriladi. */
+  var base = (sbHasDelta && DELTA_CUR > 0) ? POLL_DELTA : POLL_BASE;
+  var d = base * Math.pow(2, POLL_FAILS > 4 ? 4 : POLL_FAILS);
   if(d > POLL_MAX) d = POLL_MAX;
   return Math.round(d * (0.85 + Math.random() * 0.3));
 }
@@ -3573,12 +3952,100 @@ function withLock(fn){
    tirilib qolardi. */
 var MY_WRITES = {};
 var WRITE_TTL = 8000;
+
+/* ---- YOZUV JURNALI — DISKDA (PHASE 03.3) --------------------------
+   `MY_WRITES` faqat XOTIRADA edi, ya‘ni uni FAQAT o‘sha oyna
+   ko‘rardi. Boshqa oyna bizning yangi yozuvimizni «yo‘q» deb
+   hisoblab, o‘z nusxasini yozib yuborishi mumkin edi — xatoni biz
+   keyingi `save()` da tuzatardik, lekin orada u ekranda ham,
+   diskda ham yo‘q bo‘lib turardi. Va 8 sekundlik soat mexanizmi
+   sekin qurilmada yetmay qolardi.
+
+   Endi jurnal DISKDA: `birga_v1_j` da har oyna o‘zining hali
+   TASDIQLANMAGAN yozuvlarini qoldiradi, boshqa oynalar esa ularni
+   KO‘RADI va o‘chirmaydi.
+
+       birga_v1_j = { "<oyna>": { at: <ms>, rows: { "<id>": 1 } } }
+
+   Yozuv jurnaldan FAQAT egasi tomonidan, u boshqa nusxada o‘z
+   yozuvini KO‘RGANDAN keyin olib tashlanadi (`ackWrites`). Soat
+   endi birinchi himoya emas, faqat oxirgi zaxira: yopilib ketgan
+   oynaning bo‘limi `JRN_TTL` dan keyin eskirgan deb hisoblanadi,
+   aks holda jurnal cheksiz o‘sardi.
+
+   BU TRANZAKSIYA EMAS. Brauzerda haqiqiy tranzaksiyali saqlash
+   faqat IndexedDB yoki OPFS da bo‘ladi; loyiha qoidasi 7 esa
+   IndexedDB ni taqiqlaydi (`tests/boot-xavfsizligi.py` tekshiradi).
+   Shuning uchun bu — «yo‘qolmaslik» kafolati, «atomarlik» emas, va
+   hujjatda shunday yozilgan (`AGENTS.md` ▸ 4.3). */
+var JRN_KEY = 'birga_v1_j';
+var JRN_TTL = 120000;            /* yopilgan oyna bo‘limi shu muddatda eskiradi */
+function jrnRead(){
+  try{
+    var v = JSON.parse(localStorage.getItem(JRN_KEY) || 'null');
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  }catch(e){ return {}; }
+}
+function jrnWrite(o){
+  try{
+    var k, n = 0;
+    for(k in o) if(Object.prototype.hasOwnProperty.call(o, k)) n++;
+    if(!n) localStorage.removeItem(JRN_KEY);
+    else localStorage.setItem(JRN_KEY, JSON.stringify(o));
+    return true;
+  }catch(e){ return false; }
+}
+/* O‘z bo‘limimizga yozuvlarni qo‘shamiz */
+function jrnMark(ids){
+  if(!ids || !ids.length) return;
+  var o = jrnRead(), mine = o[TAB_ID], i;
+  if(!mine || typeof mine !== 'object'){ mine = {at:0, rows:{}}; }
+  if(!mine.rows || typeof mine.rows !== 'object') mine.rows = {};
+  for(i = 0; i < ids.length; i++) mine.rows[ids[i]] = 1;
+  mine.at = Date.now();
+  o[TAB_ID] = mine;
+  jrnPrune(o);
+  jrnWrite(o);
+}
+/* O‘z bo‘limimizdan tasdiqlanganlarni olib tashlaymiz */
+function jrnAck(ids){
+  if(!ids || !ids.length) return;
+  var o = jrnRead(), mine = o[TAB_ID], i, left = 0, k;
+  if(!mine || !mine.rows) return;
+  for(i = 0; i < ids.length; i++) delete mine.rows[ids[i]];
+  for(k in mine.rows) if(Object.prototype.hasOwnProperty.call(mine.rows, k)) left++;
+  if(left) o[TAB_ID] = mine; else delete o[TAB_ID];
+  jrnPrune(o);
+  jrnWrite(o);
+}
+/* Eskirgan (yopilgan oynalarning) bo‘limlari — faqat shular */
+function jrnPrune(o){
+  var now = Date.now(), k;
+  for(k in o) if(Object.prototype.hasOwnProperty.call(o, k)){
+    if(k === TAB_ID) continue;
+    if(!o[k] || typeof o[k].at !== 'number' || (now - o[k].at) > JRN_TTL) delete o[k];
+  }
+}
+/* Shu id HAR QANDAY oynaning tasdiqlanmagan yozuvimi? */
+function isPendingWrite(id){
+  var o = jrnRead(), k, sec, now = Date.now();
+  for(k in o) if(Object.prototype.hasOwnProperty.call(o, k)){
+    sec = o[k];
+    if(!sec || !sec.rows || typeof sec.at !== 'number') continue;
+    if(k !== TAB_ID && (now - sec.at) > JRN_TTL) continue;   /* eskirgan */
+    if(sec.rows[id]) return true;
+  }
+  return false;
+}
+/* Xotiradagi eski himoya — jurnal o‘qilmasa (privat rejim, kvota)
+   zaxira bo‘lib qoladi. */
 function isMyFreshWrite(id){
+  if(isPendingWrite(id)) return true;
   var t = MY_WRITES[id];
   return !!t && (Date.now() - t) < WRITE_TTL;
 }
 function markWrites(base){
-  var i, j, f, cur, B, id, now = Date.now();
+  var i, j, f, cur, B, id, now = Date.now(), add = [], gone = [];
   for(i=0;i<MERGE_LISTS.length;i++){
     f = MERGE_LISTS[i];
     if(f === 'groups') continue;             /* guruhlar bulutdan keladi */
@@ -3587,26 +4054,29 @@ function markWrites(base){
     for(j=0;j<cur.length;j++){
       id = cur[j] && cur[j].id;
       if(id == null) continue;
-      if(!B[id] || !same(cur[j], B[id])) MY_WRITES[id] = now;   /* yangi yoki tahrirlangan */
+      if(!B[id] || !same(cur[j], B[id])){ MY_WRITES[id] = now; add.push(id); }
     }
     for(id in B) if(Object.prototype.hasOwnProperty.call(B,id)){
-      if(!idMap(cur)[id]) delete MY_WRITES[id];                 /* o‘zim o‘chirdim */
+      if(!idMap(cur)[id]){ delete MY_WRITES[id]; gone.push(id); }  /* o‘zim o‘chirdim */
     }
   }
+  if(gone.length) jrnAck(gone);
+  if(add.length)  jrnMark(add);
 }
 /* Yozuvimiz boshqa oynaning nusxasida AYNAN shunday turgan bo‘lsa —
    tasdiqlangan: endi uni qo‘riqlash shart emas. Boshqacha (eski)
    nusxa bo‘lsa, qo‘riqlash davom etadi. */
 function ackWrites(theirs){
-  var i, f, T, M, id;
+  var i, f, T, M, id, ok = [];
   for(i=0;i<MERGE_LISTS.length;i++){
     f = MERGE_LISTS[i];
     T = idMap(theirs && theirs[f]);
     M = idMap(state && state[f]);
     for(id in T) if(Object.prototype.hasOwnProperty.call(T,id)){
-      if(!M[id] || same(T[id], M[id])) delete MY_WRITES[id];
+      if(!M[id] || same(T[id], M[id])){ delete MY_WRITES[id]; ok.push(id); }
     }
   }
+  if(ok.length) jrnAck(ok);
 }
 
 /* ---- birlashtirish ---- */
