@@ -34,6 +34,11 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 | 6 | JSON fayl tanlab import; matn maydonisiz to‘g‘ridan-to‘g‘ri faylga eksport | ✅ |
 | 7 | Debug APK ichida production manzili/kaliti **yo‘q** (arxivni ochib tekshirildi) | ✅ |
 | 8 | Debug APK — GitHub Actions Artifact (`android-debug-apk`) + SHA-256 | ✅ |
+
+> **Sinov APK si** — [run 47551933997](https://github.com/shogoyos-dotcom/birga/actions/runs/47551933997) ▸
+> [`birga-hamyon-debug-apk`](https://github.com/shogoyos-dotcom/birga/actions/runs/47551933997/artifacts/15946510447) (16,7 MB, 14 kun).
+> `sha256` = `8c0aaa7a96f9bd9575a750fc1ccc3c7b76fce5ca40c8ba23ece94ab1864c31a6`
+> (APK ning o‘zi, arxiv emas).
 | 9 | Qurilmada sinov yo‘riqnomasi — [`ANDROID-SINOV.md`](ANDROID-SINOV.md) | ✅ |
 
 > **Sinov APK si bilan guruhlar, chek rasmi (kamera) va sinxron

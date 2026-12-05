@@ -76,8 +76,9 @@ To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (42 band).
 
 ## 6. Android: qurilmada sinash
 
-Sinov APK si — GitHub Actions ▸ `android-debug-apk` ▸ Artifacts
-(`birga-hamyon-debug-apk`, ichida `.sha256`). Qadamlar:
+Sinov APK si — [run 47551933997](https://github.com/shogoyos-dotcom/birga/actions/runs/47551933997/artifacts/15946510447)
+(`birga-hamyon-debug-apk`, ichida `.sha256`;
+`8c0aaa7a96f9bd9575a750fc1ccc3c7b76fce5ca40c8ba23ece94ab1864c31a6`). Qadamlar:
 [`ANDROID-SINOV.md`](ANDROID-SINOV.md). APK da backend **sozlanmagan**,
 `applicationId` — `uz.birga.hamyon.debug`.
 Guruh, kamera va sinxron sinovi uchun **alohida izolyatsiyalangan

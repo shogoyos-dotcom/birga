@@ -9,7 +9,10 @@
 
 **Sinov (debug) APK** — GitHub Actions ▸ `android-debug-apk` ▸ oxirgi
 run ▸ Artifacts ▸ `birga-hamyon-debug-apk`. Ichida APK va
-`...apk.sha256`. Yuklab olgach xeshni solishtiring:
+`...apk.sha256`. Hozirgi nusxa:
+[run 47551933997](https://github.com/shogoyos-dotcom/birga/actions/runs/47551933997/artifacts/15946510447) —
+`8c0aaa7a96f9bd9575a750fc1ccc3c7b76fce5ca40c8ba23ece94ab1864c31a6`.
+Yuklab olgach xeshni solishtiring:
 
 ```bash
 sha256sum -c birga-hamyon-debug.apk.sha256
