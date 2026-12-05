@@ -36,6 +36,12 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 | 8 | Debug APK — GitHub Actions Artifact (`android-debug-apk`) + SHA-256 | ✅ |
 | 9 | Qurilmada sinov yo‘riqnomasi — [`ANDROID-SINOV.md`](ANDROID-SINOV.md) | ✅ |
 
+> **Sinov APK si bilan guruhlar, chek rasmi (kamera) va sinxron
+> SINALMAYDI** — unda backend ataylab sozlanmagan. Buning uchun
+> **alohida, izolyatsiyalangan Supabase loyihasi** kerak; qadamlari
+> [`ANDROID-SINOV.md`](ANDROID-SINOV.md) ▸ 4a da. Production
+> bazasida sinov **taqiqlangan**.
+
 ## Testlar
 
 **65 ta to‘plam, 1 891 tekshiruv** — mahalliy yurgizishda hammasi o‘tadi

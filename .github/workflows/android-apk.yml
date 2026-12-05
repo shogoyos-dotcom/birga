@@ -50,11 +50,31 @@ jobs:
           npm ci --no-audit --no-fund
           npx cap sync android
 
-      - name: Android SDK paketlari
+      # `sdkmanager` runner ning PATH ida YO'Q — u
+      # `$ANDROID_HOME/cmdline-tools/<ver>/bin/` da turadi va versiya
+      # papkasi obrazga qarab o'zgaradi (`latest`, `19.0`, ...).
+      # Shuning uchun uni QIDIRAMIZ; topilmasa obrazdagi tayyor
+      # paketlar bilan davom etamiz va Gradle o'zi aytadi.
+      - name: Android SDK
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" >/dev/null
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/sdk}}"
+          test -d "$SDK" || { echo "::error::Android SDK topilmadi"; exit 1; }
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "sdk.dir=$SDK" > android/local.properties
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true)
+          if [ -z "$SM" ] && [ -x "$SDK/tools/bin/sdkmanager" ]; then SM="$SDK/tools/bin/sdkmanager"; fi
+          if [ -n "$SM" ]; then
+            echo "sdkmanager: $SM"
+            echo "$(dirname "$SM")" >> "$GITHUB_PATH"
+            yes | "$SM" --licenses >/dev/null 2>&1 || true
+            "$SM" "platforms;android-35" "build-tools;35.0.0" "platform-tools" >/dev/null \
+              || echo "::warning::sdkmanager paketlarni o‘rnatolmadi — obrazdagilari ishlatiladi"
+          else
+            echo "::warning::sdkmanager topilmadi — obrazdagi tayyor SDK ishlatiladi"
+          fi
+          echo "--- mavjud platformalar:"; ls "$SDK/platforms" 2>/dev/null || true
+          echo "--- build-tools:";         ls "$SDK/build-tools" 2>/dev/null || true
 
       - name: Debug APK
         run: cd android && ./gradlew --no-daemon assembleDebug

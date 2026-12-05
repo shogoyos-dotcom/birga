@@ -54,34 +54,79 @@ yoqish, keyin APK ni o‘rnatish (`adb install -r -t <apk>` ham bo‘ladi).
 | 14 | Qulfni barmoq izi bilan ochish | ochiladi; bekor qilsa PIN so‘raladi |
 | 15 | Barmoq izi sozlanmagan telefonda yoqish | ochiq xabar, PIN zaxira bo‘lib qoladi |
 
-## 4. Kamera va fayllar (10 daqiqa)
+## 4. Fayllar (10 daqiqa)
 
 | # | Qadam | Kutilgan natija |
 |---|---|---|
-| 16 | Guruh amaliyotida «Chek rasmini biriktirish» | **kamera / galereya** tanlovi chiqadi |
-| 17 | Ruxsatni **rad etish** | ilova yiqilmaydi, xato chiqmaydi, amaliyot rasmsiz saqlanadi |
-| 18 | Suratga olish | rasm siqilib biriktiriladi |
-| 19 | Sozlamalar ▸ Shaxsiy ma‘lumot ▸ **Faylga saqlash** | fayl «Documents» ga tushadi va «Ulashish» oynasi ochiladi |
-| 20 | Shu faylni **«Fayldan tanlash»** bilan qaytarib joylash | ikki marta tasdiq so‘raladi, keyin «Joylandi: …» |
-| 21 | Aynan shu faylni **ikkinchi marta** joylash | «allaqachon joylangan» deb ogohlantiradi, yozuvlar **takrorlanmaydi** |
+| 16 | Sozlamalar ▸ Shaxsiy ma‘lumot ▸ **Faylga saqlash** | fayl «Documents» ga tushadi va «Ulashish» oynasi ochiladi |
+| 17 | Shu faylni **«Fayldan tanlash»** bilan qaytarib joylash | ikki marta tasdiq so‘raladi, keyin «Joylandi: …» |
+| 18 | Aynan shu faylni **ikkinchi marta** joylash | «allaqachon joylangan» deb ogohlantiradi, yozuvlar **takrorlanmaydi** |
+| 19 | Faylni qo‘lda bitta raqamini o‘zgartirib joylash | **xesh mos kelmadi** deb rad etadi, ma‘lumot o‘zgarmaydi |
+
+## 4a. Kamera va bulut — SINOV APK SI BILAN MUMKIN EMAS
+
+**Chek rasmi faqat GURUH amaliyotida bor**, guruhlar esa bulutda. Sinov
+APK sida backend **ataylab sozlanmagan** (`config.debug.js`), ya‘ni:
+
+| Imkoniyat | Sinov APK sida |
+|---|---|
+| Shaxsiy hamyon, ombor, hisobotlar, zaxira | ✅ to‘liq ishlaydi |
+| Guruhlar, a‘zolar, taklif havolasi | ❌ o‘chiq |
+| **Chek rasmi (kamera / galereya)** | ❌ guruh kerak → o‘chiq |
+| Sinxronizatsiya, delta, RLS | ❌ o‘chiq |
+
+Shuning uchun kamera va bulut qismini sinash uchun **ALOHIDA,
+IZOLYATSIYALANGAN test muhiti** kerak:
+
+1. Supabase da **yangi, bo‘sh** loyiha yarating (Free tarif).
+   Production loyihaga **tegmaysiz**.
+2. Unda `schema.sql` ni run qiling (xohlasangiz
+   `schema-03-indekslar.sql` va `schema-03-delta.sql` takliflarini ham).
+3. Mahalliy nusxada `config.debug.js` ga **shu sinov loyihasining**
+   `apiUrl` va `anonKey` sini yozing. **Repoga commit qilmang** —
+   fayl sinov APK siga tushadi va qo‘ldan qo‘lga o‘tadi.
+4. Qayta yig‘ing va o‘rnating:
+
+   ```bash
+   python3 tools/build.py --dist --debug
+   npx cap sync android
+   cd android && ./gradlew assembleDebug
+   ```
+
+5. Sinovdan keyin `config.debug.js` ni **asl holiga qaytaring**
+   (`git checkout config.debug.js`) — aks holda CI dagi qo‘riqchi
+   «sinov buildida backend SOZLANGAN» deb yiqitadi.
+
+Shu muhitda qo‘shimcha tekshiriladi:
+
+| # | Qadam | Kutilgan natija |
+|---|---|---|
+| 20 | Guruh yaratish, a‘zo qo‘shish | taklif havolasi ishlaydi |
+| 21 | Guruh amaliyotida «Chek rasmini biriktirish» | **kamera / galereya** tanlovi chiqadi |
+| 22 | Kamera ruxsatini **rad etish** | ilova yiqilmaydi, amaliyot rasmsiz saqlanadi |
+| 23 | Suratga olish | rasm siqilib biriktiriladi va sinxronlanadi |
+| 24 | Aviarejimda amaliyot, keyin tarmoqni qaytarish | yozuv yo‘qolmaydi, takrorlanmaydi |
+
+> **Production bazasida bu sinovlarni o‘tkazish taqiqlangan**
+> ([`DATA_SAFETY.md`](DATA_SAFETY.md) ▸ 5-6).
 
 ## 5. Ko‘chirish: PWA → Android (5 daqiqa)
 
 | # | Qadam | Kutilgan natija |
 |---|---|---|
-| 22 | Brauzerdagi PWA da zaxira olib, faylni telefonga ko‘chirish | — |
-| 23 | Androidda «Fayldan tanlash» bilan joylash | yozuvlar soni va pul qoldig‘i **brauzerdagi bilan bir xil** |
-| 24 | Brauzerdagi asl ma‘lumot | **o‘chirilmagan**, joyida |
+| 25 | Brauzerdagi PWA da zaxira olib, faylni telefonga ko‘chirish | — |
+| 26 | Androidda «Fayldan tanlash» bilan joylash | yozuvlar soni va pul qoldig‘i **brauzerdagi bilan bir xil** |
+| 27 | Brauzerdagi asl ma‘lumot | **o‘chirilmagan**, joyida |
 
 ## 6. Interfeys (5 daqiqa)
 
 | # | Qadam | Kutilgan natija |
 |---|---|---|
-| 25 | Orqaga tugmasi: modal → ekran → asosiy → chiqish | tartib buzilmaydi, ilova so‘ramasdan yopilmaydi |
-| 26 | Qulf ochiq turganda orqaga | **hech narsa bo‘lmaydi** |
-| 27 | Summa maydonini bosish | klaviatura maydonni **berkitmaydi**, kalkulyator tugmalari ko‘rinadi |
-| 28 | Ekranni aylantirish | holat yo‘qolmaydi, ochiq modal yopilmaydi |
-| 29 | Tizim shrifti kattalashtirilgan holda | matn kesilmaydi |
+| 28 | Orqaga tugmasi: modal → ekran → asosiy → chiqish | tartib buzilmaydi, ilova so‘ramasdan yopilmaydi |
+| 29 | Qulf ochiq turganda orqaga | **hech narsa bo‘lmaydi** |
+| 30 | Summa maydonini bosish | klaviatura maydonni **berkitmaydi**, kalkulyator tugmalari ko‘rinadi |
+| 31 | Ekranni aylantirish | holat yo‘qolmaydi, ochiq modal yopilmaydi |
+| 32 | Tizim shrifti kattalashtirilgan holda | matn kesilmaydi |
 
 ## 7. Nimani YOZIB qo‘yish kerak
 

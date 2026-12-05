@@ -80,6 +80,8 @@ Sinov APK si — GitHub Actions ▸ `android-debug-apk` ▸ Artifacts
 (`birga-hamyon-debug-apk`, ichida `.sha256`). Qadamlar:
 [`ANDROID-SINOV.md`](ANDROID-SINOV.md). APK da backend **sozlanmagan**,
 `applicationId` — `uz.birga.hamyon.debug`.
+Guruh, kamera va sinxron sinovi uchun **alohida izolyatsiyalangan
+Supabase loyihasi** kerak (▸ 4a) — production bazasiga tegilmaydi.
 
 ## 7. Keyingi vazifa
 
