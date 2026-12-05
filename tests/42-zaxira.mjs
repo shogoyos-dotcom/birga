@@ -50,7 +50,16 @@ const toIO = async (pg) => {
 {
   const { ctx, pg } = await open(FULL);
   await toIO(pg);
-  const out = JSON.parse(await pg.locator('#ioout').inputValue());
+  /* PHASE 04 E: eksport endi KONVERT ichida — `{birga, at, counts,
+     sha256, data}`. Holatning o'zi `data` da; konvertning o'zi ham
+     shu yerda tekshiriladi (to'liq tekshiruvi `64-zaxira-kochirish`). */
+  const env = JSON.parse(await pg.locator('#ioout').inputValue());
+  must(env.birga === 1, 'Zaxira KONVERT ichida (`birga` versiyasi bor)');
+  must(typeof env.sha256 === 'string' && env.sha256.length === 64,
+       'Konvertda SHA-256 xeshi bor');
+  must(env.counts && env.counts.tx === 2 && env.counts.stock === 1,
+       'Konvertda yozuvlar soni: ' + JSON.stringify(env.counts));
+  const out = env.data;
   must(out.transactions.length === 2 && out.transactions.map(t => t.id).join(',') === 'tx-1,tx-2',
        'Zaxirada amaliyotlar va ID lari bor');
   must(out.transactions.map(t => t.amount).join(',') === '5400000,238000', 'Summalar bor');

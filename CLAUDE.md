@@ -1,5 +1,18 @@
 # Birga Hamyon — Claude uchun kontekst
 
+## Hujjatlar xaritasi
+
+| Fayl | Nima |
+|---|---|
+| [`docs/STATUS.md`](docs/STATUS.md) | hozirgi holat, ochiq ishlar |
+| [`docs/TOKEN_RULES.md`](docs/TOKEN_RULES.md) | kontekstni tejash qoidalari |
+| [`docs/DATA_SAFETY.md`](docs/DATA_SAFETY.md) | ma‘lumot daxlsizligi — **yagona asosiy manba** |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | muhit, buyruqlar, tuzoqlar |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | mavzu → manba xaritasi |
+| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | bosqichlar tarixi |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | keyingi texnik vazifalar |
+| [`docs/MONETIZATION.md`](docs/MONETIZATION.md) | tariflar va AI rejasi (faqat hujjat) |
+
 > **Avval [`AGENTS.md`](AGENTS.md) ni o‘qing.** U yerda ma‘lumot
 > daxlsizligi qoidalari — ular shu fayldagi hamma narsadan ustun va
 > barcha PHASE bosqichlarida kuchda.
@@ -1644,7 +1657,7 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 | `tools/trafik.py` | trafik hisobi (takrorlanadigan; `FULL_EVERY` hisobga olingan) |
 | `tools/probe-olchov.sh` | `sync_probe()` ↔ `sync_rev()` o‘lchovi (20k / 100k / 1M) |
 | `tools/delta-olchov.sh` | delta tezligi va ANIQLIGI (20k qator, chek rasmi bilan) |
-| `ROADMAP.md` | monetizatsiya va AI rejasi (**faqat hujjat**, kodda yo‘q) |
+| `docs/MONETIZATION.md` | monetizatsiya va AI rejasi (**faqat hujjat**, kodda yo‘q) |
 | `tools/backend/` | `zaxira.sh`, `tiklash.sh`, `hisob.sh`, `huquqlar.sql` |
 | `tools/yuklama.sh`, `tools/yuklama/` | server yuklamasini o‘lchash (vaqtincha mahalliy bazada) |
 | `tools/indeks-audit.sh` | `schema-03` ning oldin/keyin EXPLAIN ANALYZE auditi |

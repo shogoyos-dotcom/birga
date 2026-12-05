@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '5c0ebb68e1';
+window.BIRGA_BUILD = '8cbff41558';
 (function(){
 "use strict";
 
@@ -7029,7 +7029,7 @@ function importBackup(raw){
   if(raw.length > MAX_IMPORT){ alert('Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.'); return; }
   var bk = readBackup(raw);
   if(!bk){
-    alert('Faylni o‘qib bo‘lmadi — bu JSON zaxiraga o‘xshamaydi.\n\nMavjud ma‘lumotingizga tegilmadi.');
+    alert('Faylni o‘qib bo‘lmadi — bu Birga Hamyon zaxirasiga o‘xshamaydi.\n\nMavjud ma‘lumotingizga tegilmadi.');
     return;
   }
   var obj = bk.data;

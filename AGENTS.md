@@ -1,5 +1,19 @@
 # AGENTS.md — Birga Hamyon ustida ishlaydigan har qanday agent uchun
 
+## Avval shu uchtasini o‘qing
+
+| Fayl | Nima uchun |
+|---|---|
+| [`docs/STATUS.md`](docs/STATUS.md) | qayerdamiz, nima ochiq (80 qatorgacha) |
+| [`docs/TOKEN_RULES.md`](docs/TOKEN_RULES.md) | kontekstni tejash qoidalari |
+| [`docs/DATA_SAFETY.md`](docs/DATA_SAFETY.md) | ma‘lumot daxlsizligi — **hammasidan ustun** |
+
+Ishni davom ettirish: [`docs/HANDOFF.md`](docs/HANDOFF.md) ·
+mavzu → manba xaritasi: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ·
+bosqichlar: [`docs/CHANGELOG.md`](docs/CHANGELOG.md) ·
+keyingi vazifalar: [`docs/ROADMAP.md`](docs/ROADMAP.md) ·
+monetizatsiya: [`docs/MONETIZATION.md`](docs/MONETIZATION.md)
+
 Bu fayl `CLAUDE.md` ga qo‘shimcha emas, **ustun**: quyidagi qoidalar
 barcha PHASE bosqichlarida, har bir o‘zgarishda kuchda.
 
@@ -39,37 +53,9 @@ nashr qilma.**
 
 ### Qoida qayerda qo‘riqlanadi
 
-| Band | Koddagi joyi | Testi |
-|---|---|---|
-| 1, 2, 12 | `bootLoad()`, `normalizeState()`, `save()`, `ownTx()` | `35-data-integrity.mjs` |
-| 3, 4 | `demoIfAsked()` — faqat `?demo=1` va bo‘sh holatda | `tests/boot-xavfsizligi.py`, `35-data-integrity.mjs` |
-| 5, 6 | testlarda Supabase bloklanadi yoki dublyor qo‘yiladi | `34-sinxron-xato.mjs`, `36-sinxron-daxlsizlik.mjs` |
-| 7 | `localStorage.clear()` / `indexedDB` **yo‘q**; `removeItem` faqat foydalanuvchi amalida | `tests/boot-xavfsizligi.py`, `37-sw-saqlash.mjs` |
-| 8 | `sw.js` — `CACHE_PREFIX = 'birga-'`, storage ga tegmaydi | `37-sw-saqlash.mjs` |
-| 9 | `loadGroups()` — `reqUid` qo‘riqchisi, `gcacheKey(uid)` | `36-sinxron-daxlsizlik.mjs` |
-| 10 | `schema.sql` — faqat ruxsat bilan, zaxira nusxasidan keyin | qo‘lda |
-| 11 | yangilanishdan oldin/keyin kanonik JSON + SHA-256 solishtirish | `35-data-integrity.mjs`, `39-sw-yangilanish.mjs` (yarim yangilanish ham) |
-| 1, 12 | `save()` yiqilsa amal **«saqlandi» deb ko‘rinmaydi**: holat diskdan qayta o‘qiladi (`saveFail`) | `48-barqarorlik.mjs` |
-| 1, 9 | serverdan kelgan noto‘g‘ri summa **nolga almashtirilmaydi** — yozuv ko‘rsatilmaydi va sanaladi (`sMoney`, `BAD_ROWS`) | `46-qiymat-validatsiya.mjs` |
-| 1, 9 | bir nechta oyna: yozuvlar **birlashtiriladi**, bosib ketilgani **qaytariladi** (`mergeStates`, `MY_WRITES`, `birga_v1_w` muhri, Web Locks) | `49-parallel-yozish.mjs`, `48-barqarorlik.mjs` |
-| 1, 12 | `save()` yiqilganda holat **xotiradagi** oxirgi saqlangan nusxadan tiklanadi — birinchi amaliyotda ham, `getItem` ishlamaganda ham | `48-barqarorlik.mjs` |
-| 1, 2 | egasi noma‘lum guruhlar **ko‘rsatilmaydi, lekin o‘chirilmaydi** (`GROUPS_KEPT` → `stateForDisk`) | `50-sinxron-qatiy.mjs`, `38-production-himoya.mjs` |
-| 3, 4 | demo yo‘li native qobiqda (Capacitor) va `https:` da **umuman ochilmaydi** | `38-production-himoya.mjs` |
-| 8 | SW: `config.js` xatosida HTML qaytmaydi, 404 keshlanmaydi, **ochiq oynalarning keshi o‘chirilmaydi** | `51-sw-tiklanish.mjs` |
-| 1, 12 | saqlagandan keyin oyna **darhol yopilsa**, fonga o‘tsa yoki internet uzilsa — yozuv diskda qoladi | `54-uzilish-va-hisob.mjs` |
-| 1, 7 | LocalStorage **o‘qilmasa**, diskdagi ma‘lumot ustiga **yozilmaydi** (faqat o‘qish rejimi) | `54-uzilish-va-hisob.mjs` |
-| 1, 2, 9 | `mergeStates` **boshqa hisobning guruhini ekranga qaytarmaydi**, lekin diskdan ham o‘chirmaydi (`mergeGroups` → `GROUPS_KEPT`) | `54-uzilish-va-hisob.mjs` |
-| 1, 9 | sinxronni tejash **moliyaviy aniqlikni pasaytirmaydi**: `sync_probe()` tahrir, o‘chirish va ruxsat o‘zgarishini ham sezadi | `55-sinxron-tejash.mjs` |
-| 10 | `schema-03-indekslar.sql` — **taklif**, avtomatik ishlamaydi; ruxsatlarni o‘zgartirmaydi va ma‘lumotga tegmaydi | `53-indeks-taklifi.mjs` |
-| 1, 7, 12 | diskka tegadigan **yagona joy** — `ST` adapteri; ilovaning qolgan qismi `localStorage` ni ko‘rmaydi | `tests/boot-xavfsizligi.py`, `63-sqlite-adapter.mjs` |
-| 1, 12 | Android da holat, muhr va jurnal **BITTA SQLite tranzaksiyasida**; xatoda ROLLBACK va `saveFail()` | `63-sqlite-adapter.mjs`, `65-android-barqarorlik.mjs` |
-| 1, 2, 7 | SQLite ochilmasa **eskirgan LocalStorage nusxasiga jim qaytilmaydi** — xavfsiz tiklash rejimi | `63-sqlite-adapter.mjs` |
-| 1, 2, 11 | zaxira — kanonik **SHA-256** konverti; bir bayt o‘zgarsa import RAD etiladi, mavjud ma‘lumot joyida qoladi | `64-zaxira-kochirish.mjs` |
-| 1, 2 | bir xil zaxirani ikki marta import qilsa yozuvlar **takrorlanmaydi** | `64-zaxira-kochirish.mjs` |
-| 7 | qulf kodi, barmoq izi (`credId`) va sessiya tokeni **zaxira fayliga tushmaydi** (`SECRET_FIELDS`) | `64-zaxira-kochirish.mjs` |
-| 1, 2 | jarayon **saqlash o‘rtasida o‘ldirilsa** diskda yarim holat qolmaydi | `65-android-barqarorlik.mjs` |
-
----
+Har bandning koddagi joyi, qo‘riqchisi va testi —
+[`docs/DATA_SAFETY.md`](docs/DATA_SAFETY.md) da (**yagona asosiy
+manba**). Mexanik tekshiruv: `tests/boot-xavfsizligi.py`.
 
 ## 0. Eng muhimi — foydalanuvchi ma‘lumoti muqaddas
 

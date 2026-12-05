@@ -347,6 +347,7 @@ Finance / Business, Smart Check uchun ikki xil xizmat haqi usuli.
 | 4 | **`markWrites()` O(n²)** | 10 000 yozuvda saqlash **13 sekund**, 25 000 da umuman tugamasdi | G |
 | 5 | `hasStoredSession()` SQLite hydrate dan oldin | Androidda **yangi anonim hisob** ochilib, guruhlar ko‘rinmay qolardi | D |
 | 6 | Android resurs XML ida izoh ichida `--` | butun build yiqilardi | C |
+| 7 | `42-zaxira.mjs` eksportni «sirtdan» o‘qirdi | E dagi konvert qo‘shilgach to‘plam yiqildi — test konvertni ochadigan qilib tuzatildi va konvert shaklini ham tekshiradi | E |
 
 ---
 
@@ -368,6 +369,12 @@ Finance / Business, Smart Check uchun ikki xil xizmat haqi usuli.
 | `tests/65-android-barqarorlik.mjs` | o‘rnatish, yangilanish, o‘ldirish, xotira, tarmoq, ruxsat, O(n²) (25 tekshiruv) |
 | `tests/logs/phase04/benchmark.md` | o‘lchov jadvali va tahlil |
 | `AGENTS.md` ▸ 4.5, 4.6 | `ST` va zaxira konvertining majburiy qoidalari |
+| `docs/STATUS.md`, `docs/HANDOFF.md` | hozirgi holat va ishni davom ettirish (80/100 qator chegarasi) |
+| `docs/TOKEN_RULES.md` | kontekstni tejash qoidalari |
+| `docs/DATA_SAFETY.md` | ma‘lumot daxlsizligi — **yagona asosiy manba** |
+| `docs/ARCHITECTURE.md` | qatlamlar va mavzu → manba xaritasi |
+| `docs/CHANGELOG.md`, `docs/ROADMAP.md` | bosqichlar tarixi va keyingi vazifalar |
+| `docs/MONETIZATION.md` | eski `ROADMAP.md` ko‘chirildi (ildizda havola uchun stub qoldi) |
 | `CLAUDE.md` | yangi bo‘limlar va 37–42-tuzoqlar |
 
 ---
@@ -381,3 +388,9 @@ ko‘rinishlarni suratga olish uchun **emulator yoki qurilma kerak** —
 
 Yangi yasalgan ikonka va ochilish ekrani resurslari repoda:
 `android/app/src/main/res/mipmap-*/` va `drawable-{port,land}-*/`.
+
+**CSS o‘zgarishi ko‘rinishga ta‘sir qilmagani O‘LCHANDI** (48 ta
+skrinshotni qayta yasash o‘rniga — `TOKEN_RULES.md` ▸ 1.7):
+brauzerda `env(safe-area-inset-*)` nolga teng, ya‘ni
+`.topbar` ning `padding` i avvalgidek `18px 0 12px`, `.sheet` ning
+`padding-bottom` i `0px`. Ya‘ni PHASE 03 skrinshotlari kuchda.

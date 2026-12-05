@@ -1,0 +1,19 @@
+# CHANGELOG — bosqichlar tarixi
+
+Har bosqichning **batafsil** hisoboti alohida faylda; bu yerda faqat
+qisqa satr. Hammasi `claude/phase-01-dashboard-hisobotlar` shoxida,
+PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+**`main` ga birlashtirilmagan.**
+
+| Bosqich | Nima qilindi | Batafsil |
+|---|---|---|
+| **PHASE 04** | Capacitor Android loyihasi; `ST` Storage Adapter (Web + SQLite) va tranzaksion saqlash; kanonik SHA-256 konverti bilan xavfsiz ko‘chirish; kamera/fayl/Share/tarmoq; 1 000–100 000 yozuvda o‘lchov. **6 ta kamchilik tuzatildi**, shundan `markWrites()` O(n²) (saqlash 13 079 ms → 384 ms). 61 → **65** test to‘plami | [`HISOBOT-04.md`](../HISOBOT-04.md) |
+| **PHASE 03.4** | Delta izchilligi: `bigserial` ≠ commit tartibi — kursor guruh bo‘yicha + qulf `seq` dan oldin; urug‘ sinxrondan oldin o‘qiladi; `sMoney()`; haqiqiy parallel PostgreSQL testlari | [`HISOBOT-03.4.md`](../HISOBOT-03.4.md) |
+| **PHASE 03.3** | Haqiqiy delta sinxron (`change_log` + `group_rev`); yozish jurnali `birga_v1_j`; SW `cachedShell()`; uzun ro‘yxat bo‘lib chiziladi (2 500 ms → 117 ms) | [`HISOBOT-03.3.md`](../HISOBOT-03.3.md) |
+| **PHASE 03.2** | Qat‘iy CSP (`unsafe-inline` yo‘q); sinxronni tejash (`sync_probe`, ~100 MB/soat → arzon tekshiruv); indeks va siyosat taklifi; backend adapter `BE` | [`HISOBOT-03.2.md`](../HISOBOT-03.2.md) |
+| **PHASE 01 – 03.1** | Dashboard va hisobotlar; ma‘lumot daxlsizligi (boot, faqat o‘qish rejimi, parallel yozish, `saveFail`); xavfsizlik (XSS, CSP, SRI, RLS, RPC); service worker tiklanishi | [`HISOBOT-ARXIV.md`](../HISOBOT-ARXIV.md) |
+
+## Keyingi bosqich
+
+**PHASE 04.1 — faqat mustaqil auditdan keyin.** Ochiq ishlar ro‘yxati:
+[`STATUS.md`](STATUS.md).
