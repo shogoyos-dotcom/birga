@@ -1,0 +1,27 @@
+✓ Oy yorlig‘i bosiladigan bo‘ldi
+✓ Oy tanlash oynasida 12 oy bor
+✓ Yilni orqaga surish ishlaydi
+✓ Tanlangan oyga o‘tdi: Mart 2025 ▾
+✓ Yil ham o‘zgardi
+✓ «Shu oyga qaytish» ishlaydi
+✓ Boshida 6 oy
+✓ «6 oy» tugmasi bosilgan holatda
+✓ «12 oy» tugmasi bosilmagan
+✓ 12 oyga o‘tdi
+✓ 3 oyga o‘tdi
+✓ 12 oyda ustunlar ko‘proq (8 > 7)
+✓ Tanlov saqlanadi (chartMonths=12)
+✓ Qayta yuklangandan keyin ham 12 oy
+✓ Profilda «Ilovani o‘rnatish» kartasi bor
+✓ Ko‘rsatma matni bor
+✓ «Serverni yangilash (SQL)» tugmasi bor
+✓ SQL matnida uchala siyosat bor
+✓ SQL matnida ombor jadvallari ham bor
+✓ Ombor ruxsatlari bor
+✓ A‘zo roli sukut bo‘yicha viewer qilinadi
+✓ Realtime qismi qayta ishga tushirilsa xato bermaydi
+✓ Guruh o‘chirish siyosati to‘g‘ri yozilgan
+✓ Nusxa olish tugmasi javob beradi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

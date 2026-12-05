@@ -1,0 +1,30 @@
+--- 1. SQLite = yagona do‘kon ---
+✓ SQLite dagi ma‘lumot bilan ochildi
+✓ ilova LocalStorage ga `birga*` kalit YOZMADI (SQLite yagona do‘kon)
+✓ yangi amaliyot SQLite ga yozildi
+✓ summalar BUTUN SON bo‘lib qoldi (tiyin yo‘qolmadi): 12345678, 777000
+✓ yozishdan keyin ham LocalStorage toza
+✓ qayta yuklangandan keyin ham 2 ta amaliyot
+
+--- 2. Atomarlik: bitta amal, bitta tranzaksiya ---
+✓ bitta amaliyot uchun `executeSet` AYNAN bir marta: 1
+✓ holat va muhr BITTA tranzaksiyada: birga_v1, birga_v1_w, birga_v1_j
+
+--- 3. Rollback — «saqlandi» deb ko‘rinmaydi ---
+✓ boshida 1 ta amaliyot
+✓ SQLite da hech narsa o‘zgarmadi (ROLLBACK): 1
+✓ saqlanmagan amal EKRANDA qolmadi
+✓ sababi ekranda yozilgan
+
+--- 4. SQLite ochilmadi — jim eski nusxaga qaytilmaydi ---
+✓ sabab ekranda: Qurilma bazasi (SQLite) ochilmadi
+Qurilma bazasi (SQLite) oc
+✓ FAB yashirilgan — yozish yo‘li yopiq
+✓ SQLite dagi asl nusxa JOYIDA qoldi
+✓ eskirgan LocalStorage nusxasiga JIM qaytilmadi
+
+--- 5. Bo‘sh SQLite — demo ma‘lumot yo‘q ---
+✓ bo‘sh hisobga amaliyot QO‘SHILMADI
+✓ hisob ham qo‘shilmadi
+
+HAMMASI O‘TDI

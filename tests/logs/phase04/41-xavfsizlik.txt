@@ -1,0 +1,58 @@
+✓ Repoda maxfiy kalit yo‘q (438 fayl tekshirildi)
+✓ config.js dagi kalit roli «anon» (service_role emas): anon
+✓ Content-Security-Policy meta bor
+✓ CSP: object-src none
+✓ CSP: base-uri none
+✓ CSP: connect-src faqat kerakli manzillar
+✓ CSP: unsafe-eval YO‘Q
+✓ CSP: frame-src none
+✓ Tashqi kutubxonada SRI (integrity) bor
+✓ Kutubxona aniq versiyaga qotirilgan
+✓ Taklif tokeni crypto.getRandomValues dan
+✓ Kodda eval() yo‘q
+✓ Yig‘ilgan HTML da inline skript yo‘q: 0
+✓ JS versiyalangan faylda
+✓ CSS versiyalangan faylda
+✓ HTML va JS bitta versiyadan: 8cbff41558 / 8cbff41558
+✓ CSP script-src da 'unsafe-inline' YO‘Q
+✓ CSP style-src da 'unsafe-inline' YO‘Q
+✓ Yig‘ilgan HTML da style="…" atributi yo‘q
+✓ Yig‘ilgan JS da ham style="…" yo‘q (data-sv ga aylangan)
+✓ applyStyles() qiymatni CSSOM orqali qo‘yadi
+✓ XSS (atribut): kod ISHLAMADI
+✓ XSS (atribut): zararli src umuman chizilmadi
+✓ XSS (atribut): HTML ga onerror tushmadi
+✓ XSS (javascript): kod ISHLAMADI
+✓ XSS (javascript): zararli src umuman chizilmadi
+✓ XSS (javascript): HTML ga onerror tushmadi
+✓ XSS (data-html): kod ISHLAMADI
+✓ XSS (data-html): zararli src umuman chizilmadi
+✓ XSS (data-html): HTML ga onerror tushmadi
+✓ XSS (svg): kod ISHLAMADI
+✓ XSS (svg): zararli src umuman chizilmadi
+✓ XSS (svg): HTML ga onerror tushmadi
+✓ To‘g‘ri chek rasmi oldingidek ko‘rinadi
+✓ Guruh nomidagi HTML ishlamadi
+✓ Guruh nomi MATN sifatida ko‘rsatildi
+✓ Guruh nomidan haqiqiy <img> yasalmadi
+✓ A‘zo nomidagi teg ham MATN bo‘lib qoldi
+✓ Zararli taklif havolasi ishlamadi: #invite=<img src=x onerror=windo
+✓ Havoladagi HTML sahifaga tushmadi
+✓ Havola manzildan tozalandi
+✓ Zararli taklif havolasi ishlamadi: #invite=11111111-1111-1111-1111-
+✓ Havoladagi HTML sahifaga tushmadi
+✓ Havola manzildan tozalandi
+✓ Zararli taklif havolasi ishlamadi: #invite=javascript:alert(1).tok
+✓ Havoladagi HTML sahifaga tushmadi
+✓ Havola manzildan tozalandi
+✓ LocalStorage da faqat ilovaning kalitlari: birga_v1
+✓ Moliyaviy ma‘lumot tashqi servisga ketmaydi
+✓ Qat‘iy CSP bilan ilova ishga tushdi: Asosiy Amaliyotlar Ombor Guruhlar Hisobotlar Profil
+✓ script-src buzilishi yo‘q
+✓ Hisobotlar ham chizildi
+✓ Hech qanday CSP buzilishi yoki JS xatosi yo‘q
+✓ Ekranda qo‘llanmagan data-sv qolmadi: 0
+✓ Uslub inline style sifatida qo‘yildi: display: flex; align-items: center; gap: 9px; flex-wrap: wra
+   (manbadagi style="…": 206 ta — hammasi data-sv orqali CSSOM ga)
+
+HAMMASI O‘TDI

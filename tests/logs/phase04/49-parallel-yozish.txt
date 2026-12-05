@@ -1,0 +1,18 @@
+✓ Uchta oyna bir vaqtda yozdi — hammasi saqlandi: A dan,B dan,Birinchi,C dan
+✓ Birinchi oyna ishlayapti
+✓ Birinchi oynaning ekranida uchalasi ham bor
+✓ Boshqa oynaning yangi yozuvi qoldi
+✓ BOSIB KETILGAN yozuvlar qaytarildi: A dan,B dan,Birinchi,C dan,Faqat B
+✓ Ataylab o‘chirilgan yozuv QAYTMADI: A dan,B dan,Birinchi,C dan
+✓ Qolganlari joyida
+✓ Amaliyot oynasi ochildi
+✓ Tahrir saqlandi: 99000
+✓ Boshqa oynaning yozuvi ham qoldi: A dan,B dan,Birinchi,C dan,Kech qolgan
+✓ O‘chirish uchun oyna ochildi
+✓ O‘chirilgan yozuv qaytmadi: A dan,B dan,Birinchi,C dan,C yana
+✓ Parallel qo‘shilgan yozuv saqlandi
+✓ Boshidagi va uchala oynaning yozuvlari joyida: A dan,B dan,Birinchi,C dan,C yana
+✓ JS xatolari yo‘q
+✓ Bo‘sh holatdan boshlagan ikki oyna: P dan,Q dan
+
+HAMMASI O‘TDI

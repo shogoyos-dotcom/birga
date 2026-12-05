@@ -1,0 +1,42 @@
+✓ Birinchi to‘liq sinxron: 480 000 ekranda
+✓ To‘liq sinxron bo‘ldi (1)
+✓ Keyin `sync_rev()` o‘qilib kursor belgilandi (1)
+✓ Kursor diskda GURUH BO‘YICHA saqlandi: {uid:"u1", cur:{g1:10}}
+✓ O‘zgarmaganda TO‘LIQ sinxron yo‘q (1 → 1)
+✓ DELTA ham so‘ralmadi (0 → 0)
+✓ Faqat arzon `sync_rev()` so‘raldi (4)
+✓ Raqam o‘zgarmadi
+✓ Delta AYNAN BIR MARTA so‘raldi
+✓ TO‘LIQ sinxron QILINMADI (1 → 1)
+✓ Delta oxirgi kursordan so‘raldi: {"g1":10}
+✓ Jami delta dan keyin to‘g‘ri: 605 000
+✓ Kursor 11 ga surildi
+✓ Delta dagi yangi amaliyot guruh ekranida
+✓ Eski amaliyot ham joyida (delta almashtirmadi)
+✓ O‘chirilgan yozuv ketdi va JAMI to‘g‘ri: 480 000
+✓ Uch qadamda olindi (2 → 5)
+✓ Pagination da ham to‘liq sinxron yo‘q
+✓ Yettita qadamdagi hamma yozuv qo‘shildi: 480 000 + 15 000 = 495 000
+✓ Kursor oxirgi qadamga surildi: 20
+✓ `too_old` da TO‘LIQ sinxron qilindi (1 → 2)
+✓ To‘liq sinxrondan keyin server holati: 480 000
+✓ Delta xatosida TO‘LIQ sinxron (jim o‘tilmadi)
+✓ YANGI guruh delta bilan emas, TO‘LIQ sinxron bilan keldi
+✓ Yangi guruh ekranda
+✓ A‘zolik bekor qilingan guruh EKRANDAN KETDI
+✓ Qolgan guruh joyida
+✓ Ombor harakati keshga tushdi (huquq bor)
+✓ Ombor huquqi bekor qilingach KESHDAGI ombor ham tozalandi
+✓ Eski serverda ham guruh ko‘rinadi
+✓ Bir marta aniqlangach `sync_delta()` qayta so‘ralmaydi (0 → 0)
+✓ Tekshirgich yo‘li ishlaydi: o‘zgarmaganda to‘liq sinxron yo‘q (1 → 1)
+✓ Ma‘lumot joyida
+✓ O‘zgarish bo‘lsa delta siz ham TO‘LIQ sinxron qilinadi (1 → 2)
+✓ Yangi jami: 500 000
+✓ Eski serverda kursor saqlanmaydi
+✓ u1 ning kursori saqlangan
+✓ Hisob almashgach BOSHQA hisobning kursori ishlatilmaydi
+✓ Oldingi hisobning summasi ko‘rinmaydi
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI

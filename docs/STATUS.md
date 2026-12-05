@@ -24,7 +24,7 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 
 ## Testlar
 
-**65 ta to‘plam**, mahalliy yurgizish: hammasi o‘tadi
+**65 ta to‘plam, 1 891 tekshiruv** — mahalliy yurgizishda hammasi o‘tadi
 (`tests/logs/phase04/00-xulosa.txt`). Mexanik qo‘riqchilar:
 `tests/boot-xavfsizligi.py`, `tools/build.py --check`,
 `tools/csp-hash.py --check`, `tools/build.py --dist[--debug]`.

@@ -26,6 +26,8 @@
 | **K** | Hujjatlar, testlar, CI | ✅ |
 
 **Yangi testlar:** 4 ta to‘plam (61 → **65**), 95 ta yangi tekshiruv.
+**Yakuniy yurgizish:** 65 to‘plam, **1 891 tekshiruv — hammasi o‘tdi**
+(`tests/logs/phase04/00-xulosa.txt`).
 **Topilgan va tuzatilgan kamchiliklar:** 6 ta (pastda).
 
 ---
