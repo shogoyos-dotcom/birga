@@ -28,8 +28,10 @@ begin
   end loop;
 end $$;
 
-drop function if exists sync_delta(bigint, int);
+drop function if exists sync_delta(jsonb, int);
+drop function if exists sync_delta(bigint, int);   -- 03.3 dagi eski imzo
 drop function if exists sync_rev();
+drop function if exists change_log_prune(interval);
 drop function if exists log_change();
 
 -- Jurnal jadvallari. `change_log` — faqat texnik ma'lumot (kim
@@ -37,6 +39,7 @@ drop function if exists log_change();
 -- ham shunday. Ikkalasi ham qaytadan yaratilsa noldan to'ladi va
 -- ilova birinchi marta to'liq sinxron qiladi.
 drop table if exists change_log;
+drop table if exists change_log_floor;
 drop table if exists group_rev;
 
 commit;

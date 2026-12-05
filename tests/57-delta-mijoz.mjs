@@ -37,7 +37,8 @@ const SEED = {
   entryTx: {}, settings: {}
 };
 /* bo'sh delta javobi */
-const D0 = () => ({ cursor: 0, more: false, too_old: false, rev: {},
+/* PHASE 03.4: kursor GURUH BO‘YICHA — `{gid: seq}` */
+const D0 = () => ({ cur: {}, more: false, too_old: false, rev: {},
                     del: { members: [], entries: [], settlements: [],
                            stock_items: [], stock_moves: [], group_notes: [] },
                     upd: { groups: [], members: [], entries: [], settlements: [],
@@ -85,7 +86,7 @@ const mk = async cfg => {
           }
           if (fn === 'sync_delta') {
             M.dcalls++;
-            M.lastCursor = args && args.p_cursor;
+            M.lastCursor = args && args.p_cur;
             if (M.noDelta) return Promise.resolve({ data: null,
               error: { code: 'PGRST202', message: 'Could not find the function public.sync_delta' } });
             if (M.deltaErr) return Promise.resolve({ data: null, error: M.deltaErr });
@@ -140,8 +141,8 @@ must(s0.calls > 0, 'To‘liq sinxron bo‘ldi (' + s0.calls + ')');
 must(s0.revs > 0, 'Keyin `sync_rev()` o‘qilib kursor belgilandi (' + s0.revs + ')');
 must(await pg.evaluate(() => {
   const v = JSON.parse(localStorage.getItem('birga_delta') || 'null');
-  return v && v.uid === 'u1' && v.cur === 10;
-}), 'Kursor diskda saqlandi: {uid:"u1", cur:10}');
+  return v && v.uid === 'u1' && v.cur && v.cur.g1 === 10;
+}), 'Kursor diskda GURUH BO‘YICHA saqlandi: {uid:"u1", cur:{g1:10}}');
 
 /* ================= 2. REVISIYA O'ZGARMADI — SO'ROV YO'Q ================= */
 let s1 = await stat(pg);
@@ -157,8 +158,7 @@ must(/480 000/.test(await screen(pg)), 'Raqam o‘zgarmadi');
 await put(pg, () => {
   const M = window.__SB;
   M.rev = { g1: 11 };
-  const d = {
-    cursor: 11, more: false, too_old: false, rev: { g1: 11 },
+  const d = { cur: { g1: 11 }, more: false, too_old: false, rev: { g1: 11 },
     del: { entries: [] },
     upd: { entries: [{ id: 'e2', group_id: 'g1', type: 'expense', title: 'Kartridj',
                        amount: 125000, paid_by: 'm1',
@@ -171,10 +171,11 @@ await tick(pg);
 let s3 = await stat(pg);
 must(s3.dcalls === s3a.dcalls + 1, 'Delta AYNAN BIR MARTA so‘raldi');
 must(s3.calls === s3a.calls, 'TO‘LIQ sinxron QILINMADI (' + s3a.calls + ' → ' + s3.calls + ')');
-must(s3.lastCursor === 10, 'Delta oxirgi kursordan so‘raldi: ' + s3.lastCursor);
+must(s3.lastCursor && s3.lastCursor.g1 === 10,
+     'Delta oxirgi kursordan so‘raldi: ' + JSON.stringify(s3.lastCursor));
 let t3 = await screen(pg);
 must(/605 000/.test(t3), 'Jami delta dan keyin to‘g‘ri: 605 000');
-must(await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_delta')).cur) === 11,
+must(await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_delta')).cur.g1) === 11,
      'Kursor 11 ga surildi');
 
 /* guruh ekranida yangi amaliyotning O'ZI ko'rinadi */
@@ -191,7 +192,7 @@ await pg.waitForTimeout(400);
 await put(pg, () => {
   const M = window.__SB;
   M.rev = { g1: 12 };
-  M.deltas = [{ cursor: 12, more: false, too_old: false, rev: { g1: 12 },
+  M.deltas = [{ cur: { g1: 12 }, more: false, too_old: false, rev: { g1: 12 },
                 del: { entries: ['e2'] }, upd: {} }];
 });
 await tick(pg);
@@ -208,11 +209,11 @@ await put(pg, () => {
                             occurred_on: d, splits: [] });
   M.rev = { g1: 20 };
   M.deltas = [
-    { cursor: 14, more: true,  too_old: false, rev: { g1: 20 }, del: {},
+    { cur: { g1: 14 }, more: true,  too_old: false, rev: { g1: 20 }, del: {},
       upd: { entries: [mk(1, 1000), mk(2, 2000)] } },
-    { cursor: 17, more: true,  too_old: false, rev: { g1: 20 }, del: {},
+    { cur: { g1: 17 }, more: true,  too_old: false, rev: { g1: 20 }, del: {},
       upd: { entries: [mk(3, 3000), mk(4, 4000)] } },
-    { cursor: 20, more: false, too_old: false, rev: { g1: 20 }, del: {},
+    { cur: { g1: 20 }, more: false, too_old: false, rev: { g1: 20 }, del: {},
       upd: { entries: [mk(5, 5000)] } }
   ];
 });
@@ -224,7 +225,7 @@ must(s5.dcalls === s5a.dcalls + 3, 'Uch qadamda olindi (' + s5a.dcalls + ' → '
 must(s5.calls === s5a.calls, 'Pagination da ham to‘liq sinxron yo‘q');
 must(/495 000/.test(await screen(pg)),
      'Yettita qadamdagi hamma yozuv qo‘shildi: 480 000 + 15 000 = 495 000');
-must(await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_delta')).cur) === 20,
+must(await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_delta')).cur.g1) === 20,
      'Kursor oxirgi qadamga surildi: 20');
 
 /* ================= 6. too_old → TO'LIQ SINXRON ================= */
@@ -234,7 +235,7 @@ await put(pg, () => {
   M.rows[0].entries = [{ id: 'e1', group_id: 'g1', type: 'expense', title: 'Kanselyariya',
                          amount: 480000, paid_by: 'm1',
                          occurred_on: new Date().toISOString().slice(0, 8) + '10', splits: [] }];
-  M.deltas = [{ cursor: 20, more: false, too_old: true, rev: {}, del: {}, upd: {} }];
+  M.deltas = [{ cur: { g1: 20 }, more: false, too_old: true, rev: {}, del: {}, upd: {} }];
 });
 let s6a = await stat(pg);
 await tick(pg);
@@ -280,7 +281,7 @@ must(/Yangi guruh/.test(await screen(pg)), 'Yangi guruh ekranda');
 await put(pg, () => {
   const M = window.__SB;
   M.rev = { g1: 31 };                       /* g2 ro'yxatdan chiqdi */
-  M.deltas = [{ cursor: 31, more: false, too_old: false, rev: { g1: 31 }, del: {}, upd: {} }];
+  M.deltas = [{ cur: { g1: 31 }, more: false, too_old: false, rev: { g1: 31 }, del: {}, upd: {} }];
 });
 await tick(pg);
 await pg.waitForTimeout(600);
@@ -297,11 +298,11 @@ await put(pg, () => {
                              qty: 10, price: 1000,
                              occurred_on: new Date().toISOString().slice(0, 8) + '10' }];
   M.rev = { g1: 40 };
-  M.deltas = [{ cursor: 40, more: false, too_old: false, rev: { g1: 40 }, del: {}, upd: {} }];
+  M.deltas = [{ cur: { g1: 40 }, more: false, too_old: false, rev: { g1: 40 }, del: {}, upd: {} }];
 });
 await tick(pg);                              /* delta bo'sh — hech narsa o'zgarmaydi */
 await put(pg, () => { window.__SB.rev = { g1: 41 }; window.__SB.deltas = [
-  { cursor: 41, more: false, too_old: false, rev: { g1: 41 }, del: {},
+  { cur: { g1: 41 }, more: false, too_old: false, rev: { g1: 41 }, del: {},
     upd: { stock_items: [{ id: 'i1', group_id: 'g1', name: 'Shakar', unit: 'dona', min_qty: 0 }],
            stock_moves: [{ id: 'v1', group_id: 'g1', item_id: 'i1', type: 'in', qty: 10,
                            price: 1000, occurred_on: new Date().toISOString().slice(0, 8) + '10' }] } }]; });
@@ -314,7 +315,7 @@ must(await pg.evaluate(() => {
 /* endi huquq bekor qilinadi */
 await put(pg, () => {
   window.__SB.rev = { g1: 42 };
-  window.__SB.deltas = [{ cursor: 42, more: false, too_old: false, rev: { g1: 42 }, del: {},
+  window.__SB.deltas = [{ cur: { g1: 42 }, more: false, too_old: false, rev: { g1: 42 }, del: {},
     upd: { members: [{ id: 'm1', group_id: 'g1', name: 'Men', user_id: 'u1',
                        role: 'viewer', can_stock: false }] } }];
 });

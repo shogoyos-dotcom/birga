@@ -77,6 +77,8 @@ Bitta faylni alohida: `node 02-fifo.mjs`
 | `57-delta-mijoz.mjs` | PHASE 03.3: mijoz tomoni — kursor saqlanishi, reviziya o‘zgarmasa so‘rov yo‘q, o‘zgarsa **aynan bitta** delta, bo‘laklash, `too_old`/xato → to‘liq sinxron, hisob almashganda kursor ishlatilmasligi |
 | `58-sql-xavfsizligi.mjs` | PHASE 03.3: SQL takliflari **atomar** (ataylab buzilgan nusxa hech narsa qoldirmaydi), `EXECUTE` huquqlari auditi, hamma SECURITY DEFINER da `search_path`, idempotentlik, kanonik moliyaviy xesh o‘zgarmasligi |
 | `59-barqarorlik-03-3.mjs` | PHASE 03.3: yozish jurnali oynalar orasida ko‘rinadi va cheklangan, majburiy massiv `undefined` bo‘lsa javob rad etiladi, buzilgan moliyaviy qator ishonchli keshni almashtirmaydi, hisob almashganda to‘liq sinxron, bekor qilingan guruh eski kesh orqali qaytmaydi |
+| `60-delta-izchillik.mjs` | PHASE 03.4: **ikki mustaqil PostgreSQL ulanishi** — commit qilinmagan yozuv o‘tkazib yuborilmasligi, qulf `seq` dan oldin olinishi (`last_value` o‘smaydi), revisiya orqaga qaytmasligi, guruhlar bir-biriga ta‘sir qilmasligi, retention watermark, tozalash funksiyasining ruxsatlari |
+| `61-delta-urug.mjs` | PHASE 03.4: urug‘ sinxrondan OLDIN o‘qilishi (oradagi yozuv yo‘qolmaydi), kesh yozilmasa kursor surilmasligi, buzilgan/mos kelmaydigan kursor, bo‘laklash uzilsa progress saqlanishi va «YAKUNIY emas», ombor huquqi qaytarilganda to‘liq sinxron, A→B→A hisob almashishi |
 
 ## Yozish qoidalari
 
@@ -223,6 +225,34 @@ test «faqat ko'radi» holatiga tushib qolgan edi.
 A'zoning `user_id` si `'u1'` bo'lsa, u endi «men» hisoblanadi va ega oynalari
 ochiladi. **Saqlashni sinab bo'lmaydi** — `SB` baribir `null`, bulutga yozish
 yiqiladi. Shuning uchun natijani `modalEl._readSplits()` orqali tekshiring.
+
+## PHASE 03.4 testlari — nimaga e‘tibor berish kerak
+
+**`60-delta-izchillik.mjs` UZOQ YASHAYDIGAN ulanish talab qiladi.**
+`execFileSync('psql', …)` har chaqiruvda yangi ulanish ochadi, ya‘ni
+tranzaksiyani OCHIQ ushlab tura olmaydi. Shuning uchun
+[`pgconn.mjs`](pgconn.mjs) bor: `spawn('psql')` + stdin, va har
+so‘rovdan keyin sentinel `select '__M…__'` yuboriladi — javob
+shu belgigacha o‘qiladi. Ataylab bloklanadigan so‘rov uchun
+`fire()` (javobni kutmaydi).
+
+**Blokni tekshirish — `pg_stat_activity.wait_event_type = 'Lock'`.**
+Sobit `sleep` bilan «bloklandi» deb taxmin qilmang.
+
+**Ketma-ketlik raqamini `change_log_seq_seq.last_value` dan o‘qing.**
+Commit qilinmagan qator KO‘RINMAYDI, shuning uchun «ikkinchi
+yozuvchi raqam oldimi?» degan savolga faqat ketma-ketlikning o‘zi
+javob beradi.
+
+**Tozalashdan keyin kursorni `sync_delta()` dan olib bo‘lmaydi.**
+Jurnal bo‘shagani uchun u baribir `too_old` deydi va KIRISH
+kursorini qaytaradi. Kursorni `sync_rev()` beradi — mijozdagi
+zanjir ham shunday. Birinchi urinishda bu testni yolg‘on
+yiqitgan edi.
+
+**`owner` va `editor` omborni BARIBIR ko‘radi** (`canSeeStock`),
+shuning uchun ombor huquqining o‘zgarishini faqat `viewer` da
+sinash mumkin (`61-delta-urug.mjs` ▸ 5).
 
 ## PHASE 03.3 testlari — nimaga e‘tibor berish kerak
 

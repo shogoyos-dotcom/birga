@@ -1,0 +1,24 @@
+✓ sw.js da kesh prefiksi belgilangan
+✓ Faqat birga- keshlari o‘chiriladi
+✓ Ochiq oyna ishlatayotgan kesh saqlanadi
+✓ Birinchi javobsizlikda kesh O‘CHIRILMAYDI, faqat belgilanadi
+✓ Kechikkan oyna uchun 3 kunlik muddat bor
+✓ O‘chirish faqat muddat o‘tgach
+✓ HTML zaxirasi cachedShell() orqali
+✓ Kesh faqat O‘Z app.<hash> fayllari bilan birga yaroqli
+✓ sw.js kodida localStorage, IndexedDB va sessionStorage umuman ishlatilmaydi
+✓ sw.js hech narsani tozalamaydi (clear yo‘q)
+✓ Service worker ro‘yxatdan o‘tdi
+✓ Sinov keshlari qo‘yildi: birga-52994f74df, birga-keep, color-land-v3, birga-cloud-v1
+✓ BOSHQA ilovaning keshi o‘chmadi: birga-52994f74df, birga-keep, color-land-v3, birga-cloud-v1
+✓ Eski kesh birinchi tozalashda SAQLANDI (kechikkan oyna uchun)
+✓ «Da‘vosiz» belgilari keshi yaratildi: birga-keep
+✓ Eski kesh belgilandi: {"cloud-v1":1796452554489}
+✓ Muddat o‘tgach eski kesh tozalandi: birga-52994f74df, birga-keep, color-land-v3
+✓ Boshqa ilovaning keshi o‘shanda ham o‘chmadi
+✓ Joriy birga keshi bor: birga-52994f74df, birga-keep, color-land-v3, birga-cloud-v1
+✓ Boshqa ilovaning localStorage ma‘lumoti tegilmadi
+✓ IndexedDB bazasi joyida
+✓ SW qayta ishga tushsa ham ilovaning ma‘lumoti o‘zgarmadi
+
+HAMMASI O‘TDI

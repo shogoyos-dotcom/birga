@@ -36,6 +36,38 @@
 --  Ruxsat BEKOR qilinishi ham ishlaydi: a'zolikdan chiqarilgan odam
 --  o'sha guruhning `group_rev` qatorini ko'rmay qoladi, ilova esa
 --  ro'yxatda yo'q guruhni keshdan chiqaradi.
+--
+--  PHASE 03.4 — KURSOR GURUH BO'YICHA (eng muhim o'zgarish)
+--  --------------------------------------------------------
+--  03.3 da kursor bitta GLOBAL `seq` edi. `bigserial` qiymati esa
+--  COMMIT TARTIBIGA TENG EMAS, va bu yozuvni butunlay yo'qotardi:
+--
+--    A tranzaksiyasi G1 ga yozdi  → seq 5 oldi, COMMIT qilmadi
+--    B tranzaksiyasi G2 ga yozdi  → seq 6 oldi va COMMIT qildi
+--    mijoz sinxronladi            → kursor = 6
+--    A keyin commit qildi         → seq 5 kursordan ORQADA qoldi
+--    A ning yozuvi mijozga HECH QACHON yetib bormaydi.
+--
+--  Reproduksiya: `tests/60-delta-izchillik.mjs` ▸ 1 (ikki mustaqil
+--  PostgreSQL ulanishi bilan).
+--
+--  Ikkita o'zgarish bu holatni yopadi:
+--
+--  1) **Kursor har guruh uchun alohida** — `{guruh_id: seq}`.
+--     Boshqa guruhdagi yozish bizning guruhimizning kursorini
+--     surmaydi, ya'ni yuqoridagi zanjir uzilib qoladi.
+--  2) **Guruh qulfi `seq` dan OLDIN olinadi** (`log_change()` da).
+--     Shunda BITTA GURUH ichida `seq` tartibi commit tartibiga
+--     TENG bo'ladi: ikkinchi yozuvchi `seq` ni umuman olmaydi,
+--     birinchisi commit qilgunicha kutadi. Mexanik tekshiruv —
+--     `change_log_seq_seq.last_value` o'smaydi
+--     (`tests/60-delta-izchillik.mjs` ▸ 2).
+--
+--  Ikkisi birga: guruh ichida tartib kafolatlangan, guruhlar esa
+--  bir-biriga ta'sir qilmaydi.
+--
+--  NEGA SNAPSHOT EMAS (`pg_visible_in_snapshot`) — baholash
+--  `tests/logs/phase03.4/kursor-strategiya.md` da.
 -- =====================================================================
 
 begin;
@@ -91,11 +123,39 @@ begin
   -- jurnalga yozmaymiz: `group_rev` dagi tashqi kalit buziladi, va
   -- ilova guruhning yo'qolganini `sync_rev()` ro'yxatidan BILADI.
   if not exists (select 1 from groups where id = gid) then return null; end if;
+
+  -- ===== QULF `seq` DAN OLDIN (PHASE 03.4) =========================
+  -- `group_rev` qatoriga yozish shu guruhning QULFINI oladi va u
+  -- tranzaksiya oxirigacha turadi. Qulfni `change_log` ga yozishdan
+  -- OLDIN olish SHART:
+  --
+  --   qulf keyin olinsa (03.3 dagidek):
+  --     A: seq 5 oladi → qulfni olishga o'tadi
+  --     B: seq 6 oladi → qulfni OLDIN olib qo'yadi va commit qiladi
+  --     natija: commit tartibi B, A — lekin seq tartibi A, B.
+  --     Mijoz 6 gacha sinxronlab, 5 ni abadiy o'tkazib yuboradi.
+  --
+  --   qulf oldin olinsa (hozir):
+  --     A: qulfni oladi → seq 5 oladi
+  --     B: qulfda KUTADI — `seq` ni umuman OLMAYDI
+  --     A commit qilgach B davom etadi va seq 6 ni oladi.
+  --     Ya'ni guruh ichida seq tartibi = commit tartibi.
+  --
+  -- Mexanik tekshiruv: B kutayotganda `change_log_seq_seq.last_value`
+  -- o'smaydi (`tests/60-delta-izchillik.mjs` ▸ 2).
+  --
+  -- Narxi: bitta guruhga yozish navbatga tushadi. Bu ilova uchun
+  -- ahamiyatsiz (har yozish — bitta qator), lekin BIR tranzaksiya
+  -- IKKI guruhga teskari tartibda yozsa deadlock bo'lishi mumkin;
+  -- PostgreSQL buni aniqlab, bittasini rad etadi. Ilovada bir
+  -- tranzaksiya bir guruhga yozadi, shuning uchun bu nazariy.
+  insert into group_rev(group_id, rev) values (gid, 0)
+       on conflict (group_id) do update set at = now();
+
   insert into change_log(group_id, tbl, row_id, op, actor)
        values (gid, tg_table_name, rid, o, auth.uid())
     returning seq into s;
-  insert into group_rev(group_id, rev) values (gid, s)
-       on conflict (group_id) do update set rev = excluded.rev, at = now();
+  update group_rev set rev = s, at = now() where group_id = gid;
   return null;
 end $$;
 
@@ -118,6 +178,55 @@ end $$;
 insert into group_rev(group_id, rev)
 select g.id, 0 from groups g
  where not exists (select 1 from group_rev r where r.group_id = g.id);
+
+-- ---------- 4b. RETENTION WATERMARK (PHASE 03.4) ----------
+-- Jurnal o'sib boradi va uni tozalash kerak. Lekin tozalagandan
+-- keyin «mijozning kursori juda eskimi?» degan savolga javob berish
+-- kerak — aks holda eski kursorli ilova O'ZGARISHNI JIM O'TKAZIB
+-- YUBORADI.
+--
+-- 03.3 da bu `min(seq)` bilan tekshirilardi va ikkita teshigi bor edi:
+--   • jurnal BUTUNLAY tozalansa `min(seq)` NULL bo'ladi va tekshiruv
+--     o'tkazib yuboriladi → mijoz «hammasini ko'rdim» deb o'ylaydi;
+--   • guruhda hech qachon o'zgarish bo'lmagan bo'lsa ham shunday.
+--
+-- Shuning uchun tozalangan nuqta ALOHIDA yoziladi. `floor` — shu
+-- guruhda jurnalda ENDI YO'Q bo'lgan eng katta `seq`. Mijozning
+-- kursori shundan kichik bo'lsa — to'liq sinxron kerak.
+create table if not exists change_log_floor (
+  group_id uuid primary key,
+  floor    bigint not null default 0,
+  at       timestamptz not null default now()
+);
+alter table change_log_floor enable row level security;
+drop policy if exists clf_select on change_log_floor;
+create policy clf_select on change_log_floor for select using (
+  group_id = any (my_groups())
+);
+revoke insert, update, delete on change_log_floor from anon, authenticated;
+grant  select on change_log_floor to authenticated;
+
+-- Jurnalni tozalashning YAGONA xavfsiz yo'li. Qo'lda `delete from
+-- change_log` yozish TAQIQLANADI: `floor` yangilanmasa `too_old`
+-- ishlamay qoladi.
+create or replace function change_log_prune(p_keep interval default '30 days')
+  returns bigint language plpgsql security definer
+  set search_path = public as $$
+declare n bigint;
+begin
+  -- Avval WATERMARK: har guruh uchun o'chiriladigan eng katta seq.
+  insert into change_log_floor(group_id, floor, at)
+  select group_id, max(seq), now() from change_log
+   where at < now() - p_keep
+   group by group_id
+      on conflict (group_id) do update
+         set floor = greatest(change_log_floor.floor, excluded.floor),
+             at = now();
+  delete from change_log where at < now() - p_keep;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function change_log_prune(interval) from public, anon, authenticated;
 
 -- ---------- 5. RLS ----------
 alter table change_log enable row level security;
@@ -157,69 +266,85 @@ create or replace function sync_rev() returns jsonb
 $$;
 grant execute on function sync_rev() to authenticated;
 
--- ---------- 7. `sync_delta()` — faqat O'ZGARGANLARI ----------
--- Kirish: `p_cursor` — ilovada saqlangan oxirgi jurnal raqami,
---         `p_limit` — bir qadamda nechta o'zgarish (pagination).
--- Chiqish:
---   {"cursor": <yangi raqam>, "more": <yana bormi>,
---    "too_old": <jurnal kesilganmi>,
---    "rev": {"<gid>": rev},
---    "del": {"entries": ["id", …], …},
---    "upd": {"entries": [{qator}, …], …}}
+-- ESKI IMZO (03.3) — global kursor. Guruh bo'yicha kursorga
+-- o'tildi, shuning uchun eski funksiya OLIB TASHLANADI: ikkisi birga
+-- qolsa ilova eskisiga tushib qolishi mumkin edi.
+drop function if exists sync_delta(bigint, int);
+
+-- ---------- 7. DELTA — GURUH BO'YICHA KURSOR (PHASE 03.4) ----------
+--  `p_cur` — `{"<guruh_id>": <seq>, ...}`. Guruh ro'yxatda bo'lmasa
+--  0 deb olinadi, ya'ni o'sha guruhning butun jurnali beriladi
+--  (xato xavfsiz tomonga: ortiqcha ma'lumot bo'lishi mumkin,
+--  O'TKAZIB YUBORILGAN o'zgarish esa yo'q).
 --
--- MUHIM: `too_old` — ilovaning kursori jurnalda qolmagan bo'lsa
--- (jurnal tozalangan), delta qo'llash XAVFLI. O'shanda ilova
--- TO'LIQ sinxronga qaytadi.
-create or replace function sync_delta(p_cursor bigint default 0,
-                                      p_limit  int    default 500)
+--  Qaytaradi:
+--    cur      — YANGI kursor (hamma ko'rinadigan guruh uchun)
+--    more     — yana bo'lak bormi
+--    too_old  — kursor jurnal tozalangan nuqtadan orqada
+--    rev      — `{guruh: rev}` (sync_rev bilan bir xil)
+--    del/upd  — o'chirilgan id lar va qo'shilgan/tahrirlangan qatorlar
+create or replace function sync_delta(p_cur   jsonb default '{}'::jsonb,
+                                      p_limit int   default 500)
   returns jsonb language plpgsql stable security invoker
   set search_path = public set timezone = 'UTC' as $$
 declare
-  -- Jadvallar ro'yxati QOTIRILGAN (foydalanuvchidan kelmaydi), shuning
-  -- uchun pastdagi `execute format(... %I ...)` xavfsiz.
   tabs  text[] := array['groups','members','entries','settlements',
                         'stock_items','stock_moves','group_notes'];
   gids  uuid[] := my_groups();
   lim   int    := least(greatest(coalesce(p_limit, 500), 1), 2000);
-  cur   bigint := greatest(coalesce(p_cursor, 0), 0);
-  oldest bigint;
-  newcur bigint := cur;
+  cur   jsonb  := coalesce(p_cur, '{}'::jsonb);
+  newcur jsonb;
   cnt    int    := 0;
   more   boolean := false;
+  stale  boolean := false;
   batch  jsonb;
   del    jsonb  := '{}'::jsonb;
   upd    jsonb  := '{}'::jsonb;
   a_del  uuid[]; a_upd uuid[]; j jsonb; t text;
   empty  jsonb;
 begin
-  -- Bo'sh javobni bitta joyda yasaymiz
   select jsonb_object_agg(x, '[]'::jsonb) into empty from unnest(tabs) x;
 
   if gids is null or array_length(gids, 1) is null then
-    return jsonb_build_object('cursor', cur, 'more', false, 'too_old', false,
+    return jsonb_build_object('cur', '{}'::jsonb, 'more', false, 'too_old', false,
                               'rev', '{}'::jsonb, 'del', empty, 'upd', empty);
   end if;
 
-  -- Jurnal kesilganmi? Kursor eng eski yozuvdan oldin bo'lsa —
-  -- oradagi o'zgarishlarni bilib bo'lmaydi, TO'LIQ sinxron kerak.
-  select min(seq) into oldest from change_log where group_id = any (gids);
-  if cur > 0 and oldest is not null and cur < oldest - 1 then
-    return jsonb_build_object('cursor', cur, 'more', false, 'too_old', true,
+  -- ===== JURNAL TOZALANGANMI? (retention watermark) =================
+  -- Guruhning kursori `floor` dan kichik bo'lsa, oradagi
+  -- o'zgarishlar jurnalda YO'Q — to'liq sinxron kerak.
+  select bool_or(coalesce((cur->>(g::text))::bigint, 0) < f.floor)
+    into stale
+    from unnest(gids) g
+    join change_log_floor f on f.group_id = g;
+  if coalesce(stale, false) then
+    return jsonb_build_object('cur', cur, 'more', false, 'too_old', true,
                               'rev', '{}'::jsonb, 'del', empty, 'upd', empty);
   end if;
 
-  -- Shu qadamdagi o'zgarishlar. TEMP JADVAL ISHLATILMAYDI: `stable`
-  -- funksiyada `create table` taqiqlangan («CREATE TABLE is not
-  -- allowed in a non-volatile function»), `volatile` qilish esa
-  -- funksiyani bekorga og'irlashtirardi.
+  -- ===== SHU QADAMDAGI O'ZGARISHLAR ================================
+  -- Har guruh O'Z kursoridan keyingi yozuvlarni beradi. Tartib
+  -- `seq` bo'yicha — guruh ichida u commit tartibiga teng
+  -- (`log_change()` qulfni `seq` dan oldin oladi).
   select coalesce(jsonb_agg(jsonb_build_object(
-           'seq', seq, 'tbl', tbl, 'row_id', row_id, 'op', op) order by seq),
-         '[]'::jsonb), count(*), coalesce(max(seq), cur)
-    into batch, cnt, newcur
-    from (select seq, tbl, row_id, op from change_log
-           where group_id = any (gids) and seq > cur
-           order by seq limit lim) z;
+           'seq', seq, 'gid', group_id, 'tbl', tbl, 'row_id', row_id, 'op', op)
+           order by seq), '[]'::jsonb), count(*)
+    into batch, cnt
+    from (select c.seq, c.group_id, c.tbl, c.row_id, c.op
+            from change_log c
+           where c.group_id = any (gids)
+             and c.seq > coalesce((cur->>(c.group_id::text))::bigint, 0)
+           order by c.seq limit lim) z;
   more := (cnt = lim);
+
+  -- Yangi kursor: har guruh uchun shu bo'lakda ko'rilgan eng katta
+  -- `seq`, bo'lmasa oldingi qiymat. Ko'rinadigan HAMMA guruh
+  -- ro'yxatga kiradi, ya'ni mijoz javobni to'g'ridan-to'g'ri saqlaydi.
+  select jsonb_object_agg(g::text, coalesce(b.mx, coalesce((cur->>(g::text))::bigint, 0)))
+    into newcur
+    from unnest(gids) g
+    left join (select (e->>'gid')::uuid gid, max((e->>'seq')::bigint) mx
+                 from jsonb_array_elements(batch) e group by 1) b on b.gid = g;
 
   foreach t in array tabs loop
     -- O'CHIRILGANLAR. Keyin qaytib qo'shilgan/tahrirlangan bo'lsa
@@ -248,7 +373,7 @@ begin
   end loop;
 
   return jsonb_build_object(
-    'cursor',  newcur,
+    'cur',     coalesce(newcur, '{}'::jsonb),
     'more',    more,
     'too_old', false,
     'rev',     coalesce((select jsonb_object_agg(group_id::text, rev)
@@ -256,11 +381,11 @@ begin
     'del',     del,
     'upd',     upd);
 end $$;
-grant execute on function sync_delta(bigint, int) to authenticated;
+grant execute on function sync_delta(jsonb, int) to authenticated;
 
 -- `anon` ga HECH BIRI berilmaydi
 revoke all on function sync_rev()               from public, anon;
-revoke all on function sync_delta(bigint, int)  from public, anon;
+revoke all on function sync_delta(jsonb, int)   from public, anon;
 revoke all on function log_change()             from public, anon, authenticated;
 
 commit;
@@ -274,12 +399,19 @@ commit;
 --  aytadi, ya'ni ma'lumot yo'qolmaydi — faqat bir marta ko'proq
 --  trafik ketadi).
 --
---  30 kundan eskisini o'chirish (QO'LDA):
+--  ⚠️ `delete from change_log ...` DEB QO'LDA YOZMANG (PHASE 03.4).
+--  Tozalangan nuqta `change_log_floor` ga yozilmasa, `too_old`
+--  ishlamay qoladi va eski kursorli ilova o'zgarishni JIM o'tkazib
+--  yuboradi. Faqat shu funksiyadan foydalaning — u watermark ni
+--  o'chirishdan OLDIN yozadi, hammasi bitta tranzaksiyada:
 --
---    delete from change_log where at < now() - interval '30 days';
+--    select change_log_prune(interval '30 days');
 --
 --  Oldin nechta qator o'chishini ko'rish:
 --
 --    select count(*), pg_size_pretty(pg_total_relation_size('change_log'))
 --      from change_log where at < now() - interval '30 days';
+--
+--  Funksiya `security definer` va EXECUTE huquqi hech kimga
+--  berilmagan — uni faqat baza egasi (SQL Editor) chaqiradi.
 -- =====================================================================

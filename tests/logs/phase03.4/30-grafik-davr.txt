@@ -1,0 +1,27 @@
+✓ Kartada kirim 700 000: 700000
+✓ Kartadagi oylik chiqim mustaqil hisob bilan bir xil: 550000 = 550000
+✓ Oylik chiqimga guruh ulushi qo‘shilmagan (haqiqiy pul)
+✓ Grafik va karta bir xil manbadan: grafik 700000/550000 · karta 700000/550000
+✓ Grafikka guruh ulushi (90 000) QO‘SHILMAYDI — ikki marta sanalmaydi
+✓ Bugun: grafik faqat bugungi kun (700 000 / 300 000): {"inc":700000,"exp":300000}
+✓ Bugun uchun bitta ustun
+✓ Sarlavhada davr yozilgan
+✓ Kecha: faqat kechagi 200 000: {"inc":0,"exp":200000}
+✓ Kecha uchun ham bitta ustun
+✓ Hafta: 7 ta kun ustuni
+✓ Hafta ichidagi chiqim 550 000: 550000
+✓ Oy: oyning hamma kuni (31 ta)
+✓ Yil: kunlik emas, oylik grafik
+✓ Yil grafigida ustun bor
+✓ Sarlavhada yil yozilgan
+✓ Oraliq: aynan 4 kun
+✓ Oraliqdagi summalar: {"inc":700000,"exp":550000}
+✓ Oraliqda ham grafik karta bilan bir xil
+✓ Tarix grafigi alohida kartada
+✓ Sarlavhasida «Tarix» so‘zi bor
+✓ Mustaqil davrga egaligi ekranda aniq yozilgan
+✓ Tarixda 3 ta oy tugmasi
+✓ Davr «Bugun» bo‘lsa ham tarix oxirgi 6 oyni ko‘rsatadi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

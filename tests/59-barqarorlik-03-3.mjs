@@ -150,7 +150,7 @@ const mk = async cfg => {
             error: { code: 'PGRST202', message: 'Could not find the function' } });
           if (fn === 'sync_rev') { M.revs++; return Promise.resolve({ error: null, data: M.rev }); }
           if (fn === 'sync_delta') return Promise.resolve({ error: null,
-            data: { cursor: 0, more: false, too_old: true, rev: {}, del: {}, upd: {} } });
+            data: { cur: {}, more: false, too_old: true, rev: {}, del: {}, upd: {} } });
           if (fn === 'sync_probe') return Promise.resolve({ error: null, data: 'P-' + JSON.stringify(M.rev) });
           return Promise.resolve({ error: null, data: null });
         },

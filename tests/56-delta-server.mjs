@@ -64,8 +64,17 @@ const M1 = 'be111111-0000-0000-0000-000000000001';
 const as = (uid, sql) => psql("set role authenticated; "
   + "select set_config('request.jwt.claim.sub','" + uid + "',false); " + sql, DB);
 const rev = uid => JSON.parse(as(uid, 'select sync_rev();') || '{}');
+/* PHASE 03.4: kursor GURUH BO‘YICHA — `{gid: seq}`. Qulaylik uchun
+   `0` ni «bo‘sh kursor» deb olamiz, son berilsa esa — G guruhi
+   uchun shu qiymat. */
+const curArg = c => {
+  if (c === 0 || c === undefined || c === null) return '{}';
+  if (typeof c === 'number') { const o = {}; o[G] = c; return JSON.stringify(o); }
+  return JSON.stringify(c);
+};
 const delta = (uid, cur, lim) => JSON.parse(
-  as(uid, 'select sync_delta(' + cur + ',' + (lim || 500) + ');'));
+  as(uid, "select sync_delta('" + curArg(cur).replace(/'/g, "''")
+     + "'::jsonb," + (lim || 500) + ');'));
 
 try {
   psqlFile('rls/supabase-stub.sql', DB);
@@ -111,7 +120,7 @@ try {
   must(Object.keys(rev(U.out)).length === 1 && rev(U.out)[G2] !== undefined,
        'Begona ham faqat o‘zinikini ko‘radi');
   const d0 = delta(U.owner, 0);
-  must(d0.upd.entries.length === 0 && d0.cursor === 0,
+  must(d0.upd.entries.length === 0 && Object.keys(d0.cur).length === 1 && d0.cur[G] === 0,
        'Jurnal bo‘sh — delta hech narsa bermaydi (to‘liq sinxron kerak)');
 
   /* ---------- 3. QO'SHISH ---------- */
@@ -122,12 +131,12 @@ try {
   const d1 = delta(U.owner, 0);
   must(d1.upd.entries.length === 1 && d1.upd.entries[0].title === 'Kartridj',
        'Delta yangi amaliyotni berdi');
-  must(d1.cursor === r1[G], 'Kursor revisiyaga teng: ' + d1.cursor);
+  must(d1.cur[G] === r1[G], 'Kursor revisiyaga teng: ' + d1.cur[G]);
   must(d1.too_old === false && d1.more === false, '`too_old` va `more` — false');
 
   /* ---------- 4. TAHRIR ---------- */
   psql("update entries set amount = 222000 where id='" + E1 + "'", DB);
-  const d2 = delta(U.owner, d1.cursor);
+  const d2 = delta(U.owner, d1.cur);
   must(d2.upd.entries.length === 1 && Number(d2.upd.entries[0].amount) === 222000,
        'Delta tahrirlangan summani YANGI qiymat bilan berdi: '
        + (d2.upd.entries[0] || {}).amount);
@@ -136,7 +145,7 @@ try {
   /* ---------- 5. O'CHIRISH (eng muhimi) ---------- */
   const r2 = rev(U.owner);
   psql("delete from entries where id='" + E1 + "'", DB);
-  const d3 = delta(U.owner, d2.cursor);
+  const d3 = delta(U.owner, d2.cur);
   must(d3.del.entries.length === 1 && d3.del.entries[0] === E1,
        'O‘CHIRILGAN yozuv delta da ko‘rinadi (timestamp bilan bilib bo‘lmaydi)');
   must(d3.upd.entries.every(e => e.id !== E1),
@@ -144,7 +153,7 @@ try {
   must(rev(U.owner)[G] > r2[G], 'O‘chirish ham revisiyani oshirdi');
 
   /* ---------- 6. Qo'shib, SHU QADAMDA o'chirilgan ---------- */
-  const c6 = delta(U.owner, d3.cursor).cursor;
+  const c6 = delta(U.owner, d3.cur).cur;
   psql("insert into entries(id,group_id,title,amount) values "
      + "('bc111111-0000-0000-0000-000000000009','" + G + "','Qisqa umr',1000)", DB);
   psql("delete from entries where id='bc111111-0000-0000-0000-000000000009'", DB);
@@ -155,10 +164,10 @@ try {
        'U «yangilangan» ro‘yxatda tirilib qolmadi');
 
   /* ---------- 7. O'chirib, SHU QADAMDA qaytarilgan ---------- */
-  const c7 = delta(U.owner, d6.cursor).cursor;
+  const c7 = delta(U.owner, d6.cur).cur;
   psql("insert into entries(id,group_id,title,amount) values "
      + "('bc111111-0000-0000-0000-00000000000a','" + G + "','Qaytdi',7000)", DB);
-  const c7b = delta(U.owner, c7).cursor;
+  const c7b = delta(U.owner, c7).cur;
   psql("delete from entries where id='bc111111-0000-0000-0000-00000000000a'", DB);
   psql("insert into entries(id,group_id,title,amount) values "
      + "('bc111111-0000-0000-0000-00000000000a','" + G + "','Qaytdi 2',8000)", DB);
@@ -185,7 +194,7 @@ try {
   must(dP.upd.entries.length >= 1, 'Lekin guruh amaliyotlarini oladi');
 
   /* ombor huquqi BEKOR qilinadi */
-  const cS = delta(U.stock, 0).cursor;
+  const cS = delta(U.stock, 0).cur;
   psql("update members set can_stock=false where user_id='" + U.stock + "'", DB);
   const dS2 = delta(U.stock, cS);
   must(dS2.upd.members.some(m => m.user_id === U.stock && m.can_stock === false),
@@ -206,30 +215,53 @@ try {
        'Delta ham hech narsa bermaydi');
 
   /* ---------- 10. PAGINATION ---------- */
-  const cPg = delta(U.owner, 0).cursor;
+  const cPg = delta(U.owner, 0).cur;
   for (let i = 0; i < 7; i++) {
     psql("insert into entries(group_id,title,amount) values ('" + G + "','P" + i + "'," + (1000 + i) + ")", DB);
   }
   const p1 = delta(U.owner, cPg, 3);
   must(p1.more === true, 'Chegara to‘lsa `more = true`');
   must(p1.upd.entries.length === 3, 'Bir qadamda aynan 3 ta yozuv: ' + p1.upd.entries.length);
-  const p2 = delta(U.owner, p1.cursor, 3);
-  must(p2.cursor > p1.cursor, 'Kursor oldinga suriladi');
-  const p3 = delta(U.owner, p2.cursor, 3);
+  const p2 = delta(U.owner, p1.cur, 3);
+  must(p2.cur[G] > p1.cur[G], 'Kursor oldinga suriladi');
+  const p3 = delta(U.owner, p2.cur, 3);
   must(p3.more === false, 'Oxirgi qadamda `more = false`');
   const seen = [].concat(p1.upd.entries, p2.upd.entries, p3.upd.entries).map(e => e.title);
   must([0,1,2,3,4,5,6].every(i => seen.indexOf('P' + i) >= 0),
        'Uch qadamda yettita yozuvning HAMMASI keldi (bittasi ham tushib qolmadi)');
 
-  /* ---------- 11. `too_old` — jurnal kesilgan ---------- */
+  /* ---------- 11. `too_old` — jurnal tozalangan (PHASE 03.4) ----------
+   * Tozalangan nuqta ALOHIDA jadvalda (`change_log_floor`) yoziladi.
+   * Shuning uchun jurnalni QO'LDA o'chirish XAVFLI: watermark
+   * yozilmaydi va `too_old` ishlamay qoladi. Quyida ikkalasi ham
+   * tekshiriladi — avval xavfli yo'l, keyin to'g'ri yo'l.
+   */
   must(delta(U.owner, 0).too_old === false, 'Normal holatda `too_old = false`');
   const minSeq = Number(psql("select min(seq) from change_log where group_id='" + G + "'", DB));
+
+  /* 11a. QO'LDA o'chirish — watermark yozilmaydi, `too_old` CHIQMAYDI.
+     Aynan shu sababdan `change_log_prune()` dan boshqa yo'l
+     taqiqlanadi (SQL faylidagi ogohlantirish). */
   psql("delete from change_log where seq < " + (minSeq + 3), DB);
+  must(psql("select count(*) from change_log_floor where group_id='" + G + "'", DB) === '0',
+       'Qo‘lda o‘chirishda watermark YOZILMAYDI (shuning uchun u taqiqlangan)');
+  must(delta(U.owner, minSeq).too_old === false,
+       'Watermark yo‘q — `too_old` chiqmaydi: qo‘lda tozalash XAVFLI');
+
+  /* 11b. TO'G'RI yo'l — `change_log_prune()` watermark ni yozadi */
+  psql("update change_log set at = now() - interval '90 days'", DB);
+  const removed = Number(psql("select change_log_prune(interval '30 days')", DB));
+  must(removed > 0, 'change_log_prune() jurnalni tozaladi: ' + removed);
+  must(Number(psql("select floor from change_log_floor where group_id='" + G + "'", DB)) > 0,
+       'Tozalangan nuqta (watermark) yozildi');
   const dOld = delta(U.owner, minSeq);
   must(dOld.too_old === true,
-       'Jurnal kesilgan bo‘lsa `too_old = true` — ilova TO‘LIQ sinxronga qaytadi');
+       'Jurnal tozalangan bo‘lsa `too_old = true` — ilova TO‘LIQ sinxronga qaytadi');
   must(dOld.upd.entries.length === 0 && dOld.del.entries.length === 0,
        '`too_old` da yarim ma‘lumot BERILMAYDI');
+  /* `sync_rev()` dan olingan urug' esa `too_old` bermaydi */
+  must(delta(U.owner, rev(U.owner)).too_old === false,
+       '`sync_rev()` urug‘i bilan `too_old` chiqmaydi (tiklanish yo‘li)');
 
   /* ---------- 12. YOZISH HUQUQI YO'Q ---------- */
   const tryWrite = (uid, sql) => { try { as(uid, sql); return 'ok'; } catch (e) { return 'denied'; } };
@@ -241,7 +273,7 @@ try {
        'Jurnalni o‘chira olmaydi');
   must(psql("select has_function_privilege('anon','public.sync_rev()','execute')::text", DB) === 'false',
        '`anon` `sync_rev()` ni CHAQIRA OLMAYDI');
-  must(psql("select has_function_privilege('anon','public.sync_delta(bigint,integer)','execute')::text", DB) === 'false',
+  must(psql("select has_function_privilege('anon','public.sync_delta(jsonb,integer)','execute')::text", DB) === 'false',
        '`anon` `sync_delta()` ni CHAQIRA OLMAYDI');
   must(psql("select has_function_privilege('authenticated','public.log_change()','execute')::text", DB) === 'false',
        'Trigger funksiyasini hech kim qo‘lda chaqira olmaydi');

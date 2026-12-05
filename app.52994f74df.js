@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '2b19a9d678';
+window.BIRGA_BUILD = '52994f74df';
 (function(){
 "use strict";
 
@@ -2145,12 +2145,17 @@ function gcacheRead(uid){
   if(Array.isArray(v)) return v;
   return null;
 }
+/* Natijani QAYTARADI (PHASE 03.4): kesh yozilmagan bo‘lsa delta
+   kursori oldinga SURILMASLIGI kerak — aks holda kursor «ko‘rdim»
+   deb turadi, kesh esa eski holatda qoladi va oradagi o‘zgarishlar
+   abadiy yo‘qoladi. */
 function gcacheWrite(uid, groups){
-  if(!uid) return;                      /* uidsiz umumiy kalitga yozmaymiz */
+  if(!uid) return false;                /* uidsiz umumiy kalitga yozmaymiz */
   try{
     localStorage.setItem(gcacheKey(uid),
       JSON.stringify({v:GCACHE_V, uid:uid, groups:groups||[]}));
-  }catch(e){}
+    return true;
+  }catch(e){ return false; }
 }
 
 /* Parallel so‘rovlar: har so‘rovga tartib raqami beriladi. Javob
@@ -2290,7 +2295,7 @@ function syncIfChanged(force){
      vaqti kelmagan. `FULL_EVERY` endi FAQAT zaxira: delta ishlasa
      har 10 daqiqada 720 kB tortib olish shart emas, shuning uchun
      delta yo‘lida chegara `FULL_SAFETY` (6 soat). */
-  if(sbHasDelta && !force && DELTA_CUR > 0 && DELTA_REV
+  if(sbHasDelta && !force && deltaReady()
      && (Date.now() - FULL_AT) <= FULL_SAFETY){
     var dUid = SB_UID;
     return revAsk().then(function(srv){
@@ -2362,35 +2367,67 @@ function syncIfChanged(force){
    * YANGI guruh delta bilan to‘ldirilmaydi (uning hamma tarixi
      kerak) — bitta to‘liq sinxron qilinadi. */
 var sbHasDelta = true;
-var DELTA_CUR = 0;                 /* qo‘llangan oxirgi jurnal raqami */
-var DELTA_REV = null;              /* {gid: rev} — oxirgi ko‘rilgani */
+/* KURSOR GURUH BO‘YICHA (PHASE 03.4) — `{gid: seq}`.
+   Avval bitta GLOBAL son edi va bu yozuvni YO‘QOTARDI: `bigserial`
+   qiymati commit tartibiga teng emas, shuning uchun boshqa guruhdagi
+   yozish bizning guruhimizning kursorini surib ketardi. To‘liq
+   tushuntirish va reproduksiya — `schema-03-delta.sql` sarlavhasida
+   va `tests/60-delta-izchillik.mjs` ▸ 1 da. */
+var DELTA_CUR = null;              /* {gid: qo‘llangan oxirgi seq} */
 var DELTA_KEY = 'birga_delta';
 var DELTA_STEP = 400;              /* bir qadamda nechta o‘zgarish */
 var DELTA_HITS = 0, DELTA_FULLS = 0;
 
+/* Kursorda kamida bitta guruh bormi (ya‘ni to‘liq sinxron bo‘lgan) */
+function deltaReady(){
+  if(!DELTA_CUR || typeof DELTA_CUR !== 'object') return false;
+  for(var k in DELTA_CUR) if(Object.prototype.hasOwnProperty.call(DELTA_CUR, k)) return true;
+  return false;
+}
+/* Kursordagi guruhlar ro‘yxati — kesh bilan solishtirish uchun */
+function curGids(map){
+  var k, a = [];
+  for(k in (map||{})) if(Object.prototype.hasOwnProperty.call(map, k)) a.push(k);
+  return a.sort().join(',');
+}
 function deltaLoad(uid){
-  DELTA_CUR = 0; DELTA_REV = null;
+  DELTA_CUR = null;
   if(!uid) return;
-  try{
-    var v = JSON.parse(localStorage.getItem(DELTA_KEY) || 'null');
-    /* Kursor FOYDALANUVCHI kesimida: boshqa hisobning kursori bilan
-       delta so‘rash — boshqa odamning o‘zgarishlarini o‘tkazib
-       yuborish degani. */
-    if(v && typeof v === 'object' && v.uid === uid && typeof v.cur === 'number'){
-      DELTA_CUR = v.cur;
-      DELTA_REV = (v.rev && typeof v.rev === 'object') ? v.rev : null;
-    }
-  }catch(e){}
+  var v = null;
+  try{ v = JSON.parse(localStorage.getItem(DELTA_KEY) || 'null'); }catch(e){ v = null; }
+  /* Kursor FOYDALANUVCHI kesimida: boshqa hisobning kursori bilan
+     delta so‘rash — boshqa odamning o‘zgarishlarini o‘tkazib
+     yuborish degani. */
+  if(!v || typeof v !== 'object' || v.uid !== uid) return;
+  /* BUZILGAN KURSOR (PHASE 03.4): qiymatlar son bo‘lishi shart.
+     Bitta noto‘g‘ri qiymat ham butun kursorni ishonchsiz qiladi —
+     o‘shanda to‘liq sinxronga qaytamiz. */
+  var cur = v.cur, k, n = 0;
+  if(!cur || typeof cur !== 'object' || Array.isArray(cur)) return;
+  for(k in cur) if(Object.prototype.hasOwnProperty.call(cur, k)){
+    if(typeof cur[k] !== 'number' || !isFinite(cur[k]) || cur[k] < 0) return;
+    n++;
+  }
+  if(!n) return;
+  /* KURSOR va KESH BIR-BIRIGA MOS BO‘LISHI SHART (PHASE 03.4).
+     Delta keshdagi holat ustiga qo‘llanadi. Kesh yo‘q yoki boshqa
+     guruhlar bilan bo‘lsa, kursor BOSHQA holatga tegishli: uni
+     ishlatsak o‘zgarishlar noto‘g‘ri bazaga tushardi. */
+  var c = gcacheRead(uid), i, have = [];
+  if(!c) return;
+  for(i = 0; i < c.length; i++) if(c[i] && c[i].id) have.push(c[i].id);
+  if(have.sort().join(',') !== curGids(cur)) return;
+  DELTA_CUR = cur;
 }
 function deltaSave(){
-  if(!SB_UID) return;
+  if(!SB_UID || !DELTA_CUR) return false;
   try{
-    localStorage.setItem(DELTA_KEY, JSON.stringify(
-      {uid:SB_UID, cur:DELTA_CUR, rev:DELTA_REV || {}}));
-  }catch(e){}
+    localStorage.setItem(DELTA_KEY, JSON.stringify({uid:SB_UID, cur:DELTA_CUR}));
+    return true;
+  }catch(e){ return false; }
 }
 function deltaReset(){
-  DELTA_CUR = 0; DELTA_REV = null;
+  DELTA_CUR = null;
   try{ localStorage.removeItem(DELTA_KEY); }catch(e){}
 }
 /* Guruhni id bo‘yicha topish (nusxa ichida) */
@@ -2429,8 +2466,9 @@ function deltaMapper(tbl){
   if(tbl === 'group_notes') return rowToNote;
   return null;
 }
-/* Delta ni NUSXA ustida qo‘llaydi. Muvaffaqiyatda yangi ro‘yxatni,
-   xatoda `null` qaytaradi — o‘shanda holat tegilmaydi. */
+/* Delta ni NUSXA ustida qo‘llaydi.
+   Qaytaradi: `{g: yangi ro‘yxat, full: to‘liq sinxron kerakmi}`,
+   xatoda `null` — o‘shanda holat tegilmaydi. */
 function applyDelta(d){
   var i, j, t, fld, map, gid, g, rows, ids, copy;
   try{
@@ -2482,26 +2520,65 @@ function applyDelta(d){
     for(i = 0; i < copy.length; i++){
       if(!canSeeStock(copy[i])){ copy[i].items = []; copy[i].stock = []; }
     }
-    return copy.sort(byGroupName);
+    /* 6) OMBOR HUQUQI QAYTA BERILGAN BO‘LSA — TO‘LIQ SINXRON
+       (PHASE 03.4). Huquq qaytarilganda serverda FAQAT `members`
+       qatori o‘zgaradi; ombor qatorlarining jurnal yozuvlari esa
+       ESKI — kursordan ancha oldin. Ya‘ni delta ularni hech qachon
+       keltirmaydi va ombor BO‘SH bo‘lib ko‘rinib qolardi.
+       Shuning uchun huquq yo‘qdan borga o‘tsa — to‘liq sinxron. */
+    for(i = 0; i < copy.length; i++){
+      var og = findGrp(Array.isArray(state.groups) ? state.groups : [], copy[i].id);
+      if(og && !canSeeStock(og) && canSeeStock(copy[i])) return {g: copy, full: true};
+    }
+    return {g: copy.sort(byGroupName), full: false};
   }catch(e){ console.error(e); return null; }
 }
-/* To‘liq sinxrondan keyin delta uchun boshlang‘ich kursor.
-   `sync_rev()` dagi eng katta revisiya — ya‘ni «shu paytgacha
-   hammasini ko‘rdim» degan nuqta. Revisiyalar to‘liq sinxrondan
-   KEYIN o‘qilgani uchun oradagi o‘zgarish ikki marta qo‘llanishi
-   mumkin, lekin `putRow()` id bo‘yicha almashtiradi — takror
-   yozuv paydo bo‘lmaydi. Teskarisi (o‘tkazib yuborish) esa
-   bo‘lmaydi. */
-function deltaSeed(uid){
+/* ===== DELTA KURSORINING URUG‘I (PHASE 03.4) ======================
+   Kursor to‘liq sinxrondan **OLDIN** o‘qilgan revisiyalardan
+   qo‘yiladi. 03.3 da teskari edi — KEYIN o‘qilardi — va bu yozuvni
+   O‘TKAZIB YUBORARDI:
+
+     1) to‘liq sinxron so‘rovi bajarildi (holat T1 dagi);
+     2) boshqa a‘zo yozuv qo‘shdi (T2 > T1);
+     3) `sync_rev()` KEYIN o‘qildi va T2 ni ko‘rsatdi;
+     4) kursor T2 ga qo‘yildi, lekin 2-qadamdagi yozuv mijozda YO‘Q;
+     5) delta endi T2 dan keyingisini beradi — o‘sha yozuv
+        hech qachon yetib bormaydi.
+
+   Endi kursor T0 ≤ T1 bo‘ladi, ya‘ni oradagi o‘zgarish ikki marta
+   qo‘llanishi mumkin — `putRow()` id bo‘yicha almashtirgani uchun
+   bu zararsiz. Xato faqat XAVFSIZ tomonga ketadi.
+
+   Reproduksiya: `tests/61-delta-urug.mjs` ▸ 1. */
+function seedAsk(){
+  if(!sbHasDelta) return Promise.resolve(null);
+  return revAsk();
+}
+/* To‘liq sinxron MUVAFFAQIYATLI bo‘lgandan keyin urug‘ni qo‘yadi.
+   `seed` — sinxrondan OLDIN o‘qilgan `{gid: rev}`. */
+function deltaSeedFrom(uid, seed, cacheOk){
   if(!sbHasDelta) return;
-  revAsk().then(function(srv){
-    if(!srv || uid !== SB_UID) return;
-    var k, mx = 0;
-    for(k in srv) if(Object.prototype.hasOwnProperty.call(srv, k)){
-      if(typeof srv[k] === 'number' && srv[k] > mx) mx = srv[k];
-    }
-    DELTA_CUR = mx; DELTA_REV = srv; deltaSave();
-  });
+  /* Kesh yozilmagan bo‘lsa kursor QO‘YILMAYDI: delta keshdagi holat
+     ustiga qo‘llanadi, kesh esa eski. */
+  if(!cacheOk){ deltaReset(); return; }
+  if(!seed || typeof seed !== 'object' || Array.isArray(seed) || uid !== SB_UID){
+    deltaReset(); return;              /* urug‘ yo‘q — tekshirgich yo‘lida qolamiz */
+  }
+  var k, cur = {}, n = 0;
+  for(k in seed) if(Object.prototype.hasOwnProperty.call(seed, k)){
+    if(typeof seed[k] !== 'number' || !isFinite(seed[k]) || seed[k] < 0){ deltaReset(); return; }
+    cur[k] = seed[k]; n++;
+  }
+  /* Urug‘ KESHDAGI guruhlar bilan bir xil bo‘lishi shart. Oradagi
+     o‘zgarish guruh qo‘shgan/olib tashlagan bo‘lsa, kursor boshqa
+     holatga tegishli bo‘lardi. */
+  var i, have = [];
+  for(i = 0; i < (state.groups||[]).length; i++){
+    if(state.groups[i] && state.groups[i].id) have.push(state.groups[i].id);
+  }
+  if(!n || have.sort().join(',') !== curGids(cur)){ deltaReset(); return; }
+  DELTA_CUR = cur;
+  if(!deltaSave()) deltaReset();
 }
 /* `sync_rev()` — arzon tekshirgich. `null` — javob tushunarsiz. */
 function revAsk(){
@@ -2528,7 +2605,17 @@ function revPlan(srv){
   }
   for(k in srv) if(Object.prototype.hasOwnProperty.call(srv, k)){
     if(!have[k]){ needFull = true; continue; }
-    if(!DELTA_REV || DELTA_REV[k] !== srv[k]) changed = true;
+    /* Kursor GURUH BO‘YICHA (PHASE 03.4): revisiya kursordan katta
+       bo‘lsa shu guruhda yangi o‘zgarish bor. Alohida `DELTA_REV`
+       kerak emas — kursor to‘liq quvib olinganda revisiyaga teng
+       bo‘ladi, bo‘laklash o‘rtasida esa ortda qoladi va «o‘zgargan»
+       deb to‘g‘ri aytiladi. */
+    if(!DELTA_CUR || DELTA_CUR[k] !== srv[k]) changed = true;
+  }
+  /* Kursorda bor, lekin serverning ro‘yxatida YO‘Q guruh ham
+     o‘zgarish: a‘zolik bekor qilingan. */
+  for(k in (DELTA_CUR||{})) if(Object.prototype.hasOwnProperty.call(DELTA_CUR, k)){
+    if(!Object.prototype.hasOwnProperty.call(srv, k)) changed = true;
   }
   /* Bizda bor, serverda YO‘Q guruh — a‘zolik bekor qilingan yoki
      guruh o‘chirilgan. Uni keshdan chiqarish ham «o‘zgarish». */
@@ -2548,12 +2635,25 @@ function dropGoneGroups(srv){
   return before !== state.groups.length;
 }
 /* Bir yoki bir necha qadamda deltani oladi va qo‘llaydi. */
+/* Kursordagi qiymatlar son ekanini tekshiradi (serverdan kelgan
+   har narsa shubhali). Bitta buzilgan qiymat ham butun javobni
+   ishonchsiz qiladi. */
+function okCursor(c){
+  var k, n = 0;
+  if(!c || typeof c !== 'object' || Array.isArray(c)) return false;
+  for(k in c) if(Object.prototype.hasOwnProperty.call(c, k)){
+    if(typeof c[k] !== 'number' || !isFinite(c[k]) || c[k] < 0) return false;
+    n++;
+  }
+  return n > 0;
+}
+/* Bir yoki bir necha qadamda deltani oladi va qo‘llaydi. */
 function deltaSync(srv){
-  var reqUid = SB_UID, steps = 0;
+  var reqUid = SB_UID, steps = 0, applied = 0;
   syncStart();
   function step(){
     if(++steps > 40) return 'err';          /* cheksiz aylanmaslik uchun */
-    return BE.rpc('sync_delta', {p_cursor: DELTA_CUR, p_limit: DELTA_STEP})
+    return BE.rpc('sync_delta', {p_cur: DELTA_CUR, p_limit: DELTA_STEP})
       .then(function(r){
         if(reqUid !== SB_UID) return 'uid';
         if(r && r.error){
@@ -2563,41 +2663,84 @@ function deltaSync(srv){
         var d = r && r.data;
         if(!d || typeof d !== 'object' || Array.isArray(d)) return 'err';
         if(d.too_old) return 'full';
-        if(typeof d.cursor !== 'number') return 'err';
-        var next = applyDelta(d);
-        if(!next) return 'err';
-        state.groups = next;
-        DELTA_CUR = d.cursor;
-        if(d.rev && typeof d.rev === 'object') DELTA_REV = d.rev;
-        deltaSave();
-        gcacheWrite(reqUid, state.groups);
-        return d.more ? step() : 'ok';
+        /* KURSOR BUZILGAN BO‘LSA javob MUVAFFAQIYATLI hisoblanmaydi
+           (PHASE 03.4): aks holda kursor «ko‘rdim» deb oldinga
+           siljib, o‘zgarishlar o‘tkazib yuborilardi. */
+        if(!okCursor(d.cur)) return 'err';
+        var out = applyDelta(d);
+        if(!out) return 'err';
+        /* OMBOR HUQUQI QAYTA BERILDI (PHASE 03.4): o‘sha guruhning
+           ombor qatorlari jurnalda ESKI (kursordan oldin), ya‘ni
+           delta ularni hech qachon keltirmaydi. Faqat to‘liq sinxron
+           tarixni to‘ldiradi. */
+        if(out.full) return 'full';
+
+        /* ATOMARLIK: avval KESH, keyin KURSOR (PHASE 03.4).
+           Teskari tartibda kesh yozilmay qolsa (xotira to‘ldi,
+           jarayon yopildi) kursor oldinga surilib, oradagi
+           o‘zgarishlar abadiy yo‘qolardi. */
+        var prev = state.groups;
+        state.groups = out.g;
+        if(!gcacheWrite(reqUid, state.groups)){
+          state.groups = prev;                /* kesh yozilmadi — qaytaramiz */
+          return 'err';
+        }
+        var before = DELTA_CUR;
+        DELTA_CUR = d.cur;
+        if(!deltaSave()){
+          DELTA_CUR = before;                 /* kursor saqlanmadi */
+          return 'err';
+        }
+        applied++;
+        /* Bo‘laklash davom etayotgan bo‘lsa natija YAKUNIY EMAS —
+           hisobot va dashboard ustida shu aytiladi. */
+        if(d.more){ syncStale = true; return step(); }
+        return 'ok';
       }, function(){ return 'err'; });
   }
   return step().then(function(res){
     if(res === 'uid') return;
     if(res === 'ok'){
       DELTA_HITS++;
-      if(srv) dropGoneGroups(srv);
+      if(srv && dropGoneGroups(srv)) gcacheWrite(reqUid, state.groups);
       cloudErr = null; syncStale = false; syncOk();
-      gcacheWrite(reqUid, state.groups);
       render();
       return;
     }
-    /* ZAXIRA YO‘L: to‘liq sinxron. Kursor bekor qilinadi, chunki
-       u qaysi joyda uzilganini bilmaymiz. */
+    /* UZILGAN BO‘LAKLASH — PROGRESS YO‘QOLMAYDI (PHASE 03.4).
+       Har bo‘lak atomar qo‘llangan va kursori diskda. Shuning uchun
+       kamida bitta bo‘lak o‘tgan bo‘lsa kursor SAQLANADI va keyingi
+       tekshiruv aynan o‘sha joydan davom etadi. Natija hozircha
+       YAKUNIY EMAS — `syncStale` shuni aytib turadi. */
+    if(applied > 0 && res === 'err'){
+      syncStale = true;
+      syncErr('Sinxron tugamadi — keyingi urinishda davom etadi');
+      render();
+      return;
+    }
+    /* Hech narsa qo‘llanmagan: kursor qaysi holatga tegishli ekani
+       noaniq — bekor qilinadi va to‘liq sinxron qilinadi. */
     deltaReset();
     DELTA_FULLS++;
     return loadGroups();
   });
 }
 
-function loadGroupsFull(probe){
+function loadGroupsFull(probe, seed){
   if(!cloudOn()) return Promise.resolve();
   /* Summa berilmagan bo‘lsa — avval o‘zimiz o‘qib olamiz, shunda
      muvaffaqiyatli sinxrondan keyin «hozirgi holat» eslab qoladi. */
   if(probe === undefined && sbHasProbe){
     return probeAsk().then(function(h){ return loadGroupsFull(h || null); });
+  }
+  /* DELTA URUG‘I SINXRONDAN OLDIN O‘QILADI (PHASE 03.4).
+     Ketma-ket, parallel emas: parallel so‘rovda revisiya serverda
+     ma‘lumotdan KEYIN o‘qilishi mumkin va o‘sha oradagi yozuv
+     o‘tkazib yuborilardi. Narxi — bitta 58 baytlik so‘rov, va
+     to‘liq sinxron endi kamdan-kam bo‘ladi. */
+  if(seed === undefined && sbHasDelta){
+    return seedAsk().then(function(sd){ return loadGroupsFull(probe, sd || null); },
+                          function(){ return loadGroupsFull(probe, null); });
   }
   PROBE_PENDING = probe || null;
   syncStart();
@@ -2618,11 +2761,11 @@ function loadGroupsFull(probe){
     /* ESKIRGAN javob — yangirog‘i allaqachon qo‘llangan */
     if(reqNo < GLOAD_APPLIED){ return; }
     if(res.error && sbHasNotes && /group_notes/i.test(em)){
-      sbHasNotes = false; return loadGroupsFull(probe);
+      sbHasNotes = false; return loadGroupsFull(probe, seed || null);
     }
     if(res.error && sbHasStock && /stock_items|stock_moves|relationship|schema cache/i.test(em)){
       sbHasStock = false;                 /* eski sxema — omborsiz davom etamiz */
-      return loadGroupsFull(probe);
+      return loadGroupsFull(probe, seed || null);
     }
     /* XATO: mavjud kesh JOYIDA QOLADI. Avval ham shunday edi, lekin
        endi buni test ham qo‘riqlaydi — RLS yoki tarmoq xatosi tufayli
@@ -2686,16 +2829,15 @@ function loadGroupsFull(probe){
     var fresh = (res.data||[]).map(rowToGroup).sort(byGroupName);
     if(BAD_ROWS > badBefore) fresh = keepTrusted(fresh);
     state.groups = fresh;
-    gcacheWrite(reqUid, state.groups);
+    var cacheOk = gcacheWrite(reqUid, state.groups);
     FULL_AT = Date.now();
     PROBE_LAST = PROBE_PENDING;        /* faqat MUVAFFAQIYATLI sinxronda */
     PROBE_PENDING = null;
-    /* To‘liq sinxrondan keyin delta uchun boshlang‘ich nuqta
-       belgilanadi: `sync_rev()` dagi eng katta revisiya. Shu
-       raqamdan keyingi o‘zgarishlar delta bilan keladi. Agar
-       `sync_rev()` ni o‘qib bo‘lmasa, kursor QO‘YILMAYDI va ilova
-       tekshirgich/to‘liq yo‘lida qoladi — xato xavfsiz tomonga. */
-    deltaSeed(reqUid);
+    /* Delta kursori: SINXRONDAN OLDIN o‘qilgan revisiyalardan
+       (`seed`). Urug‘ yo‘q yoki kesh yozilmagan bo‘lsa kursor
+       QO‘YILMAYDI va ilova tekshirgich/to‘liq yo‘lida qoladi —
+       xato xavfsiz tomonga. */
+    deltaSeedFrom(reqUid, seed, cacheOk);
     render();
   }, function(err){
     /* tarmoq uzildi — kesh va ekrandagi guruhlar joyida qoladi */
@@ -3670,7 +3812,18 @@ function save(){
     /* MUHR DISK BILAN BIRGA o‘qiladi: keyin o‘qilsa, boshqa oyna
        oradan yozib ulgursa, «ular bizni ko‘rgan» degan noto‘g‘ri
        xulosa chiqardi va yozuvimiz o‘chirilgan deb qabul qilinardi. */
-    try{ disk = localStorage.getItem(STORE_KEY); }catch(e){ disk = null; }
+    var diskErr = false;
+    try{ disk = localStorage.getItem(STORE_KEY); }
+    catch(e){ disk = null; diskErr = true; }
+    /* O‘QISH XATOSI «disk bo‘sh» DEGANI EMAS (PHASE 03.4).
+       Avval ikkalasi ham `null` bo‘lardi va ilova mavjud nusxa
+       ustiga yozib yuborardi — aynan buni `AGENTS.md` taqiqlaydi.
+       Endi yozilmaydi: diskda nima borligini bilmaymiz. */
+    if(diskErr){
+      saveFail('Qurilma xotirasini O‘QIB bo‘lmadi — OXIRGI AMAL SAQLANMADI.\n\n'
+        + 'Mavjud ma‘lumot USTIGA YOZILMADI. Ilovani qayta oching.');
+      return false;
+    }
     st = readStamp();
     diskN = (st && st.n) || 0;
     /* `lastSavedJson` bo‘lmasa ham (bu oyna hali yozmagan, lekin

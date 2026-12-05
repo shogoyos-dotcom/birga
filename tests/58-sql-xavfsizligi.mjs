@@ -122,10 +122,10 @@ try {
        'ATOMARLIK: buzilgan migratsiyadan keyin siyosatlar O‘ZGARMADI');
   must(psql("select count(*) from pg_indexes where schemaname='public'", DB) === idxCount0,
        'ATOMARLIK: indekslar ham o‘zgarmadi');
-  must(psql("select count(*) from pg_tables where schemaname='public' and tablename in ('change_log','group_rev')", DB) === '0',
+  must(psql("select count(*) from pg_tables where schemaname='public' and tablename in ('change_log','group_rev','change_log_floor')", DB) === '0',
        'ATOMARLIK: delta jadvallari YARATILMADI');
   must(psql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace "
-          + "where n.nspname='public' and p.proname in ('sync_rev','sync_delta','my_groups')", DB) === '0',
+          + "where n.nspname='public' and p.proname in ('sync_rev','sync_delta','my_groups','change_log_prune')", DB) === '0',
        'ATOMARLIK: yangi funksiyalar ham qolmadi');
   must(money() === money0, 'ATOMARLIK: moliyaviy yozuvlar tegilmadi');
 
@@ -151,7 +151,7 @@ try {
   grants('authenticated').split(',').forEach(x => { const [k, v] = x.split('='); au[k] = v === 'true'; });
 
   /* Hech kim chaqirmasligi kerak */
-  ['log_change'].forEach(fn => {
+  ['log_change', 'change_log_prune'].forEach(fn => {
     must(pub[fn] === false && an[fn] === false && au[fn] === false,
          '`' + fn + '()`: PUBLIC, anon va authenticated — HECH BIRI chaqira olmaydi');
   });
@@ -179,7 +179,7 @@ try {
        '`change_log` ga qo‘lda yozib bo‘lmaydi');
   must(w("update group_rev set rev=0;") === 'denied', '`group_rev` ni qo‘lda o‘zgartirib bo‘lmaydi');
   must(psql("select count(*) from pg_policies where schemaname='public' "
-          + "and tablename in ('change_log','group_rev') and cmd <> 'SELECT'", DB) === '0',
+          + "and tablename in ('change_log','group_rev','change_log_floor') and cmd <> 'SELECT'", DB) === '0',
        'Jurnal jadvallarida SELECT dan boshqa siyosat YO‘Q');
 
   /* ============ 6. ROLLBACK ============ */
@@ -187,7 +187,8 @@ try {
   file('../schema-03-rollback.sql', DB);
   must(policies() === pol0, 'ROLLBACK: siyosatlar asl holiga qaytdi');
   must(money() === money0, 'ROLLBACK: moliyaviy yozuvlar tegilmadi');
-  must(psql("select count(*) from pg_tables where schemaname='public' and tablename in ('change_log','group_rev')", DB) === '0',
+  must(psql("select count(*) from pg_tables where schemaname='public' "
+          + "and tablename in ('change_log','group_rev','change_log_floor')", DB) === '0',
        'ROLLBACK: jurnal jadvallari olib tashlandi');
   must(definersNoPath() === '', 'ROLLBACK dan keyin ham `search_path` siz definer yo‘q');
   must(psql("select has_function_privilege('anon','public.claim_member(uuid,text)','execute')::text", DB) === 'false',

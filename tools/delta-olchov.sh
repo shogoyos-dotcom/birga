@@ -66,6 +66,7 @@ FULL_SQL="select g.*,
    (select coalesce(json_agg(n), '[]') from group_notes n where n.group_id = g.id)  as group_notes
  from groups g"
 
+cq(){ printf '%s' "$1" | sed "s/'/''/g"; }     # SQL satriga xavfsiz qo'yish
 ms(){   # ms <sql> → eng yaxshi vaqt (ms)
   local sql="$1" best=9999999 i v
   for i in 1 2 3; do
@@ -107,7 +108,7 @@ ACC=""
 for C in $CHANGES; do
   echo "▸ $C o'zgarish…" >&2
   # kursorni hozirgi oxirgi jurnal yozuviga qo'yamiz
-  CUR=$(psql -At -d "$DB" -c "select coalesce(max(seq),0) from change_log")
+  CUR=$(last "select sync_rev()")
   ACT=0
   if [ "$C" -gt 0 ]; then
     # HAQIQATDA nechta qator o'zgargani — guruhda $C ta amaliyot
@@ -118,7 +119,7 @@ for C in $CHANGES; do
                        order by id limit $C) returning 1)
        select count(*) from u")
   fi
-  D_SQL="select * from sync_delta($CUR, 400)"
+  D_SQL="select * from sync_delta('$(cq "$CUR")'::jsonb, 400)"
   D_MS=$(ms "$D_SQL")
   D_B=$(bytes "$D_SQL")
   if [ "$C" -eq 0 ]; then
@@ -139,7 +140,7 @@ echo "▸ chek rasmisiz o'lchov…" >&2
 NR_ROWS=""; NR_SUM=0; NR_CNT=0
 for C in $CHANGES; do
   [ "$C" -eq 0 ] && continue
-  CUR=$(psql -At -d "$DB" -c "select coalesce(max(seq),0) from change_log")
+  CUR=$(last "select sync_rev()")
   ACT=$(psql -At -v ON_ERROR_STOP=1 -d "$DB" -c \
     "with u as (update entries set amount = amount + 1
        where id in (select id from entries
@@ -147,7 +148,7 @@ for C in $CHANGES; do
                      order by id limit $C) returning 1)
      select count(*) from u")
   [ "${ACT:-0}" -eq 0 ] && continue
-  B=$(bytes "select * from sync_delta($CUR, 400)")
+  B=$(bytes "select * from sync_delta('$(cq "$CUR")'::jsonb, 400)")
   PER=$(awk -v b="$B" -v a="$ACT" 'BEGIN{printf "%.0f", b/a}')
   NR_ROWS="$NR_ROWS| $ACT | $B bayt | ~$PER bayt |\n"
   NR_SUM=$(( NR_SUM + PER )); NR_CNT=$(( NR_CNT + 1 ))
@@ -225,39 +226,39 @@ echo "▸ aniqlik tekshirilmoqda…" >&2
 row(){ printf '| %s | %s | %s | %s |\n' "$1" "$2" "$3" "$4" >> "$MD"; }
 
 # 2a. tahrirlash
-CUR=$(psql -At -d "$DB" -c "select coalesce(max(seq),0) from change_log")
+CUR=$(last "select sync_rev()")
 EID=$(psql -At -d "$DB" -c "select id from entries where group_id = '$MYG' order by id limit 1")
 psql -q -d "$DB" -c "update entries set amount = 777001 where id = '$EID'" >/dev/null
 GOT=$(last "select coalesce(r->>'amount', '—')
-    from jsonb_array_elements(sync_delta($CUR, 400) -> 'upd' -> 'entries') r
+    from jsonb_array_elements(sync_delta('$(cq "$CUR")'::jsonb, 400) -> 'upd' -> 'entries') r
    where r->>'id' = '$EID'")
 REAL=$(psql -At -d "$DB" -c "select amount from entries where id = '$EID'")
 row "Summani 777001 ga o'zgartirish" "amount = ${GOT:-—}" "amount = $REAL" \
     "$([ "$GOT" = "$REAL" ] && echo '✅' || echo '❌')"
 
 # 2b. o'chirish
-CUR=$(psql -At -d "$DB" -c "select coalesce(max(seq),0) from change_log")
+CUR=$(last "select sync_rev()")
 EID2=$(psql -At -d "$DB" -c "select id from entries where group_id = '$MYG' order by id offset 1 limit 1")
 psql -q -d "$DB" -c "delete from entries where id = '$EID2'" >/dev/null
 DEL=$(last "select count(*)
-    from jsonb_array_elements_text(sync_delta($CUR, 400) -> 'del' -> 'entries') r
+    from jsonb_array_elements_text(sync_delta('$(cq "$CUR")'::jsonb, 400) -> 'del' -> 'entries') r
    where r = '$EID2'")
 GONE=$(psql -At -d "$DB" -c "select count(*) from entries where id = '$EID2'")
 row "Amaliyotni o'chirish" "del da $DEL ta yozuv" "bazada $GONE ta qator" \
     "$([ "$DEL" = "1" ] && [ "$GONE" = "0" ] && echo '✅' || echo '❌')"
 
 # 2c. o'chirib, qayta qo'shish (bir xil id)
-CUR=$(psql -At -d "$DB" -c "select coalesce(max(seq),0) from change_log")
+CUR=$(last "select sync_rev()")
 GID="$MYG"
 NID=$(psql -At -d "$DB" -c "select gen_random_uuid()")
 psql -q -d "$DB" -c "insert into entries (id, group_id, type, title, amount, occurred_on)
      values ('$NID', '$GID', 'expense', 'Delta sinovi', 1234, current_date)" >/dev/null
 psql -q -d "$DB" -c "delete from entries where id = '$NID'" >/dev/null
 U_N=$(last "select count(*)
-    from jsonb_array_elements(sync_delta($CUR, 400) -> 'upd' -> 'entries') r
+    from jsonb_array_elements(sync_delta('$(cq "$CUR")'::jsonb, 400) -> 'upd' -> 'entries') r
    where r->>'id' = '$NID'")
 D_N=$(last "select count(*)
-    from jsonb_array_elements_text(sync_delta($CUR, 400) -> 'del' -> 'entries') r
+    from jsonb_array_elements_text(sync_delta('$(cq "$CUR")'::jsonb, 400) -> 'del' -> 'entries') r
    where r = '$NID'")
 row "Qo'shib, darhol o'chirish" "upd: $U_N, del: $D_N" "bazada yo'q" \
     "$([ "$U_N" = "0" ] && [ "$D_N" = "1" ] && echo '✅' || echo '❌')"
@@ -265,8 +266,8 @@ row "Qo'shib, darhol o'chirish" "upd: $U_N, del: $D_N" "bazada yo'q" \
 # 2d. butun ma'lumotning kanonik xeshi — delta ma'lumotga TEGMAYDI
 H1=$(psql -At -d "$DB" -c "select md5(string_agg(t, '|' order by t)) from (
    select id::text || ':' || amount::text as t from entries) q")
-CUR=$(psql -At -d "$DB" -c "select coalesce(max(seq),0) from change_log")
-psql -At -d "$DB" -c "$AS_USER select sync_delta(0, 400) is not null" >/dev/null
+CUR=$(last "select sync_rev()")
+psql -At -d "$DB" -c "$AS_USER select sync_delta('{}'::jsonb, 400) is not null" >/dev/null
 psql -At -d "$DB" -c "$AS_USER select count(*) from sync_rev()" >/dev/null
 H2=$(psql -At -d "$DB" -c "select md5(string_agg(t, '|' order by t)) from (
    select id::text || ':' || amount::text as t from entries) q")

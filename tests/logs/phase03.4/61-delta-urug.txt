@@ -1,0 +1,35 @@
+✓ `sync_rev()` ham, to‘liq sinxron ham bo‘ldi
+✓ Urug‘ to‘liq sinxrondan OLDIN o‘qildi: rev → list
+✓ Kursor urug‘dan (10) qo‘yildi
+✓ Birinchi sinxron: 480 000
+✓ Oradagi o‘zgarishdan keyin ham kursor 10 da (urug‘ OLDIN o‘qilgan): 10
+✓ ORADAGI yozuv delta bilan YETIB KELDI: 605 000
+✓ Boshlang‘ich kursor 10
+✓ Kesh yozilmaganda kursor 11 ga SURILMADI: null
+✓ Buzilgan kursorda TO‘LIQ sinxron qilindi
+✓ Kursor qaytadan to‘g‘ri qo‘yildi
+✓ Kursor keshga mos kelmasa TO‘LIQ sinxron
+✓ Ma‘lumot joyida: 480 000
+✓ Birinchi bo‘lakning kursori SAQLANDI: 14
+✓ Birinchi bo‘lak qo‘llandi: 580 000
+✓ Natija «YAKUNIY emas» deb ogohlantirildi
+✓ Delta 14 dan davom etdi (boshidan emas): {"g1":14}
+✓ Ikkinchi bo‘lakdan keyin jami: 605 000
+✓ Boshida ombor ko‘rinmaydi (can_stock = false): 0
+✓ Ombor huquqi qaytarilganda TO‘LIQ sinxron qilindi
+✓ Ombor TARIXI to‘liq yuklandi: {"items":1,"stock":1}
+✓ Kursor u1 ga tegishli
+✓ Kursor endi u2 ga tegishli: u2
+✓ u1 ning guruhi u2 ning kursorida YO‘Q: {"g9":50}
+✓ u1 ning summasi ko‘rinmaydi
+✓ A ga qaytganda B ning guruhi kursorda yo‘q: {"g1":10}
+✓ A ning ma‘lumoti qaytdi: 480 000
+✓ Diskda ma‘lumot bor
+✓ O‘qish xatosida disk USTIGA YOZILMADI (bayt-baytigacha o‘sha)
+✓ Ilova yiqilmadi
+✓ Foydalanuvchiga «saqlanmadi» deb AYTILDI (amal jim o‘tmadi)
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI
+
+✅ HAMMA TEST O'TDI

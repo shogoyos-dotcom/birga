@@ -279,8 +279,10 @@ lekin o‘zgargan bo‘lsa **butun** ma‘lumot qaytadan kelardi. Endi faqat
 | `change_log` | **qo‘shib boriladigan** jurnal: `(id, group_id, tbl, row_id, op, at)`. `op` — `'u'` (qo‘shildi/tahrirlandi) yoki `'d'` (o‘chirildi) |
 | `group_rev` | guruhning **reviziyasi**: har o‘zgarishda `rev` bittaga oshadi |
 | `log_change()` | AFTER trigger, **SECURITY DEFINER**, 7 jadvalda. `to_jsonb(new)`/`to_jsonb(old)` orqali ishlaydi |
-| `sync_rev()` | foydalanuvchi **ko‘radigan** guruhlarning `{group_id, rev}` ro‘yxati |
-| `sync_delta(cursor, limit)` | kursordan keyingi o‘zgarishlar: `{cursor, more, too_old, rev, del, upd}` |
+| `sync_rev()` | foydalanuvchi **ko‘radigan** guruhlarning `{group_id: rev}` xaritasi |
+| `sync_delta(cur, limit)` | kursordan keyingi o‘zgarishlar: `{cur, more, too_old, rev, del, upd}` |
+| `change_log_floor` | tozalangan nuqta (**retention watermark**) |
+| `change_log_prune(interval)` | jurnalni tozalashning **yagona** xavfsiz yo‘li |
 
 **Nega timestamp emas:** o‘chirish hech qanday `updated_at` ni
 o‘zgartirmaydi, `groups`/`members`/`settlements`/`stock_items` da u
@@ -296,6 +298,36 @@ orqali ushlanadi:
 | Omborni ko‘rish huquqi bekor qilindi | `members` qatori `can_stock=false` bo‘lib keladi, RLS esa `stock_*` qatorlarini bermaydi → mijoz keshdagi omborni **tozalaydi** |
 | Jurnal kesilgan (kursor juda eski) | `too_old: true` → **to‘liq sinxron** |
 
+### KURSOR GURUH BO‘YICHA (PHASE 03.4) — eng muhim qoida
+
+`change_log.seq` — **global** `bigserial`, va uning qiymati
+**commit tartibiga teng emas**. 03.3 da kursor bitta global son edi
+va bu yozuvni BUTUNLAY yo‘qotardi:
+
+```
+A tranzaksiyasi G1 ga yozdi → seq 5 oldi, COMMIT qilmadi
+B tranzaksiyasi G2 ga yozdi → seq 6 oldi va COMMIT qildi
+mijoz sinxronladi           → kursor = 6
+A keyin commit qildi        → seq 5 kursordan ORQADA qoldi
+```
+
+Ikki o‘zgarish bu zanjirni uzadi va **ikkisi ham kerak**:
+
+1. **Kursor `{guruh_id: seq}`** — boshqa guruhdagi yozish bizning
+   guruhimizning kursorini surmaydi.
+2. **`log_change()` guruh qulfini `seq` dan OLDIN oladi** — shunda
+   bitta guruh ichida `seq` tartibi commit tartibiga **teng**
+   bo‘ladi (ikkinchi yozuvchi `seq` ni umuman olmaydi).
+
+> **Qulfni `seq` dan keyin olish — xato.** 03.3 da shunday edi:
+> ikkinchi yozuvchi kutardi, lekin `seq` ni allaqachon olib
+> qo‘ygan bo‘lardi. Mexanik tekshiruv — kutayotgan yozuvchida
+> `change_log_seq_seq.last_value` **o‘smaydi**
+> (`60-delta-izchillik.mjs` ▸ 2).
+
+Strategiyalarni to‘liq baholash (snapshot kursori, commit vaqti va
+nega ular rad etilgani) — `tests/logs/phase03.4/kursor-strategiya.md`.
+
 ### Mijoz tomoni
 
 ```
@@ -306,16 +338,39 @@ pollTick() → syncIfChanged()
    └─ ikkisi ham yo‘q → to‘liq sinxron (eski server)
 ```
 
-- `DELTA_CUR` / `DELTA_REV` — kursor va reviziyalar,
-  `localStorage['birga_delta']` da **foydalanuvchi kesimida** saqlanadi.
+- `DELTA_CUR` — `{gid: seq}`, `localStorage['birga_delta']` da
+  **foydalanuvchi kesimida**. Alohida `DELTA_REV` kerak emas: kursor
+  quvib olinganda reviziyaga teng bo‘ladi.
+- **URUG‘ (kursorning boshlang‘ich qiymati) to‘liq sinxrondan OLDIN
+  o‘qiladi** (PHASE 03.4). 03.3 da KEYIN o‘qilardi va oradagi
+  o‘zgarish abadiy o‘tkazib yuborilardi: sinxron T1 dagi holatni
+  olib kelgan, kursor esa T2 ga qo‘yilgan bo‘lardi. Endi kursor
+  T0 ≤ T1 — ya‘ni ortiqcha qo‘llash bo‘lishi mumkin (zararsiz,
+  `putRow()` id bo‘yicha almashtiradi), o‘tkazib yuborish esa
+  **yo‘q**.
+- **KESH KURSORDAN OLDIN yoziladi** (PHASE 03.4). Kesh yozilmasa
+  (xotira to‘ldi) kursor oldinga **surilmaydi** — aks holda kursor
+  «ko‘rdim» deb turib, kesh eski holatda qolardi.
+- **Kursor va kesh bir-biriga mos bo‘lishi shart**: `birga_delta` da
+  guruhlar ro‘yxati ham saqlanadi va keshdagi ro‘yxat bilan
+  solishtiriladi. Mos kelmasa yoki qiymat son bo‘lmasa — kursor
+  bekor qilinadi va to‘liq sinxron bo‘ladi.
+- **Ombor huquqi QAYTA berilsa — to‘liq sinxron.** Huquq
+  qaytarilganda serverda faqat `members` qatori o‘zgaradi; ombor
+  qatorlarining jurnal yozuvlari esa kursordan ancha oldin, ya‘ni
+  delta ularni **hech qachon** keltirmaydi va ombor bo‘sh bo‘lib
+  ko‘rinardi.
 - `applyDelta()` **atomar**: holatning chuqur nusxasi ustida ishlaydi va
   faqat hammasi muvaffaqiyatli bo‘lsa haqiqiy holatga o‘tadi. O‘rtada
   xato chiqsa — hech narsa o‘zgarmaydi va **to‘liq sinxronga** qaytiladi.
 - **Bo‘laklash:** `more: true` bo‘lsa keyingi bo‘lak so‘raladi
   (`DELTA_STEP = 400`). Atomarlik **har bo‘lak** darajasida: bo‘lak
-  to‘liq qo‘llanadi, keyin kursor yangilanadi va diskka yoziladi.
-  Zanjir o‘rtasida uzilsa keyingi sinxron **aynan o‘sha joydan**
-  davom etadi — o‘zgarish o‘tkazib yuborilmaydi.
+  to‘liq qo‘llanadi, kesh yoziladi, keyin kursor yangilanadi va
+  diskka yoziladi. Zanjir o‘rtasida uzilsa **progress yo‘qolmaydi**:
+  keyingi tekshiruv aynan o‘sha joydan davom etadi, natija esa
+  o‘shangacha «YAKUNIY emas» deb belgilanadi (`syncStale`).
+- **To‘liqsiz natija yakuniy deb ko‘rsatilmaydi:** bo‘laklash
+  tugamagan bo‘lsa hisobot va dashboard ustida ogohlantirish turadi.
 - **To‘liq sinxron zaxira yo‘l bo‘lib QOLADI:** `too_old`, delta xatosi,
   yangi guruh, hisob almashishi va har **6 soatda** bir marta
   (`FULL_SAFETY`) baribir to‘liq sinxron bo‘ladi.
@@ -327,9 +382,26 @@ pollTick() → syncIfChanged()
   `PROBE_PENDING`, `GLOAD_NEXT`, `GLOAD_P`, `GLOAD_UID`, `FULL_AT`
   **hammasi tozalanadi** — boshqa hisobning kursori ishlatilmaydi.
 
+### Jurnalni tozalash — `change_log_prune()` dan boshqa yo‘l YO‘Q
+
+Tozalangan nuqta `change_log_floor` ga yoziladi va `too_old` shunga
+qaraydi. 03.3 da `min(seq)` bilan tekshirilardi — jurnal
+**butunlay** tozalansa `NULL` bo‘lib tekshiruv o‘tkazib yuborilardi
+va mijoz «hammasini ko‘rdim» deb o‘ylardi.
+
+**`delete from change_log ...` deb qo‘lda yozish taqiqlanadi.**
+Faqat `change_log_prune(interval)`: u watermark ni o‘chirishdan
+**oldin**, bitta tranzaksiyada yozadi. EXECUTE huquqi hech kimga
+berilmagan. Xavfni test ham ko‘rsatadi
+(`56-delta-server.mjs` ▸ 11a).
+
+Tozalashdan keyin kursorni **faqat `sync_rev()`** beradi.
+
 Sinovlar: `56-delta-server.mjs` (server semantikasi),
 `57-delta-mijoz.mjs` (mijoz), `58-sql-xavfsizligi.mjs` (SQL),
-`59-barqarorlik-03-3.mjs` (barqarorlik).
+`59-barqarorlik-03-3.mjs` (barqarorlik),
+`60-delta-izchillik.mjs` (**haqiqiy parallel tranzaksiyalar**),
+`61-delta-urug.mjs` (urug‘, atomarlik, huquq qaytarilishi).
 
 ---
 

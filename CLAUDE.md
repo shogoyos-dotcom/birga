@@ -238,12 +238,47 @@ pollTick() → syncIfChanged()
 | Nima | Qiymat |
 |---|---|
 | `sbHasDelta` | serverda `sync_rev`/`sync_delta` bormi |
-| `DELTA_CUR` | oxirgi qo‘llangan `change_log.id` (kursor) |
-| `DELTA_REV` | `{group_id: rev}` — oxirgi ko‘rilgan reviziyalar |
-| `birga_delta` | kursor va reviziyalar diskda, **uid kesimida** |
+| `DELTA_CUR` | **`{gid: seq}`** — guruh bo‘yicha kursor (PHASE 03.4) |
+| `birga_delta` | kursor diskda, **uid kesimida** |
 | `DELTA_STEP` | 400 — bitta bo‘lakdagi o‘zgarish soni |
 | `POLL_DELTA` | 60 s (delta ishlayotganda; probe da 25 s) |
 | `FULL_SAFETY` | 6 soat — baribir bitta to‘liq sinxron |
+
+**KURSOR NEGA GURUH BO‘YICHA (PHASE 03.4).** `change_log.seq` —
+global `bigserial`, va uning qiymati **commit tartibiga teng emas**.
+Bitta global kursor yozuvni butunlay yo‘qotardi:
+
+```
+A → G1 ga yozdi, seq 5 oldi, COMMIT qilmadi
+B → G2 ga yozdi, seq 6 oldi va COMMIT qildi
+mijoz sinxronladi → kursor = 6
+A commit qildi    → seq 5 kursordan ORQADA, abadiy yo‘qoldi
+```
+
+Yechim **ikki qismdan** iborat va ikkisi ham kerak:
+
+| Qism | Nima beradi |
+|---|---|
+| Kursor `{gid: seq}` | boshqa guruhdagi yozish bizning kursorni surmaydi |
+| `log_change()` qulfni `seq` dan **OLDIN** oladi | bitta guruh ichida `seq` tartibi = commit tartibi |
+
+Qulfni keyin olish — 03.3 dagi xato: ikkinchi yozuvchi kutardi,
+lekin `seq` ni allaqachon olib qo‘ygan bo‘lardi. Tekshiruv:
+kutayotgan yozuvchida `change_log_seq_seq.last_value` **o‘smaydi**
+(`60-delta-izchillik.mjs` ▸ 2). Boshqa strategiyalar (snapshot
+kursori, commit vaqti) va nega rad etilgani —
+`tests/logs/phase03.4/kursor-strategiya.md`.
+
+**URUG‘ SINXRONDAN OLDIN O‘QILADI (PHASE 03.4).** `seedAsk()`
+`loadGroupsFull()` ning boshida, `BE.list()` dan **oldin**
+chaqiriladi. 03.3 da teskari edi va oradagi o‘zgarish abadiy
+o‘tkazib yuborilardi. Yangi joyda urug‘ni sinxrondan keyin
+o‘qimang — `deltaSeedFrom(uid, seed, cacheOk)` faqat **oldin
+o‘qilgan** qiymatni oladi.
+
+**KESH KURSORDAN OLDIN.** `gcacheWrite()` endi `true`/`false`
+qaytaradi; kesh yozilmasa kursor **surilmaydi** va `deltaSave()`
+yiqilsa kursor orqaga qaytariladi. Tartibni almashtirmang.
 
 **`applyDelta()` atomar:** holatning **chuqur nusxasi** ustida
 ishlanadi, hammasi o‘tgandan keyingina haqiqiy holatga o‘tadi. O‘rtada
@@ -276,6 +311,16 @@ ko‘rinmay qoladi. Shuning uchun jurnal (`change_log`) + reviziya
 | Guruhdan chiqarildi | `dropGoneGroups(srv)` — `sync_rev()` da yo‘q guruh o‘chiriladi |
 | Ombor huquqi bekor qilindi | `applyDelta` da `!canSeeStock(copy[i])` → keshdagi `items`/`stock` **tozalanadi** |
 | Jurnal kesilgan | `too_old: true` → `deltaReset()` + to‘liq sinxron |
+| **Ombor huquqi QAYTA berildi** | `applyDelta()` `{full:true}` qaytaradi → to‘liq sinxron. Ombor qatorlarining jurnal yozuvlari kursordan ESKI, ya‘ni delta ularni keltirmaydi |
+| Kursor buzilgan / keshga mos emas | `deltaLoad()` kursorni bekor qiladi → to‘liq sinxron |
+| Bo‘laklash uzildi | kamida bitta bo‘lak o‘tgan bo‘lsa kursor **saqlanadi**, natija «YAKUNIY emas» |
+
+**JURNALNI TOZALASH — faqat `change_log_prune(interval)`.**
+`delete from change_log ...` deb qo‘lda yozilsa `change_log_floor`
+(watermark) yangilanmaydi va `too_old` ishlamay qoladi: eski
+kursorli ilova o‘zgarishni **jim** o‘tkazib yuboradi. Funksiyaning
+EXECUTE huquqi hech kimga berilmagan — faqat baza egasi chaqiradi.
+Xavfni `56-delta-server.mjs` ▸ 11a ko‘rsatadi.
 
 Server tomoni — `schema-03-delta.sql` (**taklif**, avtomatik
 ishlamaydi), qaytarish — `schema-03-delta-rollback.sql`.
@@ -1494,6 +1539,7 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 | `schema-03-delta-rollback.sql` | delta taklifini qaytarish — foydalanuvchi ma‘lumotiga **tegmaydi** |
 | `tools/trafik.py` | trafik hisobi (takrorlanadigan; `FULL_EVERY` hisobga olingan) |
 | `tools/probe-olchov.sh` | `sync_probe()` ↔ `sync_rev()` o‘lchovi (20k / 100k / 1M) |
+| `tools/delta-olchov.sh` | delta tezligi va ANIQLIGI (20k qator, chek rasmi bilan) |
 | `ROADMAP.md` | monetizatsiya va AI rejasi (**faqat hujjat**, kodda yo‘q) |
 | `tools/backend/` | `zaxira.sh`, `tiklash.sh`, `hisob.sh`, `huquqlar.sql` |
 | `tools/yuklama.sh`, `tools/yuklama/` | server yuklamasini o‘lchash (vaqtincha mahalliy bazada) |
@@ -1711,6 +1757,29 @@ sinflarga ko‘chirilishi kerak.
     tartibda, va kesh faqat o‘z `app.<hash>.js`/`.css` fayllari ham
     shu keshda bo‘lsa yaroqli (`51-sw-tiklanish.mjs` ▸ 4b).
 
+34. **`bigserial` qiymati COMMIT TARTIBIGA TENG EMAS.** Ikki
+    tranzaksiya raqamni oladi, lekin teskari tartibda commit
+    qilishi mumkin. Bitta global kursor bilan sinxronlashda bu
+    yozuvni **butunlay yo‘qotadi** — reproduksiya
+    `60-delta-izchillik.mjs` ▸ 1 da. Yechim: kursor guruh bo‘yicha
+    + qulf `seq` dan oldin. «Jurnalga yozdim, demak tartib
+    to‘g‘ri» degan taxminni hech qachon qilmang.
+
+35. **Qulfni `seq` dan KEYIN olish yetmaydi.** 03.3 da
+    `log_change()` avval `change_log` ga yozardi, keyin
+    `group_rev` qulfini olardi. Ikkinchi yozuvchi kutardi —
+    lekin `seq` ni **allaqachon olib qo‘ygan** bo‘lardi. Qulf
+    har doim raqam olishdan **oldin**. Tekshirish yo‘li:
+    kutayotgan yozuvchida `<jadval>_<ustun>_seq.last_value`
+    o‘smasligi kerak.
+
+36. **Kursorni ma‘lumotdan KEYIN o‘qimang.** Urug‘ to‘liq
+    sinxrondan keyin o‘qilsa, oradagi o‘zgarish kursordan orqada
+    qolib abadiy o‘tkazib yuboriladi. Har doim **oldin** o‘qing:
+    ortiqcha qo‘llash zararsiz (`putRow()` id bo‘yicha
+    almashtiradi), o‘tkazib yuborish esa tuzatib bo‘lmaydigan
+    xato (`61-delta-urug.mjs` ▸ 1).
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -1784,11 +1853,12 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da **59 ta** to‘plam (shundan `40-rls.mjs`,
+6. Chromium da **61 ta** to‘plam (shundan `40-rls.mjs`,
    `44-migratsiya.mjs`, `52-backend-kochirish.mjs`,
-   `53-indeks-taklifi.mjs`, `56-delta-server.mjs` va
-   `58-sql-xavfsizligi.mjs` — `services: postgres` dagi
-   **vaqtincha** bazada; production ga ulanmaydi)
+   `53-indeks-taklifi.mjs`, `56-delta-server.mjs`,
+   `58-sql-xavfsizligi.mjs` va `60-delta-izchillik.mjs` —
+   `services: postgres` dagi **vaqtincha** bazada; production ga
+   ulanmaydi. `60` ikkita PARALLEL ulanish ochadi — `pgconn.mjs`)
 
 Natija `test-output` artefaktida. 35-test eski versiyani `origin/main`
 dan oladi, shuning uchun workflow avval `git fetch --depth=1 origin main`
