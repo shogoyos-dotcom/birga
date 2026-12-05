@@ -17,7 +17,7 @@ if not glob.glob(os.path.join(ROOT, 'app.*.js')):
 if '<script' in built and re.search(r'<script(?![^>]*\bsrc=)[^>]*>\s*\S', built):
     bad.append('yig‘ilgan index.html da INLINE skript qolgan')
 
-m = re.search(r"function bootLoad\(\)\{(.*?)\n\}\)\(\);", s, re.S)
+m = re.search(r"function bootLoad\(\)\{(.*?)\n\}", s, re.S)
 if not m: bad.append('bootLoad() topilmadi')
 elif 'seed(' in m.group(1): bad.append('bootLoad() ichida seed() bor')
 
@@ -27,7 +27,7 @@ if not re.search(r"function save\(\)\{\s*/\*.*?\*/\s*if\(bootIssue\)\{ return fa
 if re.search(r"state\.transactions\s*=\s*\(?state\.transactions.*?filter\(function\(t\)\{ return !t\.groupId", s):
     bad.append('boot da groupId li yozuvlar o‘chirilmoqda')
 
-dm = re.search(r"function demoIfAsked\(\)\{(.*?)\n\}\)\(\);", s, re.S)
+dm = re.search(r"function demoIfAsked\(\)\{(.*?)\n\}", s, re.S)
 if not dm: bad.append('demoIfAsked() topilmadi')
 demo_lo, demo_hi = (dm.start(1), dm.end(1)) if dm else (-1, -1)
 
@@ -77,6 +77,39 @@ if re.search(r"caches\.delete\(", swc) and "sweep" not in swc:
 boot = s[s.find('function bootLoad'):demo_hi] if demo_hi > 0 else ''
 if re.search(r"removeItem|\.clear\(", boot):
     bad.append('boot yo‘lida ma‘lumot o‘chirilmoqda')
+
+# ---------- PHASE 04 D: STORAGE ADAPTER (ST) ----------
+# MAJBURIY QOIDA 7 ning kuchaytirilgan shakli: diskka tegadigan YAGONA
+# joy — `ST`. Ilovaning qolgan qismi `localStorage` ni ko'rmaydi, ya'ni
+# tasodifan tozalash yoki ustiga yozish mumkin bo'lgan joy bitta qoladi.
+i_st = s.find('var ST = (function(){')
+i_st_end = s.find('\n/* ================= BOOT \u2014 MA\u2018LUMOT DAXLSIZLIGI')
+if i_st < 0 or i_st_end < 0:
+    bad.append('ST adapteri topilmadi')
+else:
+    outside = nocomment(s[:i_st]) + nocomment(s[i_st_end:])
+    for mo in re.finditer(r"localStorage\s*[.\[]", outside):
+        bad.append('ST dan TASHQARIDA localStorage ishlatilgan')
+        break
+    stsrc = s[i_st:i_st_end]
+    if 'function webAdapter(' not in stsrc:   bad.append('ST: WebStorageAdapter yo\u2018q')
+    if 'function sqliteAdapter(' not in stsrc: bad.append('ST: SQLiteStorageAdapter yo\u2018q')
+    # SQLite yozuvi BITTA tranzaksiyada va xatoda ROLLBACK
+    if 'transaction:true' not in stsrc:
+        bad.append('ST: SQLite yozuvi tranzaksiyasiz')
+    if 'onFail' not in stsrc:
+        bad.append('ST: kechikkan yozish xatosi ilovaga aytilmaydi')
+
+# Boot gate: SQLite ochilmasa LocalStorage ga JIM QAYTILMAYDI —
+# faqat o'qish (xavfsiz tiklash) rejimiga o'tiladi.
+if "ST.hydrate(function(err){" not in s:
+    bad.append('boot gate yo\u2018q — SQLite dan oldin holat tuzilmoqda')
+if not re.search(r"ST\.hydrate\(function\(err\)\{\s*\n\s*if\(err\) bootIssue = 'read';", s):
+    bad.append('SQLite xatosida `bootIssue=read` qo\u2018yilmaydi (jim eski nusxaga qaytish xavfi)')
+# Kesh va delta kursori bitta tranzaksiyada
+if 'ST.tx(function(){' not in s:
+    bad.append('kesh va delta kursori bitta tranzaksiyada yozilmaydi')
+
 
 # ---------- PHASE 01.4 qo‘riqchilari ----------
 # 0.1) PHASE 03.1: native qobiq va `https:` — demo yo‘li UMUMAN ochilmaydi

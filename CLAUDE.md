@@ -65,6 +65,9 @@ qo‘lda tahrirlamang (CI `--check` bilan yiqitadi).
 | `sw.js` | yig‘ilgan: `CACHE = 'birga-<hash>'`, SHELL versiyalangan fayllar bilan |
 | `config.js` | **backend sozlamasi**: `backend`, `apiUrl`, `anonKey` (markazlashgan) |
 | `schema.sql` | Supabase jadvallari, RLS siyosatlari, taklif RPC lari |
+| `capacitor.config.json` | Android qobig‘i (`uz.birga.hamyon`, `webDir: dist`) |
+| `config.debug.js` | **sinov** build i uchun: backend umuman sozlanmagan |
+| `android/` | Capacitor Android loyihasi (`ANDROID-VERSIYALAR.md`) |
 | `tests/` | Brauzer testlari — `tests/README.md` ga qarang |
 
 ```bash
@@ -121,10 +124,15 @@ va CSP to‘sadi. Element uslubini `el.style` orqali bering
 ## Ma‘lumot
 
 ```
-localStorage['birga_v1']          butun holat (hamyon, ombor, sozlamalar)
-localStorage['birga_groups_cache'] guruhlarning zaxira nusxasi
+ST['birga_v1']                     butun holat (hamyon, ombor, sozlamalar)
+ST['birga_groups_cache_<uid>']     guruhlarning zaxira nusxasi
 Supabase                           guruhlar, a‘zolar, guruh amaliyotlari
 ```
+
+**`ST` — diskka tegadigan YAGONA joy** (PHASE 04 D). PWA da u
+`localStorage` ustidagi qobiq, Android da SQLite. Ilovaning qolgan
+qismi `localStorage` ni **ko‘rmaydi** — pastdagi «Storage adapter»
+bo‘limiga qarang.
 
 Holat: `{version, currency, me, accounts, categories, transactions,
 budget, groups, items, stock, settings}`
@@ -133,6 +141,98 @@ budget, groups, items, stock, settings}`
 - `stock` — harakatlar `{id, itemId, type:'in'|'out', qty, price, date, note, txId}`
 - `txId` — «Kassaga ham yozilsin» orqali bog‘langan amaliyot; harakat
   tahrirlansa/o‘chsa u ham o‘zgaradi (`syncMoveTx`, `dropMove`)
+
+## Storage adapter (`ST`) — diskka tegadigan YAGONA joy (PHASE 04 D)
+
+| Amal | Nima |
+|---|---|
+| `ST.get(k)` | satr yoki `null`; o‘qilmasa **xato tashlaydi** |
+| `ST.set(k, v)` | yozadi; yozilmasa **xato tashlaydi** |
+| `ST.del(k)` | o‘chiradi |
+| `ST.tx(fn)` | `fn` ichidagi hamma yozuv **bitta tranzaksiyada** |
+| `ST.authKeys()` | `sb-*-auth-token` kaliti bormi |
+| `ST.hydrate(cb)` | diskdan o‘qiydi (SQLite da **async**) |
+| `ST.onFail(cb)` | kechikkan yozish xatosi (faqat SQLite) |
+
+| | **WebStorageAdapter** (PWA) | **SQLiteStorageAdapter** (Android) |
+|---|---|---|
+| Do‘kon | `localStorage` | `kv(k, v, n, at)` jadvali |
+| O‘qish | to‘g‘ridan-to‘g‘ri | xotiradagi **ko‘zgu** (sinxron) |
+| Yozish | sinxron | navbat + `executeSet(transaction: true)` |
+| Xato | `set()` xato tashlaydi → `saveFail()` | `onFail` → `saveFail()` (bir tik kechikadi) |
+| Hajm | ~5 MB | qurilma diskining o‘zi |
+
+**`BOOT GATE`.** `stateBoot()` diskdan o‘qiydigan hamma ishni bitta
+joyga yig‘adi (`bootLoad`, `normalizeState`, `demoIfAsked`, muhr,
+`SYNC.lastOk`) va faqat `ST.hydrate()` dan keyin ishlaydi. `sbStart()`
+ham shu yerda: `hasStoredSession()` diskni o‘qiydi, hydrate dan oldin
+chaqirilsa ko‘zgu bo‘sh bo‘lardi va **token yotganida ham yangi anonim
+hisob ochilardi**. Yangi joyda diskni parse paytida o‘qimang.
+
+**Sessiya tokeni ham `ST` da**: `createClient(..., {auth:{storage:…}})`.
+Web da kalit va qiymat avvalgidek (mavjud sessiyalar saqlanadi).
+
+**SQLite ochilmasa LocalStorage ga JIM QAYTILMAYDI** — `bootIssue='read'`,
+ya‘ni xavfsiz tiklash rejimi. Yozish yiqilganda ko‘zgu **diskdan qayta
+o‘qiladi** (`resync`), keyin `onFail` — shuning uchun `saveFail()`
+diskdagi haqiqiy holatni tiklaydi, saqlanmagan amalni emas.
+
+**Nega butun holat bitta hujjat:** ilova `state` ni yuzlab joyda
+**sinxron** o‘qiydi, SQLite esa asinxron. Qo‘shimcha foydasi: summalar
+JSON dagi **butun son** bo‘lib qoladi va hech qachon `REAL`/`double` ga
+aylanmaydi — tiyin yo‘qolishi mumkin emas.
+
+Testi: `63-sqlite-adapter.mjs`, `65-android-barqarorlik.mjs`.
+
+## Zaxira konverti va SHA-256 (PHASE 04 E)
+
+```json
+{ "birga": 1, "at": "<ISO>", "counts": {…}, "sha256": "<hex>", "data": {…} }
+```
+
+- `canonJson(o)` — kalitlar alifbo bo‘yicha, bo‘shliqsiz; `sha256Hex()`
+  → `crypto.subtle`. Fayl qayta formatlansa xesh **o‘zgarmaydi**, bitta
+  raqam o‘zgarsa darhol mos kelmaydi va **import rad etiladi**
+- `SECRET_FIELDS` — qulf, barmoq izi (`credId`), sessiya tokeni
+  zaxiraga **tushmaydi**
+- import **almashtiradi**, qo‘shmaydi → bir xil faylni ikki marta
+  joylasa yozuv **takrorlanmaydi**; `settings.lastImport` da xesh
+  qoladi va foydalanuvchiga aytiladi
+- yozish bitta `ST.tx` ichida; so‘ngida **yozuvlar soni va pul qoldig‘i
+  solishtiriladi**
+- konvertsiz (eski) zaxira ham joylanadi, lekin xesh yo‘qligi **ochiq
+  aytiladi**
+- «Faylga saqlash» (`save-io`): Androidda `Filesystem` + `Share`,
+  brauzerda yuklab olish
+
+Testi: `64-zaxira-kochirish.mjs`.
+
+## Android (Capacitor) — PHASE 04 B/C/F
+
+To‘liq ro‘yxat `ANDROID-VERSIYALAR.md` va `ANDROID-IMZOLASH.md` da.
+Koddagi joylari:
+
+| Funksiya | Nima |
+|---|---|
+| `isNative()` | Capacitor qobig‘idamizmi |
+| `nat(name)` | plaginni `window.Capacitor.Plugins` dan oladi (bundler yo‘q) |
+| `nativeBars(bg, dark)` | StatusBar rangi va uslubi — `applyTheme()` dan |
+| `nativeInit()` | orqaga tugmasi, `appStateChange`, klaviatura, splash, `Network` |
+| `pickImage(input, cb)` | kamera/galereya (`Camera` plagini), bo‘lmasa `<input type=file>` |
+| `NET_NATIVE` | `Network` plagini bergan holat; `onlineNow()` shuni ustun qo‘yadi |
+
+- **Orqaga tugmasi** `popstate` bilan AYNAN bir xil tartibda:
+  chiqish so‘rovi → rasm → modal → qulf (hech narsa) → `goBack()` →
+  asosiy ekran → `askExit()`
+- **Safe area**: `.topbar` da `env(safe-area-inset-top)`, `.sheet` da
+  `env(safe-area-inset-bottom)`
+- **Ikonka va splash**: `icon-512.png` dan yasaladi; brend rangi
+  `#0E7C6B` uchta joyda bir xil bo‘lishi shart —
+  `manifest.webmanifest` ▸ `theme_color`, `values/colors.xml` ▸
+  `brandBg`, `values-v31/styles.xml` ▸ `windowSplashScreenBackground`
+- **Android 12+ (API 31)** ochilish ekranini TIZIM chizadi:
+  `@drawable/splash` e‘tiborga olinmaydi, shuning uchun
+  `values-v31/styles.xml` kerak
 
 ## Backend adapter (`BE`) — serverga tegadigan YAGONA joy
 
@@ -338,12 +438,16 @@ localStorage['birga_v1_j'] = { "<jadval>": { at: <ms>, rows: { "<id>": 1 } } }
 `jrnPrune` → `JRN_TTL` (120 s) dan oshganini tashlaydi.
 `isPendingWrite(id)` **hamma jadvalni** tekshiradi.
 
-**Buni «tranzaksiya» deb yozmang.** LocalStorage da atomar ko‘p-kalitli
-yozish yo‘q, haqiqiy tranzaksiya IndexedDB yoki SQLite talab qiladi,
-**MAJBURIY QOIDA 7** esa IndexedDB ni taqiqlaydi. Jurnal boshqa
-oynaning ko‘rishini va qayta yuklanishdan keyin saqlanishini beradi —
-butun holatning atomarligini **bermaydi**. To‘liq yechim —
-`ANDROID-CAPACITOR-REJA.md` ▸ 3 (SQLite).
+**Web da buni «tranzaksiya» deb yozmang.** LocalStorage da atomar
+ko‘p-kalitli yozish yo‘q, **MAJBURIY QOIDA 7** esa IndexedDB ni
+taqiqlaydi. Jurnal boshqa oynaning ko‘rishini va qayta yuklanishdan
+keyin saqlanishini beradi — butun holatning atomarligini **bermaydi**.
+
+**Android da esa tranzaksiya bor** (PHASE 04 D): `save()` butun tanasi
+`ST.tx()` ichida, ya‘ni holat, muhr va jurnal bitta `executeSet` ga
+tushadi va xatoda ROLLBACK bo‘ladi. `63-sqlite-adapter.mjs` ▸ 2
+bitta amaliyot uchun `executeSet` **aynan bir marta** chaqirilishini
+talab qiladi.
 
 ## Diskdan birlashtirishda guruhlar — alohida qoida (PHASE 03.2)
 
@@ -1780,6 +1884,49 @@ sinflarga ko‘chirilishi kerak.
     almashtiradi), o‘tkazib yuborish esa tuzatib bo‘lmaydigan
     xato (`61-delta-urug.mjs` ▸ 1).
 
+37. **Sikl ichida `idMap()` qurmang.** `markWrites()` da
+    `for(id in B) if(!idMap(cur)[id])` yozilgan edi: har bir id
+    uchun butun ro‘yxat bo‘yicha YANGI xarita qurilardi — O(n²).
+    10 000 amaliyot + 20 000 ombor harakatida bitta `save()`
+    **13 079 ms** ketardi; xarita sikldan tashqariga chiqarilgandan
+    keyin **384 ms** (34 barobar). 25 000 yozuvda esa saqlash
+    umuman tugamasdi. O‘lchov: `tests/logs/phase04/benchmark.md`,
+    qo‘riqchi: `65-android-barqarorlik.mjs` ▸ 8.
+
+38. **Diskni PARSE PAYTIDA o‘qimang.** Android da do‘kon SQLite,
+    u esa ASINXRON ochiladi. Shuning uchun diskdan o‘qiydigan hamma
+    ish `stateBoot()` ga yig‘ilgan va `ST.hydrate()` dan keyin
+    ishlaydi (`appStart()`). Yangi modul darajasidagi
+    `ST.get(...)` qo‘shsangiz, Android da u BO‘SH qiymat oladi.
+
+39. **`hasStoredSession()` hydrate dan OLDIN chaqirilsa —
+    foydalanuvchi guruhlarini yo‘qotadi.** Ko‘zgu hali bo‘sh,
+    ya‘ni token YOTGANIDA ham «sessiya yo‘q» deb hisoblanadi va
+    `signInAnon()` YANGI anonim hisob ochadi. Shuning uchun
+    `sbReady` parse paytida emas, `appStart()` da (`sbStart()`)
+    yaratiladi.
+
+40. **Ilova ochilgandan keyin bir necha marta qayta chiziladi.**
+    `ratesLoad`, `sbReady` va `syncChip` ketma-ket `render()`
+    chaqiradi, har `render()` esa DOM ni almashtiradi. Playwright da
+    darhol `#fab` ni bossangiz «element was detached, retrying»
+    siklida 30 sekund kutib yiqiladi — ayniqsa katta ma‘lumotda.
+    O‘lchashdan oldin TINCHLANISHINI kutib oling
+    (`tools/bench-04.mjs` ▸ `settle()`).
+
+41. **Android resurs XML ida izoh ichida `--` bo‘lmaydi.** aapt
+    `The string "--" is not permitted within comments` deb butun
+    build ni yiqitadi. `values/colors.xml` da `--brand` deb yozib
+    shunday bo‘lgan.
+
+42. **`addInitScript` xotiradagi holatni SAQLAMAYDI.** U har
+    navigatsiyada QAYTA ishlaydi, lekin sahifa xotirasi yangi:
+    `window.__D = window.__D || {}` qayta yuklangandan keyin
+    **bo‘sh** bo‘ladi. Dublyorning «diski» qayta yuklanishdan
+    keyin ham kerak bo‘lsa, urug‘ni `addInitScript(fn, arg)`
+    ARGUMENTI bilan bering (`tools/bench-04.mjs`) yoki
+    `localStorage` da saqlang (`63-sqlite-adapter.mjs`).
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -1853,7 +2000,7 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da **61 ta** to‘plam (shundan `40-rls.mjs`,
+6. Chromium da **65 ta** to‘plam (shundan `40-rls.mjs`,
    `44-migratsiya.mjs`, `52-backend-kochirish.mjs`,
    `53-indeks-taklifi.mjs`, `56-delta-server.mjs`,
    `58-sql-xavfsizligi.mjs` va `60-delta-izchillik.mjs` —

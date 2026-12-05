@@ -63,6 +63,23 @@ jobs:
       - name: CSP qat‘iyligini tekshirish
         run: python3 tools/csp-hash.py --check
 
+      # PHASE 04 B: Android uchun `dist/` yig'iladi. `--dist --debug`
+      # `config.debug.js` bo'lmasa ATAYLAB yiqiladi — ya'ni sinov
+      # APK tasodifan production backend bilan chiqib ketmaydi.
+      - name: Android `dist/` yig‘ilishini tekshirish
+        run: |
+          python3 tools/build.py --dist
+          for f in index.html config.js manifest.webmanifest; do
+            test -s "dist/$f" || { echo "dist/$f yo‘q"; exit 1; }
+          done
+          test -z "$(ls dist/app.*.js 2>/dev/null)" && { echo 'dist/app.<hash>.js yo‘q'; exit 1; }
+          test -e dist/sw.js && { echo 'dist/ ga sw.js tushib qolgan'; exit 1; }
+          rm -rf dist
+          python3 tools/build.py --dist --debug
+          grep -q 'apiUrl: *""' dist/config.js \
+            || { echo 'sinov buildida backend SOZLANGAN — production ga ulanishi mumkin'; exit 1; }
+          rm -rf dist
+
       - name: Lug‘atda takroriy kalit yo‘qligini tekshirish
         run: |
           python3 - <<'PY'

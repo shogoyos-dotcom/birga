@@ -165,7 +165,11 @@
   .topbar{
     position:sticky;top:0;z-index:20;background:var(--ground);
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:18px 0 12px;flex-wrap:wrap
+    /* ANDROID EDGE-TO-EDGE (PHASE 04): targetSdk 35 da tizim paneli
+       kontent USTIDA turadi, shuning uchun tepaga xavfsiz zona
+       qo‘shiladi. PWA da `env()` 0 beradi, ya‘ni ko‘rinish
+       o‘zgarmaydi. */
+    padding:calc(18px + env(safe-area-inset-top)) 0 12px;flex-wrap:wrap
   }
   .topbar > div{min-width:0}
   .topbar h1{font-size:23px;overflow-wrap:anywhere}
@@ -366,7 +370,9 @@
   .sheet{
     position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:460px;z-index:41;
     background:var(--ground);border-radius:20px 20px 0 0;max-height:92dvh;
-    display:flex;flex-direction:column;animation:slideup .24s cubic-bezier(.2,.8,.2,1)
+    display:flex;flex-direction:column;animation:slideup .24s cubic-bezier(.2,.8,.2,1);
+    /* Androidda navigatsiya paneli oynaning pastini yopib qo‘ymasin */
+    padding-bottom:env(safe-area-inset-bottom)
   }
   .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
   .sheet-h h2{font-size:17px}
@@ -1396,9 +1402,9 @@ var RATES_KEY = 'birga_rates';
 var RATE_CCY = ['USD','EUR','RUB'];
 var ratesBusy = false;
 function ratesGet(){
-  try{ return JSON.parse(localStorage.getItem(RATES_KEY) || 'null'); }catch(e){ return null; }
+  try{ return JSON.parse(ST.get(RATES_KEY) || 'null'); }catch(e){ return null; }
 }
-function ratesSave(r){ try{ localStorage.setItem(RATES_KEY, JSON.stringify(r)); }catch(e){} }
+function ratesSave(r){ try{ ST.set(RATES_KEY, JSON.stringify(r)); }catch(e){} }
 function ratesLoad(force, cb){
   var cur = ratesGet();
   if(!force && cur && cur.at && (Date.now() - cur.at) < 6*3600*1000){ cb && cb(cur); return; }
@@ -1602,6 +1608,40 @@ var ACCENTS = [['', 'Yashil', '#0E7C6B'], ['blue','Ko‘k','#1F6FB2'], ['indigo'
                ['clay','G‘ishtrang','#A9512F'], ['gold','Oltin','#8A6416'], ['plum','Olxo‘ri','#8A3A66']];
 function curTheme(){ return (state.settings && state.settings.theme) || 'auto'; }
 function curAccent(){ return (state.settings && state.settings.accent) || ''; }
+/* ===== NATIVE QOBIQ (Capacitor) — PHASE 04 ======================
+   BUNDLER YO‘Q, shuning uchun plaginlar `import` qilinmaydi: ular
+   `window.Capacitor.Plugins` global ko‘prigi orqali chaqiriladi.
+   Shu sababli AYNI BIR `src/index.html` ham PWA da, ham Android da
+   ishlaydi — plagin bo‘lmasa chaqiruv shunchaki o‘tkazib yuboriladi
+   (`nat()` `null` qaytaradi).
+
+   Nega bundler qo‘shilmadi: ilovaning qolgan hamma qismi ES5 va
+   `tools/build.py` dan o‘tadi; bitta plagin uchun butun yig‘ish
+   zanjirini almashtirish — keraksiz xavf. */
+function isNative(){
+  try{ return !!(window.Capacitor && window.Capacitor.isNativePlatform
+                 && window.Capacitor.isNativePlatform()); }catch(e){ return false; }
+}
+function nat(name){
+  try{
+    var P = window.Capacitor && window.Capacitor.Plugins;
+    return (P && P[name]) ? P[name] : null;
+  }catch(e){ return null; }
+}
+/* Tizim paneli (status bar) va navigatsiya paneli rangi mavzuga
+   moslashadi. Android 15 da ilova edge-to-edge, ya‘ni panel
+   KONTENT USTIDA — rangi mos kelmasa yozuv o‘qilmay qoladi. */
+function nativeBars(bg, dark){
+  var SB = nat('StatusBar');
+  if(!SB) return;
+  try{
+    if(SB.setStyle) SB.setStyle({ style: dark ? 'DARK' : 'LIGHT' });
+    /* Android 15+ da `setBackgroundColor` e‘tiborsiz qoldiriladi
+       (edge-to-edge majburiy), lekin eski versiyalarda ishlaydi. */
+    if(SB.setBackgroundColor && bg) SB.setBackgroundColor({ color: bg });
+    if(SB.setOverlaysWebView) SB.setOverlaysWebView({ overlay: true });
+  }catch(e){}
+}
 function applyTheme(){
   var r = document.documentElement, t = curTheme(), a = curAccent();
   if(t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
@@ -1612,6 +1652,11 @@ function applyTheme(){
     document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
       m.removeAttribute('media'); m.setAttribute('content', bg);
     });
+    /* Qorong‘i mavzuda panel YOZUVI oq bo‘lishi kerak. `data-theme`
+       `auto` bo‘lsa tizim tanlovidan o‘qiymiz. */
+    var dark = (t === 'dark') || (t === 'auto' && window.matchMedia
+                && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    nativeBars(bg, !dark);
   }catch(e){}
 }
 function themeCard(){
@@ -1772,18 +1817,53 @@ function colorFor(id){
   var h=0; for(var i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0;
   return PALETTE[h%PALETTE.length];
 }
+/* ---------- CHEK RASMI: kamera yoki galereya (PHASE 04 F) ----------
+   Androidda `<input type="file" capture>` ham ishlaydi (Capacitor
+   o‘zining fayl tanlagichini beradi), lekin u foydalanuvchiga
+   «kamera yoki galereya» degan tanlovni ko‘rsatmaydi. Native
+   plagin bo‘lsa shuni ishlatamiz, bo‘lmasa — eski yo‘l.
+   `cb(dataUrl)` — tayyor; `cb(false)` — foydalanuvchi BEKOR qildi
+   (hech narsa deyilmaydi); `cb(null)` — rasm o‘qilmadi (xato
+   aytiladi). Ikkisini ajratmasa, bekor qilgan odamga ham «rasmni
+   o‘qib bo‘lmadi» deb chiqardi. */
+function pickImage(fileInput, cb){
+  var C = nat('Camera');
+  if(!C || !C.getPhoto){ fileInput.click(); return; }
+  C.getPhoto({quality:70, allowEditing:false, resultType:'base64',
+              source:'PROMPT', correctOrientation:true,
+              promptLabelHeader:'Chek rasmi',
+              promptLabelPhoto:'Galereyadan tanlash',
+              promptLabelPicture:'Suratga olish',
+              promptLabelCancel:'Bekor qilish'})
+    .then(function(ph){
+      if(!ph || !ph.base64String){ cb(false); return; }
+      var fmt = (ph.format || 'jpeg').toLowerCase();
+      if(fmt !== 'png' && fmt !== 'jpeg' && fmt !== 'webp') fmt = 'jpeg';
+      /* Plagin bergan rasm ham SIQILADI — chek rasmi
+         `localStorage`/SQLite da yotadi, hajm muhim (PHASE 03.3). */
+      compressDataUrl('data:image/' + fmt + ';base64,' + ph.base64String, cb);
+    }, function(){ cb(false); });  /* bekor qilindi yoki ruxsat berilmadi */
+}
+
 function compressImage(file, cb){
   try{
-    var url=URL.createObjectURL(file), img=new Image();
+    var url=URL.createObjectURL(file);
+    shrink(url, function(out){ try{ URL.revokeObjectURL(url); }catch(e){} cb(out); });
+  }catch(e){ cb(null); }
+}
+/* Native kameradan kelgan `data:` satrini ham shu yo‘ldan o‘tkazamiz */
+function compressDataUrl(url, cb){ shrink(url, cb); }
+function shrink(url, cb){
+  try{
+    var img=new Image();
     img.onload=function(){
       var max=1400, sc=Math.min(1, max/Math.max(img.width,img.height));
       var w=Math.round(img.width*sc), hh=Math.round(img.height*sc);
       var cv=document.createElement('canvas'); cv.width=w; cv.height=hh;
       cv.getContext('2d').drawImage(img,0,0,w,hh);
-      URL.revokeObjectURL(url);
       try{ cb(cv.toDataURL('image/jpeg',0.55)); }catch(e){ cb(null); }
     };
-    img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+    img.onerror=function(){ cb(null); };
     img.src=url;
   }catch(e){ cb(null); }
 }
@@ -2036,6 +2116,240 @@ function seed(){
   };
 }
 
+/* ================= STORAGE ADAPTER (ST) — PHASE 04 D ==================
+   Qurilma xotirasiga tegadigan YAGONA joy. `BE` serverga tegadigan
+   yagona joy bo‘lgani kabi, `ST` diskka tegadigan yagona joy:
+   ilovaning qolgan qismi `localStorage` ni KO‘RMAYDI
+   (`tests/boot-xavfsizligi.py` buni har CI da tekshiradi).
+
+   | Amal            | Nima                                            |
+   |-----------------|-------------------------------------------------|
+   | `ST.get(k)`     | satr yoki `null`; o‘qilmasa XATO TASHLAYDI      |
+   | `ST.set(k, v)`  | yozadi; yozilmasa XATO TASHLAYDI                |
+   | `ST.del(k)`     | o‘chiradi                                       |
+   | `ST.tx(fn)`     | `fn` ichidagi HAMMA yozuv BITTA tranzaksiyada   |
+   | `ST.authKeys()` | `sb-*-auth-token` kaliti bormi                  |
+   | `ST.kind()`     | `'web'` yoki `'sqlite'`                         |
+   | `ST.hydrate(cb)`| boshlanishida diskdan o‘qiydi (SQLite da async) |
+   | `ST.onFail(cb)` | kechikkan yozish xatosi (faqat SQLite)          |
+   | `ST.pending()`  | navbatda nechta yozuv turibdi                   |
+
+   IKKI AMALGA OSHIRISH:
+
+   • **WebStorageAdapter** (PWA, brauzer) — `localStorage` ustidagi
+     yupqa qobiq. Semantika AYNAN avvalgidek: `get` xato tashlasa
+     `bootIssue='read'`, `set` xato tashlasa `saveFail()`. Ya‘ni
+     mavjud foydalanuvchi ma‘lumoti uchun hech narsa o‘zgarmadi.
+
+   • **SQLiteStorageAdapter** (Android/Capacitor) — `kv` jadvali
+     haqiqiy do‘kon, xotiradagi ko‘zgu esa SINXRON o‘qish uchun.
+     Yozish navbatga tushadi va BITTA tranzaksiyada commit qilinadi;
+     tranzaksiya yiqilsa SQLite ROLLBACK qiladi va `onFail`
+     chaqiriladi — ilova `saveFail()` orqali holatni oxirgi saqlangan
+     nusxadan tiklaydi. Ya‘ni **saqlanmagan amal «saqlandi» deb
+     ko‘rinmaydi**; lekin xabar bir TIK kechikadi (HISOBOT-04.md da
+     ochiq yozilgan).
+
+   NEGA butun holat BITTA hujjat (`birga_v1`) bo‘lib saqlanadi va
+   maydon-maydon jadvalga yoyilmaydi: ilova `state` ni yuzlab joyda
+   SINXRON o‘qiydi, SQLite esa ASINXRON. Maydonga yoyish moliyaviy
+   kodning har bir yo‘lini asinxronga aylantirishni talab qilardi.
+   Hujjat ko‘rinishi qo‘shimcha foyda ham beradi: summalar JSON dagi
+   BUTUN SON bo‘lib qoladi va hech qachon `REAL`/`double` ga
+   aylanmaydi — ya‘ni **tiyin yo‘qolishi mumkin emas**. Maydonlar
+   jadvaliga o‘tish rejasi — `ANDROID-CAPACITOR-REJA.md` ▸ 3. */
+var ST = (function(){
+
+  /* ---------- 1. WEB (PWA) — localStorage ---------- */
+  function webAdapter(){
+    return {
+      kind: function(){ return 'web'; },
+      get: function(k){ return localStorage.getItem(k); },
+      set: function(k, v){ localStorage.setItem(k, v); },
+      del: function(k){ localStorage.removeItem(k); },
+      tx:  function(fn){ return fn(); },
+      authKeys: function(){
+        for(var i=0;i<localStorage.length;i++){
+          var k = localStorage.key(i);
+          if(k && /^sb-.+-auth-token$/.test(k) && localStorage.getItem(k)) return true;
+        }
+        return false;
+      },
+      pending: function(){ return 0; },
+      onFail: function(){},
+      hydrate: function(cb){ cb(null); }
+    };
+  }
+
+  /* ---------- 2. SQLITE (Android) ---------- */
+  function sqliteAdapter(plugin){
+    var MIR = {};            /* ko‘zgu: kalit → satr (sinxron o‘qish) */
+    var Q = [];              /* navbat: [{k, v}] — `v === null` → o‘chirish */
+    var inTx = 0;            /* `ST.tx()` ichidamizmi */
+    var open = false, busy = false, failCb = null, ready = false;
+    var DBN = 'birga';
+
+    function need(){ if(!ready) throw new Error('ST: SQLite hali ochilmagan'); }
+    function alive(){ if(!open) throw new Error('ST: SQLite ochilmagan'); }
+
+    function enqueue(k, v){
+      Q.push({k:k, v:v});
+      if(!inTx) kick();
+    }
+    function kick(){
+      if(busy || !Q.length || !open) return;
+      busy = true;
+      var batch = Q; Q = [];
+      commit(batch).then(function(){
+        busy = false; kick();
+      }, function(err){
+        busy = false;
+        /* ROLLBACK bo‘ldi: diskda ESKI qiymat qoldi, ko‘zguda esa
+           YANGISI turibdi — ya‘ni ikkisi ajralib ketdi. Shuning
+           uchun avval ko‘zguni DISKDAN QAYTA O‘QIYMIZ (nechta yozuv
+           navbatda bo‘lganidan qat‘i nazar to‘g‘ri natija beradi),
+           keyin ilovaga aytamiz: u `saveFail()` bilan holatni
+           diskdagi nusxadan tiklaydi va saqlanmagan amal ekranda
+           QOLMAYDI. */
+        resync(String((err && err.message) || err));
+      });
+    }
+    /* Yozish yiqilgandan keyin ko‘zguni diskdagi HAQIQIY holat bilan
+       tenglashtiramiz. O‘qish ham yiqilsa — adapter yopiladi, ya‘ni
+       keyingi `set()` xato tashlaydi va ilova faqat o‘qish rejimiga
+       tushadi (jim davom etmaydi). */
+    function resync(why){
+      plugin.query({database:DBN, readonly:false, values:[],
+                    statement:'select k,v from kv;'})
+        .then(function(r){
+          var rows = (r && r.values) || [], i, fresh = {};
+          for(i=0;i<rows.length;i++){
+            if(rows[i] && typeof rows[i].k === 'string') fresh[rows[i].k] = String(rows[i].v);
+          }
+          MIR = fresh;
+        }, function(){ open = false; })
+        .then(function(){
+          try{ if(failCb) failCb(why); }catch(e){}
+          kick();
+        });
+    }
+
+    function commit(batch){
+      var set = [], i, b;
+      for(i=0;i<batch.length;i++){
+        b = batch[i];
+        if(b.v === null) set.push({statement:'delete from kv where k=?;', values:[b.k]});
+        else set.push({statement:
+          'insert into kv(k,v,at) values(?,?,?) '+
+          'on conflict(k) do update set v=excluded.v, at=excluded.at, n=kv.n+1;',
+          values:[b.k, b.v, Date.now()]});
+      }
+      /* `transaction:true` — plagin `begin` … `commit` ichida bajaradi
+         va xatoda ROLLBACK qiladi: yarim yozilgan holat qolmaydi. */
+      return plugin.executeSet({database:DBN, set:set,
+                                transaction:true, readonly:false});
+    }
+
+    return {
+      kind: function(){ return 'sqlite'; },
+      get: function(k){
+        need();
+        return Object.prototype.hasOwnProperty.call(MIR, k) ? MIR[k] : null;
+      },
+      set: function(k, v){ need(); alive(); MIR[k] = String(v); enqueue(k, String(v)); },
+      del: function(k){ need(); alive(); delete MIR[k]; enqueue(k, null); },
+      /* Hamma yozuv BITTA tranzaksiyada: kesh va delta kursori
+         (PHASE 03.4) ajralib qolmasligi uchun shu kerak. */
+      tx: function(fn){
+        inTx++;
+        try{ return fn(); }
+        finally{ inTx--; if(!inTx) kick(); }
+      },
+      authKeys: function(){
+        for(var k in MIR){
+          if(Object.prototype.hasOwnProperty.call(MIR, k) &&
+             /^sb-.+-auth-token$/.test(k) && MIR[k]) return true;
+        }
+        return false;
+      },
+      pending: function(){ return Q.length + (busy ? 1 : 0); },
+      onFail: function(cb){ failCb = cb; },
+      hydrate: function(cb){
+        var done = false;
+        function finish(err){
+          if(done) return;
+          done = true; ready = true; open = !err;
+          cb(err || null);
+        }
+        /* Xom plagin: bundler yo‘q, ya‘ni `SQLiteConnection` qobig‘i
+           ham yo‘q — hamma amal obyekt argument bilan chaqiriladi. */
+        plugin.createConnection({database:DBN, version:1, encrypted:false,
+                                 mode:'no-encryption', readonly:false})
+          .then(function(){ return plugin.open({database:DBN, readonly:false}); })
+          .then(function(){
+            return plugin.execute({database:DBN, readonly:false, transaction:true,
+              statements:
+                'create table if not exists kv ('+
+                ' k text primary key not null,'+
+                ' v text not null,'+
+                ' n integer not null default 0,'+
+                ' at integer not null default 0);'});
+          })
+          .then(function(){
+            return plugin.query({database:DBN, readonly:false, values:[],
+                                 statement:'select k,v from kv;'});
+          })
+          .then(function(r){
+            var rows = (r && r.values) || [], i;
+            for(i=0;i<rows.length;i++){
+              if(rows[i] && typeof rows[i].k === 'string') MIR[rows[i].k] = String(rows[i].v);
+            }
+            finish(null);
+          })
+          .catch(function(e){
+            /* SQLite ochilmadi. **LocalStorage ga JIM QAYTMAYMIZ** — u
+               eskirgan bo‘lishi mumkin va eski balans ko‘rsatilardi
+               (PHASE 04 E talabi). O‘rniga XAVFSIZ TIKLASH rejimi:
+               `bootIssue='read'`, ya‘ni ilova faqat o‘qiydi va
+               sababini ekranda yozadi. */
+            finish(String((e && e.message) || e) || 'SQLite ochilmadi');
+          });
+      }
+    };
+  }
+
+  /* ---------- 3. Tanlov ---------- */
+  var impl = null;
+  function nativeSQLite(){
+    try{
+      if(window.Capacitor && window.Capacitor.isNativePlatform &&
+         window.Capacitor.isNativePlatform() &&
+         window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorSQLite){
+        return window.Capacitor.Plugins.CapacitorSQLite;
+      }
+    }catch(e){}
+    return null;
+  }
+  function pick(){
+    if(impl) return impl;
+    var P = nativeSQLite();
+    impl = P ? sqliteAdapter(P) : webAdapter();
+    return impl;
+  }
+
+  return {
+    kind:     function(){ return pick().kind(); },
+    get:      function(k){ return pick().get(k); },
+    set:      function(k, v){ return pick().set(k, v); },
+    del:      function(k){ return pick().del(k); },
+    tx:       function(fn){ return pick().tx(fn); },
+    authKeys: function(){ return pick().authKeys(); },
+    pending:  function(){ return pick().pending(); },
+    onFail:   function(cb){ return pick().onFail(cb); },
+    hydrate:  function(cb){ return pick().hydrate(cb); }
+  };
+})();
+
 /* ================= BOOT — MA‘LUMOT DAXLSIZLIGI =================
    Uchta qat‘iy qoida (AGENTS.md va CLAUDE.md da majburiy):
 
@@ -2061,7 +2375,7 @@ var state;
 
 /* Buzilgan satrning NUSXASI (asl `birga_v1` joyida qoladi) */
 function keepBroken(raw){
-  try{ if(raw && !localStorage.getItem(BROKEN_KEY)) localStorage.setItem(BROKEN_KEY, raw); }catch(e){}
+  try{ if(raw && !ST.get(BROKEN_KEY)) ST.set(BROKEN_KEY, raw); }catch(e){}
 }
 /* JSON o‘qildi, lekin tuzilishi noto‘g‘ri bo‘lishi mumkin: massiv
    o‘rnida son, obyekt o‘rnida satr… Bunday ma‘lumot ustiga yozish
@@ -2088,9 +2402,9 @@ function emptyState(){
 }
 var BOOT_RAW = null;
 var lastSavedJson = null;        /* diskda bizning bilishimizcha nima turibdi */
-(function bootLoad(){
+function bootLoad(){
   var raw = null, readErr = false;
-  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ readErr = true; }
+  try{ raw = ST.get(STORE_KEY); }catch(e){ readErr = true; }
   /* LocalStorage O‘QILMADI (brauzer bloklagan, xotira xatosi, privat
      rejim): bu «ma‘lumot yo‘q» degani EMAS. Bo‘sh holat bilan davom
      etsak, keyingi yozuv asl ma‘lumot ustiga tushardi (PHASE 01.4). */
@@ -2114,11 +2428,10 @@ var lastSavedJson = null;        /* diskda bizning bilishimizcha nima turibdi */
   state = parsed;
   if(!state.version) state.version = 1;     /* eski nusxa — MIGRATSIYA, almashtirish emas */
   BOOT_RAW = raw;                            /* parallel yozish uchun bazaviy nusxa */
-})();
+}
 /* `lastSavedJson` — diskda nima turganini BILISHIMIZ. Saqlash xatosida
    holat shundan tiklanadi, parallel yozishda esa birlashtirish uchun
    bazaviy nusxa bo‘lib xizmat qiladi. */
-lastSavedJson = BOOT_RAW;
 
 /* Faqat YETISHMAYDIGAN idishlarni qo‘shamiz — hech narsa olib tashlanmaydi */
 function normalizeState(){
@@ -2135,7 +2448,6 @@ function normalizeState(){
   state.entryTx    = state.entryTx || {};   /* guruh amaliyoti → kassadagi pul harakati */
   state.settings   = state.settings || {};
 }
-normalizeState();
 
 /* IZOLYATSIYALANGAN TEST MUHITIMI?
    Demo ma‘lumot faqat shu yerda yaratiladi. Jonli ilova
@@ -2174,7 +2486,7 @@ function isTestEnv(){
      • buzilgan ma‘lumot yo‘q.
    Oddiy yangilanish ham, jonli ilova ham bu yo‘ldan hech qachon
    o‘tmaydi. */
-(function demoIfAsked(){
+function demoIfAsked(){
   try{
     if(!isTestEnv()) return;                   /* production — demo YO‘Q */
     if(String(location.search||'').indexOf('demo=1') < 0) return;
@@ -2188,7 +2500,39 @@ function isTestEnv(){
     normalizeState();
     save();
   }catch(e){}
-})();
+}
+
+/* ---------------- BOOT GATE (PHASE 04 D) ----------------------------
+   `stateBoot()` diskdan O‘QIYDIGAN hamma ishni BITTA joyga yig‘adi.
+   Ilgari bu to‘rtta amal skript yuklanishi paytida, fayl o‘rtasida
+   bajarilardi. SQLite ASINXRON ochiladi, ya‘ni Android da diskni
+   o‘qishdan OLDIN holatni tuzib bo‘lmaydi — shuning uchun hammasi
+   `ST.hydrate()` dan keyin, birinchi `render()` dan oldin ishlaydi.
+
+   Web (PWA) da `ST.hydrate` darhol (sinxron) qaytaradi, ya‘ni tartib
+   avvalgidek qoladi va mavjud ma‘lumot uchun hech narsa o‘zgarmaydi. */
+function stateBoot(){
+  bootLoad();
+  lastSavedJson = BOOT_RAW;        /* diskda bizning bilishimizcha nima turibdi */
+  normalizeState();
+  demoIfAsked();
+  myN = (readStamp() || {}).n || 0;
+  try{ SYNC.lastOk = parseInt(ST.get(SYNC_KEY), 10) || 0; }catch(e){}
+  /* SQLite tranzaksiyasi KEYIN yiqilsa (xotira to‘ldi, disk to‘ldi):
+     ilova amalni «saqlandi» deb KO‘RSATMASIN — `saveFail()` holatni
+     oxirgi saqlangan nusxadan tiklaydi va sababini ekranda yozadi. */
+  ST.onFail(function(msg){
+    /* `lastSavedJson` ni BEKOR qilamiz: `save()` uni yozish
+       «muvaffaqiyatli» ko‘ringanda allaqachon yangilagan edi, ya‘ni
+       undan tiklasak SAQLANMAGAN holat qaytib kelardi. `null` bo‘lsa
+       `saveFail()` diskdan o‘qiydi — ko‘zgu esa yuqorida diskdagi
+       haqiqiy holat bilan tenglashtirilgan. */
+    lastSavedJson = null;
+    saveFail('Qurilma bazasiga yozilmadi (SQLite): ' + (msg || 'xato') +
+             '\n\nOXIRGI AMAL SAQLANMADI. Joy bo‘shatib, qaytadan urinib ko‘ring.');
+    render();
+  });
+}
 
 /* ---------- Supabase bulut (guruhlar) ---------- */
 /* `SB` — supabase-js mijozi. Unga FAQAT quyidagi adapter (`BE`)
@@ -2235,8 +2579,20 @@ var BE = (function(){
       if(kind() !== 'supabase' && kind() !== 'supabase-selfhosted') return false;
       if(!window.supabase || typeof window.supabase.createClient !== 'function') return false;
       try{
+        /* SESSIYA TOKENI `ST` GA YOZILADI (PHASE 04 D/F).
+           Web da `ST` — `localStorage` ning o‘zi, ya‘ni kalit ham,
+           qiymat ham AVVALGIDEK: mavjud sessiyalar saqlanib qoladi.
+           Android da esa token SQLite ga tushadi — aks holda
+           `hasStoredSession()` uni TOPMAY qolardi va ilova YANGI
+           ANONIM HISOB ochib, foydalanuvchining guruhlarini
+           ko‘rsatmay qo‘yardi. */
         SB = window.supabase.createClient(baseUrl(), anonKey(),
-              {auth:{persistSession:true, autoRefreshToken:true}});
+              {auth:{persistSession:true, autoRefreshToken:true,
+                     storage:{
+                       getItem: function(k){ try{ return ST.get(k); }catch(e){ return null; } },
+                       setItem: function(k, v){ try{ ST.set(k, v); }catch(e){} },
+                       removeItem: function(k){ try{ ST.del(k); }catch(e){} }
+                     }}});
       }catch(e){ return false; }
       return true;
     },
@@ -2254,6 +2610,19 @@ var BE = (function(){
 
     /* --- ma‘lumot --- */
     list: function(table, sel){ return SB.from(table).select(sel || '*'); },
+    /* BO‘LAK-BO‘LAK o‘qish (PHASE 04). PostgREST da qator soni
+       chegaralangan (Supabase da odatda 1000), va chegara ichki
+       (embedded) massivlarga ham tegadi — ya‘ni katta guruhning
+       amaliyotlari JIM kesilib qolishi mumkin. Shuning uchun
+       chegaraga tegib turgan jadval shu metod bilan qaytadan,
+       bo‘laklab o‘qiladi.
+
+       Faqat RAQAMLI oraliq beriladi — hech qanday so‘rov quruvchi
+       tashqariga chiqmaydi, ya‘ni boshqa backendga ko‘chirish
+       qoidasi buzilmaydi (`BACKEND-KOCHIRISH.md` ▸ 1). */
+    page: function(table, sel, from, to){
+      return SB.from(table).select(sel || '*').range(from, to);
+    },
     /* `want`: 'row' — bitta qator qaytsin, 'rows' — ro‘yxat, yo‘q — hech narsa */
     add: function(table, row, want){
       var q = SB.from(table).insert(row);
@@ -2307,14 +2676,17 @@ function retrySession(){
 /* Qurilmada Supabase sessiya tokeni bormi (sb-<ref>-auth-token) */
 function hasStoredSession(){
   try{
-    for(var i=0;i<localStorage.length;i++){
-      var k = localStorage.key(i);
-      if(k && /^sb-.+-auth-token$/.test(k) && localStorage.getItem(k)) return true;
-    }
+    return ST.authKeys();
   }catch(e){}
   return false;
 }
-var sbReady = (function(){
+var sbReady = null;              /* `appStart()` da yaratiladi (PHASE 04 D) */
+/* NEGA parse paytida EMAS: `hasStoredSession()` va `applySession()`
+   diskni o‘qiydi. SQLite asinxron ochilgani uchun bu yerda ko‘zgu
+   hali BO‘SH bo‘lardi — ya‘ni token YOTGANIDA ham «sessiya yo‘q»
+   deb hisoblanib, YANGI ANONIM HISOB ochilardi va foydalanuvchi o‘z
+   guruhlarini yo‘qotardi. */
+function sbStart(){
   /* Manzil, kalit va mijozni yaratish — adapter ichida (BE.init) */
   if(!BE.init()){ cloudErr='config'; return Promise.resolve(false); }
   return BE.session().then(function(r){
@@ -2332,7 +2704,7 @@ var sbReady = (function(){
     return BE.signInAnon().then(function(x){ if(x.error) throw x.error; return x.data.session; });
   }).then(function(s){ applySession(s); cloudErr=null; return true; })
     .catch(function(e){ console.error('auth', e); cloudErr='auth'; return false; });
-})();
+}
 
 /* ---------- HISOB: email va parol ---------- */
 var SB_EMAIL = null;          /* hisobga bog‘langan email (anonim bo‘lsa null) */
@@ -2363,8 +2735,9 @@ function applySession(s){
        Kechikkan javoblar baribir `reqUid !== SB_UID` da tashlanadi,
        lekin holatni ham tozalash kerak — aks holda birinchi
        tekshiruv yolg‘on «o‘zgarmagan» deb qaytardi. */
+    SB_GEN++;                          /* A → B → A ni ham ushlaydi */
     PROBE_LAST = null; PROBE_PENDING = null;
-    GLOAD_NEXT = null; GLOAD_P = null; GLOAD_UID = null;
+    GLOAD_NEXT = null; GLOAD_P = null; GLOAD_UID = null; GLOAD_GEN = null;
     FULL_AT = 0;
     deltaLoad(SB_UID);
     try{
@@ -2495,7 +2868,7 @@ function signOutCloud(){
     applySession(r.data && r.data.session);
     state.groups = [];
     /* faqat CHIQQAN foydalanuvchining keshi — bu ataylab qilingan amal */
-    try{ localStorage.removeItem(gcacheKey(prevUid)); localStorage.removeItem(GCACHE_OLD); }catch(e){}
+    try{ ST.del(gcacheKey(prevUid)); ST.del(GCACHE_OLD); }catch(e){}
     return loadGroups();
   }).then(function(){ go('profil'); }).catch(authFail);
 }
@@ -2693,7 +3066,7 @@ function gcacheKey(uid){ return GCACHE_OLD + (uid ? ('_' + uid) : ''); }
 function gcacheRead(uid){
   if(!uid) return null;                 /* egasi aniq emas — ko‘rsatmaymiz */
   var raw = null;
-  try{ raw = localStorage.getItem(gcacheKey(uid)); }catch(e){ return null; }
+  try{ raw = ST.get(gcacheKey(uid)); }catch(e){ return null; }
   if(!raw) return null;
   var v = null;
   try{ v = JSON.parse(raw); }catch(e){ return null; }
@@ -2711,7 +3084,7 @@ function gcacheRead(uid){
 function gcacheWrite(uid, groups){
   if(!uid) return false;                /* uidsiz umumiy kalitga yozmaymiz */
   try{
-    localStorage.setItem(gcacheKey(uid),
+    ST.set(gcacheKey(uid),
       JSON.stringify({v:GCACHE_V, uid:uid, groups:groups||[]}));
     return true;
   }catch(e){ return false; }
@@ -2723,6 +3096,17 @@ function gcacheWrite(uid, groups){
    ichida ham eski javob yangi holat ustiga yozilmaydi
    (PHASE 01.4 auditi). */
 var GLOAD_SEQ = 0, GLOAD_APPLIED = 0;
+/* ===== SESSIYA GENERATSIYASI (PHASE 04) =========================
+   `reqUid !== SB_UID` tekshiruvi A → B → A holatini USHLAMAYDI:
+   A ning eski so‘rovi qaytganda uid yana A bo‘lib turadi va javob
+   YANGI A holatiga qo‘llanib ketardi — holbuki oradagi B sinxroni
+   keshni ham, kursorni ham almashtirgan.
+
+   `SB_GEN` har sessiya o‘zgarishida oshadi (uid bir xil bo‘lsa
+   ham). Har so‘rov o‘z generatsiyasini eslaydi va javob kelganda
+   solishtiradi. `sameSess(uid, gen)` — yagona tekshiruv nuqtasi. */
+var SB_GEN = 0;
+function sameSess(uid, gen){ return uid === SB_UID && gen === SB_GEN; }
 
 /* ---- SERVER QATORINI ILOVA SHAKLIGA O‘GIRISH (PHASE 03.3) ----
    Avval bu o‘girish `loadGroups()` ning ichida, bitta uzun
@@ -2856,16 +3240,16 @@ function syncIfChanged(force){
      delta yo‘lida chegara `FULL_SAFETY` (6 soat). */
   if(sbHasDelta && !force && deltaReady()
      && (Date.now() - FULL_AT) <= FULL_SAFETY){
-    var dUid = SB_UID;
+    var dUid = SB_UID, dGen = SB_GEN;
     return revAsk().then(function(srv){
-      if(dUid !== SB_UID) return;
+      if(!sameSess(dUid, dGen)) return;
       if(!srv) return loadGroups();              /* javob tushunarsiz */
       var plan = revPlan(srv);
       if(plan === 'none'){
         DELTA_HITS++;
         var hadErr0 = !!SYNC.lastErr;
         SYNC.lastErr = ''; SYNC.errAt = 0; SYNC.lastOk = Date.now();
-        try{ localStorage.setItem(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
+        try{ ST.set(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
         if(hadErr0) render();
         return;
       }
@@ -2877,16 +3261,16 @@ function syncIfChanged(force){
   if(!sbHasProbe || force || !PROBE_LAST || (Date.now() - FULL_AT) > FULL_EVERY){
     return loadGroups();
   }
-  var reqUid = SB_UID;
+  var reqUid = SB_UID, reqGen = SB_GEN;
   return probeAsk().then(function(h){
-    if(reqUid !== SB_UID) return;
+    if(!sameSess(reqUid, reqGen)) return;
     if(!h) return loadGroups();                 /* tushunarsiz javob — to‘liq */
     if(h === PROBE_LAST){
       PROBE_SKIPS++;
       var hadErr = !!SYNC.lastErr;
       SYNC.lastErr = ''; SYNC.errAt = 0;        /* server javob berdi */
       SYNC.lastOk = Date.now();                 /* aloqa bor, ma‘lumot joyida */
-      try{ localStorage.setItem(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
+      try{ ST.set(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
       /* Xato yozuvi ekranda turgan bo‘lsa — darhol o‘chirib qo‘yamiz.
          Aks holda «Sinxron xatosi» keyingi `render()` gacha qolardi,
          holbuki server hozirgina javob berdi. */
@@ -2953,7 +3337,7 @@ function deltaLoad(uid){
   DELTA_CUR = null;
   if(!uid) return;
   var v = null;
-  try{ v = JSON.parse(localStorage.getItem(DELTA_KEY) || 'null'); }catch(e){ v = null; }
+  try{ v = JSON.parse(ST.get(DELTA_KEY) || 'null'); }catch(e){ v = null; }
   /* Kursor FOYDALANUVCHI kesimida: boshqa hisobning kursori bilan
      delta so‘rash — boshqa odamning o‘zgarishlarini o‘tkazib
      yuborish degani. */
@@ -2981,13 +3365,13 @@ function deltaLoad(uid){
 function deltaSave(){
   if(!SB_UID || !DELTA_CUR) return false;
   try{
-    localStorage.setItem(DELTA_KEY, JSON.stringify({uid:SB_UID, cur:DELTA_CUR}));
+    ST.set(DELTA_KEY, JSON.stringify({uid:SB_UID, cur:DELTA_CUR}));
     return true;
   }catch(e){ return false; }
 }
 function deltaReset(){
   DELTA_CUR = null;
-  try{ localStorage.removeItem(DELTA_KEY); }catch(e){}
+  try{ ST.del(DELTA_KEY); }catch(e){}
 }
 /* Guruhni id bo‘yicha topish (nusxa ichida) */
 function findGrp(list, id){
@@ -3028,8 +3412,105 @@ function deltaMapper(tbl){
 /* Delta ni NUSXA ustida qo‘llaydi.
    Qaytaradi: `{g: yangi ro‘yxat, full: to‘liq sinxron kerakmi}`,
    xatoda `null` — o‘shanda holat tegilmaydi. */
+/* ===== QATOR CHEGARASI: KATTA GURUH KESILIB QOLMASIN (PHASE 04) ===
+   PostgREST javobdagi qator sonini cheklaydi (Supabase da odatda
+   1000) va chegara ICHKI massivlarga ham tegadi. Ya‘ni 1200
+   amaliyotli guruhda `entries` 1000 ta bo‘lib kelardi — xato ham
+   yo‘q, ogohlantirish ham yo‘q, balans esa noto‘g‘ri.
+
+   Chegara qiymati oldindan ma‘lum emas (serverda sozlanadi),
+   shuning uchun EHTIMOLGA qaraymiz: massiv uzunligi `PAGE_GUARD`
+   ga teng yoki undan katta bo‘lsa, shu jadval BO‘LAK-BO‘LAK
+   qaytadan o‘qiladi va natija almashtiriladi. Qayta o‘qish
+   yiqilsa — javob TO‘LIQSIZ deb belgilanadi (kesh joyida qoladi).
+
+   `PAGE_GUARD` 1000 dan kichik: Supabase ning sukutdagi chegarasi
+   1000, lekin u pastroq ham sozlanishi mumkin. Shuning uchun
+   bo‘laklash 500 dan boshlab ishga tushadi — ortiqcha so‘rov
+   bo‘lishi mumkin, O‘TKAZIB YUBORILGAN qator esa yo‘q. */
+var PAGE_GUARD = 500;
+var PAGE_STEP  = 500;
+var PAGE_MAX   = 200;                 /* 100 000 qatorgacha */
+var CHILD_TABS = ['entries','settlements','members',
+                  'stock_items','stock_moves','group_notes'];
+/* Chegaraga tegib turgan jadvallar ro‘yxati */
+function hitLimit(rows){
+  var i, j, t, out = [];
+  for(j = 0; j < CHILD_TABS.length; j++){
+    t = CHILD_TABS[j];
+    for(i = 0; i < rows.length; i++){
+      if(Array.isArray(rows[i] && rows[i][t]) && rows[i][t].length >= PAGE_GUARD){
+        out.push(t); break;
+      }
+    }
+  }
+  return out;
+}
+/* Bitta jadvalni bo‘lak-bo‘lak to‘liq o‘qiydi. Natija:
+   `{ok:true, byGroup:{gid:[qatorlar]}}` yoki `{ok:false}`. */
+function pageTable(tbl){
+  var acc = [], step = 0;
+  function next(){
+    if(++step > PAGE_MAX) return {ok:false};
+    var from = (step - 1) * PAGE_STEP;
+    return BE.page(tbl, '*', from, from + PAGE_STEP - 1).then(function(r){
+      if(!r || r.error || !Array.isArray(r.data)) return {ok:false};
+      acc = acc.concat(r.data);
+      if(r.data.length < PAGE_STEP){
+        var by = {}, i, gid;
+        for(i = 0; i < acc.length; i++){
+          gid = acc[i] && acc[i].group_id;
+          if(!gid) continue;
+          if(!by[gid]) by[gid] = [];
+          by[gid].push(acc[i]);
+        }
+        return {ok:true, byGroup:by};
+      }
+      return next();
+    }, function(){ return {ok:false}; });
+  }
+  return next();
+}
+/* Kesilgan jadvallarni qaytadan o‘qib, javobga qo‘yadi.
+   `{ok:false}` — javob to‘liqsiz deb hisoblanadi. */
+function fillPaged(rows, tabs){
+  var k = 0;
+  function one(){
+    if(k >= tabs.length) return Promise.resolve({ok:true});
+    var t = tabs[k++];
+    return pageTable(t).then(function(res){
+      if(!res.ok) return {ok:false};
+      var i, gid;
+      for(i = 0; i < rows.length; i++){
+        gid = rows[i] && rows[i].id;
+        rows[i][t] = (gid && res.byGroup[gid]) ? res.byGroup[gid] : [];
+      }
+      return one();
+    });
+  }
+  return one();
+}
+
+/* `del`/`upd` da MAJBURIY jadvallar massiv bo‘lishi shart (PHASE 04).
+   Yetishmasa javob to‘liqsiz: delta qo‘llanmaydi va kursor surilmaydi.
+   `59-barqarorlik-03-3.mjs` ▸ 3 dagi qoidaning delta uchun aynan
+   o‘sha varianti — to‘liq sinxronda u allaqachon bor edi. */
+var DELTA_TABLES = ['groups','members','entries','settlements',
+                    'stock_items','stock_moves','group_notes'];
+function deltaShapeOk(d){
+  var i, k, box;
+  for(i = 0; i < 2; i++){
+    box = i ? d.del : d.upd;
+    if(!box || typeof box !== 'object' || Array.isArray(box)) return false;
+    for(k = 0; k < DELTA_TABLES.length; k++){
+      if(!Array.isArray(box[DELTA_TABLES[k]])) return false;
+    }
+  }
+  return true;
+}
 function applyDelta(d){
   var i, j, t, fld, map, gid, g, rows, ids, copy;
+  if(!deltaShapeOk(d)) return null;
   try{
     copy = JSON.parse(JSON.stringify(Array.isArray(state.groups) ? state.groups : []));
   }catch(e){ return null; }
@@ -3063,9 +3544,14 @@ function applyDelta(d){
         if(!g) continue;                     /* bizda yo‘q guruh — tegmaymiz */
         if(!Array.isArray(g[fld])) g[fld] = [];
         var mapped = map(rows[i]);
-        /* Qator o‘qilmadi (masalan summa son emas) — uni JIM
-           qo‘shmaymiz va sanab qo‘yamiz, to‘liq sinxrondagidek. */
-        if(!mapped){ BAD_ROWS++; continue; }
+        /* QATOR O‘QILMADI — DELTA QO‘LLANMAYDI (PHASE 04).
+           Avval u jim tashlanib, BAD_ROWS sanalardi va kursor
+           baribir surilardi: ya‘ni buzilgan qator ABADIY
+           yo‘qolardi (keyingi delta uni qaytarmaydi, chunki
+           jurnal yozuvi kursordan orqada qoladi). To‘liq
+           sinxronda esa qator serverda joyida turgani uchun
+           har safar qayta keladi — farqi shunda. */
+        if(!mapped){ BAD_ROWS++; return null; }
         putRow(g[fld], mapped);
       }
     }
@@ -3115,12 +3601,12 @@ function seedAsk(){
 }
 /* To‘liq sinxron MUVAFFAQIYATLI bo‘lgandan keyin urug‘ni qo‘yadi.
    `seed` — sinxrondan OLDIN o‘qilgan `{gid: rev}`. */
-function deltaSeedFrom(uid, seed, cacheOk){
+function deltaSeedFrom(uid, gen, seed, cacheOk){
   if(!sbHasDelta) return;
   /* Kesh yozilmagan bo‘lsa kursor QO‘YILMAYDI: delta keshdagi holat
      ustiga qo‘llanadi, kesh esa eski. */
   if(!cacheOk){ deltaReset(); return; }
-  if(!seed || typeof seed !== 'object' || Array.isArray(seed) || uid !== SB_UID){
+  if(!seed || typeof seed !== 'object' || Array.isArray(seed) || !sameSess(uid, gen)){
     deltaReset(); return;              /* urug‘ yo‘q — tekshirgich yo‘lida qolamiz */
   }
   var k, cur = {}, n = 0;
@@ -3208,13 +3694,26 @@ function okCursor(c){
 }
 /* Bir yoki bir necha qadamda deltani oladi va qo‘llaydi. */
 function deltaSync(srv){
-  var reqUid = SB_UID, steps = 0, applied = 0;
+  /* Delta ham TO‘LIQ sinxron bilan BITTA navbatdan o‘tadi (PHASE 04).
+     ZAXIRA TO‘LIQ SINXRON navbat BO‘SHAGANDAN KEYIN boshlanadi:
+     uni navbat ichidan chaqirsak, `loadGroups()` o‘zini kutib
+     qolardi va sinxron keyingi «tick» ga surilib ketardi. */
+  if(!flightFree()) return GLOAD_P.then(function(){}, function(){});
+  return syncFlight(function(){ return deltaRun(srv); }).then(function(res){
+    if(res !== 'needFull') return;
+    deltaReset();
+    DELTA_FULLS++;
+    return loadGroups();
+  });
+}
+function deltaRun(srv){
+  var reqUid = SB_UID, reqGen = SB_GEN, steps = 0, applied = 0;
   syncStart();
   function step(){
     if(++steps > 40) return 'err';          /* cheksiz aylanmaslik uchun */
     return BE.rpc('sync_delta', {p_cur: DELTA_CUR, p_limit: DELTA_STEP})
       .then(function(r){
-        if(reqUid !== SB_UID) return 'uid';
+        if(!sameSess(reqUid, reqGen)) return 'uid';
         if(r && r.error){
           if(isMissingFn(r.error)){ sbHasDelta = false; return 'full'; }
           return 'err';
@@ -3238,18 +3737,27 @@ function deltaSync(srv){
            Teskari tartibda kesh yozilmay qolsa (xotira to‘ldi,
            jarayon yopildi) kursor oldinga surilib, oradagi
            o‘zgarishlar abadiy yo‘qolardi. */
-        var prev = state.groups;
-        state.groups = out.g;
-        if(!gcacheWrite(reqUid, state.groups)){
-          state.groups = prev;                /* kesh yozilmadi — qaytaramiz */
-          return 'err';
-        }
-        var before = DELTA_CUR;
-        DELTA_CUR = d.cur;
-        if(!deltaSave()){
-          DELTA_CUR = before;                 /* kursor saqlanmadi */
-          return 'err';
-        }
+        var prev = state.groups, before = DELTA_CUR;
+        /* `ST.tx` — kesh va kursor BITTA tranzaksiyada (PHASE 04 D).
+           SQLite da ikkisi bitta `executeSet` ga tushadi, ya‘ni
+           jarayon o‘rtada o‘ldirilsa ikkisi ham yozilmaydi. Web da
+           `tx` shunchaki `fn()` ni chaqiradi — LocalStorage da ko‘p
+           kalitli atomar yozish YO‘Q, shuning uchun tartib baribir
+           muhim: avval KESH, keyin KURSOR. */
+        var txOk = ST.tx(function(){
+          state.groups = out.g;
+          if(!gcacheWrite(reqUid, state.groups)){
+            state.groups = prev;              /* kesh yozilmadi — qaytaramiz */
+            return false;
+          }
+          DELTA_CUR = d.cur;
+          if(!deltaSave()){
+            DELTA_CUR = before;               /* kursor saqlanmadi */
+            return false;
+          }
+          return true;
+        });
+        if(!txOk) return 'err';
         applied++;
         /* Bo‘laklash davom etayotgan bo‘lsa natija YAKUNIY EMAS —
            hisobot va dashboard ustida shu aytiladi. */
@@ -3278,10 +3786,8 @@ function deltaSync(srv){
       return;
     }
     /* Hech narsa qo‘llanmagan: kursor qaysi holatga tegishli ekani
-       noaniq — bekor qilinadi va to‘liq sinxron qilinadi. */
-    deltaReset();
-    DELTA_FULLS++;
-    return loadGroups();
+       noaniq — navbat bo‘shagach to‘liq sinxron qilinadi. */
+    return 'needFull';
   });
 }
 
@@ -3306,7 +3812,7 @@ function loadGroupsFull(probe, seed){
   /* So‘rov KIMNING nomidan ketayotganini eslab qolamiz: javob kechikib
      kelsa va shu orada foydalanuvchi almashgan bo‘lsa, eski javob yangi
      holatni ALMASHTIRMASLIGI kerak (PHASE 01.3 auditi). */
-  var reqUid = SB_UID;
+  var reqUid = SB_UID, reqGen = SB_GEN;
   var reqNo  = ++GLOAD_SEQ;
   var sel = '*, members(*), entries(*), settlements(*)'
     + (sbHasStock ? ', stock_items(*), stock_moves(*)' : '')
@@ -3315,8 +3821,9 @@ function loadGroupsFull(probe, seed){
     var em = (res.error && res.error.message) || '';
     /* eski sxemada jadval yo‘q bo‘lsa butun so‘rov yiqiladi (PGRST200) —
        aybdorini aniqlab, usiz qayta so‘raymiz */
-    /* kechikkan javob — endi boshqa foydalanuvchi: hech narsaga tegmaymiz */
-    if(reqUid !== SB_UID){ return; }
+    /* KECHIKKAN JAVOB — endi boshqa foydalanuvchi YOKI boshqa
+       sessiya generatsiyasi (A → B → A). Hech narsaga tegmaymiz. */
+    if(!sameSess(reqUid, reqGen)){ return; }
     /* ESKIRGAN javob — yangirog‘i allaqachon qo‘llangan */
     if(reqNo < GLOAD_APPLIED){ return; }
     if(res.error && sbHasNotes && /group_notes/i.test(em)){
@@ -3365,6 +3872,35 @@ function loadGroupsFull(probe, seed){
       if(bad) break;
     }
     if(bad){ PROBE_PENDING = null; syncStale = true; syncErr('Serverdan to‘liqsiz javob keldi'); render(); return; }
+    /* QATOR CHEGARASIGA TEGDIMI? Tegsa shu jadvallar bo‘lak-bo‘lak
+       qaytadan o‘qiladi va natija shu javobga qo‘yiladi (PHASE 04). */
+    var over = hitLimit(rows);
+    if(over.length){
+      return fillPaged(rows, over).then(function(res){
+        if(!sameSess(reqUid, reqGen)) return;
+        if(!res.ok){
+          PROBE_PENDING = null; syncStale = true;
+          syncErr('Katta guruh to‘liq yuklanmadi — natija YAKUNIY emas');
+          render(); return;
+        }
+        return applyRows(rows, reqUid, reqGen, reqNo, probe, seed);
+      });
+    }
+    return applyRows(rows, reqUid, reqGen, reqNo, probe, seed);
+  }, function(err){
+    /* tarmoq uzildi — kesh va ekrandagi guruhlar joyida qoladi */
+    if(!sameSess(reqUid, reqGen)) return;
+    if(reqNo < GLOAD_APPLIED) return;
+    PROBE_PENDING = null;              /* xato — summa eslanmaydi */
+    syncErr((err && err.message) || 'Tarmoq xatosi');
+    console.error(err); render();
+  });
+}
+/* Tekshirilgan qatorlarni holatga qo‘yadi. `loadGroupsFull()` dan
+   ajratildi, chunki qator chegarasida bo‘laklab qayta o‘qishdan
+   KEYIN ham aynan shu kod ishlashi kerak. */
+function applyRows(rows, reqUid, reqGen, reqNo, probe, seed){
+  {
     syncStale = false;
     cloudErr=null; syncOk();
     GLOAD_APPLIED = reqNo;
@@ -3385,8 +3921,9 @@ function loadGroupsFull(probe, seed){
        o‘rniga 0 ko‘rardi va buni «pulim yo‘qoldi» deb o‘qirdi.
        Endi shunday javob ISHONCHLI nusxani almashtirmaydi. */
     var badBefore = BAD_ROWS;
-    var fresh = (res.data||[]).map(rowToGroup).sort(byGroupName);
-    if(BAD_ROWS > badBefore) fresh = keepTrusted(fresh);
+    var fresh = (rows||[]).map(rowToGroup).sort(byGroupName);
+    var badNow = BAD_ROWS > badBefore;
+    if(badNow) fresh = keepTrusted(fresh);
     state.groups = fresh;
     var cacheOk = gcacheWrite(reqUid, state.groups);
     FULL_AT = Date.now();
@@ -3395,17 +3932,17 @@ function loadGroupsFull(probe, seed){
     /* Delta kursori: SINXRONDAN OLDIN o‘qilgan revisiyalardan
        (`seed`). Urug‘ yo‘q yoki kesh yozilmagan bo‘lsa kursor
        QO‘YILMAYDI va ilova tekshirgich/to‘liq yo‘lida qoladi —
-       xato xavfsiz tomonga. */
-    deltaSeedFrom(reqUid, seed, cacheOk);
+       xato xavfsiz tomonga.
+
+       TO‘LIQSIZ yoki BUZILGAN ma‘lumotga REVISIYA BIRIKTIRILMAYDI
+       (PHASE 04): `badNow` (o‘qilmagan moliyaviy qator) yoki
+       `syncStale` (to‘liqsiz javob) bo‘lsa kursor qo‘yilmaydi.
+       Aks holda kursor «hammasini ko‘rdim» deb turardi, holbuki
+       holat to‘liq emas, va yetishmagan qatorlar delta orqali
+       hech qachon kelmasdi. */
+    deltaSeedFrom(reqUid, reqGen, seed, cacheOk && !badNow && !syncStale);
     render();
-  }, function(err){
-    /* tarmoq uzildi — kesh va ekrandagi guruhlar joyida qoladi */
-    if(reqUid !== SB_UID) return;
-    if(reqNo < GLOAD_APPLIED) return;
-    PROBE_PENDING = null;              /* xato — summa eslanmaydi */
-    syncErr((err && err.message) || 'Tarmoq xatosi');
-    console.error(err); render();
-  });
+  }
 }
 var reloadT=null;
 function scheduleReload(){ clearTimeout(reloadT); reloadT=setTimeout(function(){ loadGroups(); }, 300); }
@@ -3415,19 +3952,43 @@ function scheduleReload(){ clearTimeout(reloadT); reloadT=setTimeout(function(){
    sinxron bir vaqtda tushib qolardi: bir xil 720 KB javob bir necha
    marta so‘ralardi. Endi so‘rov UCHAYOTGAN bo‘lsa, yangisi o‘sha
    so‘rovning o‘zini kutadi. */
-var GLOAD_P = null, GLOAD_UID = null, GLOAD_NEXT = null;
-function gloadRun(probe){
-  var p = loadGroupsFull(probe), q;
+/* ===== YAGONA SINGLE-FLIGHT: delta ham, to‘liq sinxron ham =======
+   PHASE 03.4 da `GLOAD_P` faqat TO‘LIQ sinxronni birlashtirardi.
+   Delta esa o‘z yo‘lidan ketardi, ya‘ni ikkisi BIR VAQTDA ishlashi
+   mumkin edi: «⟳ Yangilash» to‘liq sinxronni boshlaydi, davriy
+   tekshiruv esa shu orada deltani qo‘llaydi. Ikkisi ham `state.groups`
+   ni va kursorni yozadi — natijada qaysi biri oxirgi tugagani
+   bo‘yicha holat aniqlanardi.
+
+   Endi ikkisi BITTA navbatdan o‘tadi (`GLOAD_P`). Bu `loadGroups()`
+   ning mavjud qoidalarini saqlaydi: uchayotgan so‘rov qaytarilmaydi,
+   o‘rniga tugagach aynan BITTA qayta so‘rov qilinadi. */
+var GLOAD_P = null, GLOAD_UID = null, GLOAD_NEXT = null, GLOAD_GEN = null;
+/* Har qanday sinxronni navbatga qo‘yadi. `fn` — promise qaytaruvchi. */
+function syncFlight(fn){
+  var q;
+  var p = fn();
   if(!p || typeof p.then !== 'function') return Promise.resolve();
-  function fin(v){ if(GLOAD_P === q){ GLOAD_P = null; GLOAD_UID = null; } return v; }
+  function fin(v){
+    if(GLOAD_P === q){ GLOAD_P = null; GLOAD_UID = null; GLOAD_GEN = null; }
+    return v;
+  }
   q = p.then(fin, function(e){ fin(); throw e; });
-  GLOAD_P = q; GLOAD_UID = SB_UID;
+  GLOAD_P = q; GLOAD_UID = SB_UID; GLOAD_GEN = SB_GEN;
   return q;
 }
+/* Navbat bo‘shmi (bizning sessiyamiz uchun) */
+function flightFree(){
+  return !GLOAD_P || GLOAD_UID !== SB_UID || GLOAD_GEN !== SB_GEN;
+}
+function gloadRun(probe){
+  return syncFlight(function(){ return loadGroupsFull(probe); });
+}
 function loadGroups(probe){
-  /* Boshqa hisobning so‘rovi uchayotgan bo‘lsa — KUTMAYMIZ, chunki
-     uning javobi bizga umuman tegishli emas. */
-  if(GLOAD_P && GLOAD_UID === SB_UID){
+  /* Boshqa hisobning (yoki boshqa sessiya generatsiyasining) so‘rovi
+     uchayotgan bo‘lsa — KUTMAYMIZ, chunki uning javobi bizga umuman
+     tegishli emas. */
+  if(!flightFree()){
     /* Uchayotgan so‘rov bizdan OLDIN boshlangan, ya‘ni hozirgina
        yozilgan yozuv unda bo‘lmasligi mumkin — javobni shunchaki
        qaytarib bo‘lmaydi (moliyaviy aniqlik pasayardi). Shuning
@@ -3978,6 +4539,12 @@ function inviteToken(m, cb){
   setTimeout(function(){ fin('', new Error('Server javob bermadi')); }, 15000);
 }
 function handleInviteHash(){
+  /* Boot gate dan OLDIN chaqirilishi mumkin (`hashchange`): Android da
+     `ST.hydrate()` asinxron, ya‘ni `sbReady` hali yaratilmagan
+     bo‘lishi mumkin. Shunda hech narsa qilmaymiz — `appStart()`
+     oxirida `handleInviteHash()` baribir chaqiriladi va hash
+     joyida turadi (PHASE 04 D). */
+  if(!sbReady) return;
   var h = location.hash || '';
   var m = h.match(/^#invite=([0-9a-fA-F-]{10,})\.([A-Za-z0-9_-]+)$/);
   if(!m){
@@ -4060,13 +4627,13 @@ var TAB_ID = (function(){
 var myN = 0;
 function readStamp(){
   try{
-    var v = JSON.parse(localStorage.getItem(WSTAMP_KEY) || 'null');
+    var v = JSON.parse(ST.get(WSTAMP_KEY) || 'null');
     if(v && typeof v === 'object' && typeof v.n === 'number') return v;
   }catch(e){}
   return null;
 }
 function writeStamp(n){
-  try{ localStorage.setItem(WSTAMP_KEY, JSON.stringify({i:TAB_ID, n:n})); }catch(e){}
+  try{ ST.set(WSTAMP_KEY, JSON.stringify({i:TAB_ID, n:n})); }catch(e){}
 }
 /* Web Locks bo‘lsa — undan, bo‘lmasa shunchaki chaqiramiz */
 function withLock(fn){
@@ -4124,7 +4691,7 @@ var JRN_KEY = 'birga_v1_j';
 var JRN_TTL = 120000;            /* yopilgan oyna bo‘limi shu muddatda eskiradi */
 function jrnRead(){
   try{
-    var v = JSON.parse(localStorage.getItem(JRN_KEY) || 'null');
+    var v = JSON.parse(ST.get(JRN_KEY) || 'null');
     return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   }catch(e){ return {}; }
 }
@@ -4132,8 +4699,8 @@ function jrnWrite(o){
   try{
     var k, n = 0;
     for(k in o) if(Object.prototype.hasOwnProperty.call(o, k)) n++;
-    if(!n) localStorage.removeItem(JRN_KEY);
-    else localStorage.setItem(JRN_KEY, JSON.stringify(o));
+    if(!n) ST.del(JRN_KEY);
+    else ST.set(JRN_KEY, JSON.stringify(o));
     return true;
   }catch(e){ return false; }
 }
@@ -4187,19 +4754,25 @@ function isMyFreshWrite(id){
   return !!t && (Date.now() - t) < WRITE_TTL;
 }
 function markWrites(base){
-  var i, j, f, cur, B, id, now = Date.now(), add = [], gone = [];
+  var i, j, f, cur, B, C, id, now = Date.now(), add = [], gone = [];
   for(i=0;i<MERGE_LISTS.length;i++){
     f = MERGE_LISTS[i];
     if(f === 'groups') continue;             /* guruhlar bulutdan keladi */
     cur = Array.isArray(state[f]) ? state[f] : [];
     B = idMap(base && base[f]);
+    /* `idMap(cur)` SIKL ICHIDA emas, bir marta (PHASE 04 G).
+       Ichida bo‘lganda har bir id uchun butun ro‘yxat bo‘yicha
+       yangi xarita qurilardi — O(n²). O‘lchov: 10 000 amaliyot +
+       20 000 ombor harakatida bitta `save()` **13 sekund** ketardi
+       (`tests/logs/phase04/benchmark.md`). */
+    C = idMap(cur);
     for(j=0;j<cur.length;j++){
       id = cur[j] && cur[j].id;
       if(id == null) continue;
       if(!B[id] || !same(cur[j], B[id])){ MY_WRITES[id] = now; add.push(id); }
     }
     for(id in B) if(Object.prototype.hasOwnProperty.call(B,id)){
-      if(!idMap(cur)[id]){ delete MY_WRITES[id]; gone.push(id); }  /* o‘zim o‘chirdim */
+      if(!C[id]){ delete MY_WRITES[id]; gone.push(id); }           /* o‘zim o‘chirdim */
     }
   }
   if(gone.length) jrnAck(gone);
@@ -4365,6 +4938,15 @@ function save(){
   /* Buzilgan ma‘lumot ustiga HECH QACHON yozmaymiz — avval foydalanuvchi
      nima qilishni hal qilsin (nusxa olish yoki ataylab tozalash). */
   if(bootIssue){ return false; }
+  /* `ST.tx` — holat (`birga_v1`), muhr (`birga_v1_w`) va yozish
+     jurnali BITTA tranzaksiyada (PHASE 04 D). SQLite da jarayon
+     o‘rtada o‘ldirilsa uchtasi ham yozilmaydi, ya‘ni diskda
+     «yozuv bor, muhr yo‘q» kabi yarim holat QOLMAYDI. Web da `tx`
+     shunchaki `fn()` ni chaqiradi — LocalStorage da ko‘p kalitli
+     atomar yozish yo‘q (`AGENTS.md` ▸ 4.4). */
+  return ST.tx(saveBody);
+}
+function saveBody(){
   var tries = 0, json, disk, back, st, n, diskN;
   while(tries++ < 4){
     disk = null;
@@ -4372,7 +4954,7 @@ function save(){
        oradan yozib ulgursa, «ular bizni ko‘rgan» degan noto‘g‘ri
        xulosa chiqardi va yozuvimiz o‘chirilgan deb qabul qilinardi. */
     var diskErr = false;
-    try{ disk = localStorage.getItem(STORE_KEY); }
+    try{ disk = ST.get(STORE_KEY); }
     catch(e){ disk = null; diskErr = true; }
     /* O‘QISH XATOSI «disk bo‘sh» DEGANI EMAS (PHASE 03.4).
        Avval ikkalasi ham `null` bo‘lardi va ilova mavjud nusxa
@@ -4404,7 +4986,7 @@ function save(){
       saveFail('Ma‘lumotni saqlashga tayyorlab bo‘lmadi — OXIRGI AMAL SAQLANMADI.');
       return false;
     }
-    try{ localStorage.setItem(STORE_KEY, json); }
+    try{ ST.set(STORE_KEY, json); }
     catch(e){
       saveFail('Qurilma xotirasi to‘ldi — OXIRGI AMAL SAQLANMADI.\n\n'
         + 'Ba‘zi chek rasmlarini o‘chiring yoki Sozlamalar ▸ «Shaxsiy ma‘lumot» '
@@ -4415,7 +4997,7 @@ function save(){
     writeStamp(n);
     myN = n;
     back = json;
-    try{ back = localStorage.getItem(STORE_KEY); }catch(e){ back = json; }
+    try{ back = ST.get(STORE_KEY); }catch(e){ back = json; }
     if(back === json){
       var prevBase = null;
       try{ prevBase = lastSavedJson ? JSON.parse(lastSavedJson) : null; }catch(e){ prevBase = null; }
@@ -4437,7 +5019,7 @@ function saveFail(msg){
      ishlamay qolganda ham bor; bo‘lmasa diskdan o‘qiymiz. */
   var keepGroups = state && state.groups;
   var raw = lastSavedJson;
-  if(raw == null){ try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ raw = null; } }
+  if(raw == null){ try{ raw = ST.get(STORE_KEY); }catch(e){ raw = null; } }
   var done = false;
   if(raw != null){
     try{
@@ -4459,7 +5041,6 @@ function saveFail(msg){
 }
 /* Bu oyna ochilgan paytdagi muhr raqami — parallel yozishni aniqlash
    uchun boshlang‘ich nuqta */
-myN = (readStamp() || {}).n || 0;
 function saveBanner(){
   if(!saveFailed) return '';
   return '<div class="note" style="color:var(--neg);border:1px solid var(--neg);'
@@ -4533,7 +5114,7 @@ function meNetForGroup(g){ return computeBalances(g)[meId(g)]||0; }
 var RO_OK = {
   'nav':1,'info':1,'close-modal':1,'app-exit':1,
   'broken-copy':1,'broken-retry':1,'broken-fresh':1,
-  'data-io':1,'copy-io':1,'copy-sql':1,'perm-sql':1,     /* zaxira / nusxa */
+  'data-io':1,'copy-io':1,'save-io':1,'copy-sql':1,'perm-sql':1, /* zaxira / nusxa */
   'month':1,'pick-ym':1,'pick-month':1,'filter':1,'sfilter':1,'icat':1,
   'tx-more':1,'mv-more':1,                               /* faqat ko‘rsatish */
   'gtab':1,'reptab':1,'repper':1,'schart':1,'chmon':1,
@@ -4542,7 +5123,12 @@ var RO_OK = {
   'set-theme':1,'set-lang':1,'install-app':1,'cloud-refresh':1,'rates-refresh':1
 };
 function roKind(){
-  if(bootIssue==='read')  return 'LocalStorage o‘qilmadi';
+  /* Android da do‘kon SQLite, brauzerda LocalStorage — sabab
+     to‘g‘ri nomlanishi kerak, aks holda foydalanuvchi qayerni
+     tuzatishni bilmaydi (PHASE 04 D). */
+  if(bootIssue==='read')  return ST.kind()==='sqlite'
+                               ? 'Qurilma bazasi (SQLite) ochilmadi'
+                               : 'LocalStorage o‘qilmadi';
   if(bootIssue==='shape') return 'Ma‘lumot tuzilishi noto‘g‘ri';
   return 'Ma‘lumot o‘qilmadi';
 }
@@ -4559,8 +5145,12 @@ function roDenied(){
 function brokenBanner(){
   if(!bootIssue) return '';
   var why = bootIssue==='read'
-      ? 'Qurilma xotirasi (LocalStorage) o‘qilmadi — brauzer bloklagan yoki vaqtincha nosozlik bo‘lishi mumkin. '
-        + '<b>Ma‘lumotingiz o‘chmagan</b>: ilova unga hech narsa yozmayapti.'
+      ? (ST.kind()==='sqlite'
+         ? 'Qurilma bazasi (SQLite) ochilmadi — vaqtincha nosozlik yoki joy yetmasligi bo‘lishi mumkin. '
+           + '<b>Ma‘lumotingiz o‘chmagan</b>: ilova unga hech narsa yozmayapti va '
+           + 'ESKIRGAN nusxaga ham qaytmaydi.'
+         : 'Qurilma xotirasi (LocalStorage) o‘qilmadi — brauzer bloklagan yoki vaqtincha nosozlik bo‘lishi mumkin. '
+           + '<b>Ma‘lumotingiz o‘chmagan</b>: ilova unga hech narsa yozmayapti.')
       : (bootIssue==='shape'
          ? 'Qurilmadagi yozuvning tuzilishi noto‘g‘ri (kutilgan ro‘yxat o‘rnida boshqa narsa turibdi). '
            + '<b>Asl nusxaga tegilmadi</b> — u joyida turibdi.'
@@ -4670,7 +5260,6 @@ function scrollChartToDay(){
    va bulut xatosi. */
 var SYNC_KEY = 'birga_sync';
 var SYNC = {busy:false, lastOk:0, lastErr:'', errAt:0};
-try{ SYNC.lastOk = parseInt(localStorage.getItem(SYNC_KEY), 10) || 0; }catch(e){}
 /* Jarayonni KO‘RSATISH uchun darhol qayta chizamiz — aks holda
    «Sinxronlanmoqda» holati hech qachon ekranga chiqmasdi: javob kelgandan
    keyingina render bo‘lardi (PHASE 01.2 auditi). */
@@ -4681,10 +5270,15 @@ function syncStart(){
 }
 function syncOk(){
   SYNC.busy = false; SYNC.lastErr = ''; SYNC.errAt = 0; SYNC.lastOk = Date.now();
-  try{ localStorage.setItem(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
+  try{ ST.set(SYNC_KEY, String(SYNC.lastOk)); }catch(e){}
 }
 function syncErr(msg){ SYNC.busy = false; SYNC.lastErr = msg || 'Bulut xatosi'; SYNC.errAt = Date.now(); }
-function onlineNow(){ try{ return navigator.onLine !== false; }catch(e){ return true; } }
+/* `null` — native plagin yo‘q yoki hali javob bermagan */
+var NET_NATIVE = null;
+function onlineNow(){
+  if(NET_NATIVE !== null) return NET_NATIVE;     /* native — aniqrog‘i */
+  try{ return navigator.onLine !== false; }catch(e){ return true; }
+}
 function agoText(ts){
   var sec = Math.round((Date.now() - ts) / 1000);
   if(sec < 300) return '';                       /* yangi — vaqtini yozib o‘tirmaymiz */
@@ -5585,7 +6179,13 @@ function viewGroups(){
   }else if(cloudErr==='auth'||cloudErr==='load'){
     h+='<div class="note" style="color:var(--neg)">Bulut bilan aloqa yo‘q — internetni tekshiring.</div>';
   }
-  h+=badRowsNote();
+  /* «YAKUNIY emas» ogohlantirishi GURUHLAR ekranida ham turadi
+     (PHASE 04). Avval u faqat Hisobotlarda edi, holbuki «⟳
+     Yangilash» tugmasi shu ekranda va natijasi ham shu yerda
+     ko‘rinishi kerak — CLAUDE.md dagi «Sinxronizatsiya holati»
+     qoidasi bilan bir xil mantiq. `staleNote()` ichida
+     `badRowsNote()` ham bor. */
+  h+=staleNote();
   if(GROUPS_KEPT && GROUPS_KEPT.length){
     h+='<div class="note">Bu qurilmada avvalgi hisobning <b>'+GROUPS_KEPT.length
       +' ta guruhi</b> saqlanib turibdi. Ular <b>o‘chirilmadi</b>, lekin hozirgi '
@@ -6448,7 +7048,13 @@ function openExpenseModal(groupId, existing){
         var pick=rzone.querySelector('[data-act="rc-pick"]');
         var rem=rzone.querySelector('[data-act="rc-remove"]');
         var v=rzone.querySelector('[data-act="rc-view"]');
-        if(pick) pick.addEventListener('click',function(){ efile.click(); });
+        if(pick) pick.addEventListener('click',function(){
+          pickImage(efile, function(data){
+            if(data === false) return;              /* bekor qilindi */
+            if(data){ receipt = data; } else { alert('Rasmni o‘qib bo‘lmadi'); }
+            paintZone();
+          });
+        });
         if(rem) rem.addEventListener('click',function(){ receipt=null; paintZone(); });
         if(v) v.addEventListener('click',function(){ openImage(receipt); });
       }
@@ -6867,76 +7473,230 @@ function countsText(c){
        + c.items + ' ta tovar, ' + c.stock + ' ta ombor harakati';
 }
 
-function openDataIO(){
-  var slim=Object.assign({},state); slim.groups=[]; // guruhlar bulutda
-  var json=JSON.stringify(slim,null,2);
-  openModal('Shaxsiy ma‘lumot','<div class="note">Bu faqat shaxsiy hamyoningiz (hisoblar, kategoriyalar, amaliyotlar). Guruhlar bulutda — boshqa telefonda o‘sha taklif havolasi bilan kirasiz.</div>'
-    +'<div class="field"><label>Nusxa oling</label><textarea class="io" id="ioout" readonly>'+esc(json)+'</textarea></div>'
-    +'<button class="btn btn-block" data-act="copy-io">Nusxa olish</button>'
-    +'<div style="height:14px"></div>'
-    +'<form><div class="field"><label>Boshqa qurilmadan joylang</label><textarea class="io" name="in" placeholder=\'{"version":1,...}\'></textarea></div>'
-    +'<button class="btn btn-primary btn-block" type="submit">Joylash va almashtirish</button></form>',{
-    onSubmit:function(f){
-      var raw = String(f.in.value || '');
-      if(!raw.trim()){ alert('Avval nusxani joylang.'); return; }
-      if(raw.length > MAX_IMPORT){ alert('Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.'); return; }
-      var obj = null;
-      try{ obj = JSON.parse(raw); }catch(e){ obj = null; }
-      /* ---- TEKSHIRUV: avval hamma narsa, keyin yozish ---- */
-      if(!obj || typeof obj !== 'object' || Array.isArray(obj) || !obj.version){
-        alert('Bu fayl Birga Hamyon zaxirasiga o‘xshamaydi.\n\nIchida «version» maydoni bo‘lishi kerak. Mavjud ma‘lumotingizga tegilmadi.');
-        return;
-      }
-      if(badShape(obj)){
-        alert('Zaxiraning tuzilishi noto‘g‘ri — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
-        return;
-      }
-      if(hasBadKeys(obj)){
-        alert('Faylda xavfli kalitlar bor (__proto__ va shunga o‘xshash) — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
-        return;
-      }
-      /* ---- OGOHLANTIRISH: nima o‘rnini nima egallaydi ---- */
-      var was = stateCounts(state), will = stateCounts(obj);
-      if(bootIssue){
-        if(!confirm('Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi.\n\n'
-                  + 'Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).\n\n'
-                  + 'Joylanadi: ' + countsText(will) + '\n\nDavom etilsinmi?')) return;
-      }else if(was.any){
-        if(!confirm('DIQQAT: hozirgi ma‘lumot BUTUNLAY almashtiriladi.\n\n'
-                  + 'Hozir: ' + countsText(was) + '\n'
-                  + 'Bo‘ladi: ' + countsText(will) + '\n\n'
-                  + 'Bu amalni ortga qaytarib bo‘lmaydi. Avval «Nusxa olish» tugmasi bilan hozirgisini saqlab oling.\n\n'
-                  + 'Davom etilsinmi?')) return;
-        if(!confirm('Aniqmisiz?\n\n' + was.tx + ' ta amaliyot va ' + was.stock
-                  + ' ta ombor harakati o‘rniga yangisi yoziladi.')) return;
-      }
-      /* ---- YOZISH: avval diskka, keyin xotiraga ----
-         Agar yozish yiqilsa (xotira to‘lgan, brauzer bloklagan), eski
-         holat JOYIDA qoladi — yarim almashgan holat bo‘lmaydi. */
-      var prevRaw = null, prevState = state, prevIssue = bootIssue;
-      try{ prevRaw = localStorage.getItem(STORE_KEY); }catch(e){ prevRaw = null; }
-      var next = obj;
-      next.groups = state.groups;          /* guruhlar bulutdan keladi */
-      var okWrite = true;
-      try{
-        localStorage.setItem(STORE_KEY, JSON.stringify(next));
-      }catch(e){ okWrite = false; }
-      if(!okWrite){
-        try{ if(prevRaw != null) localStorage.setItem(STORE_KEY, prevRaw); }catch(e){}
-        state = prevState; bootIssue = prevIssue;
-        alert('Tiklash bajarilmadi — qurilma xotirasiga yozib bo‘lmadi.\n\nEski ma‘lumotingiz o‘z joyida qoldi.');
-        return;
-      }
-      if(bootIssue){ try{ keepBroken(prevRaw); }catch(e){} bootIssue = null; }
-      state = next;
-      normalizeState();
-      /* Diskda endi SHU nusxa turibdi — parallel yozish mexanizmi ham
-         shuni bazaviy deb bilsin (PHASE 03.1) */
-      try{ lastSavedJson = JSON.stringify(stateForDisk()); }catch(e){ lastSavedJson = null; }
-      try{ myN = Math.max(myN, (readStamp()||{}).n || 0) + 1; writeStamp(myN); }catch(e){}
-      closeModal(); go('home');
-    }
+/* ============ ZAXIRA KONVERTI VA KANONIK XESH (PHASE 04 E) ===========
+   PWA va Android bir xil originda (`https://localhost`) ishlasa ham,
+   WebView ning xotirasi brauzerdan ALOHIDA — ya‘ni ma‘lumot
+   avtomatik ko‘chmaydi. Ko‘chirish yo‘li bitta: JSON zaxira.
+   `MIGRATSIYA-ANDROID.md` dagi talab shu funksiyalarda bajariladi.
+
+   KONVERT shakli:
+
+     { "birga": 1, "at": "<ISO>", "counts": {...},
+       "sha256": "<hex>", "data": { ...holat... } }
+
+   `sha256` — `data` ning KANONIK ko‘rinishining xeshi (kalitlar
+   alifbo bo‘yicha, bo‘shliqsiz). Shuning uchun fayl boshqa vositada
+   qayta formatlansa ham (probel, qator tartibi) xesh O‘ZGARMAYDI,
+   lekin bitta raqam o‘zgarsa darhol mos kelmaydi.
+
+   ESKI ZAXIRALAR ham joylanadi: konvert bo‘lmasa (`birga` maydoni
+   yo‘q) satr holatning O‘ZI deb o‘qiladi. Shunda xesh tekshiruvi
+   bo‘lmaydi va buni foydalanuvchiga aytamiz. */
+var BK_V = 1;
+/* Bu maydonlar zaxiraga TUSHMAYDI: qulf kodi, barmoq izi va sessiya
+   tokenlari oddiy faylga chiqmasin (PHASE 04 E talabi). Qulf sozlamasi
+   `state` dan ALOHIDA kalitda (`birga_lock`) turadi, ya‘ni baribir
+   eksport qilinmaydi — bu ro‘yxat ikkinchi qator himoya. */
+var SECRET_FIELDS = ['lock','pin','bio','credId','token','accessToken',
+                     'refreshToken','session','salt','hash'];
+
+/* Kanonik JSON: kalitlar alifbo bo‘yicha, bo‘shliq yo‘q. */
+function canonJson(v){
+  if(v === null || typeof v === 'number' || typeof v === 'boolean') return JSON.stringify(v);
+  if(typeof v === 'string') return JSON.stringify(v);
+  if(typeof v === 'undefined') return 'null';
+  if(Array.isArray(v)){
+    var a = [], i;
+    for(i=0;i<v.length;i++) a.push(canonJson(v[i]));
+    return '[' + a.join(',') + ']';
+  }
+  if(typeof v !== 'object') return 'null';
+  var ks = Object.keys(v).sort(), out = [], j;
+  for(j=0;j<ks.length;j++){
+    if(typeof v[ks[j]] === 'undefined') continue;
+    out.push(JSON.stringify(ks[j]) + ':' + canonJson(v[ks[j]]));
+  }
+  return '{' + out.join(',') + '}';
+}
+/* SHA-256 → hex. `crypto.subtle` bo‘lmasa `null` qaytadi va xesh
+   tekshiruvi O‘TKAZIB YUBORILADI (lekin bu ekranda aytiladi) —
+   yolg‘on xesh yozib qo‘yishdan ko‘ra ochiq aytish to‘g‘ri. */
+function sha256Hex(str, cb){
+  try{
+    var C = window.crypto || window.msCrypto;
+    if(!C || !C.subtle || !window.TextEncoder){ cb(null); return; }
+    C.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+      var b = new Uint8Array(buf), s = '', i;
+      for(i=0;i<b.length;i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+      cb(s);
+    }, function(){ cb(null); });
+  }catch(e){ cb(null); }
+}
+/* Zaxiraga tushadigan holat: guruhlar bulutda, maxfiy maydonlar yo‘q */
+function exportPayload(){
+  var o = JSON.parse(JSON.stringify(state));
+  o.groups = [];                         /* guruhlar bulutda */
+  var i;
+  for(i=0;i<SECRET_FIELDS.length;i++){
+    delete o[SECRET_FIELDS[i]];
+    if(o.settings) delete o.settings[SECRET_FIELDS[i]];
+  }
+  return o;
+}
+function makeBackup(cb){
+  var data = exportPayload();
+  var canon = canonJson(data);
+  sha256Hex(canon, function(sha){
+    var env = { birga: BK_V, at: new Date().toISOString(),
+                counts: stateCounts(data), sha256: sha || null, data: data };
+    cb(JSON.stringify(env, null, 2), sha);
   });
+}
+/* Konvertni ochadi. Qaytaradi: `{data, sha, wrapped}` yoki `null`. */
+function readBackup(raw){
+  var obj = null;
+  try{ obj = JSON.parse(raw); }catch(e){ return null; }
+  if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  if(obj.birga && obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)){
+    return { data: obj.data, sha: obj.sha256 || null, wrapped: true };
+  }
+  return { data: obj, sha: null, wrapped: false };     /* eski zaxira */
+}
+
+function openDataIO(){
+  makeBackup(function(json, sha){
+    var shaNote = sha
+      ? '<div class="note">Nusxaning SHA-256 xeshi: <code>' + esc(sha.slice(0,16)) + '…</code> — '
+        + 'joylashdan oldin ilova shu xeshni qayta hisoblab solishtiradi.</div>'
+      : '<div class="note">Bu brauzerda SHA-256 hisoblanmadi — nusxa xeshsiz saqlanadi.</div>';
+    openModal('Shaxsiy ma‘lumot',
+       '<div class="note">Bu faqat shaxsiy hamyoningiz (hisoblar, kategoriyalar, amaliyotlar, ombor). '
+      +'Guruhlar bulutda — boshqa telefonda o‘sha taklif havolasi bilan kirasiz. '
+      +'<b>Qulf kodi va barmoq izi zaxiraga tushmaydi.</b></div>'
+      +'<div class="field"><label>Nusxa oling</label><textarea class="io" id="ioout" readonly>'+esc(json)+'</textarea></div>'
+      + shaNote
+      +'<button class="btn btn-block" data-act="copy-io">Nusxa olish</button>'
+      +'<button class="btn btn-block" data-act="save-io">Faylga saqlash</button>'
+      +'<div style="height:14px"></div>'
+      +'<form><div class="field"><label>Boshqa qurilmadan joylang</label><textarea class="io" name="in" placeholder=\'{"birga":1,"data":{…}}\'></textarea></div>'
+      +'<button class="btn btn-primary btn-block" type="submit">Joylash va almashtirish</button></form>',{
+      onSubmit: function(f){ importBackup(String(f.in.value || '')); }
+    });
+  });
+}
+
+/* Zaxirani joylash. Tartib QAT‘IY: avval hamma tekshiruv, keyin
+   foydalanuvchi tasdiqi, keyin BITTA tranzaksiyada yozish, oxirida
+   esa natijani SOLISHTIRISH. Bir qadam yiqilsa — eski ma‘lumot
+   joyida qoladi (PHASE 04 E). */
+function importBackup(raw){
+  if(!raw.trim()){ alert('Avval nusxani joylang.'); return; }
+  if(raw.length > MAX_IMPORT){ alert('Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.'); return; }
+  var bk = readBackup(raw);
+  if(!bk){
+    alert('Faylni o‘qib bo‘lmadi — bu JSON zaxiraga o‘xshamaydi.\n\nMavjud ma‘lumotingizga tegilmadi.');
+    return;
+  }
+  var obj = bk.data;
+  /* ---- TEKSHIRUV: avval hamma narsa, keyin yozish ---- */
+  if(typeof obj !== 'object' || Array.isArray(obj) || !obj.version){
+    alert('Bu fayl Birga Hamyon zaxirasiga o‘xshamaydi.\n\nIchida «version» maydoni bo‘lishi kerak. Mavjud ma‘lumotingizga tegilmadi.');
+    return;
+  }
+  if(badShape(obj)){
+    alert('Zaxiraning tuzilishi noto‘g‘ri — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
+    return;
+  }
+  if(hasBadKeys(obj)){
+    alert('Faylda xavfli kalitlar bor (__proto__ va shunga o‘xshash) — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
+    return;
+  }
+  /* ---- KANONIK XESH: fayl buzilmaganini ISBOTLAYDI ---- */
+  sha256Hex(canonJson(obj), function(got){
+    if(bk.sha && got && got !== bk.sha){
+      alert('Faylning SHA-256 xeshi mos kelmadi — nusxa buzilgan yoki o‘zgartirilgan.\n\n'
+          + 'Kutilgan: ' + bk.sha.slice(0,16) + '…\nTopilgan: ' + got.slice(0,16) + '…\n\n'
+          + 'HECH NARSA joylanmadi, mavjud ma‘lumotingiz o‘z joyida qoldi.');
+      return;
+    }
+    var noSha = !bk.sha ? '\n\nDIQQAT: bu nusxada xesh yo‘q (eski zaxira) — mazmuni tekshirib bo‘lmadi.' : '';
+    applyImport(obj, got, noSha);
+  });
+}
+
+function applyImport(obj, sha, noSha){
+  /* ---- OGOHLANTIRISH: nima o‘rnini nima egallaydi ---- */
+  var was = stateCounts(state), will = stateCounts(obj);
+  var wasCash = walletTotal();
+  /* XESHSIZ nusxa — mazmunini tekshirib bo‘lmadi, shuning uchun
+     hisob BO‘SH bo‘lsa ham bir marta so‘raymiz (PHASE 04 E). */
+  if(noSha && !bootIssue && !was.any){
+    if(!confirm('Bu nusxada SHA-256 xeshi yo‘q (eski zaxira) — mazmuni '
+              + 'tekshirib bo‘lmadi.\n\nJoylanadi: ' + countsText(will)
+              + '\n\nDavom etilsinmi?')) return;
+  }
+  if(bootIssue){
+    if(!confirm('Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi.\n\n'
+              + 'Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).\n\n'
+              + 'Joylanadi: ' + countsText(will) + noSha + '\n\nDavom etilsinmi?')) return;
+  }else if(was.any){
+    /* AYNAN SHU nusxa allaqachon joylangan bo‘lsa — aytamiz. Import
+       almashtiradi (qo‘shmaydi), ya‘ni takrorlanish BO‘LMAYDI; lekin
+       foydalanuvchi bekorga qayta yozmasin. */
+    var same = sha && state.settings && state.settings.lastImport === sha;
+    if(same && !confirm('Bu AYNAN SHU nusxa allaqachon joylangan.\n\n'
+              + 'Qayta joylash yozuvlarni TAKRORLAMAYDI (ustiga yoziladi), '
+              + 'lekin keyingi o‘zgarishlaringiz yo‘qoladi.\n\nDavom etilsinmi?')) return;
+    if(!confirm('DIQQAT: hozirgi ma‘lumot BUTUNLAY almashtiriladi.\n\n'
+              + 'Hozir: ' + countsText(was) + '\n'
+              + 'Bo‘ladi: ' + countsText(will) + '\n\n'
+              + 'Bu amalni ortga qaytarib bo‘lmaydi. Avval «Nusxa olish» tugmasi bilan hozirgisini saqlab oling.'
+              + noSha + '\n\nDavom etilsinmi?')) return;
+    if(!confirm('Aniqmisiz?\n\n' + was.tx + ' ta amaliyot va ' + was.stock
+              + ' ta ombor harakati o‘rniga yangisi yoziladi.')) return;
+  }
+  /* ---- YOZISH: BITTA TRANZAKSIYADA (PHASE 04 D/E) ----
+     SQLite da holat, muhr va kursor bitta `executeSet` ga tushadi;
+     yozish yiqilsa eski holat JOYIDA qoladi — yarim almashgan
+     holat bo‘lmaydi. */
+  var prevRaw = null, prevState = state, prevIssue = bootIssue;
+  try{ prevRaw = ST.get(STORE_KEY); }catch(e){ prevRaw = null; }
+  var next = obj;
+  next.groups = state.groups;          /* guruhlar bulutdan keladi */
+  if(sha){ next.settings = next.settings || {}; next.settings.lastImport = sha; }
+  var okWrite = ST.tx(function(){
+    try{ ST.set(STORE_KEY, JSON.stringify(next)); }
+    catch(e){ return false; }
+    try{ myN = Math.max(myN, (readStamp()||{}).n || 0) + 1; writeStamp(myN); }catch(e){}
+    return true;
+  });
+  if(!okWrite){
+    try{ if(prevRaw != null) ST.set(STORE_KEY, prevRaw); }catch(e){}
+    state = prevState; bootIssue = prevIssue;
+    alert('Tiklash bajarilmadi — qurilma xotirasiga yozib bo‘lmadi.\n\nEski ma‘lumotingiz o‘z joyida qoldi.');
+    return;
+  }
+  if(bootIssue){ try{ keepBroken(prevRaw); }catch(e){} bootIssue = null; }
+  state = next;
+  normalizeState();
+  /* Diskda endi SHU nusxa turibdi — parallel yozish mexanizmi ham
+     shuni bazaviy deb bilsin (PHASE 03.1) */
+  try{ lastSavedJson = JSON.stringify(stateForDisk()); }catch(e){ lastSavedJson = null; }
+  /* ---- SOLISHTIRISH: yozilgani faylda borining O‘ZIMI? ---- */
+  var now = stateCounts(state);
+  var okCounts = now.tx === will.tx && now.acc === will.acc && now.cat === will.cat
+              && now.items === will.items && now.stock === will.stock;
+  closeModal(); go('home');
+  if(!okCounts){
+    alert('DIQQAT: joylangandan keyingi yozuvlar soni fayldagidan farq qiladi.\n\n'
+        + 'Faylda: ' + countsText(will) + '\nQurilmada: ' + countsText(now) + '\n\n'
+        + 'Zaxira nusxangizni saqlab qo‘ying va qaytadan urinib ko‘ring.');
+    return;
+  }
+  alert('Joylandi: ' + countsText(now) + '.\n\n'
+      + 'Pul qoldig‘i: ' + fmtMoney(wasCash) + ' → ' + fmtMoney(walletTotal()) + '.'
+      + (sha ? '\nXesh tekshirildi: ' + sha.slice(0,16) + '…'
+             : '\nDIQQAT: nusxada xesh yo‘q edi — mazmuni tekshirilmadi.'));
 }
 
 /* Eski nusxalarda guruh ulushi kassada alohida yozuv bo‘lib yotgan
@@ -8692,7 +9452,7 @@ document.addEventListener('click', function(e){
   if(a==='info'){ openInfo(el.dataset.k); return; }
   if(a==='broken-copy'){
     var raw = '';
-    try{ raw = localStorage.getItem(BROKEN_KEY) || localStorage.getItem(STORE_KEY) || ''; }catch(e){}
+    try{ raw = ST.get(BROKEN_KEY) || ST.get(STORE_KEY) || ''; }catch(e){}
     try{
       var bl = new Blob([raw], {type:'application/json'});
       var ln = document.createElement('a');
@@ -8707,7 +9467,7 @@ document.addEventListener('click', function(e){
   if(a==='broken-fresh'){
     if(!confirm('Buzilgan asl nusxa butunlay o‘chiriladi va hisob nolidan boshlanadi.\n\nAvval «Buzilgan nusxani yuklab olish» tugmasidan foydalaning — keyin tiklab bo‘lmaydi.\n\nDavom etilsinmi?')) return;
     if(!confirm('Aniqmisiz? Bu amalni ortga qaytarib bo‘lmaydi.')) return;
-    try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(BROKEN_KEY); }catch(e){}
+    try{ ST.del(STORE_KEY); ST.del(BROKEN_KEY); }catch(e){}
     location.reload();
     return;
   }
@@ -9044,6 +9804,38 @@ document.addEventListener('click', function(e){
     try{ document.execCommand('copy'); el.textContent='Nusxa olindi ✓'; }catch(err){}
     return;
   }
+  /* Zaxirani FAYLGA saqlash (PHASE 04 E/F). Androidda fayl
+     «Documents» ga yoziladi va tizim «Ulashish» oynasi ochiladi
+     (Telegram, Disk, email — foydalanuvchi o‘zi tanlaydi).
+     Brauzerda esa oddiy yuklab olish. */
+  if(a==='save-io'){
+    var ta2 = document.getElementById('ioout');
+    var txt = ta2 ? ta2.value : '';
+    var fname = 'birga-zaxira-' + today() + '.json';
+    var FS = nat('Filesystem'), SH = nat('Share');
+    if(FS && FS.writeFile){
+      FS.writeFile({path:fname, data:txt, directory:'DOCUMENTS', encoding:'utf8'})
+        .then(function(r){
+          el.textContent = 'Saqlandi ✓';
+          if(SH && SH.share && r && r.uri){
+            return SH.share({title:'Birga Hamyon zaxirasi', url:r.uri,
+                             dialogTitle:'Zaxirani ulashish'});
+          }
+        })
+        .catch(function(e){ alert('Faylga saqlanmadi: ' + ((e && e.message) || e)); });
+      return;
+    }
+    try{
+      var bl = new Blob([txt], {type:'application/json'});
+      var ln = document.createElement('a');
+      ln.href = URL.createObjectURL(bl);
+      ln.download = fname;
+      document.body.appendChild(ln); ln.click(); document.body.removeChild(ln);
+      setTimeout(function(){ try{ URL.revokeObjectURL(ln.href); }catch(e){} }, 4000);
+      el.textContent = 'Yuklab olindi ✓';
+    }catch(e){ alert('Faylga saqlanmadi — «Nusxa olish» tugmasidan foydalaning.'); }
+    return;
+  }
   if(a==='zero-data'){
     if(!confirm('Hisob noldan boshlanadi:\n\n• barcha amaliyotlar o‘chadi\n• ombor tozalanadi\n• hisoblar qoldig‘i 0 bo‘ladi\n• byudjet nolga tushadi\n\nKategoriyalar va bulutli guruhlar qoladi. Davom etilsinmi?')) return;
     state.transactions=[]; state.items=[]; state.stock=[];
@@ -9067,10 +9859,10 @@ var LOCK_KEY = 'birga_lock';
 var lockEl = document.getElementById('lockscreen');
 var lockedNow = false, lockHiddenAt = 0;
 function lockCfg(){
-  try{ return JSON.parse(localStorage.getItem(LOCK_KEY) || 'null') || null; }catch(e){ return null; }
+  try{ return JSON.parse(ST.get(LOCK_KEY) || 'null') || null; }catch(e){ return null; }
 }
-function lockSave(c){ try{ localStorage.setItem(LOCK_KEY, JSON.stringify(c)); }catch(e){} }
-function lockClear(){ try{ localStorage.removeItem(LOCK_KEY); }catch(e){} }
+function lockSave(c){ try{ ST.set(LOCK_KEY, JSON.stringify(c)); }catch(e){} }
+function lockClear(){ try{ ST.del(LOCK_KEY); }catch(e){} }
 function lockOn(){ var c = lockCfg(); return !!(c && c.kind); }
 /* SHA-256; eski brauzerda yoki himoyasiz ulanishda oddiy zaxira */
 function lockHash(secret, salt, cb){
@@ -9269,10 +10061,17 @@ function lockHide(){
   document.body.style.overflow = '';
 }
 /* fonda 60 soniyadan ko‘p turgan bo‘lsa — qaytadan so‘raymiz */
-document.addEventListener('visibilitychange', function(){
-  if(document.hidden){ lockHiddenAt = Date.now(); return; }
+/* Fonda 60 sekunddan ko‘p turib qaytilsa qulf qayta so‘raladi.
+   Alohida funksiya: Androidda `visibilitychange` har doim
+   yuborilmaydi, shuning uchun uni `appStateChange` ham chaqiradi
+   (PHASE 04). */
+function lockMaybeAsk(){
   if(!lockOn() || lockedNow) return;
   if(lockHiddenAt && Date.now() - lockHiddenAt > 60000) lockShow();
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ lockHiddenAt = Date.now(); return; }
+  lockMaybeAsk();
 });
 
 /* ================= TELEFONDAGI «ORQAGA» TUGMASI =================
@@ -9328,12 +10127,94 @@ navGuard();
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) navEnsure(); });
 window.addEventListener('pageshow', function(){ navEnsure(); });
 
-/* ---------- go ---------- */
+/* ===== ANDROID: NATIVE QOBIQ BILAN BOG‘LANISH (PHASE 04) =========
+   Hamma chaqiruv `nat()` orqali, ya‘ni plagin bo‘lmasa (PWA)
+   kod shunchaki o‘tkazib yuboriladi. */
+function nativeInit(){
+  if(!isNative()) return;
+  var App = nat('App'), KB = nat('Keyboard'), SS = nat('SplashScreen');
+
+  /* 1) TELEFONNING ORQAGA TUGMASI.
+     Capacitor sukut bo‘yicha `history.back()` ni chaqiradi, lekin
+     tarix bo‘sh bo‘lsa ILOVANI DARHOL YOPADI — bizda esa chiqishdan
+     oldin SO‘RALADI (`askExit`). Shuning uchun hodisani o‘zimiz
+     ushlaymiz va `popstate` bilan BIR XIL tartibni qo‘llaymiz. */
+  if(App && App.addListener){
+    try{
+      App.addListener('backButton', function(){
+        var ex = document.getElementById('exitask');
+        if(ex && !ex.hidden){ ex.hidden = true; ex.innerHTML = ''; exitAsked = false; return; }
+        var lb = document.getElementById('lightbox');
+        if(lb && !lb.hidden){ lb.hidden = true; lb.innerHTML = ''; return; }
+        if(!modalEl.hidden){ closeModal(); return; }
+        if(lockedNow) return;                 /* qulfdan orqaga chiqilmaydi */
+        if(goBack()) return;
+        if(route.name !== 'home'){ go('home'); navStack = []; return; }
+        askExit();
+      });
+      /* 2) ILOVA FONDAN QAYTDI: qulf va sinxron qoidalari
+         `visibilitychange` dagidek ishlaydi, lekin Androidda u
+         har doim yuborilmaydi. */
+      App.addListener('appStateChange', function(st){
+        if(!st || !st.isActive){ lockHiddenAt = Date.now(); return; }
+        try{ navEnsure(); }catch(e){}
+        try{ lockMaybeAsk(); }catch(e){}
+        try{ if(cloudOn()) syncIfChanged(); }catch(e){}
+        render();
+      });
+    }catch(e){}
+  }
+
+  /* 3) VIRTUAL KLAVIATURA. Modal oynadagi maydon klaviatura ostida
+     qolib ketmasin: `body` ni siljitamiz va fokusdagi maydonni
+     ko‘rinadigan joyga suramiz. */
+  if(KB){
+    try{ if(KB.setResizeMode) KB.setResizeMode({ mode: 'native' }); }catch(e){}
+    try{ if(KB.setScroll) KB.setScroll({ isDisabled: false }); }catch(e){}
+    if(KB.addListener){
+      try{
+        KB.addListener('keyboardDidShow', function(){
+          var el = document.activeElement;
+          if(el && el.scrollIntoView) try{ el.scrollIntoView({block:'center'}); }catch(e){}
+        });
+      }catch(e){}
+    }
+  }
+
+  /* 3b) TARMOQ HOLATI. WebView da `navigator.onLine` ba‘zi
+     qurilmalarda Wi-Fi uzilganini SEZMAYDI (u faqat interfeys
+     holatiga qaraydi). Native plagin aniq aytadi — shuning uchun
+     holat chizig‘i (`syncChip`) o‘zgarishni darhol ko‘rsatadi. */
+  var NW = nat('Network');
+  if(NW && NW.addListener){
+    try{
+      NW.addListener('networkStatusChange', function(st){
+        NET_NATIVE = !!(st && st.connected);
+        render();
+        if(NET_NATIVE){ retrySession(); if(cloudOn()) syncIfChanged(); }
+      });
+      if(NW.getStatus) NW.getStatus().then(function(st){
+        NET_NATIVE = !!(st && st.connected); render();
+      }, function(){});
+    }catch(e){}
+  }
+
+  /* 4) OCHILISH EKRANI — ilova CHIZILGANDAN KEYIN yopiladi.
+     `launchAutoHide: false` bo‘lgani uchun bo‘sh oq ekran
+     ko‘rinmaydi. */
+  if(SS && SS.hide){
+    setTimeout(function(){ try{ SS.hide(); }catch(e){} }, 120);
+  }
+}
+/* ---------- go: BIRINCHI CHIZISH (BOOT GATE ichida) ---------- */
+function appStart(){
+nativeInit();
 applyTheme();
 if(lockOn()) lockShow();
 render();
 /* kurs — kuniga bir marta, oflaynda oxirgisi qoladi */
 setTimeout(function(){ ratesLoad(false, function(){ render(); }); }, 1200);
+sbReady = sbStart();
 sbReady.then(function(ok){
   if(ok){
     subscribeCloud(); loadGroups();
@@ -9362,6 +10243,23 @@ sbReady.then(function(ok){
   }
   handleInviteHash();
 });
+}
+
+/* ===================== BOOT GATE (PHASE 04 D) ========================
+   Web (PWA) da `ST.hydrate` DARHOL qaytaradi — ya‘ni tartib avvalgidek.
+   Android da SQLite ochilishi kutiladi va shundan keyingina holat
+   tuziladi: ekranda bir lahza ham BO‘SH hamyon ko‘rinmaydi.
+
+   SQLite OCHILMASA — **LocalStorage ga jim qaytilmaydi** (u eskirgan
+   bo‘lishi va eski balansni ko‘rsatishi mumkin). O‘rniga `bootIssue`
+   = `'read'`, ya‘ni XAVFSIZ TIKLASH rejimi: ilova faqat o‘qiydi,
+   `brokenBanner()` sababini yozadi va foydalanuvchi zaxiradan
+   tiklashi yoki qayta urinishi mumkin. */
+ST.hydrate(function(err){
+  if(err) bootIssue = 'read';     /* faqat o‘qish — ustiga hech narsa yozilmaydi */
+  stateBoot();
+  appStart();
+});
 
 /* tarmoq uzildi/ulandi — holat chizig‘i darhol yangilansin */
 /* Ilova ochiq turganda taklif havolasi bosilsa, brauzer sahifani QAYTA
@@ -9383,13 +10281,13 @@ window.addEventListener('storage', function(e){
   if(!e || (e.key !== STORE_KEY && e.key !== WSTAMP_KEY)) return;
   if(bootIssue) return;                 /* faqat o‘qish rejimi — tegmaymiz */
   var raw = (e.key === STORE_KEY) ? e.newValue : null;
-  if(raw == null){ try{ raw = localStorage.getItem(STORE_KEY); }catch(err){ return; } }
+  if(raw == null){ try{ raw = ST.get(STORE_KEY); }catch(err){ return; } }
   if(raw == null || raw === lastSavedJson) return;   /* o‘zimizniki yoki o‘chirilgan */
   withLock(function(){ adoptDisk(); });
 });
 function adoptDisk(){
   var raw = null;
-  try{ raw = localStorage.getItem(STORE_KEY); }catch(e){ return; }
+  try{ raw = ST.get(STORE_KEY); }catch(e){ return; }
   if(raw == null || raw === lastSavedJson) return;
   var st = readStamp();
   /* O‘chirish faqat ular bizning yozuvimizni ko‘rgan bo‘lsa */
@@ -9401,7 +10299,7 @@ function adoptDisk(){
     /* Bizning yozuvimiz ularnikida yo‘q edi — qaytarib yozamiz,
        ya‘ni konfliktda hech narsa jim yo‘qolmaydi. */
     try{
-      localStorage.setItem(STORE_KEY, json);
+      ST.set(STORE_KEY, json);
       myN = Math.max(myN, (st && st.n) || 0) + 1;
       writeStamp(myN);
     }catch(e){ json = raw; }

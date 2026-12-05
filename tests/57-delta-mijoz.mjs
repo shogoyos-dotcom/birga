@@ -64,6 +64,21 @@ const mk = async cfg => {
       calls: 0, revs: 0, dcalls: 0,
       noDelta: false, revErr: null, deltaErr: null
     }, c);
+    /* HAQIQIY `sync_delta()` del/upd da HAMMA jadvalni massiv bo‘lib
+       qaytaradi (bo‘sh bo‘lsa ham) — PHASE 04 dan beri mijoz shuni
+       TALAB qiladi. Dublyor ham shunday qilishi kerak, aks holda
+       test ilovaning haqiqiy xatti-harakatini sinamaydi. */
+    const DT = ['groups','members','entries','settlements',
+                'stock_items','stock_moves','group_notes'];
+    const fullShape = d => {
+      if (!d || typeof d !== 'object') return d;
+      ['del', 'upd'].forEach(box => {
+        const o = (d[box] && typeof d[box] === 'object') ? d[box] : {};
+        DT.forEach(t => { if (!Array.isArray(o[t])) o[t] = []; });
+        d[box] = o;
+      });
+      return d;
+    };
     const M = window.__SB;
     const sess = () => ({ user: { id: M.uid, email: null } });
     window.supabase = {
@@ -91,7 +106,7 @@ const mk = async cfg => {
               error: { code: 'PGRST202', message: 'Could not find the function public.sync_delta' } });
             if (M.deltaErr) return Promise.resolve({ data: null, error: M.deltaErr });
             const d = M.deltas.length ? M.deltas.shift() : null;
-            return Promise.resolve({ error: null, data: d });
+            return Promise.resolve({ error: null, data: fullShape(d) });
           }
           if (fn === 'sync_probe') return Promise.resolve({ error: null, data: 'PROBE-' + JSON.stringify(M.rev) });
           return Promise.resolve({ error: null, data: null });

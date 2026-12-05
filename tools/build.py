@@ -109,6 +109,51 @@ def current():
     return got
 
 
+# ---- Android (Capacitor) uchun dist/ ----------------------------------
+# Android ilovasiga FAQAT ZARUR fayllar joylashtiriladi (PHASE 04):
+# yig'ilgan HTML/JS/CSS, `config.js`, manifest va ikonkalar.
+# `sw.js` NUSXALANMAYDI: Capacitor da ilova `https://localhost` dan
+# ochiladi va oflayn ishlash WebView ning o'zida, service worker esa
+# faqat PWA uchun kerak — Androidda u ortiqcha qatlam bo'lib,
+# yangilanish mantig'ini chalkashtiradi.
+DIST_EXTRA = ['config.js', 'manifest.webmanifest',
+              'icon-192.png', 'icon-512.png', 'icon-180.png']
+
+
+def write_dist(want, js_name, css_name, debug=False):
+    import shutil
+    dist = os.path.join(ROOT, 'dist')
+    if os.path.isdir(dist):
+        shutil.rmtree(dist)
+    os.makedirs(dist)
+    keep = ['index.html', js_name, css_name]
+    for f in keep:
+        io.open(os.path.join(dist, f), 'w', encoding='utf-8').write(want[f])
+    for f in DIST_EXTRA:
+        src = os.path.join(ROOT, f)
+        # SINOV BUILD I PRODUCTION BAZASIGA ULANMAYDI (PHASE 04):
+        # `--debug` bilan `config.debug.js` `config.js` o'rniga
+        # qo'yiladi. Unda backend sozlanmagan.
+        if f == 'config.js' and debug:
+            dbg = os.path.join(ROOT, 'config.debug.js')
+            if os.path.exists(dbg):
+                shutil.copy2(dbg, os.path.join(dist, 'config.js'))
+                print('  (debug) config.js <- config.debug.js')
+                continue
+            raise SystemExit('config.debug.js topilmadi — sinov build i '
+                             'production kaliti bilan yig‘ilib ketmasin')
+        if os.path.exists(src):
+            shutil.copy2(src, os.path.join(dist, f))
+    # Service worker ro'yxatdan o'tmasin: Androidda `sw.js` yo'q,
+    # shuning uchun registratsiya baribir yiqilardi — lekin xatoni
+    # konsolga chiqarmaslik uchun bo'sh fayl ham qoldirilmaydi.
+    names = sorted(os.listdir(dist))
+    total = sum(os.path.getsize(os.path.join(dist, f)) for f in names)
+    print('dist/ (Android uchun): %d fayl, %d bayt' % (len(names), total))
+    for f in names:
+        print('  %-24s %8d bayt' % (f, os.path.getsize(os.path.join(dist, f))))
+
+
 def main():
     want, h, js_name, css_name = build()
     check = '--check' in sys.argv
@@ -136,6 +181,8 @@ def main():
     print('yig‘ildi: %s' % h)
     for f in sorted(want):
         print('  %-24s %8d bayt' % (f, len(want[f].encode('utf-8'))))
+    if '--dist' in sys.argv:
+        write_dist(want, js_name, css_name, debug='--debug' in sys.argv)
 
 
 main()

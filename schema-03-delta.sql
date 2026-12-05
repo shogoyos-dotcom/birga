@@ -214,16 +214,33 @@ create or replace function change_log_prune(p_keep interval default '30 days')
   set search_path = public as $$
 declare n bigint;
 begin
-  -- Avval WATERMARK: har guruh uchun o'chiriladigan eng katta seq.
-  insert into change_log_floor(group_id, floor, at)
-  select group_id, max(seq), now() from change_log
-   where at < now() - p_keep
-   group by group_id
-      on conflict (group_id) do update
-         set floor = greatest(change_log_floor.floor, excluded.floor),
-             at = now();
-  delete from change_log where at < now() - p_keep;
-  get diagnostics n = row_count;
+  -- WATERMARK va O'CHIRISH — AYNI BIR TO'PLAM (PHASE 04).
+  --
+  -- Avval ikkita alohida so'rov edi: biri `max(seq)` ni o'qiydi,
+  -- ikkinchisi o'chiradi. Ikkisi orasida boshqa tranzaksiya commit
+  -- qilsa (o'z tranzaksiya vaqti bilan, ya'ni `at` kesishdan
+  -- OLDINGI bo'lishi mumkin), qator SELECT ga ham, DELETE ga ham
+  -- tushmay JONLI qolardi — lekin `floor` uning `seq` idan
+  -- YUQORI bo'lib qolardi. Kursori `floor` dan katta mijoz esa o'sha
+  -- jonli qatorni HECH QACHON olmaydi: `too_old` ham chiqmaydi,
+  -- delta ham bermaydi.
+  --
+  -- Endi `delete ... returning` ning O'ZI manba: watermark faqat
+  -- HAQIQATAN o'chirilgan qatorlardan hisoblanadi.
+  with gone as (
+    delete from change_log where at < now() - p_keep
+      returning group_id, seq
+  ), hi as (
+    select group_id, max(seq) as mx, count(*) as c from gone group by group_id
+  ), ins as (
+    insert into change_log_floor(group_id, floor, at)
+    select group_id, mx, now() from hi
+        on conflict (group_id) do update
+           set floor = greatest(change_log_floor.floor, excluded.floor),
+               at = now()
+      returning 1
+  )
+  select coalesce((select sum(c) from hi), 0) into n;
   return n;
 end $$;
 revoke all on function change_log_prune(interval) from public, anon, authenticated;

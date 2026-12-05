@@ -140,7 +140,11 @@
   .topbar{
     position:sticky;top:0;z-index:20;background:var(--ground);
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:18px 0 12px;flex-wrap:wrap
+    /* ANDROID EDGE-TO-EDGE (PHASE 04): targetSdk 35 da tizim paneli
+       kontent USTIDA turadi, shuning uchun tepaga xavfsiz zona
+       qo‘shiladi. PWA da `env()` 0 beradi, ya‘ni ko‘rinish
+       o‘zgarmaydi. */
+    padding:calc(18px + env(safe-area-inset-top)) 0 12px;flex-wrap:wrap
   }
   .topbar > div{min-width:0}
   .topbar h1{font-size:23px;overflow-wrap:anywhere}
@@ -341,7 +345,9 @@
   .sheet{
     position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:460px;z-index:41;
     background:var(--ground);border-radius:20px 20px 0 0;max-height:92dvh;
-    display:flex;flex-direction:column;animation:slideup .24s cubic-bezier(.2,.8,.2,1)
+    display:flex;flex-direction:column;animation:slideup .24s cubic-bezier(.2,.8,.2,1);
+    /* Androidda navigatsiya paneli oynaning pastini yopib qo‘ymasin */
+    padding-bottom:env(safe-area-inset-bottom)
   }
   .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
   .sheet-h h2{font-size:17px}

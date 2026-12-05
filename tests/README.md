@@ -304,3 +304,52 @@ tekshirish atomarlikni isbotlamaydi.
 yozishning iloji bo‘lmasa, uni **yozmang** (va nima
 tekshirilmaganini izohda ayting), lekin o‘tib ketadigan qilib
 qoldirmang.
+
+---
+
+## PHASE 04 — Android va `ST` adapteri
+
+### Capacitor plaginlarining dublyori
+
+`63-sqlite-adapter.mjs`, `64-zaxira-kochirish.mjs` va
+`65-android-barqarorlik.mjs` Android yo‘lini Chromium da yurgizadi:
+`addInitScript` da `window.Capacitor` va `CapacitorSQLite` dublyori
+qo‘yiladi. Shunda `ST` ning **SQLite yo‘li** haqiqatan ishlaydi —
+navbat, tranzaksiya, rollback, hydrate va xavfsiz tiklash rejimi
+tekshiriladi.
+
+**Dublyorning «diski» `localStorage['__sq']` da**, rejimi esa
+`localStorage['__sqcfg']` da (`writeErr`, `hang`, `openErr`) — ya‘ni
+qayta yuklanishdan keyin ham saqlanadi (tuzoq: `addInitScript` sahifa
+xotirasini saqlamaydi). O‘lchov skripti `tools/bench-04.mjs` esa
+«disk» ni **sahifa xotirasida** tutadi (5 MB chegarasi yo‘q) va urug‘ni
+`addInitScript(fn, arg)` **argumenti** bilan beradi.
+
+**Ilovaning O‘ZI `localStorage` ga tegmasligi ham tekshiriladi**
+(`63` ▸ 1): SQLite rejimida `birga*` kalit umuman yozilmasligi kerak,
+aks holda do‘kon ikkiga bo‘linib ketadi.
+
+### Qulfni urug‘ bilan birga qo‘ymang
+
+`birga_lock` ni `reload` dan OLDIN yozsangiz ilova qulf ekranini
+ko‘rsatadi va test to‘xtab qoladi. `64-zaxira-kochirish.mjs` uni
+**qayta yuklashdan keyin** qo‘yadi — eksport baribir `state` dan
+oziqlanadi, ya‘ni «qulf faylga tushmaydi» tekshiruvi uchun shu
+yetarli.
+
+### O‘lchashdan oldin ilova TINCHLANISHINI kutib oling
+
+Ochilgandan keyin `ratesLoad`, `sbReady` va `syncChip` ketma-ket
+`render()` chaqiradi. Har `render()` DOM ni almashtirgani uchun
+darhol `#fab` ni bossangiz Playwright «element was detached,
+retrying» siklida 30 sekund kutib yiqiladi — ayniqsa katta
+ma‘lumotda. `tools/bench-04.mjs` da `settle()` bor:
+`#screen` 700 ms davomida o‘zgarmasa — tinch.
+
+### Vaqt chegarasi bilan tekshiruv
+
+`65-android-barqarorlik.mjs` ▸ 8 saqlash vaqtini o‘lchaydi
+(O(n²) regressiyasi uchun). Chegara **3 000 ms**: tuzatilgan
+holatdan ~8 barobar yuqori, buzilgan holatdan ~4 barobar past.
+Vaqtga qarab tekshirish odatda beqaror, lekin bu yerda farq
+**34 barobar** — ya‘ni chegara xavfsiz.

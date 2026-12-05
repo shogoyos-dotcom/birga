@@ -236,6 +236,60 @@ must(psql(`select count(*) from pg_proc where proname = 'sync_delta'
        'O‘z guruhlarimiz kursorda qoldi');
 }
 
+/* ===== 9. TOZALASH va PARALLEL TRANZAKSIYA (PHASE 04) ==============
+ * `change_log_prune()` o'chirgan qatorlar va yozilgan watermark
+ * AYNI BIR TO'PLAM bo'lishi kerak. Qo'shimcha xavf: tozalash
+ * paytida boshqa tranzaksiya ochiq turgan bo'lsa, uning qatori
+ * o'chmaydi (ko'rinmaydi), lekin `floor` undan YUQORI bo'lib
+ * qolishi mumkin edi — o'shanda qator jonli qoladi, lekin hech
+ * qachon yetib bormaydi.
+ *
+ * Guruh qulfi (`log_change()` da, `seq` dan oldin) buni yopadi:
+ * bitta guruh ichida `seq` tartibi commit tartibiga teng, ya'ni
+ * tozalash faqat ochiq tranzaksiyaning `seq` idan KICHIK
+ * qatorlarni ko'radi. Shu xususiyatni tekshiramiz.
+ */
+{
+  /* Toza holat: jurnalni to'ldiramiz */
+  for (let i = 0; i < 4; i++) {
+    psql(`insert into entries (id, group_id, type, title, amount, occurred_on)
+      values (gen_random_uuid(), '${G1}', 'expense', 'PR${i}', ${200 + i}, current_date)`, DB);
+  }
+  const A = open(DB, env); conns.push(A);
+  await A.q('begin');
+  await A.q(`insert into entries (id, group_id, type, title, amount, occurred_on)
+    values ('ea111111-1111-1111-1111-111111111111','${G1}','expense','OCHIQ TRANZAKSIYA',555,current_date)`);
+  const seqOpen = Number(await A.q('select max(seq) from change_log').then(r => r[0]));
+
+  /* Tozalash: `interval '0'` — hamma eski qator (ochiq
+     tranzaksiyaning qatori ham `at` bo'yicha «eski», lekin
+     KO'RINMAYDI). */
+  const removed = Number(psql("select change_log_prune(interval '0')", DB));
+  must(removed > 0, `Tozalash ishladi: ${removed} qator`);
+  const fl = Number(psql(`select floor from change_log_floor where group_id='${G1}'`, DB));
+  must(fl < seqOpen,
+       `Watermark OCHIQ tranzaksiyaning seq idan OSHMADI: ${fl} < ${seqOpen}`);
+  /* O'chirilganlarning hammasi floor dan katta bo'lmasligi ham shart */
+  must(psql(`select count(*) from change_log where group_id='${G1}' and seq <= ${fl}`, DB) === '0',
+       'Floor dan past JONLI qator qolmadi');
+
+  await A.q('commit');
+  /* Mijoz `floor` dan boshlab so'rasa, ochiq tranzaksiyaning yozuvi
+     KELADI. Kursorga HAMMA guruh kiritiladi: biri yetishmasa
+     `too_old` chiqadi va javob bo'sh bo'lardi (5-bo'limdagi
+     tuzoqning aynan o'zi). */
+  const base9 = JSON.parse(ask('select sync_rev()'));
+  base9[G1] = fl;
+  const cur9 = JSON.stringify(base9).replace(/'/g, "''");
+  must(ask(`select (sync_delta('${cur9}'::jsonb, 400))->>'too_old'`) === 'false',
+       '`too_old` chiqmadi (kursor to‘liq)');
+  const got = ask(`select coalesce((select string_agg(r->>'title', ',')
+    from jsonb_array_elements((sync_delta('${cur9}'::jsonb, 400))->'upd'->'entries') r), '—')`);
+  must(/OCHIQ TRANZAKSIYA/.test(got),
+       'Commit qilingach yozuv delta bilan YETIB KELDI: ' + got.slice(0, 60));
+  A.close();
+}
+
 /* ===== 8. 03.3 TAKLIFI USTIGA YANGILANISH ==========================
  * 03.3 ni allaqachon ishga tushirgan foydalanuvchi bor. 03.4 fayli
  * uning ustiga toza qo'llanishi SHART: eski imzo olib tashlanadi,

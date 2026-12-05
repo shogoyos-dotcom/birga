@@ -61,6 +61,13 @@ nashr qilma.**
 | 1, 2, 9 | `mergeStates` **boshqa hisobning guruhini ekranga qaytarmaydi**, lekin diskdan ham o‘chirmaydi (`mergeGroups` → `GROUPS_KEPT`) | `54-uzilish-va-hisob.mjs` |
 | 1, 9 | sinxronni tejash **moliyaviy aniqlikni pasaytirmaydi**: `sync_probe()` tahrir, o‘chirish va ruxsat o‘zgarishini ham sezadi | `55-sinxron-tejash.mjs` |
 | 10 | `schema-03-indekslar.sql` — **taklif**, avtomatik ishlamaydi; ruxsatlarni o‘zgartirmaydi va ma‘lumotga tegmaydi | `53-indeks-taklifi.mjs` |
+| 1, 7, 12 | diskka tegadigan **yagona joy** — `ST` adapteri; ilovaning qolgan qismi `localStorage` ni ko‘rmaydi | `tests/boot-xavfsizligi.py`, `63-sqlite-adapter.mjs` |
+| 1, 12 | Android da holat, muhr va jurnal **BITTA SQLite tranzaksiyasida**; xatoda ROLLBACK va `saveFail()` | `63-sqlite-adapter.mjs`, `65-android-barqarorlik.mjs` |
+| 1, 2, 7 | SQLite ochilmasa **eskirgan LocalStorage nusxasiga jim qaytilmaydi** — xavfsiz tiklash rejimi | `63-sqlite-adapter.mjs` |
+| 1, 2, 11 | zaxira — kanonik **SHA-256** konverti; bir bayt o‘zgarsa import RAD etiladi, mavjud ma‘lumot joyida qoladi | `64-zaxira-kochirish.mjs` |
+| 1, 2 | bir xil zaxirani ikki marta import qilsa yozuvlar **takrorlanmaydi** | `64-zaxira-kochirish.mjs` |
+| 7 | qulf kodi, barmoq izi (`credId`) va sessiya tokeni **zaxira fayliga tushmaydi** (`SECRET_FIELDS`) | `64-zaxira-kochirish.mjs` |
+| 1, 2 | jarayon **saqlash o‘rtasida o‘ldirilsa** diskda yarim holat qolmaydi | `65-android-barqarorlik.mjs` |
 
 ---
 
@@ -433,7 +440,95 @@ nima beradi:
 | qayta yuklanishdan keyin ham **saqlanadi** | yozish o‘rtasida uzilganda yarim holatdan qutqarish |
 | soat sakrasa ham TTL bilan **tozalanadi** | — |
 
-To‘liq tranzaksion saqlash — `ANDROID-CAPACITOR-REJA.md` ▸ 3 (SQLite).
+Android da (PHASE 04 D) jurnal **holat bilan birga**, bitta SQLite
+tranzaksiyasiga tushadi — pastga qarang.
+
+---
+
+## 4.5 Storage adapter `ST` (PHASE 04 D)
+
+**Diskka tegadigan YAGONA joy — `ST`.** `BE` serverga tegadigan yagona
+joy bo‘lgani kabi: ilovaning qolgan qismi `localStorage` ni
+**ko‘rmaydi**. `tests/boot-xavfsizligi.py` buni har CI da tekshiradi
+(`ST` ichidan tashqarida `localStorage.` uchrasa — yiqitadi).
+
+| Amal | Nima |
+|---|---|
+| `ST.get(k)` | satr yoki `null`; o‘qilmasa **xato tashlaydi** |
+| `ST.set(k, v)` | yozadi; yozilmasa **xato tashlaydi** |
+| `ST.del(k)` | o‘chiradi |
+| `ST.tx(fn)` | `fn` ichidagi hamma yozuv **bitta tranzaksiyada** |
+| `ST.authKeys()` | `sb-*-auth-token` kaliti bormi |
+| `ST.hydrate(cb)` | boshlanishida diskdan o‘qiydi (SQLite da **async**) |
+| `ST.onFail(cb)` | kechikkan yozish xatosi (faqat SQLite) |
+
+### Ikki amalga oshirish
+
+| | **WebStorageAdapter** (PWA) | **SQLiteStorageAdapter** (Android) |
+|---|---|---|
+| Do‘kon | `localStorage` | `kv(k, v, n, at)` jadvali |
+| O‘qish | to‘g‘ridan-to‘g‘ri | xotiradagi **ko‘zgu** (sinxron) |
+| Yozish | sinxron | **navbat** + `executeSet(transaction: true)` |
+| Xato | `set()` xato tashlaydi → `saveFail()` | `onFail` → `saveFail()` (bir tik kechikadi) |
+| Hajm chegarasi | ~5 MB | qurilma diskining o‘zi |
+
+### Qat‘iy qoidalar
+
+1. **Boot gate.** `stateBoot()` diskdan o‘qiydigan hamma ishni
+   (`bootLoad`, `normalizeState`, `demoIfAsked`, muhr, `SYNC.lastOk`)
+   bitta joyga yig‘adi va **faqat** `ST.hydrate()` dan keyin ishlaydi.
+   SQLite asinxron ochilgani uchun undan oldin holat tuzib bo‘lmaydi.
+   Yangi joyda diskni **parse paytida** o‘qimang.
+2. **`sbStart()` ham gate ichida.** `hasStoredSession()` diskni
+   o‘qiydi: hydrate dan oldin chaqirilsa ko‘zgu bo‘sh bo‘lardi va
+   token YOTGANIDA ham **yangi anonim hisob** ochilardi — ya‘ni
+   foydalanuvchi guruhlarini yo‘qotardi.
+3. **Sessiya tokeni `ST` ga yoziladi.** `createClient(..., {auth:
+   {storage: …}})` orqali. Web da kalit ham, qiymat ham avvalgidek
+   (mavjud sessiyalar saqlanadi); Android da token SQLite ga tushadi.
+4. **SQLite OCHILMASA — LocalStorage ga JIM QAYTILMAYDI.** U eskirgan
+   bo‘lishi va eski balansni ko‘rsatishi mumkin. O‘rniga
+   `bootIssue = 'read'` — **xavfsiz tiklash rejimi**: ilova faqat
+   o‘qiydi, sababini yozadi, foydalanuvchi zaxiradan tiklaydi.
+5. **Yozish yiqilsa ko‘zgu diskdan qayta o‘qiladi** (`resync`), keyin
+   `onFail`. Shuning uchun `saveFail()` **diskdagi haqiqiy** holatni
+   tiklaydi, saqlanmagan amalni emas.
+6. **Nega butun holat bitta hujjat bo‘lib saqlanadi:** ilova `state`
+   ni yuzlab joyda **sinxron** o‘qiydi, SQLite esa asinxron.
+   Maydon-maydon jadvalga yoyish moliyaviy kodning har bir yo‘lini
+   asinxronga aylantirishni talab qilardi. Hujjat ko‘rinishining
+   qo‘shimcha foydasi: summalar JSON dagi **butun son** bo‘lib qoladi
+   va hech qachon `REAL`/`double` ga aylanmaydi — **tiyin yo‘qolishi
+   mumkin emas**. Maydonlar jadvaliga o‘tish —
+   `ANDROID-CAPACITOR-REJA.md` ▸ 3.
+
+Testi: `63-sqlite-adapter.mjs` (adapter), `65-android-barqarorlik.mjs`
+(o‘rnatish, yangilanish, majburan yopilish, saqlash o‘rtasida
+o‘ldirish, xotira to‘lishi, tarmoq, ruxsat).
+
+---
+
+## 4.6 Zaxira konverti va ko‘chirish (PHASE 04 E)
+
+PWA va Android WebView ning xotirasi **alohida** — ma‘lumot
+avtomatik ko‘chmaydi. Yo‘l bitta: JSON zaxira.
+
+```json
+{ "birga": 1, "at": "<ISO>", "counts": {…}, "sha256": "<hex>", "data": {…} }
+```
+
+| Qoida | Nega |
+|---|---|
+| `sha256` — `data` ning **kanonik** ko‘rinishi xeshi (`canonJson`: kalitlar alifbo bo‘yicha, bo‘shliqsiz) | fayl qayta formatlansa xesh o‘zgarmaydi, bitta raqam o‘zgarsa darhol mos kelmaydi |
+| Xesh mos kelmasa — **import RAD etiladi** | buzilgan nusxa mavjud ma‘lumot ustiga tushmasin |
+| Import **almashtiradi**, qo‘shmaydi | bir xil faylni ikki marta joylasa yozuv takrorlanmaydi |
+| Yozish **bitta `ST.tx` ichida** | yarim almashgan holat bo‘lmaydi |
+| Import so‘ngida **yozuvlar soni va pul qoldig‘i solishtiriladi** | farq bo‘lsa foydalanuvchiga aytiladi |
+| `SECRET_FIELDS` — qulf, barmoq izi, token **eksport qilinmaydi** | zaxira oddiy fayl, u Telegramga ham ketishi mumkin |
+| Konvertsiz (eski) zaxira ham joylanadi | lekin xesh yo‘qligi **ochiq aytiladi** |
+| Asl PWA ma‘lumoti **o‘chirilmaydi** | eksport faqat o‘qiydi |
+
+Testi: `64-zaxira-kochirish.mjs`.
 
 ---
 

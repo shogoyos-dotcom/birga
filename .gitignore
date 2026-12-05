@@ -1,2 +1,17 @@
 tests/node_modules/
 tests/*.png
+
+# ---- PHASE 04: Android / Capacitor ----
+node_modules/
+dist/
+android/local.properties
+android/keystore.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+*.keystore
+*.jks
