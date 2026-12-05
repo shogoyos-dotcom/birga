@@ -13,6 +13,7 @@
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | keyingi texnik vazifalar |
 | [`docs/MONETIZATION.md`](docs/MONETIZATION.md) | tariflar va AI rejasi (faqat hujjat) |
 | [`docs/AGENT_RULES.md`](docs/AGENT_RULES.md) | batafsil ish qoidalari (`AGENTS.md` ning davomi) |
+| [`docs/ANDROID-SINOV.md`](docs/ANDROID-SINOV.md) | qurilmada sinov yo‘riqnomasi |
 | [`docs/archive/`](docs/archive/README.md) | bosqich hisobotlari |
 
 > **Avval [`AGENTS.md`](AGENTS.md) ni o‘qing.** U yerda ma‘lumot

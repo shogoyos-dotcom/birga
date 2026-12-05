@@ -37,6 +37,7 @@ Bu hujjat — **xarita**. Har mavzuning batafsil tavsifi bitta joyda
 | Ishni davom ettirish, muhit, buyruqlar | [`HANDOFF.md`](HANDOFF.md) |
 | Bosqichlar tarixi | [`CHANGELOG.md`](CHANGELOG.md) |
 | Batafsil ish qoidalari | [`AGENT_RULES.md`](AGENT_RULES.md) |
+| Qurilmada sinov | [`ANDROID-SINOV.md`](ANDROID-SINOV.md) |
 | Bosqich hisobotlari | [`archive/`](archive/README.md) |
 | Monetizatsiya, tariflar, AI | [`MONETIZATION.md`](MONETIZATION.md) |
 | **`ST` Storage Adapter**, boot gate, tranzaksiya | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 4.5 |

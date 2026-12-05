@@ -59,6 +59,8 @@ o‘zgarish keng ta‘sir qilganda.
 | Sikl ichida `idMap()` | O(n²), 10 000 yozuvda saqlash 13 s bo‘lib qolgan (▸ 37) |
 | Playwright da darhol `#fab` bosish | ilova bir necha marta qayta chiziladi — tinchlanishini kutib oling (▸ 40) |
 | `main` ni shoxga `-X ours` bilan qo‘shish | `-s ours` ishlating (▸ 8) |
+| Amalni COMMIT dan OLDIN «saqlandi» deb ko‘rsatish | Android da `ST.set()` navbatga qo‘yadi; tasdiq `ST.onCommit` dan keladi (`63` ▸ 6) |
+| Yozish xatosidan keyin navbatni davom ettirish | navbat tashlanadi, ko‘zgu diskdan qayta o‘qiladi (`63` ▸ 7) |
 | Delta va to‘liq sinxron uchun ikki mapper | bitta mapperdan o‘tsin (▸ 30) |
 
 To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (42 band).
@@ -72,7 +74,14 @@ To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (42 band).
 - Pullik xizmat ulash, to‘lov/reklama/AI ni faollashtirish.
 - Release keystore yoki parolni repoga qo‘yish.
 
-## 6. Keyingi vazifa
+## 6. Android: qurilmada sinash
+
+Sinov APK si — GitHub Actions ▸ `android-debug-apk` ▸ Artifacts
+(`birga-hamyon-debug-apk`, ichida `.sha256`). Qadamlar:
+[`ANDROID-SINOV.md`](ANDROID-SINOV.md). APK da backend **sozlanmagan**,
+`applicationId` — `uz.birga.hamyon.debug`.
+
+## 7. Keyingi vazifa
 
 `STATUS.md` ▸ «Ochiq ishlar». **PHASE 04.1 — faqat mustaqil auditdan
 keyin.**

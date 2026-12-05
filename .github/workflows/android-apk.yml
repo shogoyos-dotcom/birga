@@ -1,0 +1,97 @@
+# SINOV (debug) APK ni yig'adi va Artifact sifatida yuklaydi.
+#
+# XAVFSIZLIK: APK `config.debug.js` bilan yig'iladi — backend UMUMAN
+# sozlanmagan. Yuklashdan OLDIN APK ichida production manzili yoki
+# anon kaliti yo'qligi tekshiriladi; topilsa job YIQILADI va hech
+# narsa yuklanmaydi. Release build va imzolash bu yerda YO'Q.
+name: android-debug-apk
+
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'src/**'
+      - 'android/**'
+      - 'tools/build.py'
+      - 'capacitor.config.json'
+      - 'config.debug.js'
+      - 'package.json'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Veb qismini yig‘ish (sinov konfiguratsiyasi bilan)
+        run: |
+          python3 tools/build.py --check
+          python3 tools/build.py --dist --debug
+          grep -q 'apiUrl: *""' dist/config.js \
+            || { echo '::error::sinov buildida backend SOZLANGAN'; exit 1; }
+
+      - name: Capacitor sync
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync android
+
+      - name: Android SDK paketlari
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" >/dev/null
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+
+      - name: Debug APK
+        run: cd android && ./gradlew --no-daemon assembleDebug
+
+      - name: APK production serverga ULANMASLIGINI tekshirish
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK" || { echo '::error::APK yo‘q'; exit 1; }
+          python3 tools/prod-config.py > /tmp/prod.txt   # topilmasa YIQILADI
+          URL=$(sed -n 1p /tmp/prod.txt)
+          KEY=$(sed -n 2p /tmp/prod.txt)
+          echo "tekshirilayotgan host: $URL · kalit uzunligi: ${#KEY}"
+          rm -rf /tmp/apkx && mkdir -p /tmp/apkx && unzip -qo "$APK" -d /tmp/apkx
+          if grep -rqF "$URL" /tmp/apkx; then
+            echo "::error::APK ichida production manzili TOPILDI"; exit 1; fi
+          if grep -rqF -- "$KEY" /tmp/apkx; then
+            echo "::error::APK ichida production anon kaliti TOPILDI"; exit 1; fi
+          grep -q 'apiUrl: *""' /tmp/apkx/assets/public/config.js \
+            || { echo '::error::APK ichidagi config.js sozlangan'; exit 1; }
+          echo "✓ APK production serverga ulanmaydi"
+
+      - name: SHA-256
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p apk-out
+          cp "$APK" apk-out/birga-hamyon-debug.apk
+          cd apk-out
+          sha256sum birga-hamyon-debug.apk | tee birga-hamyon-debug.apk.sha256
+          echo "### Sinov APK" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -l birga-hamyon-debug.apk | awk '{print "hajm: "$5" bayt"}' >> "$GITHUB_STEP_SUMMARY"
+          cat birga-hamyon-debug.apk.sha256 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: birga-hamyon-debug-apk
+          path: apk-out/
+          retention-days: 14
+          if-no-files-found: error

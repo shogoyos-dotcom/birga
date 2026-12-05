@@ -2177,8 +2177,79 @@ var ST = (function(){
       },
       pending: function(){ return 0; },
       onFail: function(){},
+      onCommit: function(){},
+      secKind: function(){ return null; },   /* brauzerda Keystore yo‘q */
       hydrate: function(cb){ cb(null); }
     };
+  }
+
+  /* ---------- 2a. MAXFIY DO‘KON: Android Keystore (PHASE 04 F) ----
+     Sessiya tokeni oddiy jadvalda yotmasligi kerak. Shuning uchun u
+     ALOHIDA, SQLCipher bilan SHIFRLANGAN bazada saqlanadi, bazaning
+     paroli esa `@capacitor-community/sqlite` orqali Android ning
+     **EncryptedSharedPreferences** ida — u esa **Android Keystore**
+     kalitiga bog‘langan. `capacitor.config.json` da
+     `androidBiometric.biometricAuth = true` bo‘lsa, parolga
+     kirishdan oldin tizim **BiometricPrompt** ni ko‘rsatadi
+     (barmoq izi / yuz).
+
+     Parol BIR MARTA yaratiladi: `crypto.getRandomValues` dan 32
+     bayt. U hech qayerda ochiq saqlanmaydi va eksport qilinmaydi.
+
+     Plagin shifrlashni qo‘llamasa yoki parolni saqlay olmasa —
+     `null` qaytadi va token DISKKA UMUMAN YOZILMAYDI (xotirada
+     qoladi). «Himoyasiz joyga yozib qo‘yish» dan ko‘ra qayta
+     kirishni so‘rash xavfsizroq. */
+  function secOpen(plugin){
+    var SDB = 'birga_sec';
+    function rnd(){
+      var b = new Uint8Array(32), i, out = '';
+      (window.crypto || window.msCrypto).getRandomValues(b);
+      for(i=0;i<b.length;i++) out += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+      return out;
+    }
+    if(!plugin.isSecretStored || !plugin.setEncryptionSecret) return Promise.resolve(null);
+    return plugin.isSecretStored()
+      .then(function(r){
+        if(r && r.result) return null;                 /* parol allaqachon Keystore da */
+        return plugin.setEncryptionSecret({passphrase: rnd()});
+      })
+      .then(function(){
+        return plugin.createConnection({database:SDB, version:1, encrypted:true,
+                                        mode:'secret', readonly:false});
+      })
+      .then(function(){ return plugin.open({database:SDB, readonly:false}); })
+      .then(function(){
+        return plugin.execute({database:SDB, readonly:false, transaction:true,
+          statements:'create table if not exists sec ('+
+                     ' k text primary key not null, v text not null);'});
+      })
+      .then(function(){
+        return {
+          load: function(){
+            return plugin.query({database:SDB, readonly:false, values:[],
+                                 statement:'select k,v from sec;'})
+              .then(function(r){
+                var rows = (r && r.values) || [], i, m = {};
+                for(i=0;i<rows.length;i++){
+                  if(rows[i] && typeof rows[i].k === 'string') m[rows[i].k] = String(rows[i].v);
+                }
+                return m;
+              });
+          },
+          set: function(k, v){
+            return plugin.executeSet({database:SDB, transaction:true, readonly:false,
+              set:[{statement:'insert into sec(k,v) values(?,?) '+
+                              'on conflict(k) do update set v=excluded.v;',
+                    values:[k, v]}]}).catch(function(){});
+          },
+          del: function(k){
+            return plugin.executeSet({database:SDB, transaction:true, readonly:false,
+              set:[{statement:'delete from sec where k=?;', values:[k]}]}).catch(function(){});
+          }
+        };
+      })
+      .catch(function(){ return null; });
   }
 
   /* ---------- 2. SQLITE (Android) ---------- */
@@ -2186,24 +2257,47 @@ var ST = (function(){
     var MIR = {};            /* ko‘zgu: kalit → satr (sinxron o‘qish) */
     var Q = [];              /* navbat: [{k, v}] — `v === null` → o‘chirish */
     var inTx = 0;            /* `ST.tx()` ichidamizmi */
-    var open = false, busy = false, failCb = null, ready = false;
+    var open = false, busy = false, failCb = null, okCb = null, ready = false;
+    /* TIKLANISH REJIMI (PHASE 04 F). Yozish yiqilganda ko‘zgu diskdan
+       qayta o‘qiladi. Shu paytda YANGI yozuv qabul qilinmaydi: aks
+       holda u eski (yiqilgan) holat ustiga qurilgan bo‘lardi va
+       diskdan kelgan nusxa uni bosib ketardi — ya‘ni ko‘zgu bilan
+       disk jim ajralib ketardi. `set()` xato tashlaydi, `save()`
+       `false` qaytaradi, `saveFail()` holatni tiklaydi. */
+    var recovering = false;
     var DBN = 'birga';
+    /* Maxfiy kalitlar (sessiya tokeni) ALOHIDA, SHIFRLANGAN bazada —
+       pastdagi `secAdapter` ga qarang. */
+    var SEC_RE = /^sb-.+-auth-token$/;
+    var sec = null;          /* {get,set,del,keys} yoki null */
 
     function need(){ if(!ready) throw new Error('ST: SQLite hali ochilmagan'); }
-    function alive(){ if(!open) throw new Error('ST: SQLite ochilmagan'); }
+    function alive(){
+      if(recovering) throw new Error('ST: xatodan keyin tiklanmoqda');
+      if(!open) throw new Error('ST: SQLite ochilmagan');
+    }
 
     function enqueue(k, v){
       Q.push({k:k, v:v});
       if(!inTx) kick();
     }
     function kick(){
-      if(busy || !Q.length || !open) return;
+      if(busy || !Q.length || !open || recovering) return;
       busy = true;
       var batch = Q; Q = [];
       commit(batch).then(function(){
-        busy = false; kick();
+        busy = false;
+        /* HAQIQIY COMMIT tugadi — faqat endi amal «saqlandi»
+           hisoblanadi (PHASE 04 F). Ilova shu signalga qarab
+           «saqlanmoqda» belgisini olib tashlaydi. */
+        try{ if(okCb) okCb(batch.length); }catch(e){}
+        kick();
       }, function(err){
         busy = false;
+        /* NAVBATDAGI YOZUVLARNI TASHLAB YUBORAMIZ: ular yiqilgan
+           batch ustiga qurilgan va diskda yo‘q. Ularni commit qilsak
+           «yarim» holat qolardi. */
+        Q = [];
         /* ROLLBACK bo‘ldi: diskda ESKI qiymat qoldi, ko‘zguda esa
            YANGISI turibdi — ya‘ni ikkisi ajralib ketdi. Shuning
            uchun avval ko‘zguni DISKDAN QAYTA O‘QIYMIZ (nechta yozuv
@@ -2219,6 +2313,7 @@ var ST = (function(){
        keyingi `set()` xato tashlaydi va ilova faqat o‘qish rejimiga
        tushadi (jim davom etmaydi). */
     function resync(why){
+      recovering = true;
       plugin.query({database:DBN, readonly:false, values:[],
                     statement:'select k,v from kv;'})
         .then(function(r){
@@ -2226,9 +2321,12 @@ var ST = (function(){
           for(i=0;i<rows.length;i++){
             if(rows[i] && typeof rows[i].k === 'string') fresh[rows[i].k] = String(rows[i].v);
           }
+          /* Maxfiy kalitlar boshqa bazada — ularni saqlab qolamiz */
+          for(i in MIR) if(Object.prototype.hasOwnProperty.call(MIR,i) && SEC_RE.test(i)) fresh[i] = MIR[i];
           MIR = fresh;
         }, function(){ open = false; })
         .then(function(){
+          recovering = false;
           try{ if(failCb) failCb(why); }catch(e){}
           kick();
         });
@@ -2256,8 +2354,21 @@ var ST = (function(){
         need();
         return Object.prototype.hasOwnProperty.call(MIR, k) ? MIR[k] : null;
       },
-      set: function(k, v){ need(); alive(); MIR[k] = String(v); enqueue(k, String(v)); },
-      del: function(k){ need(); alive(); delete MIR[k]; enqueue(k, null); },
+      set: function(k, v){
+        need(); alive(); MIR[k] = String(v);
+        /* SESSIYA TOKENI SHIFRLANGAN BAZAGA (PHASE 04 F): kalit
+           Android Keystore da turadi, ya‘ni telefon ildizlanmasa
+           token o‘qilmaydi. Shifrlangan baza ochilmasa — token
+           umuman DISKKA YOZILMAYDI (faqat xotirada qoladi), chunki
+           uni himoyasiz joyga yozish xavfsizlikni pasaytirardi. */
+        if(SEC_RE.test(k)){ if(sec) sec.set(k, String(v)); return; }
+        enqueue(k, String(v));
+      },
+      del: function(k){
+        need(); alive(); delete MIR[k];
+        if(SEC_RE.test(k)){ if(sec) sec.del(k); return; }
+        enqueue(k, null);
+      },
       /* Hamma yozuv BITTA tranzaksiyada: kesh va delta kursori
          (PHASE 03.4) ajralib qolmasligi uchun shu kerak. */
       tx: function(fn){
@@ -2274,6 +2385,10 @@ var ST = (function(){
       },
       pending: function(){ return Q.length + (busy ? 1 : 0); },
       onFail: function(cb){ failCb = cb; },
+      onCommit: function(cb){ okCb = cb; },
+      /* Maxfiy do‘kon holati: `'keystore'` — shifrlangan,
+         `'off'` — ochilmadi (token diskka yozilmaydi), `null` — web */
+      secKind: function(){ return sec ? 'keystore' : 'off'; },
       hydrate: function(cb){
         var done = false;
         function finish(err){
@@ -2304,8 +2419,19 @@ var ST = (function(){
             for(i=0;i<rows.length;i++){
               if(rows[i] && typeof rows[i].k === 'string') MIR[rows[i].k] = String(rows[i].v);
             }
-            finish(null);
+            /* Maxfiy do‘kon — ALOHIDA, shifrlangan baza. Ochilmasa
+               ilova baribir ishlaydi (token faqat xotirada qoladi,
+               ya‘ni qayta ochilganda yangi sessiya so‘raladi). */
+            return secOpen(plugin).then(function(impl){
+              sec = impl;
+              if(!sec) return null;
+              return sec.load().then(function(m){
+                var k;
+                for(k in m) if(Object.prototype.hasOwnProperty.call(m,k)) MIR[k] = m[k];
+              }, function(){});
+            }, function(){ sec = null; });
           })
+          .then(function(){ finish(null); })
           .catch(function(e){
             /* SQLite ochilmadi. **LocalStorage ga JIM QAYTMAYMIZ** — u
                eskirgan bo‘lishi mumkin va eski balans ko‘rsatilardi
@@ -2346,6 +2472,8 @@ var ST = (function(){
     authKeys: function(){ return pick().authKeys(); },
     pending:  function(){ return pick().pending(); },
     onFail:   function(cb){ return pick().onFail(cb); },
+    onCommit: function(cb){ return pick().onCommit(cb); },
+    secKind:  function(){ return pick().secKind(); },
     hydrate:  function(cb){ return pick().hydrate(cb); }
   };
 })();
@@ -2521,6 +2649,8 @@ function stateBoot(){
   /* SQLite tranzaksiyasi KEYIN yiqilsa (xotira to‘ldi, disk to‘ldi):
      ilova amalni «saqlandi» deb KO‘RSATMASIN — `saveFail()` holatni
      oxirgi saqlangan nusxadan tiklaydi va sababini ekranda yozadi. */
+  /* HAQIQIY COMMIT kelganda belgini olib tashlaymiz */
+  ST.onCommit(function(){ if(savingSync()) render(); });
   ST.onFail(function(msg){
     /* `lastSavedJson` ni BEKOR qilamiz: `save()` uni yozish
        «muvaffaqiyatli» ko‘ringanda allaqachon yangilagan edi, ya‘ni
@@ -2528,6 +2658,7 @@ function stateBoot(){
        `saveFail()` diskdan o‘qiydi — ko‘zgu esa yuqorida diskdagi
        haqiqiy holat bilan tenglashtirilgan. */
     lastSavedJson = null;
+    SAVING = 0;
     saveFail('Qurilma bazasiga yozilmadi (SQLite): ' + (msg || 'xato') +
              '\n\nOXIRGI AMAL SAQLANMADI. Joy bo‘shatib, qaytadan urinib ko‘ring.');
     render();
@@ -5049,7 +5180,27 @@ function saveBanner(){
     + 'bilan bir xil, ya‘ni hech narsa yarim holatda qolmadi. Joy bo‘shatib '
     + 'qaytadan urinib ko‘ring.</div>';
 }
-function commit(){ save(); render(); }
+/* ---------- AMAL FAQAT COMMIT DAN KEYIN «SAQLANGAN» (PHASE 04 F) ----
+   Android da `ST.set()` yozuvni NAVBATGA qo‘yadi, haqiqiy COMMIT esa
+   keyin bo‘ladi. Shu oynada amalni «saqlandi» deb ko‘rsatish —
+   yolg‘on: tranzaksiya yiqilsa yozuv diskka tushmaydi. Shuning uchun
+   ekranda ochiq belgi turadi va u faqat COMMIT kelganda yo‘qoladi.
+   Web da `ST.pending()` doim 0 — ya‘ni belgi umuman chiqmaydi. */
+var SAVING = 0;
+function pendingNote(){
+  if(!SAVING) return '';
+  return '<div class="note" style="border:1px solid var(--line)">'
+    + '<b>Saqlanmoqda…</b> — ' + SAVING + ' ta amal qurilma bazasiga '
+    + 'yozilmoqda. Tasdiqlanmaguncha u <b>saqlangan hisoblanmaydi</b>; '
+    + 'xato bo‘lsa shu yerda aytiladi.</div>';
+}
+function savingSync(){
+  var n = 0;
+  try{ n = ST.pending() || 0; }catch(e){ n = 0; }
+  if(n === SAVING) return false;
+  SAVING = n; return true;
+}
+function commit(){ save(); savingSync(); render(); }
 
 /* ---------- routing ---------- */
 var route = { name:'home', ym: today().slice(0,7) };
@@ -5114,7 +5265,7 @@ function meNetForGroup(g){ return computeBalances(g)[meId(g)]||0; }
 var RO_OK = {
   'nav':1,'info':1,'close-modal':1,'app-exit':1,
   'broken-copy':1,'broken-retry':1,'broken-fresh':1,
-  'data-io':1,'copy-io':1,'save-io':1,'copy-sql':1,'perm-sql':1, /* zaxira / nusxa */
+  'data-io':1,'copy-io':1,'save-io':1,'io-file':1,'copy-sql':1,'perm-sql':1, /* zaxira / nusxa */
   'month':1,'pick-ym':1,'pick-month':1,'filter':1,'sfilter':1,'icat':1,
   'tx-more':1,'mv-more':1,                               /* faqat ko‘rsatish */
   'gtab':1,'reptab':1,'repper':1,'schart':1,'chmon':1,
@@ -5192,7 +5343,7 @@ function render(){
     else if(route.name==='reports') html=viewReports();
     else if(route.name==='profil') html=viewProfil();
     else if(route.name==='settings') html=viewSettings();
-    screenEl.innerHTML=tr(brokenBanner() + saveBanner() + html); applyStyles(screenEl);
+    screenEl.innerHTML=tr(brokenBanner() + saveBanner() + pendingNote() + html); applyStyles(screenEl);
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToDay();
     wireScrollers();
@@ -7563,8 +7714,42 @@ function readBackup(raw){
   return { data: obj, sha: null, wrapped: false };     /* eski zaxira */
 }
 
+/* Zaxirani FAYLGA yozadi — matn maydonidan EMAS, `makeBackup()`
+   natijasidan (PHASE 04 F). Androidda fayl «Documents» ga tushadi va
+   tizim «Ulashish» oynasi ochiladi; brauzerda oddiy yuklab olish. */
+function saveBackupFile(el, txt){
+  var fname = 'birga-zaxira-' + today() + '.json';
+  var FS = nat('Filesystem'), SH = nat('Share');
+  if(FS && FS.writeFile){
+    FS.writeFile({path:fname, data:txt, directory:'DOCUMENTS', encoding:'utf8'})
+      .then(function(r){
+        if(el) el.textContent = 'Saqlandi ✓';
+        if(SH && SH.share && r && r.uri){
+          return SH.share({title:'Birga Hamyon zaxirasi', url:r.uri,
+                           dialogTitle:'Zaxirani ulashish'});
+        }
+      })
+      .catch(function(e){ alert('Faylga saqlanmadi: ' + ((e && e.message) || e)); });
+    return;
+  }
+  try{
+    var bl = new Blob([txt], {type:'application/json'});
+    var ln = document.createElement('a');
+    ln.href = URL.createObjectURL(bl);
+    ln.download = fname;
+    document.body.appendChild(ln); ln.click(); document.body.removeChild(ln);
+    setTimeout(function(){ try{ URL.revokeObjectURL(ln.href); }catch(e){} }, 4000);
+    if(el) el.textContent = 'Yuklab olindi ✓';
+  }catch(e){ alert('Faylga saqlanmadi — «Nusxa olish» tugmasidan foydalaning.'); }
+}
+
 function openDataIO(){
   makeBackup(function(json, sha){
+    /* KATTA NUSXA MATN MAYDONIGA TUSHMAYDI (PHASE 04 F). 100 000
+       yozuvda 15 MB ni `<textarea>` ga qo‘yish 18,7 sekund ketardi
+       (`tests/logs/phase04/benchmark.md`). Eksport endi
+       to‘g‘ridan-to‘g‘ri faylga yoziladi. */
+    var big = json.length > 1048576;
     var shaNote = sha
       ? '<div class="note">Nusxaning SHA-256 xeshi: <code>' + esc(sha.slice(0,16)) + '…</code> — '
         + 'joylashdan oldin ilova shu xeshni qayta hisoblab solishtiradi.</div>'
@@ -7573,13 +7758,34 @@ function openDataIO(){
        '<div class="note">Bu faqat shaxsiy hamyoningiz (hisoblar, kategoriyalar, amaliyotlar, ombor). '
       +'Guruhlar bulutda — boshqa telefonda o‘sha taklif havolasi bilan kirasiz. '
       +'<b>Qulf kodi va barmoq izi zaxiraga tushmaydi.</b></div>'
-      +'<div class="field"><label>Nusxa oling</label><textarea class="io" id="ioout" readonly>'+esc(json)+'</textarea></div>'
+      +'<div class="field"><label>Nusxa oling</label><textarea class="io" id="ioout" readonly>'
+      + (big ? '' : esc(json)) + '</textarea>'
+      + (big ? '<div class="note">Nusxa juda katta (' + Math.round(json.length/1048576*10)/10
+               + ' MB) — matn maydoniga chiqarilmadi. <b>«Faylga saqlash»</b> '
+               + 'tugmasidan foydalaning: ilova to‘g‘ridan-to‘g‘ri faylga yozadi.</div>' : '')
+      +'</div>'
       + shaNote
-      +'<button class="btn btn-block" data-act="copy-io">Nusxa olish</button>'
+      +'<button class="btn btn-block" data-act="copy-io"'+(big?' disabled':'')+'>Nusxa olish</button>'
       +'<button class="btn btn-block" data-act="save-io">Faylga saqlash</button>'
       +'<div style="height:14px"></div>'
-      +'<form><div class="field"><label>Boshqa qurilmadan joylang</label><textarea class="io" name="in" placeholder=\'{"birga":1,"data":{…}}\'></textarea></div>'
+      +'<form><div class="field"><label>Boshqa qurilmadan joylang</label>'
+      +'<button class="btn btn-block" type="button" data-act="io-file">Fayldan tanlash (JSON)</button>'
+      +'<input type="file" accept="application/json,.json" id="iofile" hidden>'
+      +'<textarea class="io" name="in" placeholder=\'{"birga":1,"data":{…}}\'></textarea></div>'
       +'<button class="btn btn-primary btn-block" type="submit">Joylash va almashtirish</button></form>',{
+      onMount: function(root){
+        var fi = root.querySelector('#iofile');
+        if(!fi) return;
+        fi.addEventListener('change', function(){
+          var f = fi.files && fi.files[0];
+          if(!f) return;
+          if(f.size > MAX_IMPORT){ alert('Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.'); return; }
+          var rd = new FileReader();
+          rd.onload = function(){ importBackup(String(rd.result || '')); };
+          rd.onerror = function(){ alert('Faylni o‘qib bo‘lmadi.'); };
+          rd.readAsText(f);
+        });
+      },
       onSubmit: function(f){ importBackup(String(f.in.value || '')); }
     });
   });
@@ -9808,32 +10014,14 @@ document.addEventListener('click', function(e){
      «Documents» ga yoziladi va tizim «Ulashish» oynasi ochiladi
      (Telegram, Disk, email — foydalanuvchi o‘zi tanlaydi).
      Brauzerda esa oddiy yuklab olish. */
+  if(a==='io-file'){
+    var fi2 = document.getElementById('iofile');
+    if(fi2) fi2.click();
+    return;
+  }
   if(a==='save-io'){
-    var ta2 = document.getElementById('ioout');
-    var txt = ta2 ? ta2.value : '';
-    var fname = 'birga-zaxira-' + today() + '.json';
-    var FS = nat('Filesystem'), SH = nat('Share');
-    if(FS && FS.writeFile){
-      FS.writeFile({path:fname, data:txt, directory:'DOCUMENTS', encoding:'utf8'})
-        .then(function(r){
-          el.textContent = 'Saqlandi ✓';
-          if(SH && SH.share && r && r.uri){
-            return SH.share({title:'Birga Hamyon zaxirasi', url:r.uri,
-                             dialogTitle:'Zaxirani ulashish'});
-          }
-        })
-        .catch(function(e){ alert('Faylga saqlanmadi: ' + ((e && e.message) || e)); });
-      return;
-    }
-    try{
-      var bl = new Blob([txt], {type:'application/json'});
-      var ln = document.createElement('a');
-      ln.href = URL.createObjectURL(bl);
-      ln.download = fname;
-      document.body.appendChild(ln); ln.click(); document.body.removeChild(ln);
-      setTimeout(function(){ try{ URL.revokeObjectURL(ln.href); }catch(e){} }, 4000);
-      el.textContent = 'Yuklab olindi ✓';
-    }catch(e){ alert('Faylga saqlanmadi — «Nusxa olish» tugmasidan foydalaning.'); }
+    el.textContent = 'Tayyorlanmoqda…';
+    makeBackup(function(txt){ saveBackupFile(el, txt); });
     return;
   }
   if(a==='zero-data'){
@@ -9902,7 +10090,36 @@ function rnd32(){
   if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
   return a;
 }
+/* ---------- BARMOQ IZI / YUZ (PHASE 04 F) ----------------------------
+   Androidda WebAuthn platforma autentifikatori WebView da **har doim
+   mavjud emas** — shuning uchun native plagin (`NativeBiometric`,
+   tizimning BiometricPrompt i) ustun qo‘yiladi. Plagin bo‘lmasa yoki
+   qurilmada barmoq izi sozlanmagan bo‘lsa — WebAuthn ga, u ham
+   bo‘lmasa PIN/grafik kalitga qaytiladi.
+
+   Native yo‘lda saqlanadigan «id» — `'native'` degan belgi:
+   tekshiruv qurilmaning o‘zida bo‘ladi, hech qanday kalit
+   `localStorage` ga yozilmaydi. */
+function bioNative(){
+  var B = nat('NativeBiometric');
+  return (B && B.isAvailable && B.verifyIdentity) ? B : null;
+}
 function bioEnroll(cb){
+  var B = bioNative();
+  if(B){
+    B.isAvailable({useFallback:false}).then(function(r){
+      if(!r || !r.isAvailable){ bioEnrollWeb(cb); return; }
+      B.verifyIdentity({reason:'Barmoq izini ulash',
+                        title:'Birga Hamyon',
+                        subtitle:'Qulfni barmoq izi bilan ochish',
+                        description:''})
+        .then(function(){ cb('native'); }, function(){ cb(null); });
+    }, function(){ bioEnrollWeb(cb); });
+    return;
+  }
+  bioEnrollWeb(cb);
+}
+function bioEnrollWeb(cb){
   if(!navigator.credentials || !navigator.credentials.create){ cb(null); return; }
   navigator.credentials.create({publicKey:{
     challenge: rnd32(),
@@ -9914,6 +10131,14 @@ function bioEnroll(cb){
   }}).then(function(c){ cb(c ? b64(c.rawId) : null); }).catch(function(){ cb(null); });
 }
 function bioCheck(id, cb){
+  var B = bioNative();
+  if(id === 'native' || (B && id === 'native')){
+    if(!B){ cb(false); return; }
+    B.verifyIdentity({reason:'Qulfni ochish', title:'Birga Hamyon',
+                      subtitle:'Barmoq izi yoki yuz', description:''})
+      .then(function(){ cb(true); }, function(){ cb(false); });
+    return;
+  }
   if(!navigator.credentials || !navigator.credentials.get){ cb(false); return; }
   navigator.credentials.get({publicKey:{
     challenge: rnd32(),

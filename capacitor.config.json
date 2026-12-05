@@ -17,6 +17,14 @@
       "backgroundColor": "#0f1412",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false
+    },
+    "CapacitorSQLite": {
+      "androidIsEncryption": true,
+      "androidBiometric": {
+        "biometricAuth": false,
+        "biometricTitle": "Birga Hamyon",
+        "biometricSubTitle": "Sessiya kalitiga kirish"
+      }
     }
   }
 }

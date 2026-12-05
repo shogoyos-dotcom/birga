@@ -55,6 +55,7 @@ tekshiruvda yoki o‘zgarish keng ta‘sir qilganda
 | Kod tuzilishi va ekranlar | [`CLAUDE.md`](CLAUDE.md) |
 | Oldin uchragan tuzoqlar (42 band) | [`CLAUDE.md`](CLAUDE.md) ▸ «Oldin uchragan tuzoqlar» |
 | Test konvensiyalari | [`tests/README.md`](tests/README.md) |
+| Qurilmada sinov yo‘riqnomasi | [`docs/ANDROID-SINOV.md`](docs/ANDROID-SINOV.md) |
 | Bosqich hisobotlari (arxiv) | [`docs/archive/`](docs/archive/README.md) |
 
 > **Birorta daxlsizlik talabi buzilsa, yangilanishni `main` branchga

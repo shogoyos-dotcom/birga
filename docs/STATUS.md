@@ -22,6 +22,20 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 | J | Monetizatsiya rejasi o‘zgarmadi | ✅ |
 | K | Hujjatlar, 65 ta test to‘plami, CI | ✅ |
 
+### PHASE 04 — FINAL ANDROID VERIFICATION (qo‘shimcha)
+
+| # | Nima | Holat |
+|---|---|---|
+| 1 | `a1b4eee` CI: `browser-tests` ✅, `Supabase Preview` skipped | ✅ |
+| 2 | Amal faqat **haqiqiy COMMIT** dan keyin saqlangan hisoblanadi (`«Saqlanmoqda…»` belgisi) | ✅ |
+| 3 | Yozish xatosi → navbat tashlanadi, tiklanish rejimi, parallel saqlash va majburiy yopilish testlari | ✅ |
+| 4 | Sessiya tokeni — shifrlangan bazada, parol **Android Keystore** da | ⚠️ qurilmada sinalmagan |
+| 5 | Native biometrika (`NativeBiometric`, BiometricPrompt) | ⚠️ qurilmada sinalmagan |
+| 6 | JSON fayl tanlab import; matn maydonisiz to‘g‘ridan-to‘g‘ri faylga eksport | ✅ |
+| 7 | Debug APK ichida production manzili/kaliti **yo‘q** (arxivni ochib tekshirildi) | ✅ |
+| 8 | Debug APK — GitHub Actions Artifact (`android-debug-apk`) + SHA-256 | ✅ |
+| 9 | Qurilmada sinov yo‘riqnomasi — [`ANDROID-SINOV.md`](ANDROID-SINOV.md) | ✅ |
+
 ## Testlar
 
 **65 ta to‘plam, 1 891 tekshiruv** — mahalliy yurgizishda hammasi o‘tadi
@@ -33,12 +47,9 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 
 | # | Nima | Qayerda yozilgan |
 |---|---|---|
-| 1 | Native SQLite, kamera, WebView — **qurilmada** tekshirish (`/dev/kvm` kerak) | [`HISOBOT-04.md`](archive/HISOBOT-04.md) ▸ 8 |
-| 2 | Eksport 100 000 yozuvda 18,7 s — matn maydonisiz, to‘g‘ridan-to‘g‘ri faylga | [`benchmark.md`](../tests/logs/phase04/benchmark.md) |
-| 3 | Fayl tanlagich orqali import (hozir matn maydoniga joylash) | [`HISOBOT-04.md`](archive/HISOBOT-04.md) ▸ 6 |
-| 4 | Sessiya tokenini Android Keystore bilan shifrlash | [`HISOBOT-04.md`](archive/HISOBOT-04.md) ▸ 6 |
-| 5 | R8/minify release da — APK hajmini o‘lchash | [`ANDROID-IMZOLASH.md`](../ANDROID-IMZOLASH.md) ▸ 5 |
-| 6 | `schema-03-delta.sql` — **taklif**, foydalanuvchi o‘zi run qiladi | [`AGENTS.md`](../AGENTS.md) ▸ 4.3 |
+| 1 | **Native qismni qurilmada sinash**: SQLite, Keystore, biometrika, kamera, WebView (`/dev/kvm` yo‘q) | [`ANDROID-SINOV.md`](ANDROID-SINOV.md) |
+| 2 | R8/minify release da — APK hajmini o‘lchash | [`ANDROID-IMZOLASH.md`](../ANDROID-IMZOLASH.md) ▸ 5 |
+| 3 | `schema-03-delta.sql` — **taklif**, foydalanuvchi o‘zi run qiladi | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 4.3 |
 
 ## Doimiy cheklovlar
 

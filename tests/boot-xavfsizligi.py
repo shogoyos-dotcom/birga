@@ -100,6 +100,21 @@ else:
     if 'onFail' not in stsrc:
         bad.append('ST: kechikkan yozish xatosi ilovaga aytilmaydi')
 
+    # PHASE 04 F: amal faqat HAQIQIY COMMIT dan keyin saqlangan hisoblanadi
+    if 'okCb = cb' not in stsrc or 'if(okCb) okCb(batch.length)' not in stsrc:
+        bad.append('ST: COMMIT signali yo\u2018q \u2014 amal vaqtidan oldin \u00absaqlandi\u00bb deb ko\u2018rinadi')
+    if 'recovering = true;' not in stsrc or 'if(recovering) throw' not in stsrc:
+        bad.append('ST: xatodan keyin tiklanish rejimi yo\u2018q (ko\u2018zgu bilan disk ajralib ketadi)')
+    # Sessiya tokeni SHIFRLANGAN bazada (Android Keystore)
+    if 'SEC_RE' not in stsrc or 'secOpen' not in s:
+        bad.append('ST: sessiya tokeni uchun maxfiy do\u2018kon yo\u2018q')
+    if 'if(SEC_RE.test(k)){ if(sec) sec.set(k, String(v)); return; }' not in stsrc:
+        bad.append('ST: token oddiy `kv` jadvaliga yozilmoqda')
+if "ST.onCommit(function(){ if(savingSync()) render(); })" not in s:
+    bad.append('COMMIT signali ilovaga ulanmagan')
+if 'pendingNote()' not in s or 'saveBanner() + pendingNote()' not in s:
+    bad.append('\u00abSaqlanmoqda\u00bb belgisi ekranda ko\u2018rsatilmaydi')
+
 # Boot gate: SQLite ochilmasa LocalStorage ga JIM QAYTILMAYDI —
 # faqat o'qish (xavfsiz tiklash) rejimiga o'tiladi.
 if "ST.hydrate(function(err){" not in s:

@@ -296,6 +296,79 @@ console.log('\n--- 8. markWrites() O(n²) regressiyasi ---');
   await ctx.close();
 }
 
+/* ---------- 9. FAYL TANLASH ORQALI IMPORT ---------- */
+console.log('\n--- 9. JSON faylni tanlab import qilish ---');
+{
+  const { ctx, pg } = await mk(SEED, null);
+  /* avval konvertni olamiz */
+  await pg.click('[data-act="nav"][data-screen="profil"]'); await pg.waitForTimeout(250);
+  await pg.click('[data-screen="settings"]'); await pg.waitForTimeout(250);
+  await pg.click('[data-act="data-io"]');
+  await pg.locator('#ioout').waitFor({ state: 'visible', timeout: 8000 });
+  const env = await pg.locator('#ioout').inputValue();
+  must(env.length > 100, 'konvert olindi');
+  await pg.click('#modal [data-act="close-modal"]');
+  await pg.waitForTimeout(250);
+
+  /* hisobni bo'shatib, FAYLDAN tiklaymiz */
+  await pg.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('__sq') || '{}');
+    const st = JSON.parse(d.birga_v1);
+    st.transactions = []; st.accounts = [];
+    d.birga_v1 = JSON.stringify(st);
+    localStorage.setItem('__sq', JSON.stringify(d));
+  });
+  await pg.reload({ waitUntil: 'domcontentloaded' });
+  await pg.waitForTimeout(800);
+  await pg.click('[data-act="nav"][data-screen="profil"]'); await pg.waitForTimeout(250);
+  await pg.click('[data-screen="settings"]'); await pg.waitForTimeout(250);
+  await pg.click('[data-act="data-io"]');
+  await pg.locator('#ioout').waitFor({ state: 'visible', timeout: 8000 });
+  must((await pg.locator('#iofile').count()) === 1, 'fayl tanlagich bor');
+  must((await pg.locator('[data-act="io-file"]').count()) === 1, '«Fayldan tanlash» tugmasi bor');
+  await pg.setInputFiles('#iofile', {
+    name: 'birga-zaxira.json', mimeType: 'application/json', buffer: Buffer.from(env, 'utf8')
+  });
+  await pg.waitForTimeout(1200);
+  const d = await dbDoc(pg);
+  must(d.transactions.length === 1 && d.transactions[0].id === 't1',
+       'fayldan import qilindi: ' + d.transactions.length + ' ta amaliyot');
+  must(d.accounts.length === 1 && d.accounts[0].opening === 4000000,
+       'hisob va qoldiq tiklandi');
+  await ctx.close();
+}
+
+/* ---------- 10. MATN MAYDONISIZ TO'G'RIDAN-TO'G'RI FAYLGA ---------- */
+console.log('\n--- 10. Katta nusxa: matn maydoniga tushmaydi ---');
+{
+  const BIG = JSON.parse(JSON.stringify(SEED));
+  for (let i = 0; i < 9000; i++) {
+    BIG.transactions.push({ id: 'b' + i, accountId: 'a1', categoryId: 'ce',
+      amount: 1000 + i, type: 'expense', note: 'Sinov yozuvi ' + i, date: ym + '-0' + (i % 9 + 1) });
+  }
+  const { ctx, pg } = await mk(BIG, null);
+  await pg.click('[data-act="nav"][data-screen="profil"]'); await pg.waitForTimeout(300);
+  await pg.click('[data-screen="settings"]'); await pg.waitForTimeout(300);
+  await pg.click('[data-act="data-io"]');
+  await pg.locator('#ioout').waitFor({ state: 'visible', timeout: 30000 });
+  const inView = await pg.locator('#ioout').inputValue();
+  must(inView === '', 'katta nusxa matn maydoniga TUSHMADI (uzunlik ' + inView.length + ')');
+  const note = await pg.locator('#modal').innerText();
+  must(/Faylga saqlash/.test(note) && /matn maydoniga chiqarilmadi/.test(note),
+       'foydalanuvchiga fayl yo‘li ko‘rsatildi');
+  /* «Faylga saqlash» — matn maydonidan EMAS, makeBackup() dan */
+  const dl = pg.waitForEvent('download', { timeout: 60000 });
+  await pg.click('[data-act="save-io"]');
+  const file = await dl;
+  const path = await file.path();
+  const txt = path ? (await import('node:fs')).readFileSync(path, 'utf8') : '';
+  const env = JSON.parse(txt);
+  must(env.birga === 1 && env.data && env.data.transactions.length === 9001,
+       'faylga TO‘LIQ konvert yozildi: ' + ((env.data || {}).transactions || []).length);
+  must(typeof env.sha256 === 'string' && env.sha256.length === 64, 'faylda SHA-256 bor');
+  await ctx.close();
+}
+
 console.log('');
 if (errs.length) { console.log('JS xatolari:', errs.slice(0, 3).join(' | ')); fails += errs.length; }
 console.log(fails ? fails + ' TA YIQILDI' : 'HAMMASI O‘TDI');
