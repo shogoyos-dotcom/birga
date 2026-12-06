@@ -154,8 +154,17 @@ await pg.click('[data-screen="groups"]');
 await pg.locator('#screen .row.tap').first().waitFor({ state: 'visible', timeout: 15000 });
 await pg.click('#screen .row.tap');
 await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 15000 });
-await pg.click('#fab');
-await pg.locator('#modal #mseg').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+/* Oyna ochilmasa — QAYTA bosiladi. Ilova boot dan keyin bir necha
+   marta qayta chiziladi (CLAUDE.md ▸ 40-tuzoq): `#fab` bosilgan
+   payt DOM almashsa, bosish yo‘qoladi va hech qanday oyna
+   ochilmaydi. CI da aynan shunday yiqilgan (`#mseg` topilmagan). */
+for (var fabTry = 0; fabTry < 4; fabTry++) {
+  await pg.click('#fab').catch(() => {});
+  await pg.locator('#modal #mseg').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  if (await pg.locator('#modal #mseg').count() === 1) break;
+  await closeModal().catch(() => {});
+  await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+}
 must(await pg.locator('#modal #mseg').count() === 1, 'Guruh amaliyoti oynasi ochildi (ega sifatida)');
 must(await pg.locator('#modal [data-m="pct"]').count() === 1, '«Foiz» tugmasi bor');
 

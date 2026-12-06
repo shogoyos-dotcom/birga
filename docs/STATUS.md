@@ -26,7 +26,7 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 
 | # | Nima | Holat |
 |---|---|---|
-| 1 | `a1b4eee` CI: `browser-tests` ✅, `Supabase Preview` skipped | ✅ |
+| 1 | `484d6bb` CI: `Brauzer testlari` ✅ (push va PR), `android-debug-apk` ✅ | ✅ |
 | 2 | Amal faqat **haqiqiy COMMIT** dan keyin saqlangan hisoblanadi (`«Saqlanmoqda…»` belgisi) | ✅ |
 | 3 | Yozish xatosi → navbat tashlanadi, tiklanish rejimi, parallel saqlash va majburiy yopilish testlari | ✅ |
 | 4 | Sessiya tokeni — shifrlangan bazada, parol **Android Keystore** da | ⚠️ qurilmada sinalmagan |
@@ -50,7 +50,10 @@ Keyingisi: **PHASE 04.1 — faqat mustaqil auditdan keyin.**
 ## Testlar
 
 **65 ta to‘plam, 1 913 tekshiruv** — mahalliy yurgizishda hammasi o‘tadi
-(`tests/logs/phase04/00-xulosa.txt`). Mexanik qo‘riqchilar:
+(`tests/logs/phase04/00-xulosa.txt`), CI da ham (`484d6bb`).
+`3666bc8` da `15-kalkulyator-foiz.mjs` bir yurgizishda yiqilgan edi
+(`#fab` bosilgan payt DOM almashdi) — oyna ochilmasa qayta
+bosiladi. Mexanik qo‘riqchilar:
 `tests/boot-xavfsizligi.py`, `tools/build.py --check`,
 `tools/csp-hash.py --check`, `tools/build.py --dist[--debug]`.
 
