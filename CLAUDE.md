@@ -2036,6 +2036,16 @@ sinflarga ko‘chirilishi kerak.
     surish esa uni ertaroq tugatadi — xavfsiz tomon
     (`67-obuna.mjs` ▸ 5).
 
+46. **Yangi RPC qo‘shsangiz `BE.hasRpc()` ni tekshiring.**
+    `ENT.refresh()` `sbStart()` dan chaqiriladi; backendda `rpc`
+    bo‘lmasa (boshqa drayver, eski dublyor) chaqiruv **xato
+    tashlaydi** va u `sbStart().catch()` ga tushib BUTUN
+    autentifikatsiyani yiqitadi — guruhlar yuklanmay qoladi.
+    Mahalliy yurgizishda 7 ta to‘plam shundan yiqilgan
+    (`SB.rpc is not a function`). `probeAsk()` va `revAsk()` da bu
+    tekshiruv avvaldan bor; yangi joyda ham qo‘ying va chaqiruvni
+    `try/catch` bilan o‘rang.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:

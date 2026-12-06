@@ -55,15 +55,15 @@ o‘zgarish keng ta‘sir qilganda.
 | `localStorage` ni to‘g‘ridan-to‘g‘ri ishlatish | faqat `ST` orqali — CI yiqitadi |
 | Sikl ichida `idMap()` | O(n²), 10 000 yozuvda saqlash 13 s bo‘lib qolgan (▸ 37) |
 | Playwright da darhol `#fab` bosish | ilova bir necha marta qayta chiziladi — tinchlanishini kutib oling (▸ 40) |
-| `main` ni shoxga `-X ours` bilan qo‘shish | `-s ours` ishlating (▸ 8) |
 | Amalni COMMIT dan OLDIN «saqlandi» deb ko‘rsatish | Android da `ST.set()` navbatga qo‘yadi; tasdiq `ST.onCommit` dan keladi (`63` ▸ 6) |
 | Yozish xatosidan keyin navbatni davom ettirish | navbat tashlanadi, ko‘zgu diskdan qayta o‘qiladi (`63` ▸ 7) |
 | Delta va to‘liq sinxron uchun ikki mapper | bitta mapperdan o‘tsin (▸ 30) |
 | Ekranga `tier === 'premium'` kabi shart yozish | faqat `ENT.can()` / `ENT.limit()` orqali (▸ 43) |
 | Chegara bilan amalni to‘sish | limitlar TASDIQLANMAGAN: `ENT.blocked()` doim `false` (▸ 44) |
 | Sinov muddatini telefon soatidan hisoblash | server vaqti + o‘tgan vaqt, manfiy bo‘lsa 0 (▸ 45) |
+| Yangi RPC ni `BE.hasRpc()` siz chaqirish | `sbStart()` da xato butun autentifikatsiyani yiqitadi (▸ 46) |
 
-To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (45 band).
+To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (46 band).
 
 ## 5. Qilinmaydigan ishlar
 

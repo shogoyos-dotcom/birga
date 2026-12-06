@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '365cbd6e6c';
+window.BIRGA_BUILD = 'a7bfce87fb';
 (function(){
 "use strict";
 
@@ -2449,9 +2449,18 @@ var ENT = (function(){
   function refresh(cb){
     var uid = SB_UID;
     if(!uid || !BE.live() || HAS === false || BUSY){ cb && cb(false); return; }
+    /* `BE.hasRpc()` — `probeAsk()`/`revAsk()` dagidek: backendda RPC
+       bo‘lmasa (yoki boshqa drayver ulangan bo‘lsa) chaqiruv XATO
+       TASHLARDI va u `sbStart()` ning `.catch()` iga tushib,
+       butun autentifikatsiyani «auth xatosi» qilib qo‘yardi. */
+    if(!BE.hasRpc()){ HAS = false; cb && cb(false); return; }
     if(!onlineNow()){ cb && cb(false); return; }
     BUSY = true;
-    BE.rpc('sub_state', {}).then(function(r){
+    var p;
+    try{ p = BE.rpc('sub_state', {}); }
+    catch(e){ BUSY = false; HAS = false; cb && cb(false); return; }
+    if(!p || typeof p.then !== 'function'){ BUSY = false; HAS = false; cb && cb(false); return; }
+    p.then(function(r){
       BUSY = false;
       if(r && r.error){
         if(isMissingFn(r.error)) HAS = false;       /* eski server — jim o‘tamiz */
@@ -2472,8 +2481,13 @@ var ENT = (function(){
   function startTrial(t, cb){
     var uid = SB_UID;
     if(!uid || !BE.live()){ cb && cb(false, 'offline'); return; }
+    if(!BE.hasRpc()){ HAS = false; cb && cb(false, 'rpc'); return; }
     if(!onlineNow()){ cb && cb(false, 'offline'); return; }
-    BE.rpc('trial_start', { p_tier: okTier(t) }).then(function(r){
+    var p2;
+    try{ p2 = BE.rpc('trial_start', { p_tier: okTier(t) }); }
+    catch(e){ cb && cb(false, (e && e.message) || 'rpc'); return; }
+    if(!p2 || typeof p2.then !== 'function'){ cb && cb(false, 'rpc'); return; }
+    p2.then(function(r){
       if(r && r.error){
         if(isMissingFn(r.error)) HAS = false;
         cb && cb(false, (r.error && r.error.message) || 'xato'); return;
@@ -2561,7 +2575,7 @@ function sbStart(){
        ~25 sekund davomida huquq keshdan (yoki Free dan) ko‘rinardi.
        Bu HECH NARSA bermaydi — chegaralar baribir majburlanmaydi —
        lekin ekranda eskirgan tarif turishi chalkashtirardi. */
-    entTick(true);
+    try{ entTick(true); }catch(e){}   /* huquq so‘rovi AUTH ni yiqitmasin */
     return true;
   }).catch(function(e){ console.error('auth', e); cloudErr='auth'; return false; });
 }
@@ -3908,6 +3922,7 @@ function pollSchedule(){
 var ENT_AT = 0, ENT_EVERY = 15*60*1000;
 function entTick(force){
   if(!cloudOn() || !onlineNow()) return;
+  if(!BE.hasRpc()) return;
   var now = Date.now();
   if(!force && ENT_AT && (now - ENT_AT) < ENT_EVERY) return;
   ENT_AT = now;
@@ -6499,6 +6514,7 @@ function trialSwitch(t){
   var tr0 = ENT.trial();
   if(!tr0.active || tr0.tier === t) return;
   if(!cloudOn() || !onlineNow()){ alert('Buning uchun internet kerak.'); return; }
+  if(!BE.hasRpc()){ alert('Serverda obuna funksiyalari yo‘q.'); return; }
   BE.rpc('trial_switch', { p_tier: t }).then(function(r){
     if(r && r.error){ alert('Almashtirib bo‘lmadi: ' + (r.error.message || 'xato')); return; }
     ENT.refresh(function(){ render(); });
