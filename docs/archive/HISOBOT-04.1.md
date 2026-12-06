@@ -106,7 +106,24 @@ ilovadagi xato xeshni ham «tuzatib» qo‘ya olmaydi. Natija: sinov
 boshlanganda, tarif almashganda, oflaynda, eski serverda va tarif
 **pasayganda** — hamma holatda xesh **o‘zgarmadi**.
 
-Jami: **65 → 67 ta to‘plam**. Eski 65 tasi saqlandi va o‘tadi.
+Jami: **65 → 67 ta to‘plam, 2 017 tekshiruv** — mahalliy yurgizishda
+hammasi o‘tadi (`tests/logs/phase04.1/00-xulosa.txt`). Eski 65 tasi
+saqlandi.
+
+### To‘liq yurgizishda topilgan kamchilik (tuzatildi)
+
+Birinchi to‘liq yurgizishda **7 ta to‘plam yiqildi**:
+`SB.rpc is not a function`. `sbStart()` dan chaqiriladigan
+`entTick(true)` backendda `rpc` bo‘lmaganda xato tashlardi va u
+`sbStart().catch()` ga tushib **butun autentifikatsiyani** «auth
+xatosi» qilib qo‘yardi — ya‘ni **guruhlar yuklanmay qolardi**. Bu
+faqat test dublyorida emas: boshqa backend drayveri ulanganda
+production da ham shunday bo‘lardi.
+
+Tuzatish: `ENT.refresh()`, `ENT.startTrial()`, `entTick()` va
+`trialSwitch()` `BE.hasRpc()` ni tekshiradi (`probeAsk()` /
+`revAsk()` dagidek) va chaqiruv `try/catch` bilan o‘ralgan.
+`CLAUDE.md` ▸ 46-tuzoq.
 
 ## 3. Nima QILINMADI (ataylab)
 

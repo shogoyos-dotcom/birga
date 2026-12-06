@@ -45,7 +45,7 @@ yakuniy tekshiruv — hammasi bajarildi. Batafsil:
 
 ## Testlar
 
-**67 ta to‘plam** — mahalliy yurgizishda hammasi o‘tadi
+**67 ta to‘plam, 2 017 tekshiruv** — mahalliy yurgizishda hammasi o‘tadi
 (`tests/logs/phase04.1/00-xulosa.txt`). Yangilari:
 `66-obuna-server.mjs` (37 ta — RLS, parallel sinov, server vaqti),
 `67-obuna.mjs` (67 ta — sinov, telefon soati, qayta o‘rnatish,

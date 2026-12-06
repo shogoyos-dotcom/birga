@@ -1,0 +1,53 @@
+✓ schema.sql + 02 + 03-indekslar qo‘llandi
+✓ schema-03-delta.sql qo‘llandi
+✓ ikkinchi marta ham qo‘llandi (idempotent)
+✓ Mavjud ikkala guruh uchun ham `group_rev` qatori bor
+✓ Boshlang‘ich revisiya 0 — birinchi sinxron baribir to‘liq bo‘ladi
+✓ Mavjud ma‘lumot uchun jurnalga yozuv QO‘SHILMADI (ma‘lumotga tegilmadi)
+✓ Ega FAQAT o‘z guruhining revisiyasini ko‘radi (begona guruh yo‘q)
+✓ Begona ham faqat o‘zinikini ko‘radi
+✓ Jurnal bo‘sh — delta hech narsa bermaydi (to‘liq sinxron kerak)
+✓ Yangi yozuv guruh revisiyasini oshirdi: 1
+✓ Delta yangi amaliyotni berdi
+✓ Kursor revisiyaga teng: 1
+✓ `too_old` va `more` — false
+✓ Delta tahrirlangan summani YANGI qiymat bilan berdi: 222000
+✓ Tahrir «o‘chirish» deb berilmadi
+✓ O‘CHIRILGAN yozuv delta da ko‘rinadi (timestamp bilan bilib bo‘lmaydi)
+✓ O‘chirilgan yozuv «yangilangan» ro‘yxatida yo‘q
+✓ O‘chirish ham revisiyani oshirdi
+✓ Qo‘shib darhol o‘chirilgan yozuv O‘CHIRILGAN deb beriladi
+✓ U «yangilangan» ro‘yxatda tirilib qolmadi
+✓ O‘chirib qayta qo‘shilgan yozuv O‘CHIRILGAN deb berilmaydi
+✓ U yangi qiymati bilan beriladi
+✓ Ombor ruxsati bor a‘zo delta da ombor qatorlarini oladi
+✓ Ombor YOPIQ a‘zo delta da ombor qatorlarini OLMAYDI (RLS)
+✓ Lekin guruh amaliyotlarini oladi
+✓ Ombor huquqi bekor qilinishi delta da `can_stock=false` bo‘lib keladi
+✓ Bekor qilingach ombor qatorlari kelmaydi
+✓ To‘liq o‘qishda ham ombor ko‘rinmaydi
+✓ A‘zo guruhni ko‘rib turadi
+✓ Guruhdan chiqarilgach `sync_rev()` ro‘yxatida guruh YO‘Q (ilova uni keshdan chiqaradi)
+✓ Delta ham hech narsa bermaydi
+✓ Chegara to‘lsa `more = true`
+✓ Bir qadamda aynan 3 ta yozuv: 3
+✓ Kursor oldinga suriladi
+✓ Oxirgi qadamda `more = false`
+✓ Uch qadamda yettita yozuvning HAMMASI keldi (bittasi ham tushib qolmadi)
+✓ Normal holatda `too_old = false`
+✓ Qo‘lda o‘chirishda watermark YOZILMAYDI (shuning uchun u taqiqlangan)
+✓ Watermark yo‘q — `too_old` chiqmaydi: qo‘lda tozalash XAVFLI
+✓ change_log_prune() jurnalni tozaladi: 16
+✓ Tozalangan nuqta (watermark) yozildi
+✓ Jurnal tozalangan bo‘lsa `too_old = true` — ilova TO‘LIQ sinxronga qaytadi
+✓ `too_old` da yarim ma‘lumot BERILMAYDI
+✓ `sync_rev()` urug‘i bilan `too_old` chiqmaydi (tiklanish yo‘li)
+✓ Foydalanuvchi jurnalga O‘ZI yoza OLMAYDI
+✓ Revisiyani qo‘lda o‘zgartira olmaydi
+✓ Jurnalni o‘chira olmaydi
+✓ `anon` `sync_rev()` ni CHAQIRA OLMAYDI
+✓ `anon` `sync_delta()` ni CHAQIRA OLMAYDI
+✓ Trigger funksiyasini hech kim qo‘lda chaqira olmaydi
+✓ PHASE 02 himoyasi buzilmadi: `anon` `claim_member()` ni chaqira olmaydi
+
+HAMMASI O‘TDI

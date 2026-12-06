@@ -1,0 +1,18 @@
+✓ Holat chizig‘i bor
+✓ Bulutga kirilmagan — «Oflayn»: Oflayn
+✓ Avtorizatsiyasiz «Sinxron» deb yozmaydi
+✓ Sababi tushuntirilgan: Bulutga kirilmagan — faqat shu qurilma.
+✓ Tarmoq uzilsa «Internet yo‘q»: Internet yo‘q
+✓ Tarmoqsiz «Sinxron» deb yozilmaydi — auditdagi asosiy xato
+✓ Oflayn sababi yozilgan: Qurilma tarmoqqa ulanmagan — o‘zgarishlar shu telefonda turadi.
+✓ Holat qizil rangda belgilanadi
+✓ Tarmoq qaytsa yana «Oflayn» (bulutga kirilmagan): Oflayn
+✓ Hisobotlar ekranida ham holat ko‘rinadi
+✓ Sentabr 2026 tanlandi: Sentabr 2026 ▾
+✓ Ombor va Profildan o‘tgach ham oy saqlandi: Sentabr 2026 ▾
+✓ Hisobot davri ham o‘sha oy: Sentabr 2026
+✓ Asosiyga qaytganda ham o‘sha oy: Sentabr 2026 ▾
+✓ Tanlangan oyning chiqimi ko‘rsatiladi: 120 000 so'm
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI
