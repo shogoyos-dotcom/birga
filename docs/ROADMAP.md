@@ -13,16 +13,17 @@ Monetizatsiya va AI rejasi **alohida**:
 | PHASE 03 – 03.1 | Yig‘ish (`build.py`), qat‘iy CSP, SW tiklanishi |
 | PHASE 03.2 – 03.4 | Sinxronni tejash, haqiqiy delta, delta izchilligi |
 | **PHASE 04** | Android Capacitor, `ST` adapteri, tranzaksion saqlash |
+| **PHASE 04.1** | Tariflar, huquqlar (`ENT`) va 30 kunlik bepul sinov |
 
-## Keyingi — PHASE 04.1 (mustaqil auditdan KEYIN)
+## Keyingi — PHASE 04.2 (mustaqil auditdan KEYIN)
 
 | # | Vazifa | Nega |
 |---|---|---|
-| 1 | Qurilmada / emulatorda native sinov (SQLite, kamera, WebView) | konteynerda `/dev/kvm` yo‘q, freymvork yuklanmaydi |
-| 2 | Eksportni matn maydonisiz, to‘g‘ridan-to‘g‘ri faylga | 100 000 yozuvda 18,7 s |
-| 3 | Fayl tanlagich orqali import | hozir faqat matn maydoniga joylash |
-| 4 | Sessiya tokenini Android Keystore bilan shifrlash | hozir SQLite da shifrlanmagan |
-| 5 | R8/minify release da + hajm o‘lchovi | `classes*.dex` 13,7 MB |
+| 1 | Qurilmada / emulatorda native sinov (SQLite, Keystore, biometrika, kamera) | konteynerda `/dev/kvm` yo‘q, freymvork yuklanmaydi |
+| 2 | R8/minify release da + hajm o‘lchovi | `classes*.dex` 13,7 MB |
+| 3 | **Narx va limitlarni tasdiqlash** | hozir hammasi TASDIQLANMAGAN, shuning uchun `ENT.enforced()` — `false` |
+| 4 | Smart Check: xizmat haqini ikki usulda hisoblash (A va B) | [`MONETIZATION.md`](MONETIZATION.md) ▸ 3.2 — **rejada qoladi** |
+| 5 | Google Play Billing, AdMob, AI API, admin panel | **ulanmaydi**; tartib [`MONETIZATION.md`](MONETIZATION.md) ▸ 6 da |
 
 ## Keyinroq (tartib tasdiqlanmagan)
 

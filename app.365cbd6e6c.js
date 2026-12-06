@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '7e08d611a0';
+window.BIRGA_BUILD = '365cbd6e6c';
 (function(){
 "use strict";
 
@@ -778,7 +778,42 @@ var I18N = {
   "Bulutga kirilmagan — faqat shu qurilma.":["Вход в облако не выполнен — только это устройство.","Not signed in to the cloud — this device only."],
   "Oxirgi sinxronizatsiya:":["Последняя синхронизация:","Last sync:"],
   "Guruhlarni o‘qib bo‘lmadi":["Не удалось загрузить группы","Could not load groups"],
-  "Tarmoq xatosi":["Сетевая ошибка","Network error"]
+  "Tarmoq xatosi":["Сетевая ошибка","Network error"],
+  "Guruhda a‘zo":["Участников в группе","Members per group"],
+  "Chek rasmi / oy":["Фото чеков / мес","Receipt photos / mo"],
+  "AI Smart Check / oy":["AI Smart Check / мес","AI Smart Check / mo"],
+  "AI Voice / oy":["AI Voice / мес","AI Voice / mo"],
+  "AI savollari / oy":["Вопросы AI / мес","AI questions / mo"],
+  "AI Business / oy":["AI Business / мес","AI Business / mo"],
+  "Hamyon, ombor, guruhlar":["Кошелёк, склад, группы","Wallet, stock, groups"],
+  "Hisobot eksporti":["Экспорт отчётов","Report export"],
+  "Zaxira va tiklash":["Резервная копия и восстановление","Backup and restore"],
+  "Tariflar va obuna":["Тарифы и подписка","Plans and subscription"],
+  "Joriy tarif":["Текущий тариф","Current plan"],
+  "Tarif":["Тариф","Plan"],
+  "Sinov":["Пробный период","Trial"],
+  "Qolgan kun":["Осталось дней","Days left"],
+  "Tugash sanasi":["Дата окончания","End date"],
+  "30 kunlik bepul sinov":["30 дней бесплатно","30-day free trial"],
+  "Tariflarni solishtirish":["Сравнение тарифов","Compare plans"],
+  "Foydalanish":["Использование","Usage"],
+  "Guruh soni":["Количество групп","Groups"],
+  "Ombor tovarlari":["Товары на складе","Stock items"],
+  "Guruhdagi amaliyot":["Операций в группе","Group entries"],
+  "Oflayn ishlash":["Работа офлайн","Offline mode"],
+  "Ko‘p qurilma":["Несколько устройств","Multiple devices"],
+  "Audit jurnali":["Журнал аудита","Audit log"],
+  "Reklama":["Реклама","Ads"],
+  "ishlatilgan":["использован","used"],
+  "bepul":["бесплатно","free"],
+  "kun qoldi":["дн. осталось","days left"],
+  "Premium ni 30 kun sinash":["Попробовать Premium 30 дней","Try Premium for 30 days"],
+  "Business ni 30 kun sinash":["Попробовать Business 30 дней","Try Business for 30 days"],
+  "Ha, boshlayman":["Да, начать","Yes, start"],
+  "Boshlanmoqda…":["Запуск…","Starting…"],
+  "Tarif nima beradi?":["Что даёт тариф?","What does a plan give?"],
+  "bor":["есть","yes"],
+  "yo‘q":["нет","no"]
 };
 
 /* ---------- TIL ---------- */
@@ -2220,6 +2255,257 @@ var BE = (function(){
   };
   return api;
 })();
+
+/* ============ TARIFLAR VA HUQUQLAR (ENT) — PHASE 04.1 ================
+   Serverga `BE`, diskka `ST` tegganidek, TARIFGA tegadigan hamma joy
+   shu qatlamdan o‘tadi. Ekranlarga `tier === 'premium'` kabi shart
+   YOZILMAYDI — aks holda yangi tarif qo‘shilganda o‘ntalab joyni
+   qidirish kerak bo‘lardi va bittasi unutilsa huquq sizib ketardi.
+
+   UCHTA QAT‘IY QOIDA
+
+   1. **LIMITLAR HALI TASDIQLANMAGAN** (`docs/MONETIZATION.md` ▸ 1).
+      Shuning uchun `ENT.enforced()` `false` qaytaradi va
+      `ENT.blocked()` HECH QACHON `true` bo‘lmaydi: raqamlar faqat
+      KO‘RSATILADI. Tasdiqlanmagan chegara bilan foydalanuvchining
+      ishini to‘xtatish — ma‘lumot daxlsizligini buzish bilan teng.
+   2. **Huquqni SERVER beradi.** Telefondagi qiymat faqat ko‘rsatish
+      uchun; uni almashtirib qo‘ygan odam ham hech narsa yutmaydi,
+      chunki haqiqiy tekshiruv RLS/RPC da (`schema-04-obuna.sql`).
+   3. **Telefon vaqti huquq bermaydi.** Sinov muddati server
+      vaqtidan hisoblanadi; oflaynda faqat O‘TGAN vaqt qo‘shiladi
+      (manfiy bo‘lsa nolga tenglashtiriladi), ya‘ni soatni orqaga
+      surish sinovni UZAYTIRMAYDI. */
+
+var TIER_ORDER = ['free','premium','business'];
+
+/* Markazlashgan konfiguratsiya. Kelajakda admin panel shu obyektning
+   AYNAN SHU SHAKLINI serverdan beradi (`tier_config` jadvali) —
+   `ENT.applyConfig()` uni ustiga qo‘yadi, kod o‘zgarmaydi. */
+var TIERS = {
+  free: {
+    name:'Free', ads:true,
+    limits:{ groups:3, members:8, items:50, entries:1000, receipts:20,
+             aiCheck:5, aiVoice:0, aiAsk:0, aiBiz:0 },
+    feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
+            exportReports:0, multiDevice:0, audit:0, support:'hujjat' }
+  },
+  premium: {
+    name:'Premium', ads:false,
+    limits:{ groups:25, members:50, items:2000, entries:25000, receipts:300,
+             aiCheck:100, aiVoice:100, aiAsk:200, aiBiz:0 },
+    feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
+            exportReports:1, multiDevice:1, audit:0, support:'email' }
+  },
+  business: {
+    name:'Business', ads:false,
+    limits:{ groups:100, members:200, items:20000, entries:100000, receipts:2000,
+             aiCheck:500, aiVoice:500, aiAsk:1000, aiBiz:100 },
+    feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
+            exportReports:1, multiDevice:1, audit:1, support:'email+' }
+  }
+};
+/* NARX KODDA YO‘Q. Tasdiqlanmagan sonni ilovada ko‘rsatish —
+   foydalanuvchiga va‘da berish degani (`MONETIZATION.md` ▸ 1). */
+var TIERS_PENDING = true;        /* limitlar TASDIQLANMAGAN → majburlanmaydi */
+var TRIAL_DAYS = 30;
+
+var ENT = (function(){
+  var EKEY  = 'birga_ent';       /* kesh — uid kesimida */
+  var EV    = 1;
+  /* Serverning oxirgi javobi: {tier, trialTier, trialEnds, trialUsed,
+     srvNow, at}. `at` — SHU QURILMADAGI `Date.now()`, faqat O‘TGAN
+     vaqtni o‘lchash uchun. */
+  var CUR   = null;
+  var SRC   = 'none';            /* 'server' | 'cache' | 'none' */
+  var BUSY  = false;
+  var HAS   = null;              /* serverda obuna jadvali bormi */
+  var LASTERR = null;
+
+  function key(uid){ return EKEY + (uid ? ('_' + uid) : ''); }
+  function okTier(t){ return TIER_ORDER.indexOf(String(t||'')) >= 0 ? String(t) : 'free'; }
+
+  /* ---------- kesh ---------- */
+  function read(uid){
+    if(!uid) return null;
+    var raw = null, o = null;
+    try{ raw = ST.get(key(uid)); }catch(e){ return null; }
+    if(!raw) return null;
+    try{ o = JSON.parse(raw); }catch(e){ return null; }
+    if(!o || o.v !== EV || o.uid !== uid) return null;   /* begona kesh KO‘RSATILMAYDI */
+    return o;
+  }
+  function write(uid, o){
+    if(!uid) return false;
+    try{ ST.set(key(uid), JSON.stringify(o)); return true; }catch(e){ return false; }
+  }
+
+  /* ---------- vaqt ---------- */
+  /* Server vaqtining HOZIRGI bahosi. Telefon soati oldinga surilsa
+     `el` o‘sadi (sinov ERTAROQ tugaydi — xavfsiz tomon), orqaga
+     surilsa manfiy bo‘ladi va NOLGA tenglashtiriladi (sinov
+     uzaymaydi). Ya‘ni soat bilan pullik huquq olib bo‘lmaydi. */
+  function srvNow(){
+    if(!CUR || !CUR.srvNow) return 0;
+    var el = Date.now() - (CUR.at || 0);
+    if(!(el > 0)) el = 0;
+    return CUR.srvNow + el;
+  }
+  function trial(){
+    var t = { active:false, tier:null, endsAt:0, daysLeft:0, used:false, ms:0 };
+    if(!CUR) return t;
+    t.used  = !!CUR.trialUsed;
+    t.tier  = CUR.trialTier || null;
+    t.endsAt = CUR.trialEnds || 0;
+    if(!t.endsAt) return t;
+    var left = t.endsAt - srvNow();
+    t.ms = left > 0 ? left : 0;
+    t.active = left > 0;
+    t.daysLeft = left > 0 ? Math.ceil(left / 86400000) : 0;
+    return t;
+  }
+
+  /* ---------- joriy tarif ---------- */
+  /* Sinov tugagan bo‘lsa — Free. Server javobi kelmaguncha ham
+     shunday: TELEFON hech qachon o‘ziga pullik tarif bermaydi. */
+  function tier(){
+    if(!CUR) return 'free';
+    var tr = trial();
+    if(tr.active && tr.tier) return okTier(tr.tier);
+    return okTier(CUR.tier);
+  }
+  function conf(t){ return TIERS[okTier(t || tier())] || TIERS.free; }
+  function limits(t){ return conf(t).limits; }
+  function limit(k, t){
+    var L = limits(t); var v = L ? L[k] : undefined;
+    return (typeof v === 'number') ? v : null;
+  }
+  function can(f, t){ return !!(conf(t).feats || {})[f]; }
+  function ads(){ return !!conf().ads; }
+
+  /* ---------- CHEGARA MAJBURLANMAYDI ---------- */
+  /* `TIERS_PENDING` turgan ekan hech bir amal to‘silmaydi. Shuning
+     uchun tarif o‘zgarganda ham, sinov tugaganda ham mavjud yozuvlar
+     joyida qoladi, ko‘rinadi va tahrirlanadi. */
+  function enforced(){ return !TIERS_PENDING; }
+  function blocked(){ return false; }
+
+  /* ---------- mahalliy foydalanish (faqat KO‘RSATISH uchun) ---------- */
+  function used(k){
+    try{
+      if(k === 'groups') return (state.groups || []).length;
+      if(k === 'items')  return (curItems() || []).length;
+      if(k === 'members'){
+        var mx = 0;
+        (state.groups || []).forEach(function(g){
+          var n = (g.members || []).length; if(n > mx) mx = n;
+        });
+        return mx;
+      }
+      if(k === 'entries'){
+        var n2 = 0;
+        (state.groups || []).forEach(function(g){ n2 += (g.entries || g.expenses || []).length; });
+        return n2;
+      }
+    }catch(e){}
+    return 0;
+  }
+  function usage(k){
+    var lim = limit(k), u = used(k);
+    return { key:k, used:u, limit:lim,
+             pct: (lim && lim > 0) ? Math.min(100, Math.round(u * 100 / lim)) : 0 };
+  }
+
+  /* ---------- serverdan o‘qish ---------- */
+  function adopt(d, uid){
+    if(!d || typeof d !== 'object') return false;
+    var srv = Date.parse(d.now || d.server_now || '') || 0;
+    if(!srv) return false;                    /* server vaqtisiz ishonmaymiz */
+    CUR = {
+      tier:       okTier(d.tier),
+      trialTier:  d.trial_tier ? okTier(d.trial_tier) : null,
+      trialEnds:  Date.parse(d.trial_ends_at || '') || 0,
+      trialUsed:  !!d.trial_used,
+      srvNow:     srv,
+      at:         Date.now(),
+      uid:        uid
+    };
+    SRC = 'server';
+    write(uid, { v:EV, uid:uid, tier:CUR.tier, trialTier:CUR.trialTier,
+                 trialEnds:CUR.trialEnds, trialUsed:CUR.trialUsed,
+                 srvNow:CUR.srvNow, at:CUR.at });
+    return true;
+  }
+  /* Hisob almashdi yoki ilova endi ochildi: keshdan tiklaymiz.
+     Kesh FAQAT serverning oldingi javobidan iborat — telefonning
+     o‘zi yozgan huquq yo‘q. */
+  function load(uid){
+    CUR = null; SRC = 'none'; LASTERR = null;
+    if(!uid) return;
+    var o = read(uid);
+    if(!o) return;
+    CUR = o; CUR.uid = uid; SRC = 'cache';
+  }
+  function refresh(cb){
+    var uid = SB_UID;
+    if(!uid || !BE.live() || HAS === false || BUSY){ cb && cb(false); return; }
+    if(!onlineNow()){ cb && cb(false); return; }
+    BUSY = true;
+    BE.rpc('sub_state', {}).then(function(r){
+      BUSY = false;
+      if(r && r.error){
+        if(isMissingFn(r.error)) HAS = false;       /* eski server — jim o‘tamiz */
+        else LASTERR = r.error.message || 'xato';
+        cb && cb(false); return;
+      }
+      HAS = true;
+      var d = r && r.data;
+      if(d && d.length) d = d[0];
+      if(uid !== SB_UID){ cb && cb(false); return; }  /* hisob almashdi — kech javob */
+      var ok = adopt(d, uid);
+      cb && cb(ok);
+    }, function(e){ BUSY = false; LASTERR = (e && e.message) || 'tarmoq'; cb && cb(false); });
+  }
+  /* 30 KUNLIK SINOVNI FAQAT FOYDALANUVCHI BOSHLAYDI.
+     Avtomatik chaqiruv YO‘Q — `data-act="trial-start"` tugmasidan
+     boshqa joydan chaqirilmaydi. */
+  function startTrial(t, cb){
+    var uid = SB_UID;
+    if(!uid || !BE.live()){ cb && cb(false, 'offline'); return; }
+    if(!onlineNow()){ cb && cb(false, 'offline'); return; }
+    BE.rpc('trial_start', { p_tier: okTier(t) }).then(function(r){
+      if(r && r.error){
+        if(isMissingFn(r.error)) HAS = false;
+        cb && cb(false, (r.error && r.error.message) || 'xato'); return;
+      }
+      var d = r && r.data; if(d && d.length) d = d[0];
+      if(uid !== SB_UID){ cb && cb(false, 'uid'); return; }
+      var ok = adopt(d, uid);
+      cb && cb(ok, ok ? null : 'javob');
+    }, function(e){ cb && cb(false, (e && e.message) || 'tarmoq'); });
+  }
+
+  return {
+    tier:tier, conf:conf, limits:limits, limit:limit, can:can, ads:ads,
+    usage:usage, used:used, trial:trial, source:function(){ return SRC; },
+    has:function(){ return HAS; }, err:function(){ return LASTERR; },
+    enforced:enforced, blocked:blocked, srvNow:srvNow,
+    load:load, refresh:refresh, startTrial:startTrial,
+    /* kelajakdagi admin panel uchun: serverdagi `tier_config` ni
+       ustiga qo‘yish (hozir chaqirilmaydi, shakli qotirilgan) */
+    applyConfig:function(cfg){
+      if(!cfg || typeof cfg !== 'object') return false;
+      TIER_ORDER.forEach(function(t){
+        if(!cfg[t] || !TIERS[t]) return;
+        if(cfg[t].limits) TIERS[t].limits = cfg[t].limits;
+        if(cfg[t].feats)  TIERS[t].feats  = cfg[t].feats;
+        if(typeof cfg[t].ads === 'boolean') TIERS[t].ads = cfg[t].ads;
+      });
+      return true;
+    },
+    _set:function(o){ CUR = o; SRC = o ? 'server' : 'none'; }   /* faqat test uchun */
+  };
+})();
 /* Sessiya VAQTINCHA o‘qilmadi (tarmoq, token yangilanmadi): qurilmada
    token yotibdi, shuning uchun yangi anonim hisob OCHILMAYDI. Internet
    tiklanganda yoki ilovaga qaytilganda qayta urinib ko‘ramiz
@@ -2268,8 +2554,16 @@ function sbStart(){
       throw err;
     }
     return BE.signInAnon().then(function(x){ if(x.error) throw x.error; return x.data.session; });
-  }).then(function(s){ applySession(s); cloudErr=null; return true; })
-    .catch(function(e){ console.error('auth', e); cloudErr='auth'; return false; });
+  }).then(function(s){
+    applySession(s); cloudErr=null;
+    /* OBUNA HOLATI DARHOL so‘raladi (PHASE 04.1). Avval faqat davriy
+       `pollTick()` da so‘ralardi, ya‘ni ilova ochilgandan keyin
+       ~25 sekund davomida huquq keshdan (yoki Free dan) ko‘rinardi.
+       Bu HECH NARSA bermaydi — chegaralar baribir majburlanmaydi —
+       lekin ekranda eskirgan tarif turishi chalkashtirardi. */
+    entTick(true);
+    return true;
+  }).catch(function(e){ console.error('auth', e); cloudErr='auth'; return false; });
 }
 
 /* ---------- HISOB: email va parol ---------- */
@@ -2306,6 +2600,11 @@ function applySession(s){
     GLOAD_NEXT = null; GLOAD_P = null; GLOAD_UID = null; GLOAD_GEN = null;
     FULL_AT = 0;
     deltaLoad(SB_UID);
+    /* HUQUQ HAM HISOB KESIMIDA (PHASE 04.1): oldingi hisobning
+       tarifi yangi hisobga o‘tib qolmasin. Avval kesh (serverning
+       OLDINGI javobi), keyin serverdan qayta so‘raladi. */
+    ENT.load(SB_UID);
+    ENT_AT = 0;
     try{
       /* HISOB ALMASHDI yoki BIRINCHI MARTA kirildi — ikkala holatda
          ham ekrandagi ro‘yxat egasi aniq bo‘lishi kerak (PHASE 03.1
@@ -3603,11 +3902,23 @@ function pollSchedule(){
   clearTimeout(POLL_T);
   POLL_T = setTimeout(pollTick, pollDelay());
 }
+/* Obuna holati har `ENT_EVERY` da bir marta qayta so‘raladi: u
+   sinxrondan ancha arzon (bitta qator), lekin serverda bekor
+   qilingan tarif telefonda osilib qolmasligi kerak. */
+var ENT_AT = 0, ENT_EVERY = 15*60*1000;
+function entTick(force){
+  if(!cloudOn() || !onlineNow()) return;
+  var now = Date.now();
+  if(!force && ENT_AT && (now - ENT_AT) < ENT_EVERY) return;
+  ENT_AT = now;
+  ENT.refresh(function(ok){ if(ok && typeof render === 'function') render(); });
+}
 function pollTick(){
   pollSchedule();
   if(document.hidden || !modalEl.hidden) return;
   if(!navigator.onLine) return;
   if(!cloudOn()) return;
+  entTick(false);
   var before = SYNC.lastErr;
   syncIfChanged().then(function(){
     if(SYNC.lastErr) POLL_FAILS++; else POLL_FAILS = 0;
@@ -4756,7 +5067,7 @@ function brokenBanner(){
 }
 function render(){
   try{
-    var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil'};
+    var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil',plans:'profil'};
     tabbar.innerHTML = tr(NAV_HTML); applyStyles(tabbar);
     Array.prototype.forEach.call(tabbar.children, function(btn){
       btn.setAttribute('aria-current', btn.dataset.screen===map[route.name] ? 'page':'false');
@@ -4764,7 +5075,7 @@ function render(){
     /* yopiq guruh omborida qo‘shish tugmasi ham ko‘rinmasin */
     var lockedStock = (route.name==='ombor'||route.name==='items'||route.name==='item'||route.name==='moves') && !omborCanSee();
     /* faqat o‘qish rejimida qo‘shish tugmasi ham ko‘rinmaydi */
-    fabWrap.hidden = !!bootIssue || (route.name==='profil') || (route.name==='settings') || (route.name==='reports') || lockedStock;
+    fabWrap.hidden = !!bootIssue || (route.name==='profil') || (route.name==='settings') || (route.name==='plans') || (route.name==='reports') || lockedStock;
     var html='';
     if(route.name==='home') html=viewHome();
     else if(route.name==='tx') html=viewTx();
@@ -4778,6 +5089,7 @@ function render(){
     else if(route.name==='reports') html=viewReports();
     else if(route.name==='profil') html=viewProfil();
     else if(route.name==='settings') html=viewSettings();
+    else if(route.name==='plans') html=viewPlans();
     screenEl.innerHTML=tr(brokenBanner() + saveBanner() + pendingNote() + html); applyStyles(screenEl);
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToDay();
@@ -4899,6 +5211,8 @@ var INFO = {
     'Bu qatorlar hozirgi holatni ko‘rsatadi va davr filtriga bog‘liq emas: ombordagi tovar qiymati hamda guruhlardagi qarzlar. Davr ichidagi aylanma yuqoridagi bo‘limda.'],
   tarix: ['Tarix grafigi',
     'Bu grafikning o‘z davri bor: u yuqoridagi filtrga bo‘ysunmaydi va har doim tanlangan oydan orqaga qarab oxirgi oylarni ko‘rsatadi. Tanlangan davrga mos grafik — yuqoridagi «Davr grafigi» kartasida.'],
+  tarif: ['Tarif nima beradi?',
+    'Tarif faqat YANGI imkoniyatlarga va katta hajmlarga tegishli. Free da bugun ishlayotgan hamma narsa — hamyon, ombor, guruhlar, hisobotlar, oflayn ish va zaxira — Free da qoladi.\n\nChegaralar hali tasdiqlanmagan, shuning uchun hozir ular umuman qo‘llanmaydi: hech bir amal to‘silmaydi va birorta yozuv yashirilmaydi.\n\nHuquqni server beradi. Telefondagi qiymat faqat ko‘rsatish uchun: uni almashtirib qo‘ygan odam ham hech narsa yutmaydi.'],
   kassamanba: ['Grafik qaysi raqamlardan chiziladi',
     'Grafik yuqoridagi «Kirim va chiqim» kartasi bilan bitta manbadan oziqlanadi: faqat kassangizdagi amaliyotlar, to‘liq summada. Guruhdagi ulushingiz bu grafikka qo‘shilmaydi — u iqtisodiy hisob, kassa harakati emas.']
 };
@@ -5962,6 +6276,249 @@ mountFns.group=function(){};
 
 /* ---------- PROFIL ---------- */
 /* Hamma sozlama bitta joyda — Profil ekrani faqat «o‘zim» haqida qoladi */
+
+/* ============ TARIFLAR VA OBUNA EKRANI (PHASE 04.1) =================
+   Marshrut `plans`, Sozlamalardagi tugmadan ochiladi. Ekranda faqat
+   ko‘rsatiladi — hech narsa to‘silmaydi va hech qanday xarid yo‘q.
+
+   NARX YO‘Q: `docs/MONETIZATION.md` ▸ 1 da hamma narx
+   TASDIQLANMAGAN deb yozilgan, shuning uchun ilovada son
+   ko‘rsatilmaydi. Tasdiqlanmagan raqam ekranga chiqsa, u sotuv
+   narxi bo‘lib o‘qiladi va va‘daga aylanadi. */
+
+var PLAN_ROWS = [
+  ['groups',  'Guruh soni'],
+  ['members', 'Guruhda a‘zo'],
+  ['items',   'Ombor tovarlari'],
+  ['entries', 'Guruhdagi amaliyot'],
+  ['receipts','Chek rasmi / oy'],
+  ['aiCheck', 'AI Smart Check / oy'],
+  ['aiVoice', 'AI Voice / oy'],
+  ['aiAsk',   'AI savollari / oy'],
+  ['aiBiz',   'AI Business / oy']
+];
+var PLAN_FEATS = [
+  ['wallet',        'Hamyon, ombor, guruhlar'],
+  ['reports',       'Hisobotlar'],
+  ['exportReports', 'Hisobot eksporti'],
+  ['offline',       'Oflayn ishlash'],
+  ['backup',        'Zaxira va tiklash'],
+  ['multiDevice',   'Ko‘p qurilma'],
+  ['audit',         'Audit jurnali']
+];
+function fmtNum(n){ n = Number(n) || 0; return n.toLocaleString('en-US').replace(/,/g,' '); }
+/* sinov tugash sanasi: «26-dek 2026» */
+function fmtDay(ms){
+  var d = new Date(ms);
+  if(isNaN(d.getTime())) return '';
+  return d.getDate() + '-' + UZMONTH_SHORT[d.getMonth()] + ' ' + d.getFullYear();
+}
+function planNum(v){ return (v === 0) ? '—' : fmtNum(v); }
+function tierName(t){ return (TIERS[t] || TIERS.free).name; }
+
+/* Joriy holat — bitta joydan, chunki uchta kartada ham kerak */
+function planNow(){
+  var tr = ENT.trial();
+  return { tier: ENT.tier(), trial: tr, src: ENT.source(), has: ENT.has() };
+}
+
+function planHeadCard(){
+  var N = planNow(), t = N.tier, tr = N.trial;
+  var h = '<div class="card"><div class="card-h"><h2>Joriy tarif</h2>'
+        + infoBtn('tarif') + '</div>'
+        + '<div class="kv"><span>Tarif</span><b>' + esc(tierName(t)) + '</b></div>';
+  if(tr.active){
+    h += '<div class="kv"><span>Sinov</span><b>' + esc(tierName(tr.tier)) + ' — bepul</b></div>'
+       + '<div class="kv"><span>Qolgan kun</span><b>' + tr.daysLeft + '</b></div>'
+       + '<div class="kv"><span>Tugash sanasi</span><b>' + esc(fmtDay(tr.endsAt)) + '</b></div>';
+    if(tr.daysLeft <= 7){
+      h += '<div class="note" data-sv="margin-top:8px"><b>Sinov tugayapti.</b> '
+         + 'Tugagach hisob <b>Free</b> ga qaytadi. Sizdan so‘ramasdan '
+         + '<b>hech qanday pul olinmaydi</b> va ma‘lumotlaringiz joyida qoladi.</div>';
+    }
+  }else if(tr.used){
+    h += '<div class="kv"><span>Sinov</span><b>ishlatilgan</b></div>';
+  }
+  if(N.src === 'cache'){
+    h += '<div class="note" data-sv="margin-top:8px">Internet yo‘q — holat '
+       + '<b>oxirgi tasdiqlangan</b> nusxadan ko‘rsatilmoqda. Tarmoq '
+       + 'qaytganda qayta tekshiriladi.</div>';
+  }else if(N.has === false){
+    h += '<div class="note" data-sv="margin-top:8px">Serverda obuna jadvali yo‘q — '
+       + '<b>Sozlamalar ▸ Serverni yangilash (SQL)</b> da <code>schema-04-obuna.sql</code> ni '
+       + 'ishga tushiring. Ilova usiz ham to‘liq ishlaydi.</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* 30 KUNLIK SINOV — faqat foydalanuvchi bosganda boshlanadi */
+function planTrialCard(){
+  var N = planNow(), tr = N.trial;
+  var h = '<div class="card"><div class="card-h"><h2>30 kunlik bepul sinov</h2></div>';
+  if(tr.active){
+    h += '<div class="note">Sinov davom etmoqda — <b>' + tr.daysLeft + ' kun</b> qoldi. '
+       + 'Sinov davrida reklama ko‘rsatilmaydi.</div>'
+       + '<div data-sv="height:10px"></div>'
+       + '<div class="seg" id="trseg">'
+       + ['premium','business'].map(function(t){
+           return '<button data-act="trial-switch" data-t="' + t + '"'
+                + ' aria-pressed="' + (tr.tier === t ? 'true' : 'false') + '">'
+                + esc(tierName(t)) + '</button>';
+         }).join('')
+       + '</div>'
+       + '<div class="note" data-sv="margin-top:8px">Tarifni almashtirish <b>yangi 30 kun bermaydi</b> — '
+       + 'muddat o‘sha joyda qoladi.</div>';
+  }else if(tr.used){
+    h += '<div class="note">Sinov allaqachon ishlatilgan. Har bir hisobga '
+       + '<b>bir marta</b> beriladi — ilovani qayta o‘rnatish yoki tarifni '
+       + 'almashtirish yangi sinov bermaydi.</div>';
+  }else if(!cloudOn()){
+    h += '<div class="note">Sinovni boshlash uchun <b>internet</b> kerak: muddatni '
+       + '<b>server</b> belgilaydi, telefon soati emas.</div>';
+  }else{
+    h += '<div class="note">Premium yoki Business ni <b>30 kun bepul</b> sinab ko‘ring. '
+       + '<b>Bank kartasi talab qilinmaydi</b>, sinov tugagach avtomatik pul '
+       + '<b>olinmaydi</b> — hisob o‘zi Free ga qaytadi.</div>'
+       + '<div data-sv="height:10px"></div>'
+       + '<button class="btn btn-primary btn-block" data-act="trial-start" data-t="premium">'
+       + 'Premium ni 30 kun sinash</button>'
+       + '<div data-sv="height:8px"></div>'
+       + '<button class="btn btn-block" data-act="trial-start" data-t="business">'
+       + 'Business ni 30 kun sinash</button>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* Uchta tarifni solishtirish */
+function planCompareCard(){
+  var cur = ENT.tier();
+  var head = '<tr><th></th>' + TIER_ORDER.map(function(t){
+    return '<th' + (t === cur ? ' class="on"' : '') + '>' + esc(tierName(t)) + '</th>';
+  }).join('') + '</tr>';
+  var rows = PLAN_ROWS.map(function(r){
+    return '<tr><td>' + esc(r[1]) + '</td>' + TIER_ORDER.map(function(t){
+      return '<td' + (t === cur ? ' class="on"' : '') + '>' + planNum(ENT.limit(r[0], t)) + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+  var feats = PLAN_FEATS.map(function(r){
+    return '<tr><td>' + esc(r[1]) + '</td>' + TIER_ORDER.map(function(t){
+      return '<td' + (t === cur ? ' class="on"' : '') + '>' + (ENT.can(r[0], t) ? '✓' : '—') + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+  var ads = '<tr><td>Reklama</td>' + TIER_ORDER.map(function(t){
+    return '<td' + (t === cur ? ' class="on"' : '') + '>' + ((TIERS[t] || {}).ads ? 'bor' : 'yo‘q') + '</td>';
+  }).join('') + '</tr>';
+
+  return '<div class="card"><div class="card-h"><h2>Tariflarni solishtirish</h2></div>'
+       /* Soya SURILMAYDIGAN o‘ramda (`.subwrap`) — CLAUDE.md ▸ 14:
+          scroller ichida bo‘lsa u kontent bilan birga surilib ketadi. */
+       + '<div class="subwrap"><div class="hscroll"><table class="ptab">'
+       + head + rows + feats + ads + '</table></div></div>'
+       + '<div class="note" data-sv="margin-top:10px"><b>Narx hali e‘lon qilinmagan.</b> '
+       + 'Yuqoridagi chegaralar ham <b>tasdiqlanmagan</b> — ular hozir '
+       + '<b>majburiy emas</b> va hech qanday amalni to‘smaydi. '
+       + 'Free da bugun ishlayotgan hamma narsa Free da qoladi.</div></div>';
+}
+
+/* Limitlardan foydalanish — faqat KO‘RSATISH */
+function planUsageCard(){
+  var keys = ['groups','members','items','entries'];
+  var rows = keys.map(function(k){
+    var u = ENT.usage(k);
+    if(!u.limit) return '';
+    var lbl = '';
+    PLAN_ROWS.forEach(function(r){ if(r[0] === k) lbl = r[1]; });
+    var col = u.pct >= 100 ? 'var(--neg)' : (u.pct >= 80 ? 'var(--warn)' : 'var(--accent)');
+    return '<div class="kv" data-sv="display:block">'
+         + '<div data-sv="display:flex;justify-content:space-between;gap:12px">'
+         + '<span>' + esc(lbl) + '</span><b>' + fmtNum(u.used) + ' / ' + fmtNum(u.limit) + '</b></div>'
+         + '<span class="progress" data-sv="height:5px"><span data-sv="width:'
+         + Math.min(100, u.pct) + '%;background:' + col + '"></span></span></div>';
+  }).join('');
+  if(!rows) return '';
+  return '<div class="card"><div class="card-h"><h2>Foydalanish</h2></div>' + rows
+       + '<div class="note" data-sv="margin-top:10px">Chegaraga yetganda ham mavjud yozuvlar '
+       + '<b>o‘chirilmaydi, yashirilmaydi va faqat o‘qishga o‘tkazilmaydi</b>. '
+       + 'Chegaralar tasdiqlanmagani uchun hozir ular <b>umuman qo‘llanmaydi</b>.</div></div>';
+}
+
+
+/* ---------- 30 KUNLIK SINOV: foydalanuvchining AMALI ----------------
+   Sinov hech qachon o‘z-o‘zidan boshlanmaydi. Mavjud foydalanuvchiga
+   ham, yangi foydalanuvchiga ham AVTOMATIK berilmaydi: faqat shu
+   oynada «Ha, boshlayman» bosilganda. Muddatni SERVER qo‘yadi. */
+function trialAsk(t){
+  t = (t === 'business') ? 'business' : 'premium';
+  if(!cloudOn() || !onlineNow()){
+    alert('Sinovni boshlash uchun internet kerak: muddatni server belgilaydi, '
+        + 'telefon soati emas.');
+    return;
+  }
+  if(ENT.trial().used){
+    alert('Sinov allaqachon ishlatilgan. Har bir hisobga bir marta beriladi.');
+    return;
+  }
+  openModal(tierName(t) + ' — 30 kun bepul',
+    '<div class="note">Hisobingizga <b>' + esc(tierName(t)) + '</b> tarifi '
+    + '<b>30 kunga</b> ochiladi.<ul data-sv="margin:8px 0 0 18px;padding:0">'
+    + '<li>Bank kartasi <b>so‘ralmaydi</b>.</li>'
+    + '<li>Sinov tugagach <b>avtomatik pul olinmaydi</b> — hisob o‘zi '
+    + '<b>Free</b> ga qaytadi.</li>'
+    + '<li>Ma‘lumotlaringiz <b>joyida qoladi</b>, birorta yozuv '
+    + 'o‘chirilmaydi va yashirilmaydi.</li>'
+    + '<li>Sinov <b>bir marta</b> beriladi; Premium va Business orasida '
+    + 'almashish yangi 30 kun bermaydi.</li>'
+    + '<li>Sinov davrida <b>reklama yo‘q</b>.</li></ul></div>'
+    + '<form><div data-sv="height:12px"></div>'
+    + '<button type="submit" class="btn btn-primary btn-block">Ha, boshlayman</button>'
+    + '<div data-sv="height:8px"></div>'
+    + '<button type="button" class="btn btn-block" data-act="close-modal">Bekor qilish</button>'
+    + '</form>',
+    { onSubmit:function(form){
+        var btn = form.querySelector('button[type=submit]');
+        if(btn){ btn.disabled = true; btn.textContent = tr('Boshlanmoqda…'); }
+        ENT.startTrial(t, function(ok, why){
+          closeModal();
+          if(!ok){
+            alert('Sinov boshlanmadi: ' + (why || 'xato') + '\n\n'
+                + 'Serverda obuna jadvali bo‘lmasa, Sozlamalar ▸ «Serverni yangilash (SQL)» '
+                + 'da schema-04-obuna.sql ni ishga tushiring.');
+            return;
+          }
+          render();
+          alert(tierName(t) + ' sinovi boshlandi — ' + ENT.trial().daysLeft
+              + ' kun. Sizdan so‘ramasdan pul olinmaydi.');
+        });
+      } });
+}
+/* Sinov ichida tarifni almashtirish — MUDDATNI UZAYTIRMAYDI */
+function trialSwitch(t){
+  t = (t === 'business') ? 'business' : 'premium';
+  var tr0 = ENT.trial();
+  if(!tr0.active || tr0.tier === t) return;
+  if(!cloudOn() || !onlineNow()){ alert('Buning uchun internet kerak.'); return; }
+  BE.rpc('trial_switch', { p_tier: t }).then(function(r){
+    if(r && r.error){ alert('Almashtirib bo‘lmadi: ' + (r.error.message || 'xato')); return; }
+    ENT.refresh(function(){ render(); });
+  }, function(e){ alert('Tarmoq xatosi: ' + ((e && e.message) || '')); });
+}
+
+function viewPlans(){
+  var h = '<div class="topbar"><button class="back-btn" data-act="nav" data-screen="settings">‹ Sozlamalar</button></div>'
+        + '<h1 data-sv="margin:2px 0 14px">Tariflar va obuna</h1><div class="stack">';
+  h += planHeadCard();
+  h += planTrialCard();
+  h += planCompareCard();
+  h += planUsageCard();
+  h += '<div class="note">Hozircha <b>haqiqiy xarid yo‘q</b>: to‘lov (Google Play Billing) '
+     + 'va reklama <b>ulanmagan</b>. Bu ekran tariflarni ko‘rsatadi va 30 kunlik '
+     + 'bepul sinovni boshlaydi, xolos.</div>';
+  h += '</div>';
+  return h;
+}
+
 function viewSettings(){
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="profil">‹ Profil</button></div>'
        +'<h1 data-sv="margin:2px 0 14px">Sozlamalar</h1><div class="stack">';
@@ -5971,6 +6528,13 @@ function viewSettings(){
   h+=ratesCard();
   h+=installCard();
   h+=accountCard();
+  h+='<div class="card"><div class="card-h"><h2>Tariflar va obuna</h2></div>'
+    +'<div class="kv"><span>Joriy tarif</span><b>'+esc(tierName(ENT.tier()))+'</b></div>'
+    +(ENT.trial().active
+        ? '<div class="kv"><span>Sinov</span><b>'+ENT.trial().daysLeft+' kun qoldi</b></div>'
+        : '')
+    +'<div data-sv="height:10px"></div>'
+    +'<button class="btn btn-block" data-act="nav" data-screen="plans">Tariflar va obuna ›</button></div>';
 
   h+='<div class="card"><div class="card-h"><h2>Ma‘lumot</h2></div>'
     +'<div class="field"><label>Valyuta</label><select id="cur">'
@@ -9091,6 +9655,11 @@ document.addEventListener('click', function(e){
   if(a==='close-modal'){ closeModal(); return; }
   if(a==='nav'){ go(el.dataset.screen); return; }
   if(a==='info'){ openInfo(el.dataset.k); return; }
+  /* --- 30 KUNLIK SINOV (PHASE 04.1) ---
+     Sinov FAQAT shu yerdan boshlanadi: avtomatik chaqiruv yo‘q va
+     mavjud foydalanuvchiga ham so‘ramasdan berilmaydi. */
+  if(a==='trial-start'){ trialAsk(el.dataset.t); return; }
+  if(a==='trial-switch'){ trialSwitch(el.dataset.t); return; }
   if(a==='broken-copy'){
     var raw = '';
     try{ raw = ST.get(BROKEN_KEY) || ST.get(STORE_KEY) || ''; }catch(e){}
@@ -9972,6 +10541,10 @@ function adoptDisk(){
 window.addEventListener('online',  function(){
   render();
   retrySession();                   /* sessiya o‘qilmagan bo‘lsa — qayta */
+  /* INTERNET QAYTDI → obuna holati QAYTA TEKSHIRILADI (PHASE 04.1 ▸ 6):
+     oflaynda keshlangan huquq ishlatilgan edi, server esa uni bekor
+     qilgan bo‘lishi mumkin. */
+  entTick(true);
   if(cloudOn()) loadGroups();
 });
 window.addEventListener('offline', function(){ render(); });

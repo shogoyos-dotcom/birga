@@ -353,3 +353,40 @@ ma‘lumotda. `tools/bench-04.mjs` da `settle()` bor:
 holatdan ~8 barobar yuqori, buzilgan holatdan ~4 barobar past.
 Vaqtga qarab tekshirish odatda beqaror, lekin bu yerda farq
 **34 barobar** — ya‘ni chegara xavfsiz.
+
+---
+
+## PHASE 04.1 — tariflar, huquqlar va sinov
+
+`66-obuna-server.mjs` — server tomoni (vaqtincha PostgreSQL da,
+`56-delta-server.mjs` bilan bir xil tartibda): `schema-04-obuna.sql`
+qo‘llanadi, keyin RLS, parallel sinov so‘rovlari va argument
+tekshiruvlari sinaladi. **Production bazaga ulanmaydi.**
+
+`67-obuna.mjs` — mijoz tomoni. Supabase dublyori `sub_state()`,
+`trial_start()` va `trial_switch()` ni beradi; **dublyorning holati
+`localStorage['__subcfg']` da**, hisoblagichi esa `['__subcnt']` da —
+shuning uchun «ilovani qayta o‘rnatish» ssenariysida sahifa qayta
+yuklangandan keyin ham saqlanadi (▸ 42-tuzoq).
+
+**Ilovaga test eshigi qo‘shilmagan.** `ENT` IIFE ichida qoladi:
+holat **ekrandan** (`planKv()` — «Joriy tarif» kartasining `.kv`
+qatorlari) va `birga_ent_<uid>` keshidan o‘qiladi.
+
+**Kanonik SHA-256 testning O‘ZIDA hisoblanadi** (`canon()` +
+`node:crypto`), ilovaning `canonJson`/`sha256Hex` funksiyalari bilan
+emas — aks holda ilovadagi xato xeshni ham «tuzatib» qo‘yardi.
+
+Uchta tuzoq:
+
+1. **Haqiqiy `supabase-js` ni blokla** (`pg.route('**/supabase*.js',
+   r => r.abort())`) — aks holda u dublyorni ustiga yozadi va
+   `cloudOn()` hech qachon rost bo‘lmaydi.
+2. **Guruh ro‘yxati serverdan keladi**: dublyor bo‘sh javob
+   qaytarsa guruh ekrandan olinadi va «tarif yashirdimi?» degan
+   savolni sinab bo‘lmaydi. Shuning uchun dublyor bitta guruh
+   qatorini PostgREST shaklida beradi.
+3. **Tarif o‘zgarishini hisob almashishidan ajrating**: hisob
+   almashganda guruhlar baribir ekrandan olinadi (PHASE 03.1
+   qoidasi). Tarifning o‘zi hech narsani yashirmasligi `5b`
+   bo‘limida, uid o‘zgarmagan holda tekshiriladi.

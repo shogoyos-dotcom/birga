@@ -5,16 +5,13 @@ bosqichlarni boshidan tahlil qilish **shart emas**.
 
 ## 1. Avval nimani o‘qish
 
-| Tartib | Fayl | Nima uchun |
-|---|---|---|
-| 1 | [`STATUS.md`](STATUS.md) | qayerdamiz, nima ochiq |
-| 2 | [`TOKEN_RULES.md`](TOKEN_RULES.md) | kontekstni tejash qoidalari |
-| 3 | [`DATA_SAFETY.md`](DATA_SAFETY.md) | ma‘lumot daxlsizligi — hammasidan ustun |
-| 4 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | qaysi mavzu qaysi faylda |
-| 5 | vazifaga tegishli bo‘lim (`../CLAUDE.md`) | faqat kerakli qism |
+[`STATUS.md`](STATUS.md) (qayerdamiz, nima ochiq) →
+[`TOKEN_RULES.md`](TOKEN_RULES.md) →
+[`DATA_SAFETY.md`](DATA_SAFETY.md) (hammasidan ustun) →
+[`ARCHITECTURE.md`](ARCHITECTURE.md) (qaysi mavzu qaysi faylda) →
+vazifaga tegishli bo‘lim (`../CLAUDE.md`).
 
-**Butun repozitoriyni tahlil qilmang.** Katta fayllarni to‘liq
-o‘qimang — `grep` bilan kerakli funksiyani toping.
+**Butun repozitoriyni tahlil qilmang**; katta faylni `grep` bilan oching.
 
 ## 2. Muhitni tiklash
 
@@ -62,29 +59,42 @@ o‘zgarish keng ta‘sir qilganda.
 | Amalni COMMIT dan OLDIN «saqlandi» deb ko‘rsatish | Android da `ST.set()` navbatga qo‘yadi; tasdiq `ST.onCommit` dan keladi (`63` ▸ 6) |
 | Yozish xatosidan keyin navbatni davom ettirish | navbat tashlanadi, ko‘zgu diskdan qayta o‘qiladi (`63` ▸ 7) |
 | Delta va to‘liq sinxron uchun ikki mapper | bitta mapperdan o‘tsin (▸ 30) |
+| Ekranga `tier === 'premium'` kabi shart yozish | faqat `ENT.can()` / `ENT.limit()` orqali (▸ 43) |
+| Chegara bilan amalni to‘sish | limitlar TASDIQLANMAGAN: `ENT.blocked()` doim `false` (▸ 44) |
+| Sinov muddatini telefon soatidan hisoblash | server vaqti + o‘tgan vaqt, manfiy bo‘lsa 0 (▸ 45) |
 
-To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (42 band).
+To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (45 band).
 
 ## 5. Qilinmaydigan ishlar
 
-- Production Supabase bazasiga tegish, haqiqiy hisobda test.
-- Mavjud ma‘lumotni o‘chirish, o‘zgartirish yoki takrorlash.
-- Avtomatik moliyaviy yozuv yaratish, demo ma‘lumot yuklash.
-- Ruxsatsiz `main` ga merge, Google Play ga yuklash.
-- Pullik xizmat ulash, to‘lov/reklama/AI ni faollashtirish.
-- Release keystore yoki parolni repoga qo‘yish.
+Production bazaga tegish va haqiqiy hisobda test; mavjud ma‘lumotni
+o‘chirish/o‘zgartirish/takrorlash; avtomatik moliyaviy yozuv va demo;
+ruxsatsiz `main` ga merge va Play ga yuklash; pullik xizmat ulash,
+to‘lov/reklama/AI ni faollashtirish; release keystore yoki parolni
+repoga qo‘yish.
 
 ## 6. Android: qurilmada sinash
 
-Sinov APK si — [run 47551933997](https://github.com/shogoyos-dotcom/birga/actions/runs/47551933997/artifacts/15946510447)
-(`birga-hamyon-debug-apk`, ichida `.sha256`;
-`8c0aaa7a96f9bd9575a750fc1ccc3c7b76fce5ca40c8ba23ece94ab1864c31a6`). Qadamlar:
-[`ANDROID-SINOV.md`](ANDROID-SINOV.md). APK da backend **sozlanmagan**,
-`applicationId` — `uz.birga.hamyon.debug`.
-Guruh, kamera va sinxron sinovi uchun **alohida izolyatsiyalangan
-Supabase loyihasi** kerak (▸ 4a) — production bazasiga tegilmaydi.
+Sinov APK si — GitHub Actions ▸ `android-debug-apk` ▸ Artifacts.
+Qadamlar, xesh va izolyatsiyalangan muhit:
+[`ANDROID-SINOV.md`](ANDROID-SINOV.md). APK da backend
+**sozlanmagan**, `applicationId` — `uz.birga.hamyon.debug`;
+guruh/kamera/bulut sinovi uchun alohida Supabase loyihasi kerak (▸ 4a).
 
-## 7. Keyingi vazifa
+## 7. Tariflar va obuna (PHASE 04.1)
 
-`STATUS.md` ▸ «Ochiq ishlar». **PHASE 04.1 — faqat mustaqil auditdan
+Huquqqa tegadigan HAMMA joy `ENT` dan o‘tadi (`BE` serverga,
+`ST` diskka tegganidek). Server tomoni — `schema-04-obuna.sql`
+(**taklif**, avtomatik ishlamaydi), qaytarish —
+`schema-04-obuna-rollback.sql`. Ekran: Sozlamalar ▸ «Tariflar va
+obuna» (marshrut `plans`). Testlar: `66-obuna-server.mjs`,
+`67-obuna.mjs`.
+
+**Chegaralar MAJBURLANMAYDI** (`TIERS_PENDING = true`) — narx va
+limitlar tasdiqlanmagan. To‘lov, reklama, AI va admin panel
+**ulanmagan**.
+
+## 8. Keyingi vazifa
+
+`STATUS.md` ▸ «Ochiq ishlar». **PHASE 04.2 — faqat mustaqil auditdan
 keyin.**

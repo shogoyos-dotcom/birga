@@ -792,12 +792,84 @@ Saqlash — `savePerm(g, memberId, role, stock)`. Eski serverda `can_stock`
 ustuni bo‘lmasa, **rol baribir yoziladi** va SQL yangilash kerakligi
 aytiladi (`sqlNeeded`) — `setMemberFull` dagidek.
 
+## Tariflar va huquqlar (`ENT`) — PHASE 04.1
+
+Tarifga tegadigan **hamma** joy `ENT` obyektidan o‘tadi — `BE`
+serverga, `ST` diskka tegganidek. Ekranlarga `tier === 'premium'`
+kabi shart **yozilmaydi**.
+
+| Nima | Qayerda |
+|---|---|
+| Uchta tarif va ularning chegaralari | `TIERS` (markazlashgan obyekt) |
+| Kelajakdagi admin panel | `ENT.applyConfig(cfg)` — serverdagi `tier_config` ni ustiga qo‘yadi |
+| Joriy tarif | `ENT.tier()` — sinov faol bo‘lsa sinov tarifi, aks holda `tier` |
+| Imkoniyat bormi | `ENT.can('exportReports')` |
+| Chegara | `ENT.limit('groups')` — son yoki `null` |
+| Foydalanish | `ENT.usage('groups')` → `{used, limit, pct}` |
+| Sinov | `ENT.trial()` → `{active, tier, endsAt, daysLeft, used}` |
+| Serverdan o‘qish | `ENT.refresh()` → `sub_state()` RPC |
+| Sinovni boshlash | `ENT.startTrial(t)` → `trial_start()` RPC |
+
+### Uchta qat‘iy qoida
+
+**1. Chegaralar MAJBURLANMAYDI.** `TIERS_PENDING = true` turgan ekan
+`ENT.enforced()` — `false`, `ENT.blocked()` esa **hech qachon**
+`true` emas. Narx va limitlar `docs/MONETIZATION.md` ▸ 1 da
+TASDIQLANMAGAN deb yozilgan; tasdiqlanmagan chegara bilan odamning
+ishini to‘xtatish — ma‘lumot daxlsizligini buzish bilan teng. Shuning
+uchun tarif pasayganda ham birorta yozuv o‘chirilmaydi,
+**yashirilmaydi** va faqat o‘qishga o‘tkazilmaydi.
+
+**2. Huquqni SERVER beradi.** Telefondagi qiymat faqat ko‘rsatish
+uchun: `birga_ent_<uid>` keshi serverning **oldingi javobi**dan
+iborat, egasi (`uid`) tekshiriladi va server javobi kelishi bilan
+ustiga yoziladi. Haqiqiy himoya `schema-04-obuna.sql` da:
+`subscriptions` da **yozish siyosati umuman yo‘q**, ya‘ni RLS
+hamma INSERT/UPDATE/DELETE ni rad etadi; yozishni faqat SECURITY
+DEFINER funksiyasi qiladi va muddatni funksiyaning **o‘zi** qo‘yadi
+(`now() + 30 kun`), argumentdan olmaydi.
+
+**3. Telefon vaqti huquq bermaydi.** `ENT.srvNow()` = serverning
+oxirgi javobidagi vaqt + **o‘tgan** vaqt (`Date.now() - at`), manfiy
+bo‘lsa **0**. Soatni orqaga surish sinovni **uzaytirmaydi**, oldinga
+surish esa uni ertaroq tugatadi — xavfsiz tomon.
+
+### 30 kunlik sinov
+
+- faqat foydalanuvchi bosganda (`data-act="trial-start"` → `trialAsk`);
+  **avtomatik chaqiruv yo‘q**, mavjud foydalanuvchiga ham berilmaydi;
+- `subscriptions.user_id` — PRIMARY KEY, shuning uchun parallel
+  so‘rovlardan faqat bittasi qator yaratadi (`on conflict do nothing`);
+- `trial_used` bir marta `true` bo‘lgach qayta sinov yo‘q — ilovani
+  qayta o‘rnatish ham yordam bermaydi (belgi **serverda**);
+- Premium ↔ Business almashish `trial_switch()` orqali, muddat
+  **o‘zgarmaydi**;
+- karta so‘ralmaydi, sinov tugagach **avtomatik pul olinmaydi** —
+  hisob o‘zi Free ga qaytadi.
+
+### Ekran
+
+`viewPlans()`, marshrut `plans`, Sozlamalardagi tugmadan. Ichida
+`planHeadCard` (joriy tarif, qolgan kun, tugash sanasi),
+`planTrialCard`, `planCompareCard` (`.ptab` jadvali) va
+`planUsageCard`. **Narx ko‘rsatilmaydi** — tasdiqlanmagan son
+ekranda sotuv narxi bo‘lib o‘qiladi.
+
+Server tomoni — `schema-04-obuna.sql` (**taklif**, avtomatik
+ishlamaydi), qaytarish — `schema-04-obuna-rollback.sql`. Testlari:
+`66-obuna-server.mjs` (RLS, parallel sinov), `67-obuna.mjs` (mijoz,
+telefon soati, oflayn, SHA-256 daxlsizligi).
+
+**To‘lov (Play Billing), reklama (AdMob), AI va admin panel
+ULANMAGAN** — tartib `docs/MONETIZATION.md` ▸ 6 da.
+
 ## Sozlamalar bitta ekranda
 
 Avval sozlamalar Profil ekraniga sochilib ketgan edi. Endi ular
 **`viewSettings()`** (marshrut `settings`) ichida: Mavzu, Til, Qulf,
-Valyuta kursi, Ilovani o‘rnatish, Hisob, Ma‘lumot (zaxira / tiklash /
-SQL) va «Ilovadan chiqish».
+Valyuta kursi, Ilovani o‘rnatish, Hisob, **Tariflar va obuna**
+(`plans` ekraniga tugma), Ma‘lumot (zaxira / tiklash / SQL) va
+«Ilovadan chiqish».
 
 Profil ekranida faqat **profil**ning o‘zi qoladi (foydalanuvchi, profil
 tanlash, hisoblar, kategoriyalar), tepasida esa **«Sozlamalar ›»** tugmasi
@@ -1657,6 +1729,8 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 | `schema-03-rollback.sql` | 03.2 taklifini qaytarish (xavfsizlikka ta‘siri yo‘q) |
 | `schema-03-delta.sql` | `change_log` + `group_rev` + `sync_rev()` + `sync_delta()` **taklifi**, `begin/commit` ichida, idempotent |
 | `schema-03-delta-rollback.sql` | delta taklifini qaytarish — foydalanuvchi ma‘lumotiga **tegmaydi** |
+| `schema-04-obuna.sql` | obuna, sinov, limit va AI hisoblagichlari **taklifi**, `begin/commit` ichida, idempotent |
+| `schema-04-obuna-rollback.sql` | obuna taklifini qaytarish — hamyon/guruh/ombor ma‘lumotiga **tegmaydi** |
 | `tools/trafik.py` | trafik hisobi (takrorlanadigan; `FULL_EVERY` hisobga olingan) |
 | `tools/probe-olchov.sh` | `sync_probe()` ↔ `sync_rev()` o‘lchovi (20k / 100k / 1M) |
 | `tools/delta-olchov.sh` | delta tezligi va ANIQLIGI (20k qator, chek rasmi bilan) |
@@ -1943,6 +2017,25 @@ sinflarga ko‘chirilishi kerak.
     ARGUMENTI bilan bering (`tools/bench-04.mjs`) yoki
     `localStorage` da saqlang (`63-sqlite-adapter.mjs`).
 
+43. **Ekranga `tier === 'premium'` kabi shart YOZMANG.** Huquqqa
+    tegadigan hamma joy `ENT.can()` / `ENT.limit()` dan o‘tadi —
+    `BE` serverga, `ST` diskka tegganidek. Aks holda yangi tarif
+    qo‘shilganda o‘ntalab joyni qidirish kerak bo‘ladi va bittasi
+    unutilsa huquq sizib ketadi.
+
+44. **TASDIQLANMAGAN chegara bilan amalni TO‘SMANG.** `TIERS_PENDING`
+    turgan ekan `ENT.enforced()` — `false`, `ENT.blocked()` esa
+    hech qachon `true` emas: raqamlar faqat KO‘RSATILADI. Tarif
+    pasayganda ham birorta yozuv o‘chirilmaydi, yashirilmaydi va
+    faqat o‘qishga o‘tkazilmaydi (`67-obuna.mjs` ▸ 5b va 12).
+
+45. **Sinov muddatini TELEFON SOATIDAN hisoblamang.** `ENT.srvNow()`
+    serverning oxirgi javobidagi vaqtga faqat O‘TGAN vaqtni
+    qo‘shadi va manfiy qiymatni nolga tenglashtiradi. Shuning
+    uchun soatni orqaga surish sinovni UZAYTIRMAYDI, oldinga
+    surish esa uni ertaroq tugatadi — xavfsiz tomon
+    (`67-obuna.mjs` ▸ 5).
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -2016,10 +2109,11 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da **65 ta** to‘plam (shundan `40-rls.mjs`,
+6. Chromium da **67 ta** to‘plam (shundan `40-rls.mjs`,
    `44-migratsiya.mjs`, `52-backend-kochirish.mjs`,
    `53-indeks-taklifi.mjs`, `56-delta-server.mjs`,
-   `58-sql-xavfsizligi.mjs` va `60-delta-izchillik.mjs` —
+   `58-sql-xavfsizligi.mjs`, `60-delta-izchillik.mjs` va
+   `66-obuna-server.mjs` —
    `services: postgres` dagi **vaqtincha** bazada; production ga
    ulanmaydi. `60` ikkita PARALLEL ulanish ochadi — `pgconn.mjs`)
 

@@ -301,5 +301,34 @@ for frag, msg in need:
     if frag not in s:
         bad.append(msg)
 
+# ---------- PHASE 04.1: tariflar va huquqlar ----------
+# Eng muhimi — TASDIQLANMAGAN chegara bilan amal TO'SILMASIN va
+# huquqni telefonning o'zi bermasin.
+for frag, msg in [
+    ('var TIERS_PENDING = true;',
+     'TIERS_PENDING olib tashlangan — narxlar tasdiqlanmaguncha chegara majburlanmaydi'),
+    ('function enforced(){ return !TIERS_PENDING; }',
+     'ENT.enforced() TIERS_PENDING ga bog‘liq emas'),
+    ('function blocked(){ return false; }',
+     'ENT.blocked() endi amalni TO‘SISHI mumkin'),
+    ('if(!o || o.v !== EV || o.uid !== uid) return null;',
+     'huquq keshida EGASI tekshirilmayapti — begona kesh ishlatilishi mumkin'),
+    ("if(!srv) return false;",
+     'server vaqtisiz huquq qabul qilinyapti — telefon soati huquq berardi'),
+    ('if(!(el > 0)) el = 0;',
+     'srvNow(): manfiy o‘tgan vaqt nolga tenglashtirilmayapti — soatni orqaga surib sinov uzaytirilardi'),
+]:
+    if frag not in s:
+        bad.append(msg)
+
+# Sinov FAQAT foydalanuvchining amalidan boshlanadi: `startTrial`
+# `trialAsk` dan boshqa joydan chaqirilmasligi kerak.
+import re as _re
+_calls = [m for m in _re.findall(r'ENT\.startTrial\(', s)]
+if len(_calls) != 1:
+    bad.append('ENT.startTrial() bir nechta joydan chaqirilyapti — sinov avtomatik berilishi mumkin')
+if 'function trialAsk(' not in s or 'ENT.startTrial(t, function' not in s:
+    bad.append('sinov tasdiq oynasidan (trialAsk) o‘tmayapti')
+
 print('Boot xavfsizligi:', 'TOZA' if not bad else bad)
 sys.exit(1 if bad else 0)
