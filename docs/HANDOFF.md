@@ -62,8 +62,10 @@ o‘zgarish keng ta‘sir qilganda.
 | Chegara bilan amalni to‘sish | limitlar TASDIQLANMAGAN: `ENT.blocked()` doim `false` (▸ 44) |
 | Sinov muddatini telefon soatidan hisoblash | server vaqti + o‘tgan vaqt, manfiy bo‘lsa 0 (▸ 45) |
 | Yangi RPC ni `BE.hasRpc()` siz chaqirish | `sbStart()` da xato butun autentifikatsiyani yiqitadi (▸ 46) |
+| Mijozning javobiga ishonib tarif ochish | huquqni FAQAT server beradi (▸ 47) |
+| Muddatni faqat `Date.now()` dan hisoblash | monoton soat + devor soatining kattarog‘i (▸ 48) |
 
-To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (46 band).
+To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (49 band).
 
 ## 5. Qilinmaydigan ishlar
 
@@ -81,20 +83,22 @@ Qadamlar, xesh va izolyatsiyalangan muhit:
 **sozlanmagan**, `applicationId` — `uz.birga.hamyon.debug`;
 guruh/kamera/bulut sinovi uchun alohida Supabase loyihasi kerak (▸ 4a).
 
-## 7. Tariflar va obuna (PHASE 04.1)
+## 7. Tariflar, obuna va billing (PHASE 04.1 / 04.2)
 
-Huquqqa tegadigan HAMMA joy `ENT` dan o‘tadi (`BE` serverga,
-`ST` diskka tegganidek). Server tomoni — `schema-04-obuna.sql`
-(**taklif**, avtomatik ishlamaydi), qaytarish —
-`schema-04-obuna-rollback.sql`. Ekran: Sozlamalar ▸ «Tariflar va
-obuna» (marshrut `plans`). Testlar: `66-obuna-server.mjs`,
-`67-obuna.mjs`.
+«Yagona joy» qoidasi: `BE` serverga, `ST` diskka, **`ENT`**
+tarifga, **`BILL`** Google Play ga tegadi.
 
-**Chegaralar MAJBURLANMAYDI** (`TIERS_PENDING = true`) — narx va
-limitlar tasdiqlanmagan. To‘lov, reklama, AI va admin panel
-**ulanmagan**.
+Server sxemasi: `schema-04-obuna.sql` → `schema-04-2-billing.sql`
+(**takliflar**). Xaridni tekshirish va RTDN —
+`supabase/functions/` (**joylashtirilmagan**). Ekran: Sozlamalar ▸
+«Tariflar va obuna» (`plans`). Testlar: `66`, `67`,
+`68-billing-server`, `69-billing`. Yoqish qadamlari —
+[`PLAY-BILLING-SETUP.md`](PLAY-BILLING-SETUP.md).
+
+**HAQIQIY TO‘LOV YO‘Q** (`BILLING_ON = false`), chegaralar
+**majburlanmaydi** (`TIERS_PENDING`), reklama va AI **ulanmagan**.
 
 ## 8. Keyingi vazifa
 
-`STATUS.md` ▸ «Ochiq ishlar». **PHASE 04.2 — faqat mustaqil auditdan
+`STATUS.md` ▸ «Ochiq ishlar». **PHASE 04.3 — faqat mustaqil auditdan
 keyin.**

@@ -53,8 +53,9 @@ tekshiruvda yoki o‘zgarish keng ta‘sir qilganda
 | Keyingi texnik vazifalar | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | Monetizatsiya va AI (faqat reja) | [`docs/MONETIZATION.md`](docs/MONETIZATION.md) |
 | Tariflar, huquqlar (`ENT`) va 30 kunlik sinov | [`CLAUDE.md`](CLAUDE.md) ▸ «Tariflar va huquqlar» |
+| Google Play Billing (`BILL`, **o‘chiq**) | [`CLAUDE.md`](CLAUDE.md) ▸ «Google Play Billing» · [`docs/PLAY-BILLING-SETUP.md`](docs/PLAY-BILLING-SETUP.md) |
 | Kod tuzilishi va ekranlar | [`CLAUDE.md`](CLAUDE.md) |
-| Oldin uchragan tuzoqlar (46 band) | [`CLAUDE.md`](CLAUDE.md) ▸ «Oldin uchragan tuzoqlar» |
+| Oldin uchragan tuzoqlar (49 band) | [`CLAUDE.md`](CLAUDE.md) ▸ «Oldin uchragan tuzoqlar» |
 | Test konvensiyalari | [`tests/README.md`](tests/README.md) |
 | Qurilmada sinov yo‘riqnomasi | [`docs/ANDROID-SINOV.md`](docs/ANDROID-SINOV.md) |
 | Bosqich hisobotlari (arxiv) | [`docs/archive/`](docs/archive/README.md) |

@@ -863,6 +863,79 @@ telefon soati, oflayn, SHA-256 daxlsizligi).
 **To‘lov (Play Billing), reklama (AdMob), AI va admin panel
 ULANMAGAN** — tartib `docs/MONETIZATION.md` ▸ 6 da.
 
+## Google Play Billing (`BILL`) — PHASE 04.2
+
+Play ga tegadigan **hamma** chaqiruv `BILL` dan o‘tadi — `BE`
+serverga, `ST` diskka, `ENT` tarifga tegganidek. Ilovaning qolgan
+qismi plagin nomini ham, Product ID ni ham ko‘rmaydi.
+
+**HOZIR O‘CHIQ:** `BILLING_ON = false` → Play ga so‘rov
+yuborilmaydi, pul yechilmaydi, narx ko‘rsatilmaydi. Yoqish
+qadamlari — [`docs/PLAY-BILLING-SETUP.md`](docs/PLAY-BILLING-SETUP.md) ▸ 6.
+
+| Amal | Nima |
+|---|---|
+| `BILL.why()` | nega o‘chiq: `off` / `web` / `plugin` (yoki `null`) |
+| `BILL.sku(t, per)` | `PLAY_PRODUCTS` dan Product ID + base plan |
+| `BILL.prices(cb)` / `priceOf()` | narx **faqat Play ProductDetails dan** |
+| `BILL.buy(t, per, cb)` | Play oynasi → token → **server tekshiradi** |
+| `BILL.restore(cb)` | Play dagi faol xaridlarni serverga beradi |
+| `BILL.change(t, per, cb)` | tarifni oshirish/pasaytirish (proratsiya — Play da) |
+| `BILL.manageUrl(t)` | bekor qilish Play ning O‘Z ekranida |
+
+### Huquq zanjiri — mijoz hech narsa ochmaydi
+
+```
+ilova → purchaseToken → purchase_submit()    state='pending', HUQUQ YO‘Q
+                              ↓
+                  verify-purchase (service_role)
+                              ↓
+                Google Play: subscriptionsv2.get
+                              ↓
+                    apply_sub_event()    HUQUQ OCHILADI
+```
+
+`ENT.paidTier()` pullik tarifni **faqat** shu to‘rt shart birga
+bajarilganda beradi: `verified` (server tekshirgan), holat
+`SUB_KEEP` da, `paidUntil > srvNow()`, va server javobi
+`OFF_MAX` dan eski emas.
+
+### Obuna holatlari
+
+`SUB_STATES` — 11 ta: `free`, `trial`, `active`, `pending`,
+`grace`, `hold`, `paused`, `cancelled`, `expired`, `refunded`,
+`revoked`. Huquq beradiganlar — `SUB_KEEP = ['active','grace','cancelled']`.
+
+**`cancelled` ham huquq beradi**: odam pulini to‘lagan va to‘langan
+muddat tugaguncha xizmatni oladi. Google ham shunday ishlaydi.
+
+### Teskari tartib va takrorlanish
+
+RTDN «kamida bir marta» yetkaziladi va **tartib kafolatlanmaydi**.
+Shuning uchun:
+
+| Muammo | Qo‘riqchi |
+|---|---|
+| Bitta xabar ikki marta | `rtdn_events.message_id` — PRIMARY KEY |
+| Eski hodisa yangisidan keyin | `apply_sub_event()` da `p_event_at < event_at` → **rad** |
+| Token boshqa hisobga | `purchase_submit()` da egasi tekshiriladi |
+| Mijoz holatni o‘zgartirishi | `apply_sub_event()` ga `authenticated` GRANT **yo‘q** |
+
+### Sinov — tasdiqlangan hisob
+
+Anonim hisobni qayta ochib cheksiz sinov olish mumkin edi. Endi
+email bog‘langan bo‘lishi shart, serverda esa `trial_grants` da
+emailning **xeshi** (`sha256(salt || email)`) bo‘yicha bir martalik
+yozuv qoladi. **Qurilma kuzatilmaydi**, email ochiq saqlanmaydi.
+
+Server: `schema-04-2-billing.sql` (**taklif**), qaytarish —
+`schema-04-2-billing-rollback.sql`. Edge Function lar:
+`supabase/functions/verify-purchase/` va `.../rtdn/`
+(**joylashtirilmagan**). Testlar: `68-billing-server.mjs` (61),
+`69-billing.mjs` (55). Haqiqiy Play sinovi —
+[`docs/PLAY-BILLING-SINOV.md`](docs/PLAY-BILLING-SINOV.md),
+**bajarilmagan**.
+
 ## Sozlamalar bitta ekranda
 
 Avval sozlamalar Profil ekraniga sochilib ketgan edi. Endi ular
@@ -1731,6 +1804,10 @@ RPC lari bo‘lmasa eski yo‘lga qaytadi).
 | `schema-03-delta-rollback.sql` | delta taklifini qaytarish — foydalanuvchi ma‘lumotiga **tegmaydi** |
 | `schema-04-obuna.sql` | obuna, sinov, limit va AI hisoblagichlari **taklifi**, `begin/commit` ichida, idempotent |
 | `schema-04-obuna-rollback.sql` | obuna taklifini qaytarish — hamyon/guruh/ombor ma‘lumotiga **tegmaydi** |
+| `schema-04-2-billing.sql` | xarid tokenlari, obuna holatlari, RTDN navbati va `apply_sub_event()` **taklifi** |
+| `schema-04-2-billing-rollback.sql` | billing taklifini qaytarish; `schema-04-obuna.sql` ni qayta run qilish kerak |
+| `supabase/functions/verify-purchase/` | xaridni Google Play API orqali tekshirish (**joylashtirilmagan**) |
+| `supabase/functions/rtdn/` | Play bildirishnomalari (**joylashtirilmagan**) |
 | `tools/trafik.py` | trafik hisobi (takrorlanadigan; `FULL_EVERY` hisobga olingan) |
 | `tools/probe-olchov.sh` | `sync_probe()` ↔ `sync_rev()` o‘lchovi (20k / 100k / 1M) |
 | `tools/delta-olchov.sh` | delta tezligi va ANIQLIGI (20k qator, chek rasmi bilan) |
@@ -2046,6 +2123,27 @@ sinflarga ko‘chirilishi kerak.
     tekshiruv avvaldan bor; yangi joyda ham qo‘ying va chaqiruvni
     `try/catch` bilan o‘rang.
 
+47. **Mijozning javobiga ishonib tarif ochmang.** Play Billing
+    ning `purchase()` javobi telefonda soxtalashtiriladi. Huquqni
+    FAQAT server beradi: token `purchase_submit()` ga boradi,
+    holat `pending` bo‘lib yoziladi, `verified` esa Edge Function
+    Google Play Developer API dan javob olgandan keyingina
+    `true` bo‘ladi. `ENT.paidTier()` to‘rtta shartni birga
+    tekshiradi (`69-billing.mjs` ▸ 3).
+
+48. **Muddatni faqat `Date.now()` dan hisoblamang.** Telefon
+    soatini orqaga surish muddatni **to‘xtatib** turardi: o‘tgan
+    vaqt doim 0 bo‘lardi. Endi `performance.now()` (monoton) ham
+    o‘lchanadi va **kattarog‘i** olinadi. Monoton soat qurilma
+    uyquda to‘xtashi mumkin, devor soati esa o‘zgartiriladi —
+    ikkalasi birga ishonchli (`69-billing.mjs` ▸ 7).
+
+49. **Xaridni ILOVADA acknowledge qilmang.** Play qoidasi:
+    tasdiqlanmagan xarid uch kundan keyin avtomatik qaytariladi.
+    Mijozda acknowledge qilinsa, TEKSHIRILMAGAN xarid «qabul
+    qilingan» bo‘lib qolardi va pul qaytmasdi. Acknowledge faqat
+    `verify-purchase` da, holat `active`/`grace` bo‘lganda.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:
@@ -2119,11 +2217,11 @@ find screenshots/phaseNN -name '*.png' -print0 \
    manbaga mos keladimi (qo‘lda tahrirlanmaganmi)
 5. **`python3 tools/csp-hash.py --check`** — CSP qat‘iy, inline skript
    yoki `style="` qolmagan
-6. Chromium da **67 ta** to‘plam (shundan `40-rls.mjs`,
+6. Chromium da **69 ta** to‘plam (shundan `40-rls.mjs`,
    `44-migratsiya.mjs`, `52-backend-kochirish.mjs`,
    `53-indeks-taklifi.mjs`, `56-delta-server.mjs`,
    `58-sql-xavfsizligi.mjs`, `60-delta-izchillik.mjs` va
-   `66-obuna-server.mjs` —
+   `66-obuna-server.mjs` va `68-billing-server.mjs` —
    `services: postgres` dagi **vaqtincha** bazada; production ga
    ulanmaydi. `60` ikkita PARALLEL ulanish ochadi — `pgconn.mjs`)
 

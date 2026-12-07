@@ -390,3 +390,47 @@ Uchta tuzoq:
    almashganda guruhlar baribir ekrandan olinadi (PHASE 03.1
    qoidasi). Tarifning o‘zi hech narsani yashirmasligi `5b`
    bo‘limida, uid o‘zgarmagan holda tekshiriladi.
+
+---
+
+## PHASE 04.2 — Google Play Billing
+
+`68-billing-server.mjs` — server tomoni (vaqtincha PostgreSQL da).
+`schema-04-obuna.sql` → `schema-04-2-billing.sql` qo‘llanadi, keyin
+token o‘g‘irlash, soxta token, parallel xarid, teskari tartibdagi
+RTDN, refund/revoke va email xeshi sinaladi. **Production bazaga
+ulanmaydi.**
+
+`69-billing.mjs` — mijoz tomoni. 11 ta obuna holati, server
+tekshiruvi, oflayn chegarasi, telefon soati, keshni qo‘lda
+buzish, eski javob va maxfiy ma‘lumotning ilovada yo‘qligi.
+
+### MOCK ↔ HAQIQIY SINOV
+
+**Ikkala to‘plam ham Google Play ning javobini TAQLID qiladi.**
+Ular «bizning kod to‘g‘ri ishlaydimi?» degan savolga javob beradi,
+«Google haqiqatan shunday javob beradimi?» degan savolga emas.
+Haqiqiy license tester sinovi
+[`../docs/PLAY-BILLING-SINOV.md`](../docs/PLAY-BILLING-SINOV.md)
+da va u **BAJARILMAGAN**. Bajarilmagan sinovni «o‘tdi» deb
+yozmang.
+
+### Edge Function ning o‘rniga
+
+`68` da Edge Function chaqirilmaydi — uning o‘rniga
+`apply_sub_event()` to‘g‘ridan-to‘g‘ri chaqiriladi (funksiya aynan
+shuni qiladi). Shunday qilib **server mantig‘i** sinaladi, Google
+API esa umuman chaqirilmaydi.
+
+### Uchta tuzoq
+
+1. **`auth.users` stubida `email` ustuni kerak.** PHASE 04.2 dan
+   beri `trial_start()` uni o‘qiydi; `rls/supabase-stub.sql` ga
+   `email` va `email_confirmed_at` qo‘shilgan.
+2. **`sub_state()` ning qaytargan ustunlari o‘zgardi**, shuning
+   uchun `create or replace` YETMAYDI — PostgreSQL «cannot change
+   return type» deydi. Migratsiya avval `drop function` qiladi.
+3. **Dublyorda `email: null` qo‘ymang.** PHASE 04.2 dan beri
+   sinov email bog‘langan hisobni talab qiladi, ya‘ni eski
+   dublyor sinov tugmasini umuman ko‘rsatmaydi. Anonim holatni
+   ataylab sinash uchun `__subcfg.anon = true`.

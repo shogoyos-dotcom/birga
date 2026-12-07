@@ -410,6 +410,114 @@ tegmaydi**.
 
 ---
 
+---
+
+## 5.1 Xarajatlar — joriy rasmiy raqamlar (PHASE 04.2)
+
+> **Raqamlar manbadan olingan, narxlar esa HALI TASDIQLANMAGAN.**
+> Quyida faqat **xarajat** tomoni bor: Google va Supabase nima
+> olishi. Biz **qancha so‘raymiz** degan savolga javob yo‘q va u
+> shu hujjatda e‘lon qilinmaydi.
+>
+> O‘qilgan sana: **2026-12-07**. Ikkala provayder ham narxni
+> o‘zgartirishi mumkin — Supabase buni o‘z sahifasida ochiq
+> yozgan. Yoqishdan oldin jadval **qayta tekshiriladi**.
+
+### Google Play komissiyasi
+
+Manba: [Play service fees](https://support.google.com/googleplay/android-developer/answer/112622).
+
+Google 2026-yilda komissiyani **mintaqa bo‘yicha** ajratdi:
+
+| Mintaqa | Kuchga kirgan | Avtomatik yangilanadigan obuna |
+|---|---|---|
+| EEA, Buyuk Britaniya, AQSH | 2026-06-30 | 10 % + **5 % to‘lov yig‘imi** |
+| Avstraliya, Yaponiya | 2026-09-30 | shu tartibda |
+| **Qolgan hamma bozor** (O‘zbekiston shu yerda) | — | **15 %** |
+
+**Biz uchun amaldagi raqam — 15 %.** Ya‘ni 100 birlik tushumdan
+**85 birlik** qoladi. Janubiy Koreya va Hindistonda muqobil to‘lov
+tizimi ishlatilsa komissiya **4 % ga kamayadi** — bizga tegishli
+emas.
+
+> ⚠️ Google «qolgan bozorlarda yangi tartib global yoyilguncha»
+> deb yozgan, ya‘ni 15 % **vaqtinchalik**. Yangi tartib
+> O‘zbekistonga yetganda **10 % + 5 %** bo‘ladi — jami baribir
+> ~15 %, lekin tuzilishi boshqa.
+
+### Supabase xarajati
+
+Manba: [supabase.com/pricing](https://supabase.com/pricing).
+
+| | **Free** (hozir) | **Pro** (keyin) |
+|---|---|---|
+| Narx | $0 | **$25/oy** dan |
+| Baza | 500 MB | 8 GB, keyin $0,125/GB |
+| Chiquvchi trafik | 5 GB | 250 GB, keyin $0,09/GB |
+| MAU | 50 000 | 100 000, keyin $0,00325/MAU |
+| Edge Function chaqiruvi | 500 000 | 2 000 000, keyin $2/1 mln |
+| Fayl saqlash | 1 GB | 100 GB, keyin $0,0213/GB |
+| Loyiha | 2 ta | — |
+
+**Free dagi eng qattiq chegara — 500 MB baza va 5 GB trafik.**
+Delta sinxrondan keyin bitta faol foydalanuvchining oylik trafigi
+~1–3 MB (`tests/logs/phase03.3/trafik.md`), ya‘ni 5 GB ≈ **1 700 –
+5 000 foydalanuvchi**. Baza esa chek rasmlari Storage ga
+chiqarilmaguncha tezroq to‘ladi (§5).
+
+> ⚠️ **Free loyiha bir hafta harakatsiz tursa to‘xtatiladi.**
+> Shuning uchun Free da qolish — faqat ishlab chiqish bosqichi
+> uchun qaror.
+
+### Obuna tushumi va rentabellik
+
+Narx tasdiqlanmagani uchun quyida **formula** beriladi, son emas:
+
+```
+Sof tushum (1 obuna)  = narx × (1 − 0,15)          ← Play komissiyasi
+Yillik obuna afzalligi = 12 oylik to‘lov o‘rniga 1 ta
+                         → Play yig‘imi 12 marta emas, 1 marta
+                         → ushlab qolish (retention) yaxshiroq
+Qoplanadi            = Supabase oylik xarajati ÷ sof tushum
+```
+
+**Zarur obunachilar soni** — Supabase Pro ($25/oy) ni qoplash
+uchun:
+
+| Oylik narx (shartli) | Sof tushum (−15 %) | Kerakli obunachi |
+|---|---|---|
+| $1 | $0,85 | ~30 |
+| $2 | $1,70 | ~15 |
+| $3 | $2,55 | ~10 |
+
+> Jadvaldagi narxlar **misol uchun**, taklif emas. Haqiqiy narx
+> O‘zbekistondagi to‘lov qobiliyati, soliq va raqobat o‘rganilgach
+> qo‘yiladi.
+
+**Yillik obuna nega foydali:** bir martalik to‘lov Play ning
+to‘lov yig‘imini kamaytiradi va bekor qilish ehtimolini pasaytiradi.
+Lekin pul oldindan kelgani uchun **xizmat majburiyati 12 oyga**
+cho‘ziladi — ya‘ni server xarajati oldindan hisoblanishi shart.
+
+### AI xarajati (kelajak)
+
+§4.4 dagi jadval kuchda qoladi: Smart Check ~1 500–3 000 kirish
+tokeni, Voice ~200, Assistant ~1 100. **Token narxi tez
+o‘zgaradi**, shuning uchun u ham AI yoqilishidan oldin qayta
+o‘lchanadi. Qoida o‘zgarmaydi: **limit serverda**, **kunlik
+tiyin-chegara** va **kesh** (§4.4).
+
+### Nima HALI noma‘lum
+
+| Savol | Nega kerak |
+|---|---|
+| O‘zbekistonda Play to‘lovlari qanday yechiladi | tushum valyutasi va kurs |
+| Soliq tartibi | sof tushumga bevosita ta‘sir |
+| Chek rasmlari Storage ga chiqqach baza o‘sishi | Free ↔ Pro qarori |
+| Haqiqiy MAU va trafik | hozirgi raqamlar HISOB, o‘lchov emas |
+
+Shu to‘rtta savolga javob bo‘lmaguncha **narx e‘lon qilinmaydi**.
+
 ## 6. Qanday tartibda qilinadi
 
 | Bosqich | Nima | Nega shu tartib |
@@ -417,7 +525,7 @@ tegmaydi**.
 | **A** | Chek rasmlarini Storage ga ajratish (§5) | AI dan oldin trafik hal bo‘lsin |
 | **B** | Xizmat haqi **A usuli** + oynada tanlagich (§3.2) | AI siz ham kerak; deterministik qism avval tayyor bo‘ladi |
 | **C** | Bir necha to‘lovchi (§3.4, 1-yo‘l hozir, 2-yo‘l keyin) | hisob to‘g‘ri bo‘lsin |
-| **D** | Obuna + Play Billing + tarif chegaralari (§1) | AI ni to‘lash uchun |
+| **D** | Obuna + Play Billing + tarif chegaralari (§1) | AI ni to‘lash uchun — **arxitektura PHASE 04.1/04.2 da tayyor, yoqilmagan** |
 | **E** | AdMob (faqat Free, faqat Android) (§1) | |
 | **F** | AI Smart Check (§3) | A–C tayyor bo‘lgach |
 | **G** | AI Voice (§4.1), Assistant (§4.2) | |

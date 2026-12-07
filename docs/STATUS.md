@@ -1,74 +1,83 @@
 # STATUS — Birga Hamyon
 
-**Oxirgi yangilanish:** 2026-12-06 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
+**Oxirgi yangilanish:** 2026-12-07 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
 ## Hozirgi bosqich
 
-**PHASE 04.1 — tariflar, huquqlar va 30 kunlik bepul sinov** (bajarildi).
-Keyingisi: **PHASE 04.2 — faqat mustaqil auditdan keyin.**
+**PHASE 04.2 — Google Play Billing va xavfsiz obuna** (bajarildi).
+Keyingisi: **PHASE 04.3 — faqat mustaqil auditdan keyin.**
+
+> **HAQIQIY TO‘LOV ULANMAGAN.** `BILLING_ON = false`: Play ga xarid
+> so‘rovi **yuborilmaydi**, pul **yechilmaydi**, narx
+> **ko‘rsatilmaydi**. Yoqish —
+> [`PLAY-BILLING-SETUP.md`](PLAY-BILLING-SETUP.md) ▸ 6.
 
 | Nima | Qayerda | Holat |
 |---|---|---|
-| Markazlashgan tarif konfiguratsiyasi `TIERS` + yagona `ENT` qatlami | `src/index.html` | ✅ |
-| 30 kunlik sinov: **server vaqti**, bir marta, kartasiz, avtomatik to‘lovsiz | `trial_start()` | ✅ |
-| Telefon soatini surish sinovni **uzaytirmaydi** | `ENT.srvNow()` | ✅ |
-| Server tomoni: `subscriptions`, `tier_config`, `feature_usage`, `ai_usage` | `schema-04-obuna.sql` (**taklif**) | ✅ |
-| RLS: foydalanuvchi o‘ziga tarif bera olmaydi, muddatni o‘zgartira olmaydi | yozish siyosati **umuman yo‘q** | ✅ |
-| «Tariflar va obuna» ekrani (uz/ru/en, yorug‘/qorong‘i) | marshrut `plans` | ✅ |
-| **Chegaralar MAJBURLANMAYDI** — `TIERS_PENDING`, `ENT.blocked()` doim `false` | — | ✅ |
-| To‘lov, reklama, AI, admin panel | **ulanmagan** | ⛔ ataylab |
+| `BILL` — Play ga tegadigan yagona joy; Product ID markazlashgan | `src/index.html` | ✅ **o‘chiq** |
+| Server tekshiruvi (`subscriptionsv2.get`, acknowledge) va RTDN | `supabase/functions/` | ✅ **joylashtirilmagan** |
+| 11 obuna holati; bekor qilinganda muddatgacha huquq | `SUB_STATES` / `SUB_KEEP` | ✅ |
+| Token takroran ishlatilishi, begona hisob, teskari tartib | `schema-04-2-billing.sql` | ✅ **taklif** |
 
-> **Narx va limitlar TASDIQLANMAGAN** (`MONETIZATION.md` ▸ 1).
-> Shuning uchun ilovada narx **ko‘rsatilmaydi** va chegaralar hech
-> qanday amalni **to‘smaydi**: tarif o‘zgarganda ham, sinov
-> tugaganda ham birorta yozuv o‘chirilmaydi va yashirilmaydi.
+### PHASE 04.1 auditidan kelgan tuzatishlar
 
-## PHASE 04 (oldingi bosqich) — qisqacha
+Sinov **email bog‘langan** hisobga, serverda email **xeshi**
+bo‘yicha bir marta (qurilma kuzatilmaydi); `srvNow()` —
+**monoton soat** + devor soatining kattarog‘i; oflayn huquq
+**7 kun** bilan chegaralangan; pullik tarif uchun `verified` +
+holat + muddat shart; `SEQ`/`APPLIED` + `GEN` eski javobni rad
+etadi; `ENT._set` olib tashlandi; xabarlar uz/ru/en.
+Batafsil: [`CLAUDE.md`](../CLAUDE.md) ▸ «Tariflar va huquqlar».
 
-Android Capacitor, `ST` Storage Adapter (Web + SQLite), tranzaksion
-saqlash, kanonik SHA-256 konverti, kamera/fayl/Share, o‘lchovlar va
-yakuniy tekshiruv — hammasi bajarildi. Batafsil:
-[`archive/HISOBOT-04.md`](archive/HISOBOT-04.md), CHANGELOG ▸ PHASE 04.
+## Oldingi bosqichlar
 
-| Ochiq qolgani | Holat |
-|---|---|
-| Sessiya tokeni (Android Keystore) va native biometrika | ⚠️ **qurilmada sinalmagan** (`/dev/kvm` yo‘q) |
-| Sinov APK si: guruh, kamera, bulut | ⛔ unda backend ataylab sozlanmagan |
+**04.1** — tariflar va `ENT` qatlami
+([hisobot](archive/HISOBOT-04.1.md)); **04** — Android Capacitor
+va `ST` adapteri ([hisobot](archive/HISOBOT-04.md)). To‘liq
+tarix: [`CHANGELOG.md`](CHANGELOG.md).
 
-> **Sinov APK si** — [run 47551933997](https://github.com/shogoyos-dotcom/birga/actions/runs/47551933997) ▸
-> `birga-hamyon-debug-apk`, `sha256` =
-> `8c0aaa7a96f9bd9575a750fc1ccc3c7b76fce5ca40c8ba23ece94ab1864c31a6`.
-> Guruh/kamera/bulut sinovi uchun **alohida izolyatsiyalangan Supabase
-> loyihasi** kerak ([`ANDROID-SINOV.md`](ANDROID-SINOV.md) ▸ 4a);
-> production bazasida sinov **taqiqlangan**.
+Sinov APK si — GitHub Actions ▸ `android-debug-apk` ▸ Artifacts.
+Unda backend ataylab sozlanmagan, ya‘ni guruh, kamera va bulut
+sinalmaydi — buning uchun alohida Supabase loyihasi kerak
+([`ANDROID-SINOV.md`](ANDROID-SINOV.md) ▸ 4a).
 
 ## Testlar
 
-**67 ta to‘plam, 2 017 tekshiruv** — mahalliy yurgizishda hammasi o‘tadi
-(`tests/logs/phase04.1/00-xulosa.txt`). Yangilari:
-`66-obuna-server.mjs` (37 ta — RLS, parallel sinov, server vaqti),
-`67-obuna.mjs` (67 ta — sinov, telefon soati, qayta o‘rnatish,
-hisob almashishi, oflayn, tarif pasayganda **SHA-256** daxlsizligi).
-Mexanik qo‘riqchilar:
-`tests/boot-xavfsizligi.py`, `tools/build.py --check`,
-`tools/csp-hash.py --check`, `tools/build.py --dist[--debug]`.
+**69 ta to‘plam** — mahalliy yurgizishda hammasi o‘tadi
+(`tests/logs/phase04.2/00-xulosa.txt`). Yangilari:
+`68-billing-server.mjs` (61 — token o‘g‘irlash, RLS, teskari
+tartibdagi RTDN, parallel xarid, email xeshi) va `69-billing.mjs`
+(55 — 11 obuna holati, oflayn chegarasi, telefon soati, eski
+javob, maxfiy ma‘lumot ilovada yo‘qligi).
 
-## Ochiq ishlar (PHASE 04.2 ga)
+> **Bular MOCK testlar** — Play ning javobini taqlid qiladi.
+> Haqiqiy license tester sinovi
+> [`PLAY-BILLING-SINOV.md`](PLAY-BILLING-SINOV.md) da, u
+> **BAJARILMAGAN**.
 
-| # | Nima | Qayerda yozilgan |
-|---|---|---|
-| 1 | **Native qismni qurilmada sinash**: SQLite, Keystore, biometrika, kamera, WebView (`/dev/kvm` yo‘q) | [`ANDROID-SINOV.md`](ANDROID-SINOV.md) |
-| 2 | R8/minify release da — APK hajmini o‘lchash | [`ANDROID-IMZOLASH.md`](../ANDROID-IMZOLASH.md) ▸ 5 |
-| 3 | `schema-03-delta.sql` va `schema-04-obuna.sql` — **takliflar**, foydalanuvchi o‘zi run qiladi | [`AGENT_RULES.md`](AGENT_RULES.md) ▸ 4.3 |
-| 4 | **Narx va limitlarni tasdiqlash**; shundan keyingina `TIERS_PENDING` olib tashlanadi | [`MONETIZATION.md`](MONETIZATION.md) ▸ 1 |
+Mexanik qo‘riqchilar: `tests/boot-xavfsizligi.py`,
+`tools/build.py --check`, `tools/csp-hash.py --check`.
+
+## Ochiq ishlar (PHASE 04.3 ga)
+
+1. **Narx va limitlarni tasdiqlash** — shundan keyingina
+   `TIERS_PENDING` va `BILLING_ON` o‘zgaradi
+   ([`MONETIZATION.md`](MONETIZATION.md) ▸ 1, 5.1).
+2. Play Console: mahsulot, service account, Edge Function joylash
+   ([`PLAY-BILLING-SETUP.md`](PLAY-BILLING-SETUP.md)).
+3. **Haqiqiy xarid sinovi**
+   ([`PLAY-BILLING-SINOV.md`](PLAY-BILLING-SINOV.md)).
+4. Native qismni qurilmada sinash
+   ([`ANDROID-SINOV.md`](ANDROID-SINOV.md)); R8/minify o‘lchovi.
+5. SQL takliflarini foydalanuvchi o‘zi run qiladi.
 
 ## Doimiy cheklovlar
 
-- Production Supabase bazasiga **tegilmaydi**, haqiqiy hisobda test yo‘q.
-- `main` ga **ruxsatsiz merge yo‘q**, Google Play ga yuklash yo‘q.
-- To‘lov, reklama va AI xizmatlari **faollashtirilmagan**.
-- Supabase **Free** tarifida qolamiz.
+Production bazaga tegilmaydi va haqiqiy hisobda test yo‘q;
+`main` ga ruxsatsiz merge va Play ga yuklash yo‘q; to‘lov,
+reklama va AI **faollashtirilmagan**; Supabase **Free** da
+qolamiz.
 
 ## Qayerdan davom etish
 

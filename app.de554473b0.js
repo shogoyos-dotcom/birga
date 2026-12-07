@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'a7bfce87fb';
+window.BIRGA_BUILD = 'de554473b0';
 (function(){
 "use strict";
 
@@ -788,6 +788,33 @@ var I18N = {
   "Hamyon, ombor, guruhlar":["Кошелёк, склад, группы","Wallet, stock, groups"],
   "Hisobot eksporti":["Экспорт отчётов","Report export"],
   "Zaxira va tiklash":["Резервная копия и восстановление","Backup and restore"],
+  "Obuna":["Подписка","Subscription"],
+  "Obuna yo‘q":["Нет подписки","No subscription"],
+  "Bepul sinov":["Бесплатный период","Free trial"],
+  "Faol":["Активна","Active"],
+  "Kutilmoqda":["Ожидание","Pending"],
+  "To‘lov kutilmoqda":["Ожидается оплата","Payment pending"],
+  "To‘xtatilgan":["Приостановлена","On hold"],
+  "Pauzada":["На паузе","Paused"],
+  "Bekor qilingan":["Отменена","Cancelled"],
+  "Muddati tugagan":["Срок истёк","Expired"],
+  "Qaytarilgan":["Возврат","Refunded"],
+  "Bekor qilindi":["Аннулирована","Revoked"],
+  "Keyingi to‘lov":["Следующий платёж","Next payment"],
+  "Shu sanagacha ishlaydi":["Действует до","Works until"],
+  "Avtomatik yangilanish":["Автопродление","Auto-renewal"],
+  "yoqilgan":["включено","on"],
+  "o‘chirilgan":["выключено","off"],
+  "Xaridni tiklash":["Восстановить покупку","Restore purchase"],
+  "Obunani boshqarish (Google Play)":["Управление подпиской (Google Play)","Manage subscription (Google Play)"],
+  "Google Play da davom etish":["Продолжить в Google Play","Continue in Google Play"],
+  "Avval email qo‘shing":["Сначала добавьте email","Add an email first"],
+  "Keyinroq":["Позже","Later"],
+  "yillik":["годовая","yearly"],
+  "oylik":["месячная","monthly"],
+  "Obuna faollashdi.":["Подписка активирована.","Subscription activated."],
+  "Xarid tiklandi.":["Покупка восстановлена.","Purchase restored."],
+  "Obuna holati eskirgan.":["Статус подписки устарел.","Subscription status is stale."],
   "Tariflar va obuna":["Тарифы и подписка","Plans and subscription"],
   "Joriy tarif":["Текущий тариф","Current plan"],
   "Tarif":["Тариф","Plan"],
@@ -2310,20 +2337,73 @@ var TIERS = {
 var TIERS_PENDING = true;        /* limitlar TASDIQLANMAGAN → majburlanmaydi */
 var TRIAL_DAYS = 30;
 
+/* ============ OBUNA HOLATLARI (PHASE 04.2) ==========================
+   Google Play obunasining hayot sikli. Nomlar Play Developer API
+   dagi holatlardan olingan, lekin ilovaga kerakli darajada
+   soddalashtirilgan. Tartib MUHIM emas, ro‘yxat esa yopiq: serverdan
+   noma‘lum holat kelsa `okState()` uni `free` qiladi. */
+var SUB_STATES = ['free', 'trial', 'active', 'pending', 'grace', 'hold',
+                  'paused', 'cancelled', 'expired', 'refunded', 'revoked'];
+
+/* HUQUQ SAQLANADIGAN holatlar. «Bekor qilindi» — to‘langan muddat
+   TUGAMAGAN degani: Google ham shunday ishlaydi, odam pulini
+   to‘lagan va oyi tugaguncha xizmatni oladi. `grace` — to‘lov
+   o‘tmadi, lekin Google qayta urinmoqda; bu paytda ham xizmat
+   davom etadi.
+
+   `hold`, `paused`, `expired`, `refunded`, `revoked` — huquq YO‘Q.
+   `pending` ham yo‘q: pul hali o‘tmagan (naqd to‘lov usullari). */
+var SUB_KEEP = ['active', 'grace', 'cancelled'];
+
+/* CHEKLANGAN OFLAYN HUQUQ. Serverning oxirgi javobi shu muddatdan
+   eski bo‘lsa, PULLIK tarif ko‘rsatilmaydi (Free ga tushadi).
+   Obunani Play da bekor qilish yoki qaytarib olish mumkin, biz esa
+   uzoq oflayn turgan telefonda buni bilmaymiz. Chegara ishni
+   TO‘SMAYDI — `TIERS_PENDING` baribir hamma amalni ochiq qoldiradi. */
+var OFF_MAX = 7 * 24 * 3600 * 1000;      /* 7 kun */
+
+/* ============ GOOGLE PLAY MAHSULOTLARI — MARKAZLASHGAN ==============
+   Product ID va base plan ID faqat shu yerda. Play Console da
+   yaratilganda AYNAN shu nomlar ishlatiladi
+   (`PLAY-BILLING-SETUP.md`).
+
+   ⚠️ HAQIQIY MAHSULOTLAR FAOLLASHTIRILMAGAN: `BILLING_ON` — `false`,
+   ya‘ni ilova Play ga xarid so‘rovi YUBORMAYDI. Narxlar ham shu
+   yerda emas — ular Play ProductDetails dan olinadi, chunki narx
+   mamlakat va valyutaga qarab o‘zgaradi va TASDIQLANMAGAN. */
+var BILLING_ON = false;
+var PLAY_PRODUCTS = {
+  premium:  { id: 'birga_premium',  plans: { monthly: 'premium-monthly',  yearly: 'premium-yearly'  } },
+  business: { id: 'birga_business', plans: { monthly: 'business-monthly', yearly: 'business-yearly' } }
+};
+var PLAY_PERIODS = ['monthly', 'yearly'];
+
 var ENT = (function(){
   var EKEY  = 'birga_ent';       /* kesh — uid kesimida */
-  var EV    = 1;
-  /* Serverning oxirgi javobi: {tier, trialTier, trialEnds, trialUsed,
-     srvNow, at}. `at` — SHU QURILMADAGI `Date.now()`, faqat O‘TGAN
-     vaqtni o‘lchash uchun. */
+  var EV    = 2;                 /* PHASE 04.2: shakl o‘zgardi */
+  /* Serverning oxirgi javobi. `at` — SHU QURILMADAGI `Date.now()`,
+     `mono` — `performance.now()` (monoton), faqat O‘TGAN vaqtni
+     o‘lchash uchun. */
   var CUR   = null;
   var SRC   = 'none';            /* 'server' | 'cache' | 'none' */
   var BUSY  = false;
   var HAS   = null;              /* serverda obuna jadvali bormi */
   var LASTERR = null;
+  /* SO‘ROV TARTIBI (PHASE 04.2 auditi). `loadGroups()` dagi
+     `GLOAD_SEQ`/`GLOAD_APPLIED` bilan bir xil g‘oya: sekin javob
+     TEZ javobni bosib ketmasin. `GEN` esa hisob almashishini
+     ushlaydi — kechikkan javob BOSHQA hisobga tegmaydi. */
+  var SEQ = 0, APPLIED = 0, GEN = 0;
 
   function key(uid){ return EKEY + (uid ? ('_' + uid) : ''); }
   function okTier(t){ return TIER_ORDER.indexOf(String(t||'')) >= 0 ? String(t) : 'free'; }
+  function okState(s){ return SUB_STATES.indexOf(String(s||'')) >= 0 ? String(s) : 'free'; }
+  function mono(){
+    try{
+      if(window.performance && typeof performance.now === 'function') return performance.now();
+    }catch(e){}
+    return null;
+  }
 
   /* ---------- kesh ---------- */
   function read(uid){
@@ -2340,24 +2420,55 @@ var ENT = (function(){
     try{ ST.set(key(uid), JSON.stringify(o)); return true; }catch(e){ return false; }
   }
 
-  /* ---------- vaqt ---------- */
-  /* Server vaqtining HOZIRGI bahosi. Telefon soati oldinga surilsa
-     `el` o‘sadi (sinov ERTAROQ tugaydi — xavfsiz tomon), orqaga
-     surilsa manfiy bo‘ladi va NOLGA tenglashtiriladi (sinov
-     uzaymaydi). Ya‘ni soat bilan pullik huquq olib bo‘lmaydi. */
+  /* ---------- VAQT: monoton soat + o‘tgan vaqtning KATTAROG‘I -------
+     PHASE 04.1 da faqat `Date.now()` ishlatilardi. Telefon soatini
+     orqaga surish sinovni uzaytirmasdi (manfiy qiymat nolga
+     tenglashtirilardi), lekin uni **to‘xtatib** turardi: soat
+     orqada qolgan ekan o‘tgan vaqt doim 0 bo‘lardi.
+
+     Endi ikkita o‘lchov bor va KATTAROG‘I olinadi:
+       * `performance.now()` — MONOTON, tizim soatiga bog‘liq emas,
+         ya‘ni soat orqaga surilsa ham o‘sishda davom etadi;
+       * devor soati — qurilma uyquda turganda `performance.now()`
+         to‘xtab qolishi mumkin, devor soati esa o‘sadi.
+     Kattarog‘ini olish ikkala kamchilikni ham yopadi va HAR DOIM
+     xavfsiz tomonga ishlaydi: muddat faqat TEZROQ tugashi mumkin. */
+  function elapsed(){
+    if(!CUR) return 0;
+    var w = Date.now() - (CUR.at || 0);
+    if(!(w > 0)) w = 0;
+    var m = mono(), mo = 0;
+    if(m !== null && typeof CUR.mono === 'number') {
+      mo = m - CUR.mono;
+      if(!(mo > 0)) mo = 0;
+    }
+    return (mo > w) ? mo : w;
+  }
   function srvNow(){
     if(!CUR || !CUR.srvNow) return 0;
-    var el = Date.now() - (CUR.at || 0);
-    if(!(el > 0)) el = 0;
-    return CUR.srvNow + el;
+    return CUR.srvNow + elapsed();
   }
+  /* ---------- CHEKLANGAN OFLAYN HUQUQ -------------------------------
+     Serverning javobi `OFF_MAX` dan eski bo‘lsa, PULLIK huquq
+     ko‘rsatilmaydi: tarif Free ga tushadi. Sabab oddiy — obunani
+     Google Play da bekor qilish yoki qaytarib olish MUMKIN, biz esa
+     uzoq vaqt oflayn turgan telefonda buni bilmaymiz.
+
+     Bu HECH NARSANI TO‘SMAYDI: chegaralar baribir majburlanmaydi
+     (`TIERS_PENDING`), ya‘ni foydalanuvchi oflaynda ham hamma
+     yozuvini ko‘radi va yozadi. */
+  function stale(){
+    if(!CUR || !CUR.srvNow) return true;
+    return elapsed() > OFF_MAX;
+  }
+
   function trial(){
     var t = { active:false, tier:null, endsAt:0, daysLeft:0, used:false, ms:0 };
     if(!CUR) return t;
     t.used  = !!CUR.trialUsed;
     t.tier  = CUR.trialTier || null;
     t.endsAt = CUR.trialEnds || 0;
-    if(!t.endsAt) return t;
+    if(!t.endsAt || stale()) return t;
     var left = t.endsAt - srvNow();
     t.ms = left > 0 ? left : 0;
     t.active = left > 0;
@@ -2365,14 +2476,45 @@ var ENT = (function(){
     return t;
   }
 
+  /* ---------- OBUNA HOLATI (PHASE 04.2) ---------- */
+  /* To‘langan muddat — Google qaytargan haqiqiy qiymat. Obuna BEKOR
+     qilinganda ham shu paytgacha huquq saqlanadi (`SUB_KEEP`). */
+  function sub(){
+    var s = { state:'free', tier:'free', until:0, verified:false,
+              autoRenew:false, daysLeft:0, stale:stale() };
+    if(!CUR) return s;
+    s.state     = okState(CUR.state);
+    s.until     = CUR.paidUntil || 0;
+    s.verified  = !!CUR.verified;
+    s.autoRenew = !!CUR.autoRenew;
+    if(s.until){
+      var left = s.until - srvNow();
+      s.daysLeft = left > 0 ? Math.ceil(left / 86400000) : 0;
+    }
+    s.tier = paidTier();
+    return s;
+  }
+  /* PULLIK huquq FAQAT server tasdiqlagan xariddan keladi:
+       * `verified` — Edge Function Google Play API orqali tekshirgan;
+       * holat huquq beradiganlar ro‘yxatida (`SUB_KEEP`);
+       * to‘langan muddat hali tugamagan;
+       * serverning javobi eskirmagan (`OFF_MAX`).
+     Shartlarning biri bajarilmasa — Free. Telefon o‘ziga pullik
+     tarif BERA OLMAYDI. */
+  function paidTier(){
+    if(!CUR || stale()) return 'free';
+    if(!CUR.verified) return 'free';
+    if(SUB_KEEP.indexOf(okState(CUR.state)) < 0) return 'free';
+    if(!CUR.paidUntil || CUR.paidUntil <= srvNow()) return 'free';
+    return okTier(CUR.tier);
+  }
+
   /* ---------- joriy tarif ---------- */
-  /* Sinov tugagan bo‘lsa — Free. Server javobi kelmaguncha ham
-     shunday: TELEFON hech qachon o‘ziga pullik tarif bermaydi. */
   function tier(){
     if(!CUR) return 'free';
     var tr = trial();
     if(tr.active && tr.tier) return okTier(tr.tier);
-    return okTier(CUR.tier);
+    return paidTier();
   }
   function conf(t){ return TIERS[okTier(t || tier())] || TIERS.free; }
   function limits(t){ return conf(t).limits; }
@@ -2385,8 +2527,8 @@ var ENT = (function(){
 
   /* ---------- CHEGARA MAJBURLANMAYDI ---------- */
   /* `TIERS_PENDING` turgan ekan hech bir amal to‘silmaydi. Shuning
-     uchun tarif o‘zgarganda ham, sinov tugaganda ham mavjud yozuvlar
-     joyida qoladi, ko‘rinadi va tahrirlanadi. */
+     uchun tarif o‘zgarganda ham, sinov yoki obuna tugaganda ham
+     mavjud yozuvlar joyida qoladi, ko‘rinadi va tahrirlanadi. */
   function enforced(){ return !TIERS_PENDING; }
   function blocked(){ return false; }
 
@@ -2417,21 +2559,34 @@ var ENT = (function(){
   }
 
   /* ---------- serverdan o‘qish ---------- */
-  function adopt(d, uid){
+  function adopt(d, uid, no, gen){
     if(!d || typeof d !== 'object') return false;
+    /* ESKI JAVOB YANGI HOLATNI ALMASHTIRMAYDI (PHASE 04.2 auditi).
+       Ikki «⟳» ketma-ket bosilsa yoki xaridan keyin ikkita so‘rov
+       ketsa, sekin javob tez javobni bosib ketardi. */
+    if(gen !== GEN) return false;
+    if(no <= APPLIED) return false;
     var srv = Date.parse(d.now || d.server_now || '') || 0;
     if(!srv) return false;                    /* server vaqtisiz ishonmaymiz */
+    APPLIED = no;
     CUR = {
       tier:       okTier(d.tier),
+      state:      okState(d.state || d.sub_state),
+      paidUntil:  Date.parse(d.paid_until || d.current_period_end || '') || 0,
+      verified:   !!d.verified,
+      autoRenew:  !!d.auto_renew,
       trialTier:  d.trial_tier ? okTier(d.trial_tier) : null,
       trialEnds:  Date.parse(d.trial_ends_at || '') || 0,
       trialUsed:  !!d.trial_used,
       srvNow:     srv,
       at:         Date.now(),
+      mono:       mono(),
       uid:        uid
     };
     SRC = 'server';
-    write(uid, { v:EV, uid:uid, tier:CUR.tier, trialTier:CUR.trialTier,
+    write(uid, { v:EV, uid:uid, tier:CUR.tier, state:CUR.state,
+                 paidUntil:CUR.paidUntil, verified:CUR.verified,
+                 autoRenew:CUR.autoRenew, trialTier:CUR.trialTier,
                  trialEnds:CUR.trialEnds, trialUsed:CUR.trialUsed,
                  srvNow:CUR.srvNow, at:CUR.at });
     return true;
@@ -2441,10 +2596,17 @@ var ENT = (function(){
      o‘zi yozgan huquq yo‘q. */
   function load(uid){
     CUR = null; SRC = 'none'; LASTERR = null;
+    GEN++; APPLIED = 0;            /* yangi hisob — eski javoblar BEKOR */
     if(!uid) return;
     var o = read(uid);
     if(!o) return;
     CUR = o; CUR.uid = uid; SRC = 'cache';
+    /* Qayta yuklangandan keyin `performance.now()` noldan boshlanadi,
+       ya‘ni keshdagi `mono` ga taqqoslab bo‘lmaydi. Shuning uchun u
+       BEKOR qilinadi va o‘tgan vaqt devor soatidan o‘lchanadi;
+       devor soati orqaga surilgan bo‘lsa o‘tgan vaqt 0 bo‘ladi —
+       muddat UZAYMAYDI, shunchaki joyida turadi. */
+    CUR.mono = null;
   }
   function refresh(cb){
     var uid = SB_UID;
@@ -2456,6 +2618,7 @@ var ENT = (function(){
     if(!BE.hasRpc()){ HAS = false; cb && cb(false); return; }
     if(!onlineNow()){ cb && cb(false); return; }
     BUSY = true;
+    var no = ++SEQ, gen = GEN;
     var p;
     try{ p = BE.rpc('sub_state', {}); }
     catch(e){ BUSY = false; HAS = false; cb && cb(false); return; }
@@ -2471,18 +2634,26 @@ var ENT = (function(){
       var d = r && r.data;
       if(d && d.length) d = d[0];
       if(uid !== SB_UID){ cb && cb(false); return; }  /* hisob almashdi — kech javob */
-      var ok = adopt(d, uid);
+      var ok = adopt(d, uid, no, gen);
       cb && cb(ok);
     }, function(e){ BUSY = false; LASTERR = (e && e.message) || 'tarmoq'; cb && cb(false); });
   }
   /* 30 KUNLIK SINOVNI FAQAT FOYDALANUVCHI BOSHLAYDI.
      Avtomatik chaqiruv YO‘Q — `data-act="trial-start"` tugmasidan
-     boshqa joydan chaqirilmaydi. */
+     boshqa joydan chaqirilmaydi.
+
+     TASDIQLANGAN HISOB TALAB QILINADI (PHASE 04.2 auditi): anonim
+     hisobni cheksiz qayta ochib, har safar yangi 30 kun olish
+     mumkin edi. Endi email bog‘langan bo‘lishi shart, serverda esa
+     emailning xeshi bo‘yicha bir martalik yozuv qoladi — ya‘ni
+     hisobni o‘chirib qayta yaratish ham yordam bermaydi. */
   function startTrial(t, cb){
     var uid = SB_UID;
     if(!uid || !BE.live()){ cb && cb(false, 'offline'); return; }
+    if(!authEmail()){ cb && cb(false, 'email'); return; }
     if(!BE.hasRpc()){ HAS = false; cb && cb(false, 'rpc'); return; }
     if(!onlineNow()){ cb && cb(false, 'offline'); return; }
+    var no = ++SEQ, gen = GEN;
     var p2;
     try{ p2 = BE.rpc('trial_start', { p_tier: okTier(t) }); }
     catch(e){ cb && cb(false, (e && e.message) || 'rpc'); return; }
@@ -2494,14 +2665,15 @@ var ENT = (function(){
       }
       var d = r && r.data; if(d && d.length) d = d[0];
       if(uid !== SB_UID){ cb && cb(false, 'uid'); return; }
-      var ok = adopt(d, uid);
+      var ok = adopt(d, uid, no, gen);
       cb && cb(ok, ok ? null : 'javob');
     }, function(e){ cb && cb(false, (e && e.message) || 'tarmoq'); });
   }
 
   return {
     tier:tier, conf:conf, limits:limits, limit:limit, can:can, ads:ads,
-    usage:usage, used:used, trial:trial, source:function(){ return SRC; },
+    usage:usage, used:used, trial:trial, sub:sub, paidTier:paidTier,
+    source:function(){ return SRC; }, stale:stale,
     has:function(){ return HAS; }, err:function(){ return LASTERR; },
     enforced:enforced, blocked:blocked, srvNow:srvNow,
     load:load, refresh:refresh, startTrial:startTrial,
@@ -2516,10 +2688,248 @@ var ENT = (function(){
         if(typeof cfg[t].ads === 'boolean') TIERS[t].ads = cfg[t].ads;
       });
       return true;
-    },
-    _set:function(o){ CUR = o; SRC = o ? 'server' : 'none'; }   /* faqat test uchun */
+    }
+    /* `_set` ATAYLAB YO‘Q (PHASE 04.2 auditi): u faqat test uchun
+       edi, lekin production buildda ham turardi va huquqni
+       telefondan qo‘yish yo‘lini ochardi. Testlar endi EKRAN va
+       kesh orqali ishlaydi (`tests/README.md`). */
   };
 })();
+
+/* ============ BILLING ADAPTER (BILL) — PHASE 04.2 ====================
+   Google Play Billing ga tegadigan HAMMA chaqiruv shu qatlamdan
+   o‘tadi — `BE` serverga, `ST` diskka, `ENT` tarifga tegganidek.
+   Ilovaning qolgan qismi plagin nomini ham, Product ID ni ham
+   ko‘rmaydi.
+
+   NEGA ADAPTER: Play Billing kutubxonasi har yili yangilanadi va
+   eski versiyalar o‘chadi (ikki yillik sikl: 7 — 2026-08-31,
+   8 — 2027-08-31, 9 — 2028-08-31). Plagin almashganda faqat shu
+   obyekt o‘zgaradi.
+
+   ⚠️ HOZIR O‘CHIQ. `BILLING_ON = false`, ya‘ni:
+     * Play ga birorta so‘rov YUBORILMAYDI;
+     * haqiqiy pul YECHILMAYDI;
+     * narx KO‘RSATILMAYDI (u ham tasdiqlanmagan).
+   Qatlam oldindan yoziladi, chunki server tomoni, holatlar va
+   testlar shunga tayanadi. Yoqish — alohida qaror va alohida
+   PHASE (`PLAY-BILLING-SETUP.md` ▸ 6).
+
+   ⚠️ HUQUQNI BU QATLAM BERMAYDI. Xarid tugagach `purchaseToken`
+   SERVERGA yuboriladi va huquqni faqat server (Edge Function →
+   Google Play Developer API) beradi. Mijozdagi javobga ishonib
+   tarif ochib bo‘lmaydi — uni telefonda soxtalashtirish mumkin. */
+var APP_ID = 'uz.birga.hamyon';          /* capacitor.config.json bilan bir xil */
+
+/* OBFUSCATED ACCOUNT ID — xaridni Birga hisobiga bog‘laydi.
+   Google ga uid ning O‘ZI emas, SHA-256 xeshi beriladi: Play
+   tomonida hisob identifikatori ochiq turmasin. Server ham aynan
+   shu xeshni hisoblab solishtiradi, ya‘ni boshqa odamning xaridini
+   o‘zlashtirib bo‘lmaydi. */
+function obfAccount(uid, cb){
+  if(!uid){ cb(null); return; }
+  sha256Hex('birga-acct:' + uid, function(h){ cb(h ? h.slice(0, 64) : null); });
+}
+
+var BILL = (function(){
+  var LASTERR = null;
+  var DETAILS = null;            /* Play dan kelgan narxlar keshi */
+  var BUSY = false;
+
+  /* Plagin: Capacitor qobig‘idagi Billing plagini. Bundler yo‘q,
+     shuning uchun `nat()` orqali (`isNative()` tekshiruvi bilan). */
+  function plugin(){
+    if(!BILLING_ON) return null;
+    try{ return nat('Billing') || nat('CapacitorBilling') || null; }catch(e){ return null; }
+  }
+  function live(){ return !!plugin(); }
+  /* Nega o‘chiq — foydalanuvchiga va testga aniq sabab */
+  function why(){
+    if(!BILLING_ON) return 'off';          /* ataylab o‘chirilgan */
+    if(!isNative())  return 'web';          /* PWA da Play Billing yo‘q */
+    if(!plugin())    return 'plugin';       /* plagin o‘rnatilmagan */
+    return null;
+  }
+
+  /* Product ID + base plan — markazlashgan konfiguratsiyadan */
+  function sku(tier, period){
+    var p = PLAY_PRODUCTS[tier];
+    if(!p) return null;
+    var plan = p.plans[period];
+    if(!plan) return null;
+    return { productId: p.id, basePlanId: plan, tier: tier, period: period };
+  }
+  function skus(){
+    var out = [];
+    TIER_ORDER.forEach(function(t){
+      if(t === 'free') return;
+      PLAY_PERIODS.forEach(function(per){
+        var s = sku(t, per); if(s) out.push(s);
+      });
+    });
+    return out;
+  }
+
+  /* NARX FAQAT PLAY DAN. Kodda narx yozilmaydi: u mamlakat,
+     valyuta va aksiyaga qarab o‘zgaradi, ustiga TASDIQLANMAGAN. */
+  function prices(cb){
+    if(why()){ cb && cb(null, why()); return; }
+    var pl = plugin();
+    var q;
+    try{ q = pl.queryProductDetails({ productIds: [PLAY_PRODUCTS.premium.id, PLAY_PRODUCTS.business.id] }); }
+    catch(e){ LASTERR = (e && e.message) || 'details'; cb && cb(null, LASTERR); return; }
+    if(!q || typeof q.then !== 'function'){ cb && cb(null, 'details'); return; }
+    q.then(function(r){
+      DETAILS = (r && r.products) || null;
+      cb && cb(DETAILS, null);
+    }, function(e){ LASTERR = (e && e.message) || 'details'; cb && cb(null, LASTERR); });
+  }
+  function priceOf(tier, period){
+    var s = sku(tier, period);
+    if(!s || !DETAILS) return null;
+    for(var i=0;i<DETAILS.length;i++){
+      var d = DETAILS[i];
+      if(d && d.productId === s.productId){
+        var offers = d.subscriptionOfferDetails || [];
+        for(var j=0;j<offers.length;j++){
+          if(offers[j] && offers[j].basePlanId === s.basePlanId){
+            var ph = (offers[j].pricingPhases || {}).pricingPhaseList || [];
+            return ph.length ? (ph[ph.length-1].formattedPrice || null) : null;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /* ---------- XARID ----------
+     Zanjir: Play oynasi → `purchaseToken` → SERVER tekshiradi →
+     `ENT.refresh()`. Mijoz huquqni O‘ZI ochmaydi. */
+  function buy(tier, period, cb){
+    var w = why();
+    if(w){ cb && cb(false, w); return; }
+    if(BUSY){ cb && cb(false, 'busy'); return; }
+    var s = sku(tier, period);
+    if(!s){ cb && cb(false, 'sku'); return; }
+    if(!SB_UID){ cb && cb(false, 'auth'); return; }
+    BUSY = true;
+    obfAccount(SB_UID, function(acct){
+      if(!acct){ BUSY = false; cb && cb(false, 'acct'); return; }
+      var pl = plugin(), q;
+      try{
+        q = pl.purchase({ productId: s.productId, basePlanId: s.basePlanId,
+                          obfuscatedAccountId: acct });
+      }catch(e){ BUSY = false; cb && cb(false, (e && e.message) || 'purchase'); return; }
+      if(!q || typeof q.then !== 'function'){ BUSY = false; cb && cb(false, 'purchase'); return; }
+      q.then(function(r){
+        BUSY = false;
+        if(!r || !r.purchaseToken){ cb && cb(false, (r && r.reason) || 'cancelled'); return; }
+        /* SERVER tekshiradi. Acknowledge ham SERVERDA bo‘ladi —
+           mijoz acknowledge qilsa, tekshirilmagan xarid «qabul
+           qilingan» bo‘lib qolardi. */
+        verify(r.purchaseToken, s, cb);
+      }, function(e){ BUSY = false; cb && cb(false, (e && e.message) || 'purchase'); });
+    });
+  }
+
+  /* Xaridni SERVERGA berib tekshirtiramiz. Idempotent: bir xil
+     token ikki marta yuborilsa server bir xil natija qaytaradi. */
+  function verify(token, s, cb){
+    if(!BE.hasRpc()){ cb && cb(false, 'rpc'); return; }
+    var q;
+    try{
+      q = BE.rpc('purchase_submit', {
+        p_token: String(token),
+        p_product: s ? s.productId : null,
+        p_plan: s ? s.basePlanId : null
+      });
+    }catch(e){ cb && cb(false, (e && e.message) || 'rpc'); return; }
+    if(!q || typeof q.then !== 'function'){ cb && cb(false, 'rpc'); return; }
+    q.then(function(r){
+      if(r && r.error){ cb && cb(false, (r.error && r.error.message) || 'verify'); return; }
+      /* Huquq SERVERNING javobidan keladi */
+      ENT.refresh(function(ok){ cb && cb(ok, ok ? null : 'state'); });
+    }, function(e){ cb && cb(false, (e && e.message) || 'tarmoq'); });
+  }
+
+  /* ---------- XARIDNI TIKLASH ----------
+     Telefon almashtirilganda yoki ilova qayta o‘rnatilganda: Play
+     dagi faol xaridlar o‘qiladi va HAR BIRI serverga beriladi. */
+  function restore(cb){
+    var w = why();
+    if(w){ cb && cb(false, w); return; }
+    var pl = plugin(), q;
+    try{ q = pl.queryPurchases({}); }
+    catch(e){ cb && cb(false, (e && e.message) || 'restore'); return; }
+    if(!q || typeof q.then !== 'function'){ cb && cb(false, 'restore'); return; }
+    q.then(function(r){
+      var list = (r && r.purchases) || [];
+      if(!list.length){ cb && cb(false, 'none'); return; }
+      var i = 0, okAny = false;
+      (function next(){
+        if(i >= list.length){
+          if(!okAny){ cb && cb(false, 'verify'); return; }
+          ENT.refresh(function(ok){ cb && cb(ok, ok ? null : 'state'); });
+          return;
+        }
+        var p = list[i++];
+        if(!p || !p.purchaseToken){ next(); return; }
+        verifyRaw(p.purchaseToken, p.productId, function(ok){ if(ok) okAny = true; next(); });
+      })();
+    }, function(e){ cb && cb(false, (e && e.message) || 'restore'); });
+  }
+  function verifyRaw(token, productId, cb){
+    if(!BE.hasRpc()){ cb && cb(false); return; }
+    var q;
+    try{ q = BE.rpc('purchase_submit', { p_token: String(token), p_product: productId || null, p_plan: null }); }
+    catch(e){ cb && cb(false); return; }
+    if(!q || typeof q.then !== 'function'){ cb && cb(false); return; }
+    q.then(function(r){ cb && cb(!(r && r.error)); }, function(){ cb && cb(false); });
+  }
+
+  /* ---------- TARIFNI OSHIRISH / PASAYTIRISH ----------
+     Play da bu alohida amal emas — o‘sha obuna ichida boshqa base
+     plan ga o‘tish. Proratsiya rejimini PLAY hal qiladi. */
+  function change(tier, period, cb){
+    var w = why();
+    if(w){ cb && cb(false, w); return; }
+    var s = sku(tier, period);
+    if(!s){ cb && cb(false, 'sku'); return; }
+    obfAccount(SB_UID, function(acct){
+      if(!acct){ cb && cb(false, 'acct'); return; }
+      var pl = plugin(), q;
+      try{
+        q = pl.changeSubscription({ productId: s.productId, basePlanId: s.basePlanId,
+                                    obfuscatedAccountId: acct });
+      }catch(e){ cb && cb(false, (e && e.message) || 'change'); return; }
+      if(!q || typeof q.then !== 'function'){ cb && cb(false, 'change'); return; }
+      q.then(function(r){
+        if(!r || !r.purchaseToken){ cb && cb(false, (r && r.reason) || 'cancelled'); return; }
+        verify(r.purchaseToken, s, cb);
+      }, function(e){ cb && cb(false, (e && e.message) || 'change'); });
+    });
+  }
+
+  /* ---------- OBUNANI BOSHQARISH ----------
+     Bekor qilish ILOVADA qilinmaydi — Play qoidasi bo‘yicha u
+     Play ning o‘z ekranida bo‘ladi. Biz faqat o‘sha ekranni
+     ochamiz. */
+  function manageUrl(tier){
+    var base = 'https://play.google.com/store/account/subscriptions';
+    var p = PLAY_PRODUCTS[tier];
+    if(!p) return base;
+    return base + '?sku=' + encodeURIComponent(p.id)
+         + '&package=' + encodeURIComponent(APP_ID);
+  }
+
+  return {
+    live: live, why: why, on: function(){ return BILLING_ON; },
+    sku: sku, skus: skus, prices: prices, priceOf: priceOf,
+    buy: buy, restore: restore, change: change,
+    manageUrl: manageUrl, err: function(){ return LASTERR; }
+  };
+})();
+
 /* Sessiya VAQTINCHA o‘qilmadi (tarmoq, token yangilanmadi): qurilmada
    token yotibdi, shuning uchun yangi anonim hisob OCHILMAYDI. Internet
    tiklanganda yoki ilovaga qaytilganda qayta urinib ko‘ramiz
@@ -6334,8 +6744,26 @@ function tierName(t){ return (TIERS[t] || TIERS.free).name; }
 /* Joriy holat — bitta joydan, chunki uchta kartada ham kerak */
 function planNow(){
   var tr = ENT.trial();
-  return { tier: ENT.tier(), trial: tr, src: ENT.source(), has: ENT.has() };
+  return { tier: ENT.tier(), trial: tr, src: ENT.source(), has: ENT.has(),
+           sub: ENT.sub(), stale: ENT.stale() };
 }
+/* Obuna holatining o‘zbekcha nomi va izohi. Ro‘yxat `SUB_STATES`
+   bilan bir xil bo‘lishi SHART — `70-billing.mjs` ▸ 2 tekshiradi. */
+var SUB_LABEL = {
+  free:      ['Obuna yo‘q',      'Free tarifidasiz.'],
+  trial:     ['Bepul sinov',     'Sinov davom etmoqda.'],
+  active:    ['Faol',            'Obuna ishlayapti va avtomatik yangilanadi.'],
+  pending:   ['Kutilmoqda',      'To‘lov hali tasdiqlanmagan. Tasdiqlangach tarif o‘zi ochiladi.'],
+  grace:     ['To‘lov kutilmoqda','To‘lov o‘tmadi, Google qayta urinmoqda. Shu vaqt ichida xizmat ISHLAYDI.'],
+  hold:      ['To‘xtatilgan',    'To‘lov o‘tmadi. To‘lov usulini Google Play da yangilang.'],
+  paused:    ['Pauzada',         'Obunani o‘zingiz pauzaga qo‘ygansiz.'],
+  cancelled: ['Bekor qilingan',  'Avtomatik yangilanish o‘chirilgan. To‘langan muddat tugaguncha hamma imkoniyat ISHLAYDI.'],
+  expired:   ['Muddati tugagan', 'Obuna tugadi, hisob Free ga qaytdi.'],
+  refunded:  ['Qaytarilgan',     'Pul qaytarildi, obuna yopildi.'],
+  revoked:   ['Bekor qilindi',   'Google obunani bekor qildi.']
+};
+function subLabel(st){ return (SUB_LABEL[st] || SUB_LABEL.free)[0]; }
+function subNote(st){  return (SUB_LABEL[st] || SUB_LABEL.free)[1]; }
 
 function planHeadCard(){
   var N = planNow(), t = N.tier, tr = N.trial;
@@ -6353,6 +6781,26 @@ function planHeadCard(){
     }
   }else if(tr.used){
     h += '<div class="kv"><span>Sinov</span><b>ishlatilgan</b></div>';
+  }
+  /* ---- OBUNA HOLATI (PHASE 04.2) ---- */
+  var sb = N.sub;
+  if(sb && sb.state && sb.state !== 'free' && sb.state !== 'trial'){
+    h += '<div class="kv"><span>Obuna</span><b>' + esc(subLabel(sb.state)) + '</b></div>';
+    if(sb.until){
+      h += '<div class="kv"><span>'
+         + (sb.autoRenew ? 'Keyingi to‘lov' : 'Shu sanagacha ishlaydi')
+         + '</span><b>' + esc(fmtDay(sb.until)) + '</b></div>';
+    }
+    h += '<div class="kv"><span>Avtomatik yangilanish</span><b>'
+       + (sb.autoRenew ? 'yoqilgan' : 'o‘chirilgan') + '</b></div>'
+       + '<div class="note" data-sv="margin-top:8px">' + esc(subNote(sb.state)) + '</div>';
+  }
+  if(N.stale && sb && sb.verified){
+    /* CHEKLANGAN OFLAYN HUQUQ: server javobi eskirgan */
+    h += '<div class="note" data-sv="margin-top:8px"><b>Obuna holati eskirgan.</b> '
+       + 'Oxirgi tekshiruvdan ko‘p vaqt o‘tdi, shuning uchun tarif '
+       + '<b>Free</b> deb ko‘rsatilmoqda. Internet qaytganda holat '
+       + 'qayta tekshiriladi. <b>Ma‘lumotlaringizga bu ta‘sir qilmaydi.</b></div>';
   }
   if(N.src === 'cache'){
     h += '<div class="note" data-sv="margin-top:8px">Internet yo‘q — holat '
@@ -6391,6 +6839,12 @@ function planTrialCard(){
   }else if(!cloudOn()){
     h += '<div class="note">Sinovni boshlash uchun <b>internet</b> kerak: muddatni '
        + '<b>server</b> belgilaydi, telefon soati emas.</div>';
+  }else if(!authEmail()){
+    h += '<div class="note">Bepul sinov <b>email bog‘langan hisobga</b> beriladi — '
+       + 'aks holda anonim hisobni qayta ochib cheksiz sinov olish mumkin bo‘lardi. '
+       + '<b>Qurilmangiz kuzatilmaydi</b>: serverda emailning xeshi qoladi, xolos.</div>'
+       + '<div data-sv="height:10px"></div>'
+       + '<button class="btn btn-primary btn-block" data-act="link-email">Email va parol qo‘shish</button>';
   }else{
     h += '<div class="note">Premium yoki Business ni <b>30 kun bepul</b> sinab ko‘ring. '
        + '<b>Bank kartasi talab qilinmaydi</b>, sinov tugagach avtomatik pul '
@@ -6460,6 +6914,81 @@ function planUsageCard(){
 }
 
 
+
+/* ---------- OBUNA: XARID VA BOSHQARISH (PHASE 04.2) ----------------
+   HUQUQNI BU YERDA BERMAYMIZ. Zanjir: Play oynasi → token →
+   SERVER tekshiradi → `ENT.refresh()`. Mijozdagi «muvaffaqiyatli»
+   javob o‘zi hech narsa ochmaydi. */
+function billWhyText(w){
+  if(w === 'off')    return 'To‘lov hali ulanmagan — Google Play Billing faollashtirilmagan.';
+  if(w === 'web')    return 'Obuna faqat Android ilovasida sotib olinadi (Google Play qoidasi).';
+  if(w === 'plugin') return 'Play Billing plagini topilmadi — ilovani Play dan yangilang.';
+  if(w === 'auth')   return 'Avval hisobga kiring.';
+  if(w === 'busy')   return 'Oldingi xarid hali tugamadi.';
+  if(w === 'none')   return 'Bu hisobda tiklanadigan xarid topilmadi.';
+  return null;
+}
+function buyAsk(t, period){
+  t = (t === 'business') ? 'business' : 'premium';
+  period = (period === 'yearly') ? 'yearly' : 'monthly';
+  var w = BILL.why();
+  if(w){ alert(billWhyText(w) || 'Xarid hozir mumkin emas.'); return; }
+  if(!cloudOn()){ alert('Xarid uchun hisobga kirish kerak.'); return; }
+  var pr = BILL.priceOf(t, period);
+  openModal(tierName(t) + ' — ' + (period === 'yearly' ? 'yillik' : 'oylik'),
+    '<div class="note">Obuna <b>Google Play</b> orqali rasmiylashtiriladi.<ul data-sv="margin:8px 0 0 18px;padding:0">'
+    + (pr ? '<li>Narx: <b>' + esc(pr) + '</b> (Google Play ko‘rsatadi).</li>' : '')
+    + '<li>Obuna <b>avtomatik yangilanadi</b>; bekor qilmaguningizcha '
+    + 'har davr uchun pul yechiladi.</li>'
+    + '<li>Bekor qilish — <b>Google Play</b> ilovasida, istalgan paytda. '
+    + 'To‘langan muddat tugaguncha hamma imkoniyat <b>ishlaydi</b>.</li>'
+    + '<li>Biz <b>karta ma‘lumotini ko‘rmaymiz va saqlamaymiz</b>.</li>'
+    + '<li>Huquq faqat <b>server tekshirgandan keyin</b> ochiladi.</li></ul></div>'
+    + '<form><div data-sv="height:12px"></div>'
+    + '<button type="submit" class="btn btn-primary btn-block">Google Play da davom etish</button>'
+    + '<div data-sv="height:8px"></div>'
+    + '<button type="button" class="btn btn-block" data-act="close-modal">Bekor qilish</button>'
+    + '</form>',
+    { onSubmit:function(form){
+        var btn = form.querySelector('button[type=submit]');
+        if(btn){ btn.disabled = true; btn.textContent = tr('Kutilmoqda…'); }
+        BILL.buy(t, period, function(ok, why){
+          closeModal();
+          if(!ok){
+            if(why === 'cancelled'){ return; }        /* odam o‘zi bekor qildi */
+            alert('Xarid yakunlanmadi: ' + (billWhyText(why) || why || 'xato')
+                + '\n\nPul yechilgan bo‘lsa ham tarif darhol ochilmasligi mumkin — '
+                + 'server tekshiruvi biroz vaqt oladi. «Xaridni tiklash» ni bosib ko‘ring.');
+            render(); return;
+          }
+          render();
+          alert('Obuna faollashdi.');
+        });
+      } });
+}
+/* XARIDNI TIKLASH — telefon almashtirilganda yoki qayta o‘rnatilganda */
+function buyRestore(){
+  var w = BILL.why();
+  if(w){ alert(billWhyText(w) || 'Hozir mumkin emas.'); return; }
+  BILL.restore(function(ok, why){
+    if(!ok){ alert('Tiklanmadi: ' + (billWhyText(why) || why || 'xato')); return; }
+    render();
+    alert('Xarid tiklandi.');
+  });
+}
+/* OBUNANI BOSHQARISH — Play ning O‘Z ekranida (Play qoidasi:
+   bekor qilish ilovada qilinmaydi) */
+function subManage(){
+  var url = BILL.manageUrl(ENT.sub().tier);
+  try{
+    if(isNative()){
+      var br = nat('Browser');
+      if(br && br.open){ br.open({ url: url }); return; }
+    }
+    window.open(url, '_blank', 'noopener');
+  }catch(e){ copyText(url); alert('Havola nusxalandi: ' + url); }
+}
+
 /* ---------- 30 KUNLIK SINOV: foydalanuvchining AMALI ----------------
    Sinov hech qachon o‘z-o‘zidan boshlanmaydi. Mavjud foydalanuvchiga
    ham, yangi foydalanuvchiga ham AVTOMATIK berilmaydi: faqat shu
@@ -6473,6 +7002,23 @@ function trialAsk(t){
   }
   if(ENT.trial().used){
     alert('Sinov allaqachon ishlatilgan. Har bir hisobga bir marta beriladi.');
+    return;
+  }
+  /* TASDIQLANGAN HISOB (PHASE 04.2 auditi): anonim hisobni cheksiz
+     qayta ochib har safar 30 kun olish mumkin edi. */
+  if(!authEmail()){
+    openModal('Avval email qo‘shing',
+      '<div class="note">Bepul sinov <b>email bog‘langan hisobga</b> beriladi.<br><br>'
+      + 'Sababi oddiy: anonim hisobni cheksiz qayta ochib, har safar yangi '
+      + '30 kun olish mumkin bo‘lardi. Email qo‘shish bundan tashqari '
+      + 'ma‘lumotlaringizni ham saqlaydi — telefon almashsa, boshqa '
+      + 'qurilmadan kira olasiz.<br><br>'
+      + '<b>Qurilmangiz kuzatilmaydi.</b> Serverda emailning o‘zi emas, '
+      + 'faqat uning <b>xeshi</b> qoladi.</div>'
+      + '<div data-sv="height:12px"></div>'
+      + '<button class="btn btn-primary btn-block" data-act="link-email">Email va parol qo‘shish</button>'
+      + '<div data-sv="height:8px"></div>'
+      + '<button class="btn btn-block" data-act="close-modal">Keyinroq</button>');
     return;
   }
   openModal(tierName(t) + ' — 30 kun bepul',
@@ -6497,9 +7043,13 @@ function trialAsk(t){
         ENT.startTrial(t, function(ok, why){
           closeModal();
           if(!ok){
+            if(/email/i.test(String(why || ''))){
+              alert('Bepul sinov uchun email bog‘langan hisob kerak.');
+              return;
+            }
             alert('Sinov boshlanmadi: ' + (why || 'xato') + '\n\n'
                 + 'Serverda obuna jadvali bo‘lmasa, Sozlamalar ▸ «Serverni yangilash (SQL)» '
-                + 'da schema-04-obuna.sql ni ishga tushiring.');
+                + 'da schema-04-2-billing.sql ni ishga tushiring.');
             return;
           }
           render();
@@ -6521,11 +7071,67 @@ function trialSwitch(t){
   }, function(e){ alert('Tarmoq xatosi: ' + ((e && e.message) || '')); });
 }
 
+
+/* ---- OBUNA: XARID VA BOSHQARISH (PHASE 04.2) --------------------
+   Play Billing HOZIR O‘CHIQ (`BILLING_ON = false`). Karta baribir
+   chiziladi: foydalanuvchi nima bo‘lishini oldindan ko‘rsin va
+   test ham shuni tekshirsin. Tugmalar o‘chiq turadi va SABABI
+   ochiq yoziladi — «tez orada» deb jim qoldirilmaydi. */
+function planBuyCard(){
+  var N = planNow(), sb = N.sub;
+  var why = BILL.why();
+  var h = '<div class="card"><div class="card-h"><h2>Obuna</h2></div>';
+
+  if(why === 'off'){
+    h += '<div class="note"><b>To‘lov hali ulanmagan.</b> Google Play Billing '
+       + 'faollashtirilmagan va ilova Play ga xarid so‘rovi <b>yubormaydi</b>. '
+       + 'Narxlar ham e‘lon qilinmagan.<br><br>'
+       + 'Ulangach bu yerda <b>oylik</b> va <b>yillik</b> obuna tanlovi chiqadi, '
+       + 'narxni esa Google Play o‘zi ko‘rsatadi.</div>';
+  }else if(why === 'web'){
+    h += '<div class="note">Obuna faqat <b>Android ilovasida</b> sotib olinadi — '
+       + 'Google Play qoidasi shunday. Brauzerdagi versiyada xarid yo‘q.</div>';
+  }else if(why === 'plugin'){
+    h += '<div class="note">Play Billing plagini topilmadi. Ilovani Play dan '
+       + 'o‘rnatilgan versiyaga yangilang.</div>';
+  }else{
+    /* Billing YOQILGANDA: tariflar × davr */
+    h += '<div class="plist">';
+    TIER_ORDER.forEach(function(t){
+      if(t === 'free') return;
+      PLAY_PERIODS.forEach(function(per){
+        var pr = BILL.priceOf(t, per);
+        h += '<button class="btn btn-block" data-act="buy" data-t="' + t + '" data-p="' + per + '">'
+           + esc(tierName(t)) + ' — ' + (per === 'yearly' ? 'yillik' : 'oylik')
+           + (pr ? ' · ' + esc(pr) : '') + '</button><div data-sv="height:8px"></div>';
+      });
+    });
+    h += '</div>';
+  }
+
+  /* XARIDNI TIKLASH — telefon almashtirilganda yoki qayta o‘rnatilganda */
+  h += '<div data-sv="height:8px"></div>'
+     + '<button class="btn btn-block" data-act="buy-restore"'
+     + (why ? ' disabled' : '') + '>Xaridni tiklash</button>';
+
+  /* OBUNANI BOSHQARISH — Play ning o‘z ekranida (Play qoidasi) */
+  if(sb && sb.verified){
+    h += '<div data-sv="height:8px"></div>'
+       + '<button class="btn btn-block" data-act="sub-manage">Obunani boshqarish (Google Play)</button>'
+       + '<div class="note" data-sv="margin-top:8px">Bekor qilish, to‘lov usulini '
+       + 'almashtirish va cheklarni ko‘rish — <b>Google Play</b> ilovasida. '
+       + 'Biz karta ma‘lumotini <b>ko‘rmaymiz va saqlamaymiz</b>.</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
 function viewPlans(){
   var h = '<div class="topbar"><button class="back-btn" data-act="nav" data-screen="settings">‹ Sozlamalar</button></div>'
         + '<h1 data-sv="margin:2px 0 14px">Tariflar va obuna</h1><div class="stack">';
   h += planHeadCard();
   h += planTrialCard();
+  h += planBuyCard();
   h += planCompareCard();
   h += planUsageCard();
   h += '<div class="note">Hozircha <b>haqiqiy xarid yo‘q</b>: to‘lov (Google Play Billing) '
@@ -9676,6 +10282,10 @@ document.addEventListener('click', function(e){
      mavjud foydalanuvchiga ham so‘ramasdan berilmaydi. */
   if(a==='trial-start'){ trialAsk(el.dataset.t); return; }
   if(a==='trial-switch'){ trialSwitch(el.dataset.t); return; }
+  /* --- GOOGLE PLAY BILLING (PHASE 04.2) --- */
+  if(a==='buy'){ buyAsk(el.dataset.t, el.dataset.p); return; }
+  if(a==='buy-restore'){ buyRestore(); return; }
+  if(a==='sub-manage'){ subManage(); return; }
   if(a==='broken-copy'){
     var raw = '';
     try{ raw = ST.get(BROKEN_KEY) || ST.get(STORE_KEY) || ''; }catch(e){}

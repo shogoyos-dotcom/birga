@@ -65,6 +65,11 @@ const STUB = () => {
     const c = cfg();
     return {
       tier: c.tier || 'free',
+      /* PHASE 04.2: obuna holati ham keladi */
+      state: c.state || (c.trial_ends_at && Date.parse(c.trial_ends_at) > Date.now() ? 'trial' : 'free'),
+      paid_until: c.paid_until || null,
+      verified: !!c.verified,
+      auto_renew: !!c.auto_renew,
       trial_tier: c.trial_tier || null,
       trial_ends_at: c.trial_ends_at || null,
       trial_used: !!c.trial_used,
@@ -72,7 +77,11 @@ const STUB = () => {
       now: new Date(Date.now() + (c.srvSkew || 0)).toISOString()
     };
   };
-  const sess = () => ({ user: { id: cfg().uid || 'u1', email: null } });
+  /* PHASE 04.2: sinov TASDIQLANGAN hisobni talab qiladi, shuning
+     uchun dublyor sukut bo‘yicha email beradi. `anon: true` bilan
+     anonim hisob sinaladi. */
+  const sess = () => ({ user: { id: cfg().uid || 'u1',
+                                email: cfg().anon ? null : ((cfg().uid || 'u1') + '@example.com') } });
   window.supabase = {
     createClient: function () {
       return {

@@ -315,8 +315,12 @@ for frag, msg in [
      'huquq keshida EGASI tekshirilmayapti — begona kesh ishlatilishi mumkin'),
     ("if(!srv) return false;",
      'server vaqtisiz huquq qabul qilinyapti — telefon soati huquq berardi'),
-    ('if(!(el > 0)) el = 0;',
-     'srvNow(): manfiy o‘tgan vaqt nolga tenglashtirilmayapti — soatni orqaga surib sinov uzaytirilardi'),
+    ('if(!(w > 0)) w = 0;',
+     'srvNow(): manfiy devor-soat farqi nolga tenglashtirilmayapti'),
+    ('if(!(mo > 0)) mo = 0;',
+     'srvNow(): monoton soat farqi tekshirilmayapti'),
+    ('return (mo > w) ? mo : w;',
+     'o‘tgan vaqt KATTAROG‘I olinmayapti — soatni orqaga surib muddat to‘xtatilardi'),
 ]:
     if frag not in s:
         bad.append(msg)
@@ -329,6 +333,54 @@ if len(_calls) != 1:
     bad.append('ENT.startTrial() bir nechta joydan chaqirilyapti — sinov avtomatik berilishi mumkin')
 if 'function trialAsk(' not in s or 'ENT.startTrial(t, function' not in s:
     bad.append('sinov tasdiq oynasidan (trialAsk) o‘tmayapti')
+
+# ---------- PHASE 04.2: billing va huquq ----------
+# Huquqni FAQAT server beradi; telefon o'ziga pullik tarif bera
+# olmaydi; test eshigi production buildda qolmaydi.
+for frag, msg in [
+    ("if(!CUR.verified) return 'free';",
+     'pullik tarif SERVER TEKSHIRUVISIZ berilyapti'),
+    ("if(SUB_KEEP.indexOf(okState(CUR.state)) < 0) return 'free';",
+     'huquq beradigan holatlar ro‘yxati tekshirilmayapti'),
+    ("if(!CUR.paidUntil || CUR.paidUntil <= srvNow()) return 'free';",
+     'to‘langan muddat tugagandan keyin ham huquq berilyapti'),
+    ('return elapsed() > OFF_MAX;',
+     'CHEKLANGAN OFLAYN HUQUQ yo‘q — eskirgan kesh bilan pullik tarif ochilardi'),
+    ('if(gen !== GEN) return false;',
+     'ENT: hisob almashishi (generation) tekshirilmayapti'),
+    ('if(no <= APPLIED) return false;',
+     'ENT: ESKI javob yangi holatni almashtirishi mumkin'),
+    ("if(!authEmail()){ cb && cb(false, 'email'); return; }",
+     'sinov TASDIQLANMAGAN hisobga ham berilyapti'),
+]:
+    if frag not in s:
+        bad.append(msg)
+
+# `ENT._set` — test eshigi. Production buildda BO'LMASLIGI shart.
+if '_set:' in s or '_set :' in s:
+    bad.append('ENT._set production buildda qolgan — huquqni telefondan qo‘yish yo‘li')
+
+# Billing qatlami huquqni O'ZI ochmasligi kerak: `BILL` ichida
+# `ENT` ga yozadigan joy bo'lmasin, faqat `ENT.refresh()`.
+_bill = s[s.index('var BILL = (function(){'):] if 'var BILL = (function(){' in s else ''
+if _bill:
+    _bill = _bill[:_bill.index('\n})();')]
+    for frag in ['CUR =', 'ENT.load', 'ENT.startTrial', 'TIERS[']:
+        if frag in _bill:
+            bad.append('BILL ichida huquqqa to‘g‘ridan-to‘g‘ri tegadigan kod: ' + frag)
+    if 'ENT.refresh(' not in _bill:
+        bad.append('BILL xariddan keyin ENT.refresh() ni chaqirmayapti')
+else:
+    bad.append('BILL adapteri topilmadi')
+
+# Maxfiy ma'lumot ILOVADA bo'lmasin: service account, Play API kaliti
+for frag, msg in [
+    ('PLAY_SERVICE_ACCOUNT', 'service account kaliti ILOVADA'),
+    ('SERVICE_ROLE', 'service_role kaliti ILOVADA'),
+    ('androidpublisher.googleapis.com', 'Play Developer API ga ilovadan chaqiruv'),
+]:
+    if frag in s:
+        bad.append(msg)
 
 print('Boot xavfsizligi:', 'TOZA' if not bad else bad)
 sys.exit(1 if bad else 0)

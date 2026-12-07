@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 const BASE = process.env.BIRGA_URL || 'http://127.0.0.1:8099';
 const WIDTHS = (process.env.WIDTHS || '320,390,460').split(',').map(Number);
-const ROOT = join(process.cwd(), '..', 'screenshots', 'phase04.1');
+const ROOT = join(process.cwd(), '..', 'screenshots', process.env.PHASE || 'phase04.1');
 for (const d of ['yorug', 'qorongi', 'viewport']) mkdirSync(join(ROOT, d), { recursive: true });
 
 const ym = new Date().toISOString().slice(0, 7);
@@ -28,11 +28,15 @@ const SEED = {
 const STUB = cfg => {
   window.__cfg = cfg;
   const row = () => ({
-    tier: cfg.tier || 'free', trial_tier: cfg.trial_tier || null,
+    tier: cfg.tier || 'free', state: cfg.state || 'free',
+    paid_until: cfg.paid_until || null, verified: !!cfg.verified,
+    auto_renew: !!cfg.auto_renew,
+    trial_tier: cfg.trial_tier || null,
     trial_ends_at: cfg.trial_ends_at || null, trial_used: !!cfg.trial_used,
     now: new Date().toISOString()
   });
-  const sess = () => ({ user: { id: 'u1', email: null } });
+  /* PHASE 04.2: sinov email bog‘langan hisobni talab qiladi */
+  const sess = () => ({ user: { id: 'u1', email: cfg.anon ? null : 'demo@example.com' } });
   window.supabase = { createClient: () => ({
     auth: { getSession: () => Promise.resolve({ data: { session: sess() } }),
             signInAnonymously: () => Promise.resolve({ data: { session: sess() }, error: null }),
@@ -87,9 +91,15 @@ const shot = async (pg, dir, name) => {
   });
 };
 
-const TRIAL = { trial_used: true, trial_tier: 'premium',
+const TRIAL = { trial_used: true, trial_tier: 'premium', state: 'trial',
                 trial_ends_at: new Date(Date.now() + 23 * 86400000).toISOString() };
-const STATES = [['01-tariflar-free', {}], ['02-tariflar-sinov', TRIAL]];
+/* PHASE 04.2: faol va bekor qilingan obuna */
+const ACTIVE = { state: 'active', verified: true, tier: 'business', auto_renew: true,
+                 paid_until: new Date(Date.now() + 19 * 86400000).toISOString() };
+const CANCEL = { state: 'cancelled', verified: true, tier: 'premium', auto_renew: false,
+                 paid_until: new Date(Date.now() + 11 * 86400000).toISOString() };
+const STATES = [['01-tariflar-free', {}], ['02-tariflar-sinov', TRIAL],
+                ['03-obuna-faol', ACTIVE], ['04-obuna-bekor', CANCEL]];
 
 for (const w of WIDTHS) {
   for (const [name, cfg] of STATES) {
@@ -116,4 +126,4 @@ await pg.screenshot({ path: join(ROOT, 'viewport', '390px-03-sinov-oynasi-yorug.
 await pg.close();
 
 await b.close();
-console.log('Skrinshotlar: screenshots/phase04.1/');
+console.log('Skrinshotlar: screenshots/' + (process.env.PHASE || 'phase04.1') + '/');
