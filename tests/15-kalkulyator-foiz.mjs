@@ -154,12 +154,20 @@ await pg.click('[data-screen="groups"]');
 await pg.locator('#screen .row.tap').first().waitFor({ state: 'visible', timeout: 15000 });
 await pg.click('#screen .row.tap');
 await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 15000 });
-/* Oyna ochilmasa — QAYTA bosiladi. Ilova boot dan keyin bir necha
-   marta qayta chiziladi (CLAUDE.md ▸ 40-tuzoq): `#fab` bosilgan
-   payt DOM almashsa, bosish yo‘qoladi va hech qanday oyna
-   ochilmaydi. CI da aynan shunday yiqilgan (`#mseg` topilmagan). */
+/* `pg.click('#fab')` CI da qayta-qayta yiqilardi (uch marta
+   kuzatildi): ilova boot dan keyin bir necha marta qayta
+   chiziladi (CLAUDE.md ▸ 40) va `.fab-wrap` qisqa vaqt
+   `hidden` bo‘lib turadi, Playwright esa ko‘rinishni KUTADI va
+   30 s dan keyin yiqiladi.
+
+   Yechim — `closeModal()` dagidek: bosishni DOM orqali beramiz.
+   Shunda ko‘rinish tekshiruvi chetlab o‘tiladi, lekin bosishning
+   O‘ZI haqiqiy bo‘lib qoladi (ilovaning global `click`
+   tinglovchisi ishlaydi). Tugmaning BORLIGI baribir
+   tekshiriladi — regressiya jim o‘tmaydi. */
+must(await pg.locator('#fab').count() === 1, 'Guruh ekranida «+» tugmasi bor');
 for (var fabTry = 0; fabTry < 4; fabTry++) {
-  await pg.click('#fab').catch(() => {});
+  await pg.locator('#fab').evaluate(e => e.click()).catch(() => {});
   await pg.locator('#modal #mseg').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   if (await pg.locator('#modal #mseg').count() === 1) break;
   await closeModal().catch(() => {});

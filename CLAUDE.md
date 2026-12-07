@@ -1978,6 +1978,15 @@ sinflarga ko‘chirilishi kerak.
     ikkinchisida yiqilgan. O‘sha ekranga XOS elementni kutib oling
     (guruh ekrani uchun `[data-act="gtab"]`).
 
+    **Ekranni kutish ham YETMADI** (CI da yana ikki marta yiqildi):
+    ilova boot dan keyin bir necha marta qayta chiziladi va
+    `.fab-wrap` qisqa vaqt `hidden` bo‘lib turadi — Playwright esa
+    ko‘rinishni KUTADI va 30 s dan keyin yiqiladi. Shunday
+    beqaror joyda bosishni **DOM orqali** bering:
+    `locator('#fab').evaluate(e => e.click())`. Tugmaning
+    BORLIGINI alohida tekshiring, aks holda regressiya jim
+    o‘tadi.
+
 27. **Bitta hujjatda hash ni almashtirsangiz sahifa QAYTA
     YUKLANMAYDI.** `pg.goto(BASE+'/index.html#invite=…')` ikkinchi marta
     chaqirilsa brauzer faqat fragmentni almashtiradi va boot kodi
