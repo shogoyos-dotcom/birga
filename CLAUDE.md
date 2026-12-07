@@ -2144,6 +2144,13 @@ sinflarga ko‘chirilishi kerak.
     qilingan» bo‘lib qolardi va pul qaytmasdi. Acknowledge faqat
     `verify-purchase` da, holat `active`/`grace` bo‘lganda.
 
+50. **`[data-act="close-modal"]` IKKI elementga mos keladi.**
+    `.scrim` (orqa fon) va `.close-x` (tugma) ikkalasida ham shu
+    atribut bor. Playwright birinchisini — scrim ni — tanlaydi,
+    uni esa `.sheet` to‘sib turadi, ya‘ni bosish 30 sekund kutib
+    yiqiladi («subtree intercepts pointer events»). Modalni
+    yopishda `#modal .close-x` ni ko‘rsating.
+
 ## Skrinshotlar — har bosqichda majburiy
 
 Har bir PHASE bosqichida quyidagilar **shart**:

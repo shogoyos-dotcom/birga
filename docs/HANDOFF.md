@@ -65,7 +65,7 @@ o‘zgarish keng ta‘sir qilganda.
 | Mijozning javobiga ishonib tarif ochish | huquqni FAQAT server beradi (▸ 47) |
 | Muddatni faqat `Date.now()` dan hisoblash | monoton soat + devor soatining kattarog‘i (▸ 48) |
 
-To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (49 band).
+To‘liq ro‘yxat: `CLAUDE.md` ▸ «Oldin uchragan tuzoqlar» (50 band).
 
 ## 5. Qilinmaydigan ishlar
 

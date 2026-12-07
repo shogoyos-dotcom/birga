@@ -307,7 +307,11 @@ console.log('\n--- 9. JSON faylni tanlab import qilish ---');
   await pg.locator('#ioout').waitFor({ state: 'visible', timeout: 8000 });
   const env = await pg.locator('#ioout').inputValue();
   must(env.length > 100, 'konvert olindi');
-  await pg.click('#modal [data-act="close-modal"]');
+  /* `[data-act="close-modal"]` IKKI elementga mos keladi: `.scrim`
+     va `.close-x`. Playwright birinchisini (scrim) tanlaydi, uni
+     esa `.sheet` to‘sib turadi — bosish 30 sekund kutib yiqiladi.
+     Aniq tugmani ko‘rsatamiz (CLAUDE.md ▸ 50-tuzoq). */
+  await pg.locator('#modal .close-x').click();
   await pg.waitForTimeout(250);
 
   /* hisobni bo'shatib, FAYLDAN tiklaymiz */
