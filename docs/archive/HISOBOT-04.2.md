@@ -88,7 +88,16 @@ baribir Play API dan olinadi.
 | `68-billing-server.mjs` | RLS, token o‘g‘irlash, soxta token, parallel xarid, teskari tartib, refund/revoke, email xeshi | **61** |
 | `69-billing.mjs` | 11 obuna holati, server tekshiruvi, oflayn chegarasi, telefon soati, kesh buzish, eski javob, maxfiy ma‘lumot | **55** |
 
-Jami: **67 → 69 to‘plam**. Eski 67 tasi saqlandi.
+Jami: **67 → 69 to‘plam, 2 133 tekshiruv** — mahalliy yurgizishda
+hammasi o‘tadi (`tests/logs/phase04.2/00-xulosa.txt`). Eski 67
+tasi saqlandi.
+
+To‘liq yurgizishda `65-android-barqarorlik.mjs` bir marta yiqildi:
+`[data-act="close-modal"]` **ikki** elementga (`.scrim` va
+`.close-x`) mos kelardi va Playwright `.sheet` to‘sib turgan
+scrim ni bosishga urinardi. Aniq tugma ko‘rsatildi
+(`CLAUDE.md` ▸ 50-tuzoq) — bu test kamchiligi, mahsulot xatosi
+emas.
 
 **Mock ↔ haqiqiy sinov ajratilgan.** Yuqoridagilar Google Play
 ning javobini **taqlid qiladi** — ular «bizning kod to‘g‘ri

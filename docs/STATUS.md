@@ -44,7 +44,7 @@ sinalmaydi — buning uchun alohida Supabase loyihasi kerak
 
 ## Testlar
 
-**69 ta to‘plam** — mahalliy yurgizishda hammasi o‘tadi
+**69 ta to‘plam, 2 133 tekshiruv** — mahalliy yurgizishda hammasi o‘tadi
 (`tests/logs/phase04.2/00-xulosa.txt`). Yangilari:
 `68-billing-server.mjs` (61 — token o‘g‘irlash, RLS, teskari
 tartibdagi RTDN, parallel xarid, email xeshi) va `69-billing.mjs`
