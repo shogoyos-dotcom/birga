@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 04.5** | Qurilmada Smart Check OCR, rasmni tayyorlash va qo‘lda tasdiq. Ikki xizmat haqi usuli, chegirma, soliq, atomar ko‘p to‘lovchili yozuv va joriy pullik token statistikasi. | [Smart Check](SMART-CHECK-SETUP.md) |
 | **PHASE 04.4** | Alohida admin UI, MFA/RLS va rollar, biznes agregatlari va CSV, versiyali qoralamalar, audit, izolyatsiyalangan mock va SQL rollback taklifi. | [Admin sozlash](ADMIN-SETUP.md) |
 | **PHASE 04.3F** | Asl maketlardan premium dizayn, sakkiz mavzuda kontrast, umumiy shisha yuzalar, SVG ikonkalar va yangilangan nav. Oldingi xarid tokeni hamda eskirgan verification/RTDN natijalariga qarshi lifecycle regressiyalari. | [Skrinshotlar](../screenshots/phase04.3F/README.md) |
 | **PHASE 04.3** | Sessiyaga bog‘langan xarid tekshiruvi, autentifikatsiyalangan RTDN, Android Billing, o‘chiq AdMob, miqdor formatlash va Back tasdiqlovi. Sakkiz mavzu prototipi va 24 skrinshot tasdiqlashga tayyor. | [Dizayn](DESIGN_SYSTEM.md) · [AdMob](ADMOB-SETUP.md) |

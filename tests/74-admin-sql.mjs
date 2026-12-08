@@ -27,7 +27,7 @@ sql('create database '+db,'postgres');
 try{
   file('rls/supabase-stub.sql');
   sql("alter table auth.users add column created_at timestamptz not null default now(); create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;");
-  sql("create table public.subscriptions (verified boolean,state text,tier text,trial_ends_at timestamptz,trial_used boolean,paid_until timestamptz); create table public.purchase_tokens (base_plan_id text,verified boolean,state text,token text); create table public.rtdn_events (received_at timestamptz,processed_at timestamptz); create table public.wallet_fixture (note text); insert into public.wallet_fixture values ('private-financial-record');");
+  sql("create table public.subscriptions (user_id uuid,purchase_token text,verified boolean,state text,tier text,trial_ends_at timestamptz,trial_used boolean,paid_until timestamptz); create table public.purchase_tokens (base_plan_id text,verified boolean,state text,token text,user_id uuid); create table public.rtdn_events (received_at timestamptz,processed_at timestamptz); create table public.wallet_fixture (note text); insert into public.wallet_fixture values ('private-financial-record');");
   file('../schema-04-4-admin.sql');
   sql('insert into birga_admin.members(uid,role) values '+['owner','admin','analyst'].map(role=>"('"+uid[role]+"','"+role+"')").join(','));
   const fingerprint=()=>createHash('sha256').update(sql('select row_to_json(w) from public.wallet_fixture w')).digest('hex');
@@ -43,6 +43,11 @@ try{
   const dashboard=as('analyst','dashboard',{from:'2026-12-08',to:'2026-12-08'});
   assert.equal(dashboard.registered,0);
   assert.deepEqual(dashboard.metrics,[]);
+  sql("insert into public.subscriptions values ('"+uid.owner+"','current',true,'active','premium',now()+interval '2 days',true,now()+interval '1 day'),('"+uid.admin+"','expired',true,'active','business',null,false,now()-interval '1 day'),('"+uid.ordinary+"','unchecked',false,'active','business',now()+interval '1 day',true,now()+interval '1 day'); insert into public.purchase_tokens values ('premium-monthly',true,'active','current','"+uid.owner+"'),('premium-monthly',true,'active','old','"+uid.owner+"'),('business-monthly',true,'active','expired','"+uid.admin+"');");
+  const paid = as('analyst','dashboard',{from:'2026-12-08',to:'2026-12-08'});
+  assert.deepEqual(paid.plans,[{base_plan_id:'premium-monthly',value:1}]);
+  assert.equal(paid.trials.active,1);
+  assert.equal(paid.subscriptions.find(record=>record.tier==='business').entitled,0);
   const source=JSON.stringify(dashboard);
   for(const marker of ['private-financial-record','purchase_token','raw_user_meta_data','email'])assert.ok(!source.includes(marker));
   const blocked=as('admin','save_draft',{kind:'flags',expected:0,body:{billing:true}});

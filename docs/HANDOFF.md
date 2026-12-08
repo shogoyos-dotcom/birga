@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 04.4 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 04.5 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -38,6 +38,9 @@ yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
 
+- [Smart Check](SMART-CHECK-SETUP.md), OCR kutubxonalari `ocr/` da.
+  Sun’iy chek va saqlash sinovlari 76–77 to‘plamlarda.
+
 - Alohida admin UI va SQL takliflari uchun [ADMIN-SETUP](ADMIN-SETUP.md).
   Admin testlari `73–75`, [mock skrinshotlar](../screenshots/phase04.4/README.md).
 
@@ -51,4 +54,4 @@ yuklab olinishini tekshiring.
 - Asl PNG fayllar [design-references](design-references/README.md) da.
   Token almashuvi va parallel RTDN uchun 68-to‘plamni ishlating.
 - `BILLING_ON = false`, `ADS_ON = false`, `TIERS_PENDING = true`.
-  Keyingi ish — dizayn tasdig‘i va izolyatsiyalangan qurilma sinovi.
+  Keyingi ish — izolyatsiyalangan kamera, real chek va jonli Admin MFA sinovi.

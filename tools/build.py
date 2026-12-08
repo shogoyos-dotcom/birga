@@ -144,10 +144,13 @@ def write_dist(want, js_name, css_name, debug=False):
                              'production kaliti bilan yig‘ilib ketmasin')
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(dist, f))
+    # Smart Check uses the bundled, on-device OCR runtime and language models.
+    shutil.copytree(os.path.join(ROOT, 'ocr'), os.path.join(dist, 'ocr'))
     # Service worker ro'yxatdan o'tmasin: Androidda `sw.js` yo'q,
     # shuning uchun registratsiya baribir yiqilardi — lekin xatoni
     # konsolga chiqarmaslik uchun bo'sh fayl ham qoldirilmaydi.
-    names = sorted(os.listdir(dist))
+    names = sorted(os.path.relpath(os.path.join(root, f), dist)
+                   for root, _, files in os.walk(dist) for f in files)
     total = sum(os.path.getsize(os.path.join(dist, f)) for f in names)
     print('dist/ (Android uchun): %d fayl, %d bayt' % (len(names), total))
     for f in names:

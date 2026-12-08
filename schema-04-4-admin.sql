@@ -3,23 +3,23 @@ begin;
 create schema if not exists birga_admin;
 revoke all on schema birga_admin from public, anon, authenticated;
 
-create table birga_admin.members (
+create table if not exists birga_admin.members (
   uid uuid primary key,
   role text not null check (role in ('owner','admin','analyst')),
   enabled boolean not null default true
 );
-create table birga_admin.audit (
+create table if not exists birga_admin.audit (
   id bigint generated always as identity primary key,
   actor uuid not null,
   operation text not null,
   occurred_at timestamptz not null default now()
 );
-create table birga_admin.rate (
+create table if not exists birga_admin.rate (
   actor uuid primary key,
   minute timestamptz not null,
   requests integer not null
 );
-create table birga_admin.versions (
+create table if not exists birga_admin.versions (
   id bigint generated always as identity primary key,
   kind text not null check (kind in ('tiers','flags','notification')),
   body jsonb not null,
@@ -27,7 +27,7 @@ create table birga_admin.versions (
   actor uuid not null,
   created_at timestamptz not null default now()
 );
-create table birga_admin.metrics (
+create table if not exists birga_admin.metrics (
   day date not null,
   key text not null check (key in (
     'active_daily','active_monthly','devices','converted','trial_eligible','subscriptions_active','rtdn_errors','rtdn_retries',
@@ -53,7 +53,7 @@ alter table birga_admin.metrics enable row level security;
 revoke all on all tables in schema birga_admin from public, anon, authenticated;
 revoke all on all sequences in schema birga_admin from public, anon, authenticated;
 
-create function birga_admin.valid_draft(kind text, body jsonb) returns boolean
+create or replace function birga_admin.valid_draft(kind text, body jsonb) returns boolean
 language plpgsql immutable set search_path = pg_catalog
 as $$
 declare tier text; field text; value jsonb; flag jsonb;
@@ -90,7 +90,7 @@ begin
 end;
 $$;
 
-create function public.birga_admin_rpc(op text, args jsonb default '{}'::jsonb) returns jsonb
+create or replace function public.birga_admin_rpc(op text, args jsonb default '{}'::jsonb) returns jsonb
 language plpgsql security definer set search_path = pg_catalog
 as $$
 declare
@@ -141,14 +141,20 @@ begin
           and u.created_at < ((end_day+1)::timestamp at time zone 'Asia/Tashkent')
           and not coalesce((to_jsonb(u)->>'is_anonymous')::boolean,false) group by 1) g),
       'subscriptions',(select coalesce(jsonb_agg(to_jsonb(s)),'[]'::jsonb) from (
-        select state,tier,count(*) value,count(*) filter (where verified and paid_until>statement_timestamp()) entitled
+        select state,tier,count(*) value,count(*) filter (where verified and state in ('active','grace','cancelled') and paid_until>statement_timestamp()) entitled
         from public.subscriptions where verified or state='pending' group by state,tier) s),
       'plans',(select coalesce(jsonb_agg(to_jsonb(p)),'[]'::jsonb) from (
-        select base_plan_id,count(*) value from public.purchase_tokens
-        where verified and base_plan_id in ('premium-monthly','premium-yearly','business-monthly','business-yearly')
-          and state in ('active','grace','cancelled') group by base_plan_id) p),
+        select active_plan.base_plan_id,count(*) as value
+        from public.subscriptions sub
+        join public.purchase_tokens active_plan on active_plan.token=sub.purchase_token
+          and active_plan.user_id=sub.user_id and active_plan.verified
+        where sub.verified and sub.paid_until>statement_timestamp()
+          and sub.state in ('active','grace','cancelled')
+          and active_plan.base_plan_id in ('premium-monthly','premium-yearly','business-monthly','business-yearly')
+        group by active_plan.base_plan_id) p),
       'trials',(select jsonb_build_object(
-        'active',count(*) filter (where trial_ends_at>statement_timestamp()),
+        'active',count(*) filter (where trial_ends_at>statement_timestamp()
+          and not (verified and state in ('active','grace','cancelled') and coalesce(paid_until>statement_timestamp(),false))),
         'ended',count(*) filter (where trial_ends_at<=statement_timestamp()))
         from public.subscriptions where trial_used),
       'rtdn',(select jsonb_build_object('processed',count(*) filter(where processed_at is not null),

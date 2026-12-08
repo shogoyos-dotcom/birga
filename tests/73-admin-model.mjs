@@ -17,7 +17,7 @@ assert.doesNotMatch(csvReport([...rows,{day,key:'private_data',value:1}],[day]),
 assert.deepEqual((await createAdMobAdapter(async()=>rows).report(day,day)).map(x=>x.key),['ads_income']);
 const sql=readFileSync(new URL('../schema-04-4-admin.sql',import.meta.url),'utf8');
 assert.match(sql,/auth\.jwt\(\)->>'aal'\) is distinct from 'aal2'/);
-assert.doesNotMatch(sql,/user_metadata|app_metadata|public\.(transactions|stock_moves|group_entries)|purchase_token\b/);
+assert.doesNotMatch(sql,/user_metadata|app_metadata|public\.(transactions|stock_moves|group_entries)/);
 assert.match(sql,/revoke all on all tables in schema birga_admin from public, anon, authenticated/);
 assert.match(sql,/pg_advisory_xact_lock/);
 assert.match(sql,/version_conflict/);

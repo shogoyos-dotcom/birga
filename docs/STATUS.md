@@ -5,15 +5,18 @@
 
 ## Hozirgi bosqich
 
-**PHASE 04.4 — Admin va biznes tahlili.**
-Alohida web panel, agregat RPC, MFA va rollar, audit, tarif va bayroq
-qoralamalari, bildirishnoma preview/tasdiqlash, moliyaviy CSV va
-izolyatsiyalangan mock panel tayyorlandi.
+**PHASE 04.5 — Smart Check.**
+Guruh chek rasmini qurilmada o‘qiydi. Qatorlar tahrirlanadi va
+qatnashchilar qo‘lda tasdiqlanadi. Ikki xizmat haqi usuli, chegirma,
+soliq va bir necha to‘lovchi hisoblanadi. Yakuniy saqlash bitta
+atomar INSERT orqali.
 
-- SQL migratsiya va rollback takliflari Git’da.
-- `BILLING_ON = false`, `ADS_ON = false`, `TIERS_PENDING = true`.
-- AdMob, AI va Supabase metrika yig‘uvchilari ulanmagan.
-- Jonli Supabase Auth/TOTP va qurilmadagi sinov **NOT VERIFIED**.
+Admin hisobotida faol to‘langan obuna verified, state va paid_until
+bilan tekshiriladi. Tarif davri joriy token bilan bog‘lanadi. Faol
+sinov va amaldagi pullik obuna bir-biridan ajratiladi.
 
-[Admin sozlash](ADMIN-SETUP.md) · [Skrinshotlar](../screenshots/phase04.4/README.md)
-· [Tarix](CHANGELOG.md)
+- `SMART_CHECK_AI_ON=false`, `BILLING_ON=false`, `ADS_ON=false`, `TIERS_PENDING=true`.
+- 77 regressiya to‘plami va 5 Edge testi.
+- Jismoniy Android kamera, real chek korpusi va jonli Admin MFA **NOT VERIFIED**.
+
+[Smart Check sozlash](SMART-CHECK-SETUP.md) · [Skrinshotlar](../screenshots/phase04.5/README.md)
