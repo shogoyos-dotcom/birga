@@ -26,6 +26,16 @@ Workflow APK ichida production endpoint va kalit topilsa muvaffaqiyatsiz
 tugaydi. `tests/run.sh` izolyatsiyalangan PostgreSQL 16 va Playwright
 bilan CI da ishlaydi. Alohida Edge testlari `tests/billing-edge.test.ts` da.
 
+## PHASE yakunida GitHub Releases
+
+Har PHASE yakunida `shogoyos-dotcom/birga` reposida yangi debug APK
+uchun pre-release yarating. Muvaffaqiyatli `android-debug-apk` CI
+artefakti yakuniy commitga tegishli ekanini va SHA-256 mosligini
+tekshiring. Tagni aynan build commitiga bog‘lang. `birga-hamyon-debug.apk`
+va `birga-hamyon-debug.apk.sha256` fayllarini GitHub Releases’ga
+alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
+yuklab olinishini tekshiring.
+
 ## Qayerdan davom etish
 
 - Billing server taklifi `schema-04-2-billing.sql`, Edge funksiyalari

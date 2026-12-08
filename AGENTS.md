@@ -42,6 +42,13 @@ Keyin **tegishli** testlarni yurgizing; to‘liq 65 to‘plam — yakuniy
 tekshiruvda yoki o‘zgarish keng ta‘sir qilganda
 (`cd tests && ./run.sh`).
 
+## PHASE yakunida debug APK relizi
+
+Har PHASE yakunida tekshirilgan commitdan yig‘ilgan yangi debug APK va
+uning SHA-256 faylini Birga Hamyon GitHub Releases bo‘limiga alohida
+fayllar sifatida yuklang. Commitga bog‘langan yangi tag va pre-release
+ishlating. Batafsil tartib [HANDOFF](docs/HANDOFF.md) da.
+
 ## Hujjatlar xaritasi
 
 | Mavzu | Manba |
