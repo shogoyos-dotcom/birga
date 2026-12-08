@@ -6053,6 +6053,63 @@ function brokenBanner(){
     + '<button class="btn btn-block btn-danger" data-act="broken-fresh">Nolidan boshlash (asl nusxa o‘chadi)</button>'
     + '</div>';
 }
+var ADS_ON = false;
+var ADS = (function(){
+  var adapter, slot, loaded = 0, key = '', sequence = 0;
+  function eligible(){
+    return ADS_ON && isNative() && window.Capacitor.getPlatform() === 'android'
+      && !bootIssue && modalEl.hidden && !document.hidden
+      && document.getElementById('lockscreen').hidden
+      && (route.name === 'home' || route.name === 'reports')
+      && ENT.source() === 'server' && !ENT.stale() && ENT.ads() && !ENT.trial().active;
+  }
+  function position(){
+    if(!loaded || !slot || !slot.isConnected) return;
+    var rect = slot.getBoundingClientRect(), nav = tabbar.getBoundingClientRect();
+    var top = eligible() && rect.top >= 0 && rect.bottom <= nav.top && rect.width >= 320
+      ? rect.top : null;
+    adapter.place({top:top}).catch(function(){});
+  }
+  function sync(){
+    if(!ADS_ON) return;
+    var next = eligible() ? route.name + ':' + String(SB_UID || '') : '';
+    if(!next){
+      if(key && adapter) adapter.hide().catch(function(){});
+      loaded = 0; key = ''; sequence++;
+      return;
+    }
+    adapter = adapter || nat('Ads');
+    if(!adapter) return;
+    slot = screenEl.querySelector('[data-banner-slot]');
+    if(!slot){
+      slot = document.createElement('div');
+      slot.setAttribute('data-banner-slot', '');
+      slot.setAttribute('aria-hidden', 'true');
+      screenEl.appendChild(slot);
+    }
+    if(next === key){
+      slot.style.height = loaded ? loaded + 'px' : '';
+      position();
+      return;
+    }
+    key = next; loaded = 0;
+    var current = ++sequence;
+    adapter.prepare().then(function(result){
+      if(current !== sequence || !eligible() || !slot.isConnected) return;
+      loaded = result.height;
+      slot.style.height = loaded + 'px';
+      position();
+    }, function(){});
+  }
+  if(ADS_ON){
+    document.addEventListener('scroll', position, true);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('resize', position);
+    var lock = document.getElementById('lockscreen');
+    new MutationObserver(sync).observe(lock, {attributes:true, attributeFilter:['hidden']});
+  }
+  return {sync:sync};
+})();
 function render(){
   try{
     var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil',plans:'profil'};
@@ -6082,6 +6139,7 @@ function render(){
     if(mountFns[route.name]) mountFns[route.name]();
     scrollChartToDay();
     wireScrollers();
+    ADS.sync();
   }catch(err){
     screenEl.innerHTML='<div class="empty">Xatolik: '+esc(err.message)+'</div>';
     console.error(err);
@@ -7816,7 +7874,7 @@ function openModal(title, body, opts){
     +'<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
     +'<div class="sheet-h"><h2>'+esc(title)+'</h2><button class="close-x" data-act="close-modal" aria-label="Yopish">✕</button></div>'
     +'<div class="sheet-b">'+body+'</div></div>');
-  modalEl.hidden=false;
+  modalEl.hidden=false; ADS.sync();
   applyStyles(modalEl);
   wireCalc(modalEl);
   var form=modalEl.querySelector('form');
@@ -7940,7 +7998,7 @@ function wireCalc(root){
     paint();
   });
 }
-function closeModal(){ modalEl.hidden=true; modalEl.innerHTML=''; }
+function closeModal(){ modalEl.hidden=true; modalEl.innerHTML=''; ADS.sync(); }
 
 function catOptions(sel, kind){
   return state.categories.filter(function(c){return !kind||c.kind===kind;}).map(function(c){
