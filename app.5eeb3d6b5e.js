@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'de554473b0';
+window.BIRGA_BUILD = '5eeb3d6b5e';
 (function(){
 "use strict";
 
@@ -2261,6 +2261,7 @@ var BE = (function(){
     edit: function(table, patch, id){ return SB.from(table).update(patch).eq('id', id); },
     drop: function(table, id){ return SB.from(table).delete().eq('id', id); },
     rpc:  function(fn, args){ return SB.rpc(fn, args); },
+    edge: function(fn, body){ return SB && SB.functions ? SB.functions.invoke(fn, { body: body }) : null; },
 
     /* --- jonli yangilanish --- */
     watch: function(tables, cb){
@@ -2827,29 +2828,23 @@ var BILL = (function(){
         /* SERVER tekshiradi. Acknowledge ham SERVERDA bo‘ladi —
            mijoz acknowledge qilsa, tekshirilmagan xarid «qabul
            qilingan» bo‘lib qolardi. */
-        verify(r.purchaseToken, s, cb);
+        verify(r.purchaseToken, cb);
       }, function(e){ BUSY = false; cb && cb(false, (e && e.message) || 'purchase'); });
     });
   }
 
   /* Xaridni SERVERGA berib tekshirtiramiz. Idempotent: bir xil
      token ikki marta yuborilsa server bir xil natija qaytaradi. */
-  function verify(token, s, cb){
-    if(!BE.hasRpc()){ cb && cb(false, 'rpc'); return; }
-    var q;
-    try{
-      q = BE.rpc('purchase_submit', {
-        p_token: String(token),
-        p_product: s ? s.productId : null,
-        p_plan: s ? s.basePlanId : null
-      });
-    }catch(e){ cb && cb(false, (e && e.message) || 'rpc'); return; }
-    if(!q || typeof q.then !== 'function'){ cb && cb(false, 'rpc'); return; }
+  function verify(token, cb){
+    var q = BE.edge('verify-purchase', { token: String(token) });
+    if(!q){ cb && cb(false, 'verify'); return; }
     q.then(function(r){
-      if(r && r.error){ cb && cb(false, (r.error && r.error.message) || 'verify'); return; }
-      /* Huquq SERVERNING javobidan keladi */
+      if(!r || r.error || !r.data || !r.data.ok || r.data.state === 'pending'){
+        cb && cb(false, 'verify');
+        return;
+      }
       ENT.refresh(function(ok){ cb && cb(ok, ok ? null : 'state'); });
-    }, function(e){ cb && cb(false, (e && e.message) || 'tarmoq'); });
+    }, function(){ cb && cb(false, 'tarmoq'); });
   }
 
   /* ---------- XARIDNI TIKLASH ----------
@@ -2879,12 +2874,7 @@ var BILL = (function(){
     }, function(e){ cb && cb(false, (e && e.message) || 'restore'); });
   }
   function verifyRaw(token, productId, cb){
-    if(!BE.hasRpc()){ cb && cb(false); return; }
-    var q;
-    try{ q = BE.rpc('purchase_submit', { p_token: String(token), p_product: productId || null, p_plan: null }); }
-    catch(e){ cb && cb(false); return; }
-    if(!q || typeof q.then !== 'function'){ cb && cb(false); return; }
-    q.then(function(r){ cb && cb(!(r && r.error)); }, function(){ cb && cb(false); });
+    verify(token, cb);
   }
 
   /* ---------- TARIFNI OSHIRISH / PASAYTIRISH ----------
@@ -2905,7 +2895,7 @@ var BILL = (function(){
       if(!q || typeof q.then !== 'function'){ cb && cb(false, 'change'); return; }
       q.then(function(r){
         if(!r || !r.purchaseToken){ cb && cb(false, (r && r.reason) || 'cancelled'); return; }
-        verify(r.purchaseToken, s, cb);
+        verify(r.purchaseToken, cb);
       }, function(e){ cb && cb(false, (e && e.message) || 'change'); });
     });
   }

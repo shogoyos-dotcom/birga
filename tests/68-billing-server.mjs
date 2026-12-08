@@ -78,6 +78,8 @@ try {
   psql("insert into auth.users(id,email) values "
      + "('" + A + "','Sardor@Example.com'),('" + B + "','aziz@example.com'),"
      + "('" + N + "',null),('" + R + "','  SARDOR@example.COM ')", DB);
+  psql("do $$ begin create role service_role; exception when duplicate_object then null; end $$", DB);
+  psql("update auth.users set email_confirmed_at = now() where id in ('" + A + "','" + R + "')", DB);
   psqlFile('../schema-04-obuna.sql', DB);
   psqlFile('../schema-04-2-billing.sql', DB);
   must(true, 'schema-04-2-billing.sql qo‘llandi');
@@ -89,9 +91,16 @@ try {
   must(/email required/i.test(asFail(N, "select * from trial_start('premium')")),
        'Emailsiz (anonim) hisobga sinov BERILMAYDI');
   must(psql("select count(*) from trial_grants", DB) === '0', 'Grant yozuvi ham yaratilmadi');
+  must(/confirmed email required/i.test(asFail(B, "select * from trial_start('premium')")),
+       'Tasdiqlanmagan emailga sinov berilmaydi');
   const t1 = st(A) && JSON.parse(as(A, "select row_to_json(x) from (select * from trial_start('premium')) x;"));
   must(t1.state === 'trial' && t1.trial_used === true, 'Emailli hisobga sinov berildi');
   must(psql("select count(*) from trial_grants", DB) === '1', 'Email xeshi bo‘yicha grant yozildi');
+
+  psql("update auth.users set email = 'changed@example.com' where id='" + A + "'", DB);
+  const changed = JSON.parse(as(A, "select row_to_json(x) from (select * from trial_start('business')) x;"));
+  must(changed.trial_tier === t1.trial_tier && changed.trial_ends_at === t1.trial_ends_at,
+       'Email va tarif almashishi sinovni uzaytirmaydi');
 
   /* ---------- 2. Hisobni qayta yaratish yordam bermaydi ---------- */
   console.log('\n--- 2. Hisobni qayta yaratish ---');
@@ -225,6 +234,10 @@ try {
        'AYNAN O‘SHA xabar ikkinchi marta QABUL QILINMADI');
   must(psql("select count(*) from rtdn_events", DB) === '1', 'Navbatda bitta yozuv');
 
+  must(psql("select rtdn_pending('msg-1')", DB) === 't', 'Tugallanmagan RTDN qayta ishlanadi');
+  psql("select rtdn_complete('msg-1','pending',null,false)", DB);
+  must(psql("select rtdn_pending('msg-1')", DB) === 'f', 'Tugallangan RTDN qayta ishlanmaydi');
+
   /* ---------- 12. Parallel xarid tekshiruvi ---------- */
   console.log('\n--- 12. Parallel so‘rovlar ---');
   const C = 'ea555555-5555-5555-5555-555555555555';
@@ -241,6 +254,22 @@ try {
   must(psql("select count(*) from subscriptions where user_id='" + C + "'", DB) === '1',
        'Obuna qatori ham bitta');
   must(st(C).verified === false, 'Parallel so‘rov ham huquq bermadi');
+
+  const race = 'tok-parallel-distinct-accounts';
+  const claim = uid => "set role authenticated; "
+    + "select set_config('request.jwt.claim.sub','" + uid + "',false); "
+    + "select state from purchase_submit('" + race + "',null,null);";
+  const raceCommand = uid => 'psql -v ON_ERROR_STOP=1 -At -q -d ' + DB + ' -c "' + claim(uid) + '"';
+  execFileSync('bash', ['-c',
+    raceCommand(A) + ' >/dev/null 2>&1 & a=$!; '
+    + raceCommand(C) + ' >/dev/null 2>&1 & b=$!; '
+    + 'wait "$a"; a_result=$?; wait "$b"; b_result=$?; { test "$a_result" -eq 0 && test "$b_result" -ne 0; } || { test "$b_result" -eq 0 && test "$a_result" -ne 0; }'],
+    { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const owner = psql("select user_id from purchase_tokens where token='" + race + "'", DB);
+  must(owner === A || owner === C, 'Parallel ikki hisobdan faqat bittasi token egasi');
+  must(/belongs to another account/i.test(asFail(owner === A ? C : A,
+    "select * from purchase_submit('" + race + "',null,null)")), 'Token egasi o‘zgarmaydi');
+  psql("delete from purchase_tokens where token='" + race + "'", DB);
 
   /* ---------- 13. Hisob almashishi ---------- */
   console.log('\n--- 13. Hisob almashishi ---');

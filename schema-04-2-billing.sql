@@ -241,10 +241,16 @@ begin
   if v_email is null or btrim(v_email) = '' then
     raise exception 'email required';
   end if;
-  --  `email_confirmed_at` — Supabase da «Confirm email» o'chiq
-  --  bo'lsa ham to'ladi. O'chiq bo'lsa NULL keladi va biz ustiga
-  --  tushmaymiz: emailning o'zi ham qayta ochishni ancha qiyin
-  --  qiladi. Tasdiqlashni YOQQANDA bu shart o'zi kuchga kiradi.
+  if v_conf is null then raise exception 'confirmed email required'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_uid::text, 0));
+  if exists (
+    select 1 from subscriptions s where s.user_id = v_uid
+      and (s.trial_used or (s.verified and s.state in ('active','grace','cancelled')
+                            and s.paid_until > now()))
+  ) then
+    return query select * from sub_state();
+    return;
+  end if;
 
   v_key := email_key(v_email);
 
@@ -344,27 +350,16 @@ begin
   insert into purchase_tokens (token, user_id, product_id, base_plan_id)
   values (p_token, v_uid, p_product, p_plan)
   on conflict (token) do update
-    set last_seen     = now(),
-        product_id    = coalesce(purchase_tokens.product_id, excluded.product_id),
-        base_plan_id  = coalesce(purchase_tokens.base_plan_id, excluded.base_plan_id);
+    set last_seen = now()
+    where purchase_tokens.user_id = excluded.user_id;
+  if not found then raise exception 'token belongs to another account'; end if;
 
   --  Hisobda obuna qatori bo'lmasa — `pending` bilan ochamiz.
   --  HUQUQ YO'Q: `verified` false, `paid_until` NULL.
   insert into subscriptions (user_id, tier, state, source, purchase_token,
                              product_id, base_plan_id)
   values (v_uid, 'free', 'pending', 'play', p_token, p_product, p_plan)
-  on conflict (user_id) do update
-    set purchase_token = p_token,
-        product_id     = coalesce(excluded.product_id, subscriptions.product_id),
-        base_plan_id   = coalesce(excluded.base_plan_id, subscriptions.base_plan_id),
-        source         = 'play',
-        state          = case
-                           --  Faol obuna ustiga YANGI tekshirilmagan
-                           --  token kelsa, mavjud huquq SAQLANADI.
-                           when subscriptions.state in ('active','grace','cancelled','trial')
-                             then subscriptions.state
-                           else 'pending' end,
-        updated_at     = now();
+  on conflict (user_id) do nothing;
 
   return query select * from sub_state();
 end;
@@ -404,11 +399,26 @@ begin
     return false;
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(p_user::text, 0));
+  if p_token is not null then
+    insert into purchase_tokens (token, user_id)
+    values (p_token, p_user)
+    on conflict (token) do nothing;
+    if not exists (
+      select 1 from purchase_tokens pt where pt.token = p_token and pt.user_id = p_user
+    ) then return false; end if;
+  end if;
+
   select s.event_at into v_prev from subscriptions s where s.user_id = p_user;
-  --  TARTIB QO'RIQCHISI
-  if v_prev is not null and p_event_at is not null and p_event_at < v_prev then
+  if v_prev is not null and (p_event_at is null or p_event_at <= v_prev) then
     return false;
   end if;
+  if (p_tier is null or v_s not in ('active','grace')) and exists (
+    select 1 from subscriptions s
+    where s.user_id = p_user and s.purchase_token is not null
+      and s.purchase_token is distinct from p_token
+  ) then return false; end if;
+  if v_s = 'pending' then return false; end if;
 
   insert into subscriptions (user_id, tier, state, paid_until, verified,
                              auto_renew, purchase_token, acknowledged,
@@ -490,6 +500,50 @@ begin
 end;
 $$;
 
+create or replace function rtdn_pending(p_message_id text)
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from rtdn_events where message_id = p_message_id and processed_at is null
+  );
+$$;
+
+create or replace function rtdn_complete(
+  p_message_id text, p_state text, p_paid_until timestamptz, p_auto_renew boolean
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_event rtdn_events%rowtype;
+  v_user uuid;
+begin
+  select * into v_event from rtdn_events
+    where message_id = p_message_id and processed_at is null for update;
+  if not found then return; end if;
+
+  select user_id into v_user from purchase_tokens
+    where token = v_event.token and verified;
+  if v_user is not null then
+    perform apply_sub_event(v_user, v_event.token, p_state, null, p_paid_until,
+                            p_auto_renew, v_event.event_at, null);
+  end if;
+
+  update rtdn_events set processed_at = now() where message_id = p_message_id;
+end;
+$$;
+
+revoke all on function rtdn_pending(text) from public, anon, authenticated;
+revoke all on function rtdn_complete(text, text, timestamptz, boolean)
+  from public, anon, authenticated;
+grant execute on function rtdn_pending(text),
+  rtdn_complete(text, text, timestamptz, boolean) to service_role;
+
 -- ---------------------------------------------------------------- 10
 --  HUQUQLAR
 --  Mijoz FAQAT `sub_state`, `trial_start` va `purchase_submit` ni
@@ -508,9 +562,10 @@ revoke all on function email_key(text)                    from public, anon, aut
 grant execute on function sub_state()                       to authenticated;
 grant execute on function trial_start(text)                 to authenticated;
 grant execute on function purchase_submit(text, text, text) to authenticated;
---  `apply_sub_event` va `rtdn_enqueue` ga GRANT YO'Q: ularni faqat
---  `service_role` (Edge Function) chaqiradi, u esa huquq
---  tekshiruvidan o'tmaydi.
+grant execute on function
+  apply_sub_event(uuid, text, text, text, timestamptz, boolean, timestamptz, boolean),
+  apply_sub_event_by_token(text, text, timestamptz),
+  rtdn_enqueue(text, text, text, integer, timestamptz, jsonb) to service_role;
 
 revoke insert, update, delete on subscriptions   from anon, authenticated;
 revoke insert, update, delete on purchase_tokens from anon, authenticated;

@@ -1,123 +1,71 @@
-/* =====================================================================
- *  PHASE 04.2 — RTDN (Real-time Developer Notifications)
- * =====================================================================
- *  ⚠️ ISHGA TUSHIRILMAGAN. Joylash — `PLAY-BILLING-SETUP.md` ▸ 5.3.
- *
- *  Google Play obuna o'zgarganda Pub/Sub orqali xabar yuboradi.
- *  IKKI QOIDA, ikkalasi ham Google ning o'z hujjatida yozilgan:
- *
- *  1. XABARNING O'ZIGA ISHONMANG. RTDN «to'liq ma'lumot bermaydi»
- *     (Google ning so'zi), shuning uchun u faqat SIGNAL: kelgandan
- *     keyin BARIBIR `subscriptionsv2.get` chaqiriladi va holat
- *     o'sha javobdan olinadi.
- *  2. TAKRORLANADI va NOTO'G'RI TARTIBDA KELADI. Pub/Sub «kamida
- *     bir marta» yetkazadi, ya'ni bitta xabar bir necha marta
- *     kelishi va kechikkani yangisidan KEYIN tushishi mumkin.
- *
- *  Shuning uchun:
- *    * `message_id` — PRIMARY KEY (`rtdn_events`), takroriy xabar
- *      ikkinchi marta ISHLANMAYDI;
- *    * holat `apply_sub_event(... p_event_at ...)` orqali qo'llanadi
- *      va u eski hodisani RAD ETADI.
- * ===================================================================== */
+import { createRemoteJWKSet, jwtVerify } from 'npm:jose@6.3.0';
+import { googleToken, PACKAGE_NAME, playGet, playSnapshot, rpc } from '../_shared/play.ts';
 
-/* Google ning SubscriptionNotificationType qiymatlari.
-   Manba: developer.android.com/google/play/billing/rtdn-reference
-   (14, 15, 16 — ro'yxatda yo'q). */
-const NOTIFY: Record<number, string> = {
-  1: 'SUBSCRIPTION_RECOVERED',
-  2: 'SUBSCRIPTION_RENEWED',
-  3: 'SUBSCRIPTION_CANCELED',
-  4: 'SUBSCRIPTION_PURCHASED',
-  5: 'SUBSCRIPTION_ON_HOLD',
-  6: 'SUBSCRIPTION_IN_GRACE_PERIOD',
-  7: 'SUBSCRIPTION_RESTARTED',
-  8: 'SUBSCRIPTION_PRICE_CHANGE_CONFIRMED',   /* DEPRECATED */
-  9: 'SUBSCRIPTION_DEFERRED',
-  10: 'SUBSCRIPTION_PAUSED',
-  11: 'SUBSCRIPTION_PAUSE_SCHEDULE_CHANGED',
-  12: 'SUBSCRIPTION_REVOKED',
-  13: 'SUBSCRIPTION_EXPIRED',
-  17: 'SUBSCRIPTION_ITEMS_CHANGED',
-  18: 'SUBSCRIPTION_CANCELLATION_SCHEDULED',
-  19: 'SUBSCRIPTION_PRICE_CHANGE_UPDATED',
-  20: 'SUBSCRIPTION_PENDING_PURCHASE_CANCELED',
-  21: 'SUBSCRIPTION_PLAN_TRANSITION_UPDATED',
-  22: 'SUBSCRIPTION_PRICE_STEP_UP_CONSENT_UPDATED',
-};
+const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 
-/* `REVOKED` — pul qaytarildi va huquq DARHOL olinadi. Qolganlari
-   uchun holatni Play API ning o'zi aytadi. */
-const IMMEDIATE: Record<number, string> = {
-  12: 'revoked',
-};
-
-function fp(t: string) { return t ? t.slice(0, 6) + '…' + String(t.length) : '-'; }
-
-async function rpc(fn: string, args: Record<string, unknown>) {
-  const url = Deno.env.get('SUPABASE_URL');
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !key) throw new Error('supabase env yo‘q');
-  const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
-    method: 'POST',
-    headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify(args),
-  });
-  if (!res.ok) throw new Error(`rpc ${fn} ${res.status}`);
-  return await res.json();
+async function authenticated(req: Request) {
+  const audience = Deno.env.get('PLAY_RTDN_AUDIENCE');
+  const account = Deno.env.get('PLAY_RTDN_SERVICE_ACCOUNT');
+  const bearer = req.headers.get('authorization');
+  if (!audience || !account || !bearer?.startsWith('Bearer ')) return false;
+  try {
+    const { payload } = await jwtVerify(bearer.slice(7), googleKeys, {
+      algorithms: ['RS256'],
+      issuer: ['https://accounts.google.com', 'accounts.google.com'],
+      audience,
+      requiredClaims: ['exp', 'iat', 'iss', 'aud'],
+    });
+    return payload.email_verified === true && payload.email === account;
+  } catch {
+    return false;
+  }
 }
 
 Deno.serve(async (req) => {
+  if (req.method !== 'POST') return new Response(null, { status: 405 });
+  if (!await authenticated(req)) return new Response(null, { status: 401 });
+  let message, payload;
   try {
-    /* Pub/Sub push: {message:{data: <base64>, messageId, publishTime}} */
-    const body = await req.json();
-    const m = body.message || {};
-    const messageId = String(m.messageId || m.message_id || '');
-    if (!messageId) return new Response('no messageId', { status: 400 });
-
-    const raw = m.data ? atob(String(m.data)) : '{}';
-    const payload = JSON.parse(raw);
-    const sn = payload.subscriptionNotification || {};
-    const token = String(sn.purchaseToken || '');
-    const type = Number(sn.notificationType || 0);
-
-    /* IDEMPOTENT: takroriy `messageId` ikkinchi marta ishlanmaydi.
-       `rtdn_enqueue` `false` qaytarsa — bu xabarni allaqachon
-       ko'rganmiz, Pub/Sub ga 200 beramiz va chiqamiz. */
-    const fresh = await rpc('rtdn_enqueue', {
-      p_message_id: messageId,
-      p_token: token || null,
-      p_product: sn.subscriptionId || null,
-      p_type: type,
-      p_event_at: m.publishTime || new Date().toISOString(),
-      p_payload: payload,
+    message = (await req.json()).message;
+    payload = JSON.parse(atob(message.data));
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  if (payload?.packageName !== PACKAGE_NAME || typeof message.messageId !== 'string') {
+    return new Response(null, { status: 400 });
+  }
+  const notification = payload.subscriptionNotification;
+  if (!notification) return new Response(null, { status: 204 });
+  const token = notification.purchaseToken;
+  const eventTime = Number(payload.eventTimeMillis);
+  if (typeof token !== 'string' || !token || token.length > 4096 ||
+      !Number.isFinite(eventTime) || Math.abs(eventTime) > 8640000000000000) {
+    return new Response(null, { status: 400 });
+  }
+  try {
+    const pending = await rpc('rtdn_enqueue', {
+      p_message_id: message.messageId,
+      p_token: token,
+      p_product: null,
+      p_type: Number(notification.notificationType),
+      p_event_at: new Date(eventTime).toISOString(),
+      p_payload: {},
     });
-    if (fresh === false) {
-      console.log(JSON.stringify({ msg: 'takroriy RTDN', messageId }));
-      return new Response('dup', { status: 200 });
+    if (!pending && !await rpc('rtdn_pending', { p_message_id: message.messageId })) {
+      return new Response(null, { status: 204 });
     }
-
-    /* `REVOKED` — huquq darhol olinadi, Play API javobini
-       kutmasdan. Qolgan hamma holat uchun HAQIQIY holat
-       `verify-purchase` dan keladi. */
-    const now = m.publishTime || new Date().toISOString();
-    if (IMMEDIATE[type] && token) {
-      /* Egasini `purchase_tokens` dan topadi. Noma'lum token bilan
-         boshqa odamning huquqini o'zgartirib bo'lmaydi. */
-      await rpc('apply_sub_event_by_token', {
-        p_token: token, p_state: IMMEDIATE[type], p_event_at: now,
-      }).catch(() => {});
-    }
-
-    console.log(JSON.stringify({
-      msg: 'RTDN', type, name: NOTIFY[type] || 'UNKNOWN', fp: fp(token),
-    }));
-
-    /* 200 — Pub/Sub xabarni o'chiradi. Xato bo'lsa 5xx qaytaramiz
-       va Google QAYTA yuboradi (navbat `rtdn_events` da qoladi). */
-    return new Response('ok', { status: 200 });
-  } catch (e) {
-    console.log(JSON.stringify({ msg: 'RTDN xato', kind: (e as Error).message.slice(0, 40) }));
-    return new Response('retry', { status: 503 });
+    const sub = await playGet(token, await googleToken());
+    const snapshot = sub.gone ? null : playSnapshot(sub);
+    if (!snapshot) return new Response(null, { status: 503 });
+    await rpc('rtdn_complete', {
+      p_message_id: message.messageId,
+      p_state: snapshot.state,
+      p_paid_until: snapshot.expiry ?? null,
+      p_auto_renew: snapshot.autoRenew,
+    });
+    return new Response(null, { status: 204 });
+  } catch {
+    console.warn('RTDN processing failed');
+    return new Response(null, { status: 503 });
   }
 });
