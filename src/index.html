@@ -796,6 +796,11 @@ var I18N = {
   "Guruh egasidan so‘rang:":["Попросите владельца группы:","Ask the group owner:"],
   "da sizning ismingiz yonidagi":["рядом с вашим именем нажать","to press, next to your name,"],
   "tugmasini bossin.":["— кнопку.","."],
+  "Dasturdan chiqasizmi?":["Выйти из приложения?","Exit the app?"],
+  "Qolish":["Остаться","Stay"],
+  "Saqlamasdan chiqasizmi?":["Выйти без сохранения?","Leave without saving?"],
+  "Tahrirlashni davom ettirish":["Продолжить редактирование","Keep editing"],
+  "Saqlamasdan chiqish":["Выйти без сохранения","Discard changes"],
   "Birga Hamyondan chiqasizmi?":["Выйти из Birga Hamyon?","Leave Birga Hamyon?"],
   "Guruhdan tushum":["Доход от группы","Group income"],
   "Guruh xarajati":["Расход группы","Group expense"],
@@ -6058,7 +6063,8 @@ var ADS = (function(){
   var adapter, slot, loaded = 0, key = '', sequence = 0;
   function eligible(){
     return ADS_ON && isNative() && window.Capacitor.getPlatform() === 'android'
-      && !bootIssue && modalEl.hidden && !document.hidden
+      && !bootIssue && !ST.pending() && modalEl.hidden && !document.hidden
+      && document.getElementById('exitask').hidden
       && document.getElementById('lockscreen').hidden
       && (route.name === 'home' || route.name === 'reports')
       && ENT.source() === 'server' && !ENT.stale() && ENT.ads() && !ENT.trial().active;
@@ -6106,7 +6112,9 @@ var ADS = (function(){
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('resize', position);
     var lock = document.getElementById('lockscreen');
-    new MutationObserver(sync).observe(lock, {attributes:true, attributeFilter:['hidden']});
+    var observer = new MutationObserver(sync);
+    observer.observe(lock, {attributes:true, attributeFilter:['hidden']});
+    observer.observe(document.getElementById('exitask'), {attributes:true, attributeFilter:['hidden']});
   }
   return {sync:sync};
 })();
@@ -7868,6 +7876,17 @@ function catRow(c){
 mountFns.profil=function(){};
 
 /* ---------- modal helpers ---------- */
+var modalOriginal = '';
+function modalValues(){
+  return JSON.stringify(Array.from(modalEl.querySelectorAll('input, textarea, select')).map(function(field){
+    if(field.type === 'checkbox' || field.type === 'radio') return field.checked;
+    if(field.type === 'file') return Array.from(field.files).map(function(file){ return file.name; });
+    if(field.inputMode === 'numeric' || field.inputMode === 'decimal'){
+      return field.value.replace(/\s/g, '').replace(',', '.');
+    }
+    return field.value;
+  }));
+}
 function openModal(title, body, opts){
   opts=opts||{};
   modalEl.innerHTML=tr('<div class="scrim" data-act="close-modal"></div>'
@@ -7880,6 +7899,7 @@ function openModal(title, body, opts){
   var form=modalEl.querySelector('form');
   if(form) form.addEventListener('submit', function(ev){ ev.preventDefault(); opts.onSubmit && opts.onSubmit(form); });
   if(opts.onMount) opts.onMount(modalEl);
+  modalOriginal = modalValues();
 }
 /* Telefon klaviaturasida + va × tugmalari yo‘q — shuning uchun maydon
    ostida o‘z amal tugmalarimiz turadi. */
@@ -7893,65 +7913,58 @@ function calcInsert(inp, ch){
 }
 /* Hamma raqam maydonini kalkulyatorga aylantiradi: amal tugmalari, yozayotganda
    natija, maydondan chiqqanda esa o‘rniga shu son yoziladi. */
-/* ---------- yozayotganda minglikni ajratish ----------
-   2500000 → «2 500 000». Faqat PUL maydonlarida (inputmode="numeric");
-   miqdor va foiz (`decimal`) tegilmaydi. Ifoda yozilgan bo‘lsa ham
-   tegilmaydi — kalkulyator o‘z ishini qilsin. */
-function fmtGroups(v){
-  var s = String(v == null ? '' : v);
-  var neg = (s.charAt(0) === '-') ? '-' : '';
-  var d = s.replace(/[^\d.,]/g, '');
-  var i = d.search(/[.,]/);
-  var head = (i < 0) ? d : d.slice(0, i);
-  var tail = (i < 0) ? '' : d.slice(i);
-  head = head.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return neg + head + tail;
+/* Amal ifodasi kalkulyatorda qoladi. Oddiy son ko‘rinishida
+   ajratgichlar qo‘shiladi, qiymatni parseQty / parseAmount o‘qiydi. */
+function fmtGroups(v, decimal){
+  var compact = String(v == null ? '' : v).replace(/\s/g, '');
+  var i = compact.search(/[.,]/);
+  var head = i < 0 ? compact : compact.slice(0, i);
+  var tail = i < 0 ? '' : compact.slice(i);
+  if(decimal && tail) tail = (lang() === 'en' ? '.' : ',') + tail.slice(1);
+  return head.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + tail;
 }
 function wireGroup(inp){
   if(!inp || inp._grp) return;
   inp._grp = true;
-  var put = function(nv, digitsBefore){
-    inp.value = nv;
-    var seen = 0, k = 0;
-    if(digitsBefore > 0){
-      for(; k < nv.length; k++){
-        if(/\d/.test(nv.charAt(k))) seen++;
-        if(seen >= digitsBefore){ k++; break; }
+  var decimal = inp.inputMode === 'decimal';
+  function significant(v){ return v.replace(/\s/g, '').length; }
+  function put(value, start, end){
+    inp.value = value;
+    function position(count){
+      var i = 0;
+      while(count > 0 && i < value.length){
+        if(value.charAt(i++) !== ' ') count--;
       }
+      return i;
     }
-    try{ inp.setSelectionRange(k, k); }catch(e){}
-  };
-  var apply = function(){
+    try{ inp.setSelectionRange(position(start), position(end)); }catch(e){}
+  }
+  function apply(ev){
     var v = inp.value;
-    if(!isPlainNum(v)) return;            /* ifoda — tegmaymiz */
-    var pos = inp.selectionStart;
-    if(pos === null || pos === undefined) pos = v.length;
-    var before = v.slice(0, pos).replace(/[^\d]/g, '').length;
-    var nv = fmtGroups(v);
+    if((ev && ev.isComposing) || !isPlainNum(v)) return;
+    var nv = fmtGroups(v, decimal);
     if(nv === v) return;
-    put(nv, before);
-  };
-  /* probel ustida «o‘chirish» bosilsa — oldidagi RAQAM o‘chsin,
-     aks holda probel qayta paydo bo‘lib, hech narsa o‘chmagandek tuyuladi */
-  inp.addEventListener('keydown', function(ev){
-    if(ev.key !== 'Backspace') return;
+    put(nv, significant(v.slice(0, inp.selectionStart ?? v.length)),
+      significant(v.slice(0, inp.selectionEnd ?? v.length)));
+  }
+  inp.addEventListener('beforeinput', function(ev){
+    if(ev.inputType !== 'deleteContentBackward' || !ev.cancelable) return;
     var v = inp.value, p = inp.selectionStart;
-    if(p !== inp.selectionEnd || !p) return;
-    if(/\d/.test(v.charAt(p - 1))) return;
-    if(p < 2) return;
+    if(p !== inp.selectionEnd || p < 2 || v.charAt(p - 1) !== ' ' || !isPlainNum(v)) return;
     ev.preventDefault();
-    var cut = v.slice(0, p - 2) + v.slice(p);
-    var before = cut.slice(0, p - 2).replace(/[^\d]/g, '').length;
-    put(fmtGroups(cut), before);
+    var left = v.slice(0, p - 2);
+    var before = significant(left);
+    put(fmtGroups(left + v.slice(p), decimal), before, before);
     inp.dispatchEvent(new Event('input', {bubbles:true}));
   });
   inp.addEventListener('input', apply);
+  inp.addEventListener('compositionend', apply);
   apply();
 }
 function wireCalc(root){
   var qty = function(inp){ return (inp.getAttribute('inputmode')==='decimal'); };
   [].slice.call(root.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]')).forEach(function(inp){
-    if(inp.closest && inp.closest('.split-line')) return;
+    if(inp.closest && inp.closest('.split-line')){ wireGroup(inp); return; }
 
     var line=document.createElement('div');
     line.className='calcline'; line.hidden=true;
@@ -7984,7 +7997,7 @@ function wireCalc(root){
       line.textContent='= ' + (qty(inp) ? fmtQty(Math.round(c*1000)/1000) : fmtMoney(Math.round(c)));
       line.hidden=false;
     };
-    if(!qty(inp)) wireGroup(inp);        /* pul maydoni — minglik ajratiladi */
+    wireGroup(inp);
     inp.addEventListener('input', paint);
     inp.addEventListener('focus', function(){ pad.hidden=false; });
     inp.addEventListener('blur', function(){
@@ -8668,7 +8681,7 @@ function openExpenseModal(groupId, existing){
         }
         box.innerHTML=buildSplitBody(mode,g,amount(),splitPrev);
         /* pul maydonlarida minglik ajratiladi; foiz va ulushda — yo‘q */
-        if(mode==='exact') box.querySelectorAll('.sinput').forEach(wireGroup);
+        box.querySelectorAll('.sinput').forEach(wireGroup);
         box.querySelectorAll('.xinput').forEach(wireGroup);
         box.querySelectorAll('.pcheck,.sinput,.xinput').forEach(function(el){
           var mark=function(){
@@ -11565,39 +11578,55 @@ function navEnsure(){
   }catch(e){ navGuard(); }
 }
 var exitAsked = false;
-function askExit(){
-  if(exitAsked) return;
+var keyboardVisible = false;
+function dismissExit(){
+  var el = document.getElementById('exitask');
+  el.hidden = true; el.innerHTML = ''; exitAsked = false;
+}
+function askExit(discard){
+  if(exitAsked || ST.pending()) return;
   exitAsked = true;
   var el = document.getElementById('exitask');
-  el.innerHTML = tr('<div class="ex-bg"></div><div class="ex-box">'
-    + '<div class="ex-t">Birga Hamyondan chiqasizmi?</div>'
-    + '<div class="ex-s">Yozilgan narsalar saqlanib qoladi.</div>'
+  el.innerHTML = tr('<div class="ex-bg"></div><div class="ex-box" role="alertdialog" aria-modal="true">'
+    + '<div class="ex-t">' + (discard ? 'Saqlamasdan chiqasizmi?' : 'Dasturdan chiqasizmi?') + '</div>'
     + '<div class="ex-row">'
-    + '<button class="btn" type="button" id="exno">Yo‘q</button>'
-    + '<button class="btn btn-primary" type="button" id="exyes">Ha, chiqaman</button>'
+    + '<button class="btn" type="button" id="exno">' + (discard ? 'Tahrirlashni davom ettirish' : 'Qolish') + '</button>'
+    + '<button class="btn btn-primary" type="button" id="exyes">' + (discard ? 'Saqlamasdan chiqish' : (lang() === 'en' ? 'Exit' : 'Chiqish')) + '</button>'
     + '</div></div>');
   el.hidden = false;
-  var done = function(){ el.hidden = true; el.innerHTML = ''; exitAsked = false; };
-  el.querySelector('#exno').addEventListener('click', done);
-  el.querySelector('.ex-bg').addEventListener('click', done);
+  el.querySelector('#exno').addEventListener('click', dismissExit);
+  el.querySelector('.ex-bg').addEventListener('click', dismissExit);
   el.querySelector('#exyes').addEventListener('click', function(){
-    done();
-    /* qo‘riqchilardan oldingi yozuvga o‘tamiz — shunda ilova yopiladi */
+    if(ST.pending()) return;
+    dismissExit();
+    if(discard){ closeModal(); return; }
+    var app = nat('App');
+    if(app && app.exitApp){ app.exitApp(); return; }
     try{ history.go(-2); }catch(e){}
     setTimeout(function(){ try{ window.close(); }catch(e){} }, 150);
   });
 }
-window.addEventListener('popstate', function(){
-  var ex = document.getElementById('exitask');
-  if(ex && !ex.hidden){ ex.hidden = true; ex.innerHTML = ''; exitAsked = false; navGuard(); return; }
+function handleBack(keyboard){
+  if(keyboardVisible && keyboard && keyboard.hide){
+    keyboard.hide().catch(function(){});
+    return;
+  }
+  if(exitAsked){ dismissExit(); return; }
+  if(ST.pending() || lockedNow) return;
   var lb = document.getElementById('lightbox');
-  if(lb && !lb.hidden){ lb.hidden = true; lb.innerHTML = ''; navGuard(); return; }
-  if(!modalEl.hidden){ closeModal(); navGuard(); return; }
-  if(lockedNow){ navGuard(); return; }          /* qulfdan orqaga chiqib bo‘lmaydi */
-  if(goBack()){ navGuard(); return; }
-  if(route.name !== 'home'){ go('home'); navStack = []; navGuard(); return; }
-  navGuard();                                   /* avval tarixni tiklaymiz, keyin so‘raymiz */
+  if(lb && !lb.hidden){ lb.hidden = true; lb.innerHTML = ''; return; }
+  if(!modalEl.hidden){
+    if(modalValues() !== modalOriginal) askExit(true);
+    else closeModal();
+    return;
+  }
+  if(goBack()) return;
+  if(route.name !== 'home'){ go('home'); navStack = []; return; }
   askExit();
+}
+window.addEventListener('popstate', function(){
+  navGuard();
+  handleBack();
 });
 navGuard();
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) navEnsure(); });
@@ -11617,17 +11646,7 @@ function nativeInit(){
      ushlaymiz va `popstate` bilan BIR XIL tartibni qo‘llaymiz. */
   if(App && App.addListener){
     try{
-      App.addListener('backButton', function(){
-        var ex = document.getElementById('exitask');
-        if(ex && !ex.hidden){ ex.hidden = true; ex.innerHTML = ''; exitAsked = false; return; }
-        var lb = document.getElementById('lightbox');
-        if(lb && !lb.hidden){ lb.hidden = true; lb.innerHTML = ''; return; }
-        if(!modalEl.hidden){ closeModal(); return; }
-        if(lockedNow) return;                 /* qulfdan orqaga chiqilmaydi */
-        if(goBack()) return;
-        if(route.name !== 'home'){ go('home'); navStack = []; return; }
-        askExit();
-      });
+      App.addListener('backButton', function(){ handleBack(KB); });
       /* 2) ILOVA FONDAN QAYTDI: qulf va sinxron qoidalari
          `visibilitychange` dagidek ishlaydi, lekin Androidda u
          har doim yuborilmaydi. */
@@ -11649,7 +11668,9 @@ function nativeInit(){
     try{ if(KB.setScroll) KB.setScroll({ isDisabled: false }); }catch(e){}
     if(KB.addListener){
       try{
+        KB.addListener('keyboardDidHide', function(){ keyboardVisible = false; });
         KB.addListener('keyboardDidShow', function(){
+          keyboardVisible = true;
           var el = document.activeElement;
           if(el && el.scrollIntoView) try{ el.scrollIntoView({block:'center'}); }catch(e){}
         });
