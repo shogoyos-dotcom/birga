@@ -37,7 +37,7 @@ create table if not exists birga_admin.metrics (
     'api_error_rate','latency_p50','latency_p95','latency_p99',
     'db_usage','storage_usage','egress_usage',
     'smart_check_requests','smart_check_success','smart_check_errors','smart_check_input','smart_check_output','smart_check_cost','smart_check_daily_limit','smart_check_monthly_limit','smart_check_budget','smart_check_free_cost','smart_check_premium_cost','smart_check_business_cost',
-    'voice_requests','voice_success','voice_errors','voice_input','voice_output','voice_cost','voice_daily_limit','voice_monthly_limit','voice_budget','voice_free_cost','voice_premium_cost','voice_business_cost',
+    'voice_seconds','voice_requests','voice_success','voice_errors','voice_input','voice_output','voice_cost','voice_daily_limit','voice_monthly_limit','voice_budget','voice_free_cost','voice_premium_cost','voice_business_cost',
     'finance_requests','finance_success','finance_errors','finance_input','finance_output','finance_cost','finance_daily_limit','finance_monthly_limit','finance_budget','finance_free_cost','finance_premium_cost','finance_business_cost',
     'business_requests','business_success','business_errors','business_input','business_output','business_cost','business_daily_limit','business_monthly_limit','business_budget','business_free_cost','business_premium_cost','business_business_cost'
   )),

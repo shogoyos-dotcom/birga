@@ -773,6 +773,15 @@
   .glass-large[data-glass-swatch] .glass-wallet{width:154px;height:136px;top:4px;right:17px}
   [data-glass] .balance-hero .big{max-width:calc(100% - 90px);font-size:clamp(20px,5.9vw,30px)!important}
   [data-glass] .balance-hero .sub{max-width:calc(100% - 80px)}
+  .voice-draft{display:grid;gap:10px}
+  .voice-preview{white-space:pre-line}
+  .voice-wave{display:flex;justify-content:center;align-items:center;gap:6px;height:32px}
+  .voice-wave[hidden]{display:none}
+  .voice-wave i{width:4px;height:18px;border-radius:8px;background:var(--accent);animation:voice-wave .9s infinite alternate ease-in-out}
+  .voice-wave i:nth-child(even){animation-delay:-.45s}
+  @keyframes voice-wave{from{transform:scaleY(.45)}to{transform:scaleY(1.5)}}
+  @media(prefers-reduced-motion:reduce){.voice-wave i{animation:none}}
+  [data-motion="off"] .voice-wave i{animation:none}
   .smart-check{display:grid;gap:10px}
   .smart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .smart-grid .field{min-width:0;margin:0}

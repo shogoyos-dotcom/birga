@@ -45,3 +45,19 @@ for(const lang of ['eng','rus','uzb','uzb_cyrl']){
 }
 assert.match(app,/gzip:false/);
 console.log('HAMMASI O‘TDI — Uzbek/Russian OCR drafts, equal/proportional fees, rounding, discounts, taxes, multi-payer balances');
+
+const receipts=[
+  ['Toshkent\nPalov | 2 | 25 000 | 50 000\nChegirma: 5 000\nJami: 45 000 UZS','Palov','45000'],
+  ['Кафе\nМастава\n2 х 10 000 = 20 000\nХизмат ҳақи: 10%\nЖами: 22 000 сўм','Мастава','22000'],
+  ['Столовая\nСуп\t2\t150\t300\nНДС: 20\nИтого: 300 RUB','Суп','300'],
+  ['Shop\nTea  2  1.25  2.50\nTotal: $2.50','Tea','2.5']
+];
+for(const [text,name,total] of receipts){
+  const parsed=sc.parse(text);
+  assert.equal(parsed.lines[0]?.name,name);
+  assert.equal(parsed.total,total);
+}
+assert.equal(sc.calculate({...draft,total:'575000.5'},ids).error,'fractional');
+const basis={...draft,discount:'100000',service:'10',serviceType:'percent',tax:'',total:'450000',paid:{a:'450000'}};
+assert.equal(sc.calculate({...basis,serviceBasis:'before'},ids).total,450000);
+assert.equal(sc.calculate({...basis,serviceBasis:'after',total:'440000',paid:{a:'440000'}},ids).total,440000);

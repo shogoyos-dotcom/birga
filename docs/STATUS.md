@@ -5,7 +5,15 @@
 
 ## Hozirgi bosqich
 
-**PHASE 04.5 — Smart Check.**
+**PHASE 04.6 — AI Voice va Smart Check.**
+Android nutq xizmati uchun mahalliy va alohida rozilikli tizim rejimlari
+mavjud. Ovozdan shaxsiy amaliyot, ombor va guruh xarajati qoralamasi
+ochiladi. Yozuvni foydalanuvchi odatiy shakl orqali tasdiqlaydi.
+Chek parseri ko‘p tilli ustun va davomi bor qatorlarni o‘qiydi.
+Tasdiqlangan ko‘p to‘lovchili yozuv qayta ochilganda barqaror ID bilan tiklanadi.
+Kasrli pul qiymatlari qoralamada ko‘rinadi va saqlash ogohlantirish bilan bloklanadi.
+
+**PHASE 04.5 — Smart Check asosi.**
 Guruh chek rasmini qurilmada o‘qiydi. Qatorlar tahrirlanadi va
 qatnashchilar qo‘lda tasdiqlanadi. Ikki xizmat haqi usuli, chegirma,
 soliq va bir necha to‘lovchi hisoblanadi. Yakuniy saqlash bitta
@@ -20,3 +28,5 @@ sinov va amaldagi pullik obuna bir-biridan ajratiladi.
 - Jismoniy Android kamera, real chek korpusi va jonli Admin MFA **NOT VERIFIED**.
 
 [Smart Check sozlash](SMART-CHECK-SETUP.md) · [Skrinshotlar](../screenshots/phase04.5/README.md)
+
+Ovoz ruxsati va tarmoq xatosi brauzer mock testida qamralgan. Haqiqiy Android mikrofon, kamera va restoran cheki sinovi ochiq.

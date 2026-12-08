@@ -23,11 +23,11 @@ try {
         open(){
           var fixture = {id:'smart-group',name:'Sinov guruhi',currency:'UZS',
             members:[{id:'a',name:'Aziza',role:'owner'},{id:'b',name:'Bahrom',role:'editor'}],expenses:[]};
-          grp = () => fixture; canEdit=()=>true; onlineNow=()=>!window.testOffline;
+          SB_UID='fixture-user'; grp = () => fixture; canEdit=()=>true; onlineNow=()=>!window.testOffline;
           nat=name=>name==='Camera'?{getPhoto:async()=>{throw Error('denied');}}:null;
           BE.add=async (table,rows)=>{
             window.batches=(window.batches||[]).concat([structuredClone(rows)]);
-            fixture.expenses=rows.map(row=>({id:row.id,amount:row.amount,paidBy:row.paid_by}));
+            fixture.expenses=rows.map(rowToEntry);
             return window.batches.length===1?{error:{code:'network'}}:{error:{code:'23505'}};
           };
           loadGroups=async()=>true;
@@ -86,6 +86,12 @@ try {
   await p.evaluate(()=>{window.testOffline=false;});
   await p.locator('.smart-check button[type=submit]').click();
   await p.locator('#sc-status').filter({hasText:'Saqlash tasdiqlanmadi'}).waitFor();
+  await p.reload();
+  await p.waitForFunction(()=>window.smartTest);
+  await p.evaluate(()=>{window.batches=[JSON.parse(localStorage.getItem('birga_smart_pending_v1:fixture-user:smart-group')).rows];window.smartTest.open();});
+  await p.locator('#sc-status').filter({hasText:'Tasdiqlangan qoralama topildi'}).waitFor();
+  await p.locator('#sc-confirm').check();
+
   await p.locator('.smart-check button[type=submit]').click();
   await p.locator('#modal').waitFor({state:'hidden'});
   const batches=await p.evaluate(()=>window.batches);
