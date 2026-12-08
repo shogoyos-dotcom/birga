@@ -5,6 +5,13 @@
 
 ## Hozirgi bosqich
 
+**PHASE 04.8 — AI Business va aqlli ombor tahlili.**
+Hisobotlarda mahalliy biznes tahlili, tasdiqlangan savdo, FIFO tannarxi,
+qaytarishlar, zaxira ogohlantirishlari va 7/14/30 kunlik prognoz mavjud.
+Shaxsiy va guruh omborlari ruxsat hamda valyuta bo‘yicha alohida tahlil qilinadi.
+82 regressiya to‘plami va 5 Edge testi mavjud.
+`BUSINESS_AI_ON=false`. Tahliliy tur sozlamasi moliyaviy yozuvga tegmaydi.
+
 **PHASE 04.7 — AI Finance Assistant.**
 Hisobotlardagi yordamchi uz/ru/en savollariga lokal hisob bilan javob beradi.
 Davr, valyuta, manba va hisob usuli ko‘rinadi. Aralash valyuta uchun kurs,

@@ -773,6 +773,12 @@
   .glass-large[data-glass-swatch] .glass-wallet{width:154px;height:136px;top:4px;right:17px}
   [data-glass] .balance-hero .big{max-width:calc(100% - 90px);font-size:clamp(20px,5.9vw,30px)!important}
   [data-glass] .balance-hero .sub{max-width:calc(100% - 80px)}
+  .business-assistant{display:grid;gap:8px}
+  .business-assistant [hidden]{display:none}
+  .biz-card{padding:12px;margin-block:8px}
+  .biz-card summary,.business-assistant summary{cursor:pointer;font-weight:650}
+  .biz-card .field{margin-block:8px}
+  .biz-answer{padding-block:8px}
   .finance-assistant{display:grid;gap:10px}
   .finance-assistant [hidden]{display:none}
   .fin-result{padding:12px}

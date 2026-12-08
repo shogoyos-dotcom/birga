@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 04.8** | Tasdiqlangan savdo, FIFO, qaytarishlar, zaxira ogohlantirishlari va prognoz. Moliyaviy yordamchida davr va takroriy xarajatlar aniqlashtirildi. | [AI Business](AI-BUSINESS-SETUP.md) |
 | **PHASE 04.7** | Uch tilli lokal moliyaviy yordamchi, hisobotlarga mos hisob, kesh va valyuta nazorati, ovozdagi noaniqlik va 20 soniya timeout. | [Yordamchi](FINANCE-ASSISTANT-SETUP.md) |
 | **PHASE 04.6** | Android nutqdan tahrirlanadigan qoralama, rozilik va mahalliy agregatlar. Smart Check uchun ko‘p tilli chek qatorlari, xizmat haqi bazasi va qayta ochilganda barqaror yozuv IDlari. | [Ovoz](AI-VOICE-SETUP.md) |
 | **PHASE 04.5** | Qurilmada Smart Check OCR, rasmni tayyorlash va qo‘lda tasdiq. Ikki xizmat haqi usuli, chegirma, soliq, atomar ko‘p to‘lovchili yozuv va joriy pullik token statistikasi. | [Smart Check](SMART-CHECK-SETUP.md) |

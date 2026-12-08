@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 04.7 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 04.8 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -37,6 +37,11 @@ alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
 yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
+
+- [AI Business](AI-BUSINESS-SETUP.md) va
+  [skrinshotlar](../screenshots/phase04.8/README.md). 82-to‘plam
+  FIFO, qaytarish, huquq, prognoz va moliyaviy xeshni tekshiradi.
+  `BUSINESS_AI_ON = false`.
 
 - [AI Finance Assistant](FINANCE-ASSISTANT-SETUP.md) va
   [skrinshotlar](../screenshots/phase04.7/README.md). 81-to‘plam
