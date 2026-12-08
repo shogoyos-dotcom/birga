@@ -6,7 +6,7 @@ const source=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
 const start=source.indexOf('var VOICE_AI_ON');
 const end=source.indexOf('function voiceOption',start);
 const listeners={};
-const context=vm.createContext({document:{hidden:false,addEventListener:(name,callback)=>{listeners[name]=callback;}},SB_UID:'a'});
+const context=vm.createContext({setTimeout,clearTimeout,document:{hidden:false,addEventListener:(name,callback)=>{listeners[name]=callback;}},SB_UID:'a'});
 vm.runInContext(source.slice(start,end),context);
 const {VOICE}=context;
 for(const [text,value] of [
@@ -41,4 +41,16 @@ pending=VOICE.record(plugin,{},'b');
 context.document.hidden=true;listeners.visibilitychange();complete({text:'late'});
 assert.equal(await pending,null);
 assert.equal(cancelled,1);
+for(const text of ['spent -120','I didn’t spend 120','не потратил 120','120 ming sarflamadim','spent 5 60','spent five two','spent five two or 30']){
+  assert.equal(VOICE.parse(text,'wallet').amount,null,text);
+}
+assert.equal(VOICE.parse('bought 15x15 1.5 units for 5','stock').amount,null);
+let timeout;
+const clock=vm.createContext({document:{hidden:false,addEventListener(){}},SB_UID:'a',setTimeout:f=>{timeout=f;return 1;},clearTimeout(){}});
+vm.runInContext(source.slice(start,end),clock);
+let stopped=false;
+const timed=clock.VOICE.record({record:()=>new Promise(()=>{}),cancel:()=>{stopped=true;}},{},'a');
+timeout();
+await assert.rejects(timed,/timeout/);
+assert.equal(stopped,true);
 console.log('PASS — voice numbers, draft parsing and cancelled or stale results');

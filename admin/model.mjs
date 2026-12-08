@@ -3,7 +3,7 @@ export const finance = ['sales','refunds','commission','tax','ads_income','serve
 export const money = new Set([...finance,'net','sales_month','sales_year','ad_ecpm',...['smart_check','voice','finance','business'].flatMap(x=>['cost','budget','free_cost','premium_cost','business_cost'].map(key=>x+'_'+key))]);
 export const adMetrics = ['ad_impressions','ad_requests','ad_fill','ad_ecpm','ads_income'];
 export const systemMetrics = ['db_bytes','storage_bytes','egress_bytes','api_requests','realtime_connections','api_error_rate','latency_p50','latency_p95','latency_p99','db_usage','storage_usage','egress_usage'];
-export const aiMetrics = ['smart_check','voice','finance','business'].map(name => [name, ['requests','success','errors','input','output','cost','free_cost','premium_cost','business_cost',...(name==='voice'?['seconds']:[]),'daily_limit','monthly_limit','budget'].map(key=>name+'_'+key)]);
+export const aiMetrics = ['smart_check','voice','finance','business'].map(name => [name, ['requests','success','errors','input','output','cost','free_cost','premium_cost','business_cost',...(name==='voice'?['seconds']:name==='finance'?['local','remote']:[]),'daily_limit','monthly_limit','budget'].map(key=>name+'_'+key)]);
 const snapshot = new Set(['active_daily','active_monthly','devices',...systemMetrics,'ad_fill','ad_ecpm',...aiMetrics.flatMap(([,keys])=>keys.slice(-3))]);
 export function bucket(rows, key) {
   return rows.filter(row => row.key === key && typeof row.value === 'number' && Number.isFinite(row.value))

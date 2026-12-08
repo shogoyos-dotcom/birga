@@ -1,9 +1,17 @@
 # STATUS — Birga Hamyon
 
-**Oxirgi yangilanish:** 2026-12-08 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
+**Oxirgi yangilanish:** 2026-12-09 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
 ## Hozirgi bosqich
+
+**PHASE 04.7 — AI Finance Assistant.**
+Hisobotlardagi yordamchi uz/ru/en savollariga lokal hisob bilan javob beradi.
+Davr, valyuta, manba va hisob usuli ko‘rinadi. Aralash valyuta uchun kurs,
+to‘liqsiz kesh uchun «YAKUNIY emas» holati ko‘rsatiladi.
+Moliyaviy yozuvlar o‘zgarmaydi. Masofaviy provayder ulanmagan.
+81 regressiya to‘plami va 5 Edge testi mavjud.
+`FINANCE_AI_ON=false`.
 
 **PHASE 04.6 — AI Voice va Smart Check.**
 Android nutq xizmati uchun mahalliy va alohida rozilikli tizim rejimlari

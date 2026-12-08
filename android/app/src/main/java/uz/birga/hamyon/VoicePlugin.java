@@ -4,6 +4,8 @@ import android.Manifest;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -21,6 +23,8 @@ import java.util.ArrayList;
     @Permission(alias = "microphone", strings = {Manifest.permission.RECORD_AUDIO})
 })
 public class VoicePlugin extends Plugin {
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable timeout = () -> finish(null, "timeout");
     private SpeechRecognizer recognizer;
     private PluginCall active;
     private boolean foreground = true;
@@ -56,6 +60,7 @@ public class VoicePlugin extends Plugin {
                 return;
             }
             active = call;
+            main.postDelayed(timeout, 20_000);
             if (getPermissionState("microphone") != PermissionState.GRANTED) {
                 requestPermissionForAlias("microphone", call, "microphoneResult");
             } else {
@@ -120,6 +125,7 @@ public class VoicePlugin extends Plugin {
     }
 
     private void finish(String transcript, String error) {
+        main.removeCallbacks(timeout);
         PluginCall call = active;
         active = null;
         permissionReady = false;

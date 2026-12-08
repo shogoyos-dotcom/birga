@@ -799,6 +799,13 @@
   .glass-large[data-glass-swatch] .glass-wallet{width:154px;height:136px;top:4px;right:17px}
   [data-glass] .balance-hero .big{max-width:calc(100% - 90px);font-size:clamp(20px,5.9vw,30px)!important}
   [data-glass] .balance-hero .sub{max-width:calc(100% - 80px)}
+  .finance-assistant{display:grid;gap:10px}
+  .finance-assistant [hidden]{display:none}
+  .fin-result{padding:12px}
+  .fin-question{justify-self:end;max-width:88%;padding:8px 12px;border-radius:14px;background:var(--surface-2);overflow-wrap:anywhere}
+  .fin-result details{margin:12px 0}
+  .fin-chart div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+  .fin-chart meter{width:100%}
   .voice-draft{display:grid;gap:10px}
   .voice-preview{white-space:pre-line}
   .voice-wave{display:flex;justify-content:center;align-items:center;gap:6px;height:32px}
@@ -922,6 +929,34 @@ function applyStyles(root){
 })();
 
 var I18N = {
+  "Kirimdan chiqim ayirildi.": ["Из доходов вычтены расходы.","Expenses were subtracted from income."],
+  "Oylik byudjetdan shu oy chiqimi ayirildi.": ["Из месячного бюджета вычтены расходы за месяц.","This month’s expenses were subtracted from the budget."],
+  "Bu oy chiqimidan o‘tgan oy chiqimi ayirildi.": ["Сравниваются расходы текущего и прошлого месяца.","Last month’s expenses were subtracted from this month’s."],
+  "Shaxsiy pul harakati hisoblandi.": ["Учтено движение личных денежных средств.","Personal cash movements were totaled."],
+  "Hisob qoldig‘iga FIFO ombor qiymati va sof qarz qo‘shildi.": ["К остатку счетов добавлены запасы FIFO и чистый долг.","FIFO inventory and net receivables were added to account balances."],
+  "Qolgan tovarlar FIFO tannarxida hisoblandi.": ["Остаток товаров оценён по себестоимости FIFO.","Remaining goods were valued at FIFO cost."],
+  "Hisoblarning hozirgi qoldig‘i qo‘shildi.": ["Сложены текущие остатки по счетам.","Current account balances were added."],
+  "Guruh to‘lovlari, ulushlar va qaytarilgan qarzlar hisoblandi.": ["Учтены групповые платежи, доли и погашения.","Group payments, shares and settlements were included."],
+  "Shaxsiy amaliyot va guruhdagi ulush hisoblandi.": ["Учтены личные операции и доли в группах.","Personal transactions and group shares were included."],
+  "AI Yordamchi": ["ИИ-помощник", "AI Assistant"],
+  "Savol": ["Вопрос", "Question"],
+  "Javob olish": ["Получить ответ", "Get answer"],
+  "Savolga mos": ["По вопросу", "Based on the question"],
+  "Bu savol qo‘llab-quvvatlanmaydi.": ["Этот вопрос не поддерживается.", "This question is unsupported."],
+  "Sana oralig‘ini tekshiring.": ["Проверьте диапазон дат.", "Check the date range."],
+  "Valyutalar turlicha. Tasdiqlangan kurs kerak.": ["Валюты различаются. Нужен подтверждённый курс.", "Currencies differ. A confirmed exchange rate is required."],
+  "Iqtisodiy oqim": ["Экономический поток", "Economic flow"],
+  "Guruh qarzlari": ["Долги по группам", "Group debts"],
+  "Shaxsiy kassa": ["Личная касса", "Personal cash ledger"],
+  "Hisoblar + FIFO + guruh qarzlari": ["Счета + FIFO + долги по группам", "Accounts + FIFO + group debts"],
+  "Qanday hisoblandi?": ["Как рассчитано?", "How was this calculated?"],
+  "Bu tejash ssenariysi. Natija kafolatlanmaydi.": ["Это сценарий экономии. Результат не гарантирован.", "This is a savings scenario. Results are not guaranteed."],
+  "10% tejash ssenariysi": ["Сценарий экономии 10%", "10% savings scenario"],
+  "Noaniq gap. Matnni tekshiring.": ["Неоднозначная фраза. Проверьте текст.", "Ambiguous statement. Review the text."],
+  "YAKUNIY emas": ["ПРЕДВАРИТЕЛЬНО", "PROVISIONAL"],
+  "Ma’lumot yo‘q": ["Нет данных", "No data"],
+  "Manba": ["Источник", "Source"],
+  "Farq": ["Разница", "Difference"],
   "20 MB gacha rasm tanlang.": ["Выберите изображение до 20 МБ.","Choose an image up to 20 MB."],
   "Ovozdagi valyuta amaliyot valyutasiga mos kelishi kerak.": ["Валюта в тексте должна совпадать с валютой операции.","The spoken currency must match the transaction currency."],
   "Ovozli qoralama": ["Голосовой черновик", "Voice draft"],
@@ -4248,7 +4283,10 @@ function isAnon(){ return cloudOn() && !SB_EMAIL; }
 
 /* sessiya o‘zgarganda (kirish, chiqish, email bog‘lash) holatni yangilaymiz */
 function applySession(s){
-  if((s && s.user && s.user.id || null)!==SB_UID) VOICE.cancel();
+  if((s && s.user && s.user.id || null)!==SB_UID){
+    VOICE.cancel();
+    if(modalEl?.querySelector('.finance-assistant'))closeModal();
+  }
   var prev = SB_UID;
   SB_UID   = (s && s.user) ? s.user.id : null;
   SB_EMAIL = (s && s.user && s.user.email) ? s.user.email : null;
@@ -7401,6 +7439,7 @@ function viewReports(){
   var h = '<div class="topbar"><div><h1>Hisobotlar</h1>'
         + '<div class="sub" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
         + profileChip() + syncChip() + '</div></div>' + nav + '</div>';
+  h += '<button class="btn btn-block" data-act="finance-assistant">'+glassIcon('cash')+' AI Yordamchi</button>';
   h += periodBar(R.per);
   h += '<div class="rep-h rep-period">'+esc(R.label)+'</div>';
   h += '<div class="subwrap"><div class="hscroll"><div class="subtabs">' + REP_TABS.map(function(x){
@@ -7414,6 +7453,7 @@ function viewReports(){
   else if(tab==='cat')   h += repCats(ym, R);
   else                   h += repAll(ym, R);
   h += '</div>';
+
   return h;
 }
 mountFns.reports = function(){};
@@ -9065,15 +9105,20 @@ var VOICE = (function(){
     return /^\d+(?:\.\d+)?$/.test(n)?Number(n):null;
   }
   function read(tokens){
-    var group=0,total=0,last=Infinity,seen=false;
+    var group=0,total=0,last=Infinity,seen=false,previous=null;
     for(var token of tokens){
       var digit=numericToken(token);
-      if(digit!==null){if(group!==0)return null;group=digit;seen=true;}
-      else if(Object.prototype.hasOwnProperty.call(words,token)){group+=words[token];seen=true;}
-      else if(hundreds.has(token)){group=(group||1)*100;seen=true;}
-      else if(half.has(token)){group+=token.startsWith('пол')?1.5:.5;seen=true;}
+      if(digit!==null){if(previous!==null)return null;group=digit;seen=true;previous='digit';}
+      else if(Object.prototype.hasOwnProperty.call(words,token)){
+        var word=words[token];
+        if(previous==='digit'||previous==='half'||typeof previous==='number'&&
+           (word>=previous||previous<20||previous<100&&word>=10))return null;
+        group+=word;previous=word;seen=true;
+      }
+      else if(hundreds.has(token)){if(group>9||previous==='half'||previous===100)return null;group=(group||1)*100;previous=100;seen=true;}
+      else if(half.has(token)){if(previous==='half'||(group&&token.startsWith('пол')))return null;group+=token.startsWith('пол')?1.5:.5;previous='half';seen=true;}
       else if(Object.prototype.hasOwnProperty.call(scales,token)){
-        var rank=scales[token];if(rank>=last)return null;total+=(group||1)*rank;group=0;last=rank;seen=true;
+        var rank=scales[token];if(rank>=last)return null;total+=(group||1)*rank;group=0;previous=null;last=rank;seen=true;
       }else if(!['and','va','и'].includes(token))return null;
     }
     var value=total+group;
@@ -9084,7 +9129,7 @@ var VOICE = (function(){
     if(language==='en-US')normalized=normalized.replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g,function(value){return value.replace(/,/g,'');});
     var tokens=normalized.match(/\d+(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?(?![\d.,])|\d+(?:[.,]\d+)?|[\p{L}‘]+/gu)||[];
     var values=[], buffer=[];
-    function flush(){if(buffer.length){var n=read(buffer);if(n!==null)values.push(n);buffer=[];}}
+    function flush(){if(buffer.length){var n=read(buffer);values.push(n);buffer=[];}}
     tokens.forEach(function(token){
       if(numericToken(token)!==null||Object.prototype.hasOwnProperty.call(words,token)||Object.prototype.hasOwnProperty.call(scales,token)||hundreds.has(token)||half.has(token)||
          (buffer.length&&['and','va','и'].includes(token)))buffer.push(token);
@@ -9113,6 +9158,8 @@ var VOICE = (function(){
     var currency=currencies.length===1?currencies[0][0]:'';
 
     clean=clean.replace(/\b\d{4}[-/.]\d{2}[-/.]\d{2}\b|\b\d{2}[./]\d{2}[./]\d{4}\b/g,' ');
+    if(/(?:^|[^\p{L}])(?:not|never|no|didn‘t|don‘t|не|нет|минус|minus|manfiy|yo‘q|эмас|emas)(?=$|[^\p{L}])|[−-]\s*\d|(?:sarflamadim|olmadim|to‘lamadim|tushmadi|sotmadim|сарфламадим|олмадим|тўламадим|тушмади|сотмадим)/u.test(clean))
+      return {type:null,amount:null,item:'',qty:null,price:null,date:'',category:'',currency:'',ambiguous:true};
     var income=/tushdi|kirim|тушди|кирим|поступ|получил|received|earned|income|revenue/.test(clean);
     var expense=/sarfladim|chiqim|to‘ladim|сарфладим|чиқим|потрат|оплат|spent|paid|expense/.test(clean);
     var categories=[['Benzin',/benzin|бензин|fuel|gasoline/],['Savdo',/savdo|савдо|торгов|sales/],
@@ -9129,28 +9176,251 @@ var VOICE = (function(){
       var quantities=parts.length===2?extract(parts[0],language):[], prices=parts.length===2?extract(parts[1],language):[];
       var qty=quantities.length===1?quantities[0]:null;
       var price=prices.length===1&&Number.isSafeInteger(prices[0])?prices[0]:null;
-      return {type:movement,item:item,qty:qty,price:price,amount:qty&&price?Math.round(qty*price):null,date:date,currency:currency,currencyConflict:currencies.length>1};
+      return {type:movement,item:item,qty:qty,price:price,amount:qty&&price&&Number.isSafeInteger(qty*price)?qty*price:null,date:date,currency:currency,currencyConflict:currencies.length>1};
     }
     var numbers=extract(clean,language);
     return {type:mode==='group'?'expense':income!==expense?(income?'income':'expense'):null,
       amount:numbers.length===1&&Number.isSafeInteger(numbers[0])?numbers[0]:null,category:category,date:date,currency:currency,currencyConflict:currencies.length>1};
   }
-  var job=0, active=null;
+  var job=0, active=null, cancelWait=null;
   function cancel(){
     job++;
+    if(cancelWait){cancelWait();cancelWait=null;}
     if(active){var plugin=active;active=null;try{Promise.resolve(plugin.cancel()).catch(function(){});}catch(e){}}
   }
   async function record(plugin, options, owner){
+    if(active)cancel();
     var id=++job;active=plugin;
+    var timer, interrupted=new Promise(function(resolve,reject){
+      cancelWait=function(){resolve(null);};
+      timer=setTimeout(function(){reject(new Error('timeout'));cancel();},20000);
+    });
     try{
-      var response=await plugin.record(options);
+      var response=await Promise.race([plugin.record(options),interrupted]);
       if(id!==job||owner!==SB_UID||document.hidden)return null;
       return typeof response?.text==='string'?response.text.slice(0,400):null;
-    } finally { if(id===job)active=null; }
+    } finally { clearTimeout(timer);if(id===job){active=null;cancelWait=null;} }
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden)cancel();});
   return {parse:parse,number:function(text){var xs=extract(text);return xs.length===1?xs[0]:null;},cancel:cancel,record:record};
 })();
+
+
+var FINANCE_AI_ON = false;
+var FINANCE_ASSISTANT = (function(){
+  var intents=[
+    ['advice',/^(?:xarajatlarimni qanday kamaytirsam bo‘ladi|как сократить расходы|how can i reduce my expenses)[?]?$/],
+    ['compare',/^(?:o‘tgan oy bilan solishtir|сравни с прошлым месяцем|compare with last month)[?]?$/],
+    ['top',/^(?:eng katta xarajat kategoriyam qaysi|какая самая большая категория расходов|what is my biggest expense category)[?]?$/],
+    ['balance',/^(?:qancha pulim qoldi|сколько денег осталось|how much money do i have left)[?]?$/],
+    ['owe',/^(?:kimdan qarzim bor|кому я должен|who do i owe)[?]?$/],
+    ['owed',/^(?:kim mendan qarzdor|кто мне должен|who owes me)[?]?$/],
+    ['budget',/^(?:byudjetimdan oshib ketdimmi|я превысил бюджет|am i over budget)[?]?$/],
+    ['savings',/^(?:qancha pul tejadim|сколько я сэкономил|how much did i save)[?]?$/],
+    ['wealth',/^(?:sof boylik|чистые активы|net worth)[?]?$/],
+    ['cash',/^(?:kassa dinamikasi|динамика денежных потоков|cash flow trend)[?]?$/],
+    ['stock',/^(?:ombor qiymati|стоимость запасов|inventory value)[?]?$/],
+    ['largest',/^(?:eng katta xarajatlar|крупнейшие расходы|largest expenses)[?]?$/],
+    ['recurring',/^(?:takroriy xarajatlar|повторяющиеся расходы|recurring expenses)[?]?$/],
+    ['income',/^(?:bugun qancha pul ishladim|сколько я заработал сегодня|how much did i earn today)[?]?$/],
+    ['expense',/^(?:bu oy qancha xarajat qildim|сколько я потратил в этом месяце|how much did i spend this month)[?]?$/]
+  ];
+  function normalize(value){
+    return String(value||'').toLowerCase().trim().replace(/[’ʻʼ']/g,'‘').replace(/\s+/g,' ');
+  }
+  function classify(question){
+    var normalized=normalize(question), found=intents.find(function(row){return row[1].test(normalized);});
+    if(found)return {kind:found[0]};
+    var category=normalized.match(/^([\p{L}‘ -]+?)ga qancha pul ketdi\??$|^сколько я потратил на ([\p{L}‘ -]+)\??$|^how much did i spend on ([\p{L}‘ -]+)\??$/u);
+    return category?{kind:'category',category:category[1]||category[2]||category[3]}:null;
+  }
+  function validDate(value){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return false;
+    var day=new Date(value+'T00:00:00Z');
+    return Number.isFinite(+day)&&day.toISOString().slice(0,10)===value;
+  }
+  function period(mode,day,from,to){
+    if(!validDate(day))return null;
+    var month=day.slice(0,7);
+    if(mode==='range')return validDate(from)&&validDate(to)&&from<=to?{from:from,to:to}:null;
+    if(mode==='day')return {from:day,to:day};
+    if(mode==='week'){
+      var offset=(new Date(day+'T00:00:00Z').getUTCDay()+6)%7, first=dateShift(day,-offset);
+      return {from:first,to:dateShift(first,6)};
+    }
+    if(mode==='year')return {from:day.slice(0,4)+'-01-01',to:day.slice(0,4)+'-12-31'};
+    return {from:month+'-01',to:dateShift(shiftMonth(month,1)+'-01',-1)};
+  }
+  function answer(question,mode,from,to,day){
+    var request=classify(question);
+    if(!request)return {error:'unsupported'};
+    var kind=request.kind;
+    var range=period(mode==='auto'?(kind==='income'?'day':'month'):mode,day,from,to);
+    if(!range)return {error:'period'};
+    if(kind==='budget'||kind==='compare')range=period('month',day);
+    var currency=state.currency||'UZS';
+    var incompatible=state.groups.some(function(g){return g.currency&&g.currency!==currency;});
+    var current=['balance','owe','owed','stock','wealth'].includes(kind);
+    var row={kind:kind,range:current?{from:day,to:day}:range,currency:currency,items:[],
+      stale:!!(BAD_ROWS||syncStale||cloudErr==='load'||cloudErr==='auth'||(SB_UID&&!onlineNow())),source:'Iqtisodiy oqim'};
+    function add(label,value){row.items.push({label:label,value:value});}
+    if(incompatible&&!['balance','cash','stock','largest','recurring'].includes(kind))return {error:'currency'};
+    if(kind==='balance'){
+      row.source='Hisoblar';
+      if(state.accounts.length)add('Pul qoldig‘i',walletTotal());
+    }else if(kind==='owe'||kind==='owed'){
+      row.source='Guruh qarzlari';
+      var debts=debtNow();
+      if(state.groups.length)add(kind==='owe'?'Men qaytaraman':'Menga qaytariladi',debts[kind]);
+      state.groups.forEach(function(group){
+        var mine=meId(group), transfers=simplify(computeBalances(group));
+        transfers.forEach(function(transfer){
+          if(kind==='owe'&&transfer.from===mine)add(memName(group,transfer.to)+' · '+group.name,transfer.amount);
+          if(kind==='owed'&&transfer.to===mine)add(memName(group,transfer.from)+' · '+group.name,transfer.amount);
+        });
+      });
+    }else if(kind==='stock'||kind==='wealth'){
+      var visible=omborCanSee()&&curItems().length;
+      var group=omborGroup();
+      if(visible&&group?.currency&&group.currency!==currency)return {error:'currency'};
+      var goods=visible?catTotals().reduce(function(sum,category){return sum+category.value;},0):0;
+      row.source=kind==='stock'?'FIFO':'Hisoblar + FIFO + guruh qarzlari';
+      if(kind==='stock'){if(visible)add('Ombor qiymati',goods);}
+      else if(state.accounts.length||state.groups.length||visible)add('Sof boylik',walletTotal()+goods+debtNow().net);
+    }else if(kind==='cash'){
+      row.source='Kassa';
+      var keys=monthsBetween(range.from.slice(0,7),range.to.slice(0,7));
+      var trend=cashSeries(function(date){return date.slice(0,7);},keys,range.from,range.to);
+      var cash=cashAll(range);
+      if(cash.n){add('Kirim',cash.inc);add('Chiqim',cash.exp);row.chart=keys.map(function(key){return {label:key,value:trend.inc[key]-trend.exp[key]};});}
+    }else if(kind==='largest'||kind==='recurring'){
+      row.source='Shaxsiy kassa';
+      var totals=new Map(), expenses=[];
+      ownTx().forEach(function(tx){
+        if(tx.type!=='expense'||!inPeriod(tx.date,range))return;
+        var name=cat(tx.categoryId)?.name||'Chiqim';
+        if(kind==='largest'){expenses.push({label:name+' · '+tx.date,value:tx.amount});return;}
+        var entry=totals.get(name)||{label:name,count:0,value:0};
+        entry.count++;entry.value+=tx.amount;totals.set(name,entry);
+      });
+      if(kind==='recurring')expenses=[...totals.values()].filter(function(item){return item.count>1;});
+      row.items=expenses.sort(function(a,b){return b.value-a.value;}).slice(0,5);
+    }else{
+      var flow=myFlow(range);
+      if(kind==='income'&&flow.n)add('Kirim',flow.inc);
+      if(kind==='expense'&&flow.n)add('Chiqim',flow.exp);
+      if(kind==='savings'&&flow.n)add('Sof natija',flow.net);
+      if(kind==='budget'&&state.budget.monthly){
+        add('Byudjet',state.budget.monthly);
+        add('Chiqim',flow.exp);
+        add('Farq',state.budget.monthly-flow.exp);
+      }
+      if(kind==='compare'){
+        var key=shiftMonth(day.slice(0,7),-1), prior=myFlow(key);
+        if(flow.n)add(range.from.slice(0,7)+' · '+tr('Chiqim'),flow.exp);
+        if(prior.n)add(key+' · '+tr('Chiqim'),prior.exp);
+        if(flow.n&&prior.n)add('Farq',flow.exp-prior.exp);
+      }
+      var categories=Object.keys(flow.byExp).map(function(id){return {label:cat(id)?.name||id,value:flow.byExp[id]};});
+      categories.sort(function(a,b){return b.value-a.value;});
+      if((kind==='top'||kind==='advice')&&categories.length){
+        row.items=categories.slice(0,kind==='top'?1:3);
+        if(kind==='advice'){row.scenario=true;add('10% tejash ssenariysi',Math.floor(categories[0].value/10));}
+      }
+      if(kind==='category'){
+        var aliases={benzinga:'benzin',бензин:'benzin',fuel:'benzin',gasoline:'benzin'};
+        var term=aliases[request.category]||request.category;
+        var match=categories.filter(function(item){var name=normalize(item.label);return (aliases[name]||name)===term;});
+        if(match.length===1)row.items=match;
+      }
+    }
+    return row;
+  }
+  return {classify:classify,period:period,answer:answer};
+})();
+
+function financeUsage(success){
+  try{
+    var key='birga_finance_usage_v1', day=today(), month=day.slice(0,7);
+    var counts=JSON.parse(ST.get(key)||'{}');
+    if(counts.day!==day){counts.day=day;counts.daily={requests:0,success:0,errors:0,local:0,remote:0,input:0,output:0,cost:0};}
+    if(counts.month!==month){counts.month=month;counts.monthly={requests:0,success:0,errors:0,local:0,remote:0,input:0,output:0,cost:0};}
+    [counts.daily,counts.monthly].forEach(function(row){row.requests++;row.local++;row[success?'success':'errors']++;});
+    ST.set(key,JSON.stringify(counts));
+  }catch(error){}
+}
+function financeMethod(kind){
+  if(kind==='savings')return 'Kirimdan chiqim ayirildi.';
+  if(kind==='budget')return 'Oylik byudjetdan shu oy chiqimi ayirildi.';
+  if(kind==='compare')return 'Bu oy chiqimidan o‘tgan oy chiqimi ayirildi.';
+  if(kind==='cash'||kind==='largest'||kind==='recurring')return 'Shaxsiy pul harakati hisoblandi.';
+  if(kind==='wealth')return 'Hisob qoldig‘iga FIFO ombor qiymati va sof qarz qo‘shildi.';
+  if(kind==='stock')return 'Qolgan tovarlar FIFO tannarxida hisoblandi.';
+  if(kind==='balance')return 'Hisoblarning hozirgi qoldig‘i qo‘shildi.';
+  if(kind==='owe'||kind==='owed')return 'Guruh to‘lovlari, ulushlar va qaytarilgan qarzlar hisoblandi.';
+  return 'Shaxsiy amaliyot va guruhdagi ulush hisoblandi.';
+}
+function openFinanceAssistant(){
+  var owner=SB_UID, session=SB_GEN;
+  var examples={
+    uz:['Bugun qancha pul ishladim?','Bu oy qancha xarajat qildim?','Benzinga qancha pul ketdi?','O‘tgan oy bilan solishtir','Eng katta xarajat kategoriyam qaysi?','Qancha pulim qoldi?','Kimdan qarzim bor?','Kim mendan qarzdor?','Qancha pul tejadim?','Byudjetimdan oshib ketdimmi?','Xarajatlarimni qanday kamaytirsam bo‘ladi?'],
+    ru:['Сколько я заработал сегодня?','Сколько я потратил в этом месяце?','Сколько я потратил на бензин?','Сравни с прошлым месяцем','Какая самая большая категория расходов?','Сколько денег осталось?','Кому я должен?','Кто мне должен?','Сколько я сэкономил?','Я превысил бюджет?','Как сократить расходы?'],
+    en:['How much did I earn today?','How much did I spend this month?','How much did I spend on fuel?','Compare with last month','What is my biggest expense category?','How much money do I have left?','Who do I owe?','Who owes me?','How much did I save?','Am I over budget?','How can I reduce my expenses?']
+  }[lang()];
+  var body='<form class="finance-assistant"><div class="hscroll"><div class="perbar">'+examples.map(function(q){
+      return '<button class="chip" type="button" data-fin-question="'+esc(q)+'">'+esc(q)+'</button>';
+    }).join('')+'</div></div>'
+    +'<label class="field">Savol<textarea name="question" maxlength="180" rows="2" required></textarea></label>'
+    +'<div class="smart-tools"><button type="button" class="btn" data-fin-mic disabled>'+glassIcon('mic')+' Mahalliy yozish</button>'
+    +'<button type="submit" class="btn btn-primary">Javob olish</button></div>'
+    +'<label class="field">Davr<select name="period"><option value="auto">Savolga mos</option><option value="day">Bugun</option><option value="week">Hafta</option><option value="month">Oy</option><option value="year">Yil</option><option value="range">Oraliq</option></select></label>'
+    +'<div class="two" data-fin-range hidden><label class="field">Boshlanishi<input name="from" type="date"></label><label class="field">Tugashi<input name="to" type="date"></label></div>'
+    +'<p role="status" data-fin-status></p><p class="fin-question" data-fin-asked hidden></p><section data-fin-answer aria-live="polite"></section></form>';
+  openModal('AI Yordamchi',body,{icon:'cash',onMount:function(root){
+    var form=root.querySelector('form'), question=form.elements.question, mic=form.querySelector('[data-fin-mic]');
+    var p=form.elements.period, message=form.querySelector('[data-fin-status]'), plugin=nat('Voice');
+    p.addEventListener('change',function(){form.querySelector('[data-fin-range]').hidden=p.value!=='range';});
+    form.querySelectorAll('[data-fin-question]').forEach(function(button){button.addEventListener('click',function(){
+      question.value=button.dataset.finQuestion;question.focus();
+    });});
+    if(plugin)Promise.resolve(plugin.availability()).then(function(value){if(form.isConnected)mic.disabled=!value.local;},function(){});
+    mic.addEventListener('click',async function(){
+      if(mic.dataset.active){VOICE.cancel();return;}
+      mic.dataset.active='1';mic.textContent=tr('Bekor qilish');
+      try{
+        var text=await VOICE.record(plugin,{mode:'local',language:{uz:'uz-UZ',ru:'ru-RU',en:'en-US'}[lang()]},owner);
+        if(text&&form.isConnected&&sameSess(owner,session))question.value=text;
+      }catch(error){if(form.isConnected)message.textContent=tr('Ovozni tanib bo‘lmadi. Matnni qo‘lda kiriting.');}
+      finally{delete mic.dataset.active;mic.textContent=tr('Mahalliy yozish');}
+    });
+  },onSubmit:function(form){
+    if(!sameSess(owner,session)){closeModal();return;}
+    var result=FINANCE_ASSISTANT.answer(form.elements.question.value,form.elements.period.value,form.elements.from.value,form.elements.to.value,today());
+    var panel=form.querySelector('[data-fin-answer]');
+    var asked=form.querySelector('[data-fin-asked]');
+    asked.textContent=form.elements.question.value;asked.hidden=false;
+    financeUsage(!result.error);
+    if(result.error){
+      var errors={unsupported:'Bu savol qo‘llab-quvvatlanmaydi.',period:'Sana oralig‘ini tekshiring.',currency:'Valyutalar turlicha. Tasdiqlangan kurs kerak.'};
+      panel.textContent=tr(errors[result.error]);return;
+    }
+    var heading=esc(result.range.from)+' → '+esc(result.range.to)+' · '+esc(result.currency);
+    panel.innerHTML='<div class="card fin-result"><h3>'+heading+'</h3>'
+      +(result.stale?'<p class="note">'+esc(tr('YAKUNIY emas'))+'</p>':'')
+      +(result.items.length?result.items.map(function(item){
+        return '<div class="kv"><span>'+esc(tr(item.label))+'</span><strong>'+esc(fmtNum(item.value))+' '+esc(result.currency)+'</strong></div>';
+      }).join(''):'<p>'+esc(tr('Ma’lumot yo‘q'))+'</p>')
+      +(result.scenario?'<p class="note">'+esc(tr('Bu tejash ssenariysi. Natija kafolatlanmaydi.'))+'</p>':'')
+      +(result.chart?'<div class="fin-chart">'+result.chart.slice(-12).map(function(point){
+        return '<div><span>'+esc(point.label)+'</span><meter min="0" max="'+Math.max(1,...result.chart.map(function(x){return Math.abs(x.value);}))+'" value="'+Math.abs(point.value)+'"></meter><span>'+esc(fmtNum(point.value))+'</span></div>';
+      }).join('')+'</div>':'')
+      +'<details><summary>'+esc(tr('Qanday hisoblandi?'))+'</summary><p>'+esc(tr('Manba'))+' · '+esc(tr(result.source))+'</p>'
+      +'<p>'+esc(tr(financeMethod(result.kind)))+'</p></details>'
+      +'<button type="button" class="btn" data-fin-report>'+esc(tr('Hisobotlar'))+'</button></div>';
+    var related={stock:'stock',cash:'cash',owe:'grp',owed:'grp',category:'cat',top:'cat',advice:'cat',recurring:'cash',largest:'cash'};
+    panel.querySelector('[data-fin-report]').onclick=function(){closeModal();go('reports',{rt:related[result.kind]||'all',ym:result.range.from.slice(0,7)});};
+  }});
+}
 
 function voiceOption(){return '<option value="">Tanlang</option>';}
 function voiceButton(mode,groupId){
@@ -9217,6 +9487,7 @@ function openVoiceDraft(mode,groupId){
   },onSubmit:function(form){
     if(!sameSess(owner,session)||!form.elements.transcript.value.trim())return;
     var draft=VOICE.parse(form.elements.transcript.value,mode,null,form.elements.language.value);
+    if(draft.ambiguous){alert('Noaniq gap. Matnni tekshiring.');return;}
     var group=mode==='group'?grp(groupId):mode==='stock'?omborGroup():null;
     var currency=group?.currency||state.currency||'UZS';
     if(draft.currencyConflict||draft.currency&&draft.currency!==currency){
@@ -11448,7 +11719,7 @@ function openStockModal(existing, presetItem, presetType, voice){
       root._getType = function(){ return type; };
     },
     onSubmit:function(form){
-      if(voice&&(!form.itemId.value||!form.date.value||!modalEl.querySelector('#mseg button[aria-pressed="true"]'))){
+      if(voice&&(!form.itemId.value||!form.date.value||!modalEl.querySelector('#mseg button[aria-pressed="true"]')||!Number.isSafeInteger(parseQty(form.qty.value)*parseAmount(form.price.value)))){
         alert('Tekshirilmagan maydonlarni to‘ldiring.');return;
       }
       var type = modalEl._getType();
@@ -12352,6 +12623,7 @@ document.addEventListener('click', function(e){
   if(a==='open-group'){ go('group',{id:el.dataset.id,tab:'expenses'}); return; }
   if(a==='gtab'){ route.tab=el.dataset.tab; render(); return; }
   if(a==='new-group'){ openGroupModal(); return; }
+  if(a==='finance-assistant'){openFinanceAssistant();return;}
   if(a==='voice-draft'){openVoiceDraft(el.dataset.mode,el.dataset.gid);return;}
   if(a==='smart-check'){ openSmartCheck(el.dataset.gid); return; }
   if(a==='add-expense'){ openExpenseModal(route.id); return; }

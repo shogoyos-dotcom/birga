@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 04.6 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 04.7 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -38,6 +38,10 @@ yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
 
+- [AI Finance Assistant](FINANCE-ASSISTANT-SETUP.md) va
+  [skrinshotlar](../screenshots/phase04.7/README.md). 81-to‘plam
+  hisobot mosligi, izolyatsiya, tezlik va SHA-256 ni tekshiradi.
+
 - [Ovozli qoralama](AI-VOICE-SETUP.md), 78–79 sinovlari va
   [ilova skrinshotlari](../screenshots/phase04.6/README.md). 80-to‘plam
   izolyatsiyalangan PostgreSQL da ko‘p to‘lovchili INSERT ni tekshiradi.
@@ -59,4 +63,4 @@ yuklab olinishini tekshiring.
   Token almashuvi va parallel RTDN uchun 68-to‘plamni ishlating.
 - `BILLING_ON = false`, `ADS_ON = false`, `TIERS_PENDING = true`.
   Keyingi ish — haqiqiy Android mikrofon va kamera, restoran cheki, Admin MFA sinovi.
-  `VOICE_AI_ON = false` va `SMART_CHECK_AI_ON = false`.
+  `VOICE_AI_ON = false`, `SMART_CHECK_AI_ON = false`, `FINANCE_AI_ON = false`.

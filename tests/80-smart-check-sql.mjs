@@ -23,6 +23,10 @@ sql('create database '+db,'postgres');
 try{
   file('./rls/supabase-stub.sql');
   file('../schema.sql');
+  file('./rls/grants.sql');
+  for(const migration of ['schema-02-security.sql','schema-03-indekslar.sql','schema-03-delta.sql']){
+    file('../'+migration);
+  }
   sql(`insert into auth.users(id) values ('${owner}'),('${editor}');
     insert into groups (id,name,created_by) values ('${g}','Fixture','${owner}');
     insert into members(id,group_id,name,user_id,role) values
