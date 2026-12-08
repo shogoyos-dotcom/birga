@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '85752e98f6';
+window.BIRGA_BUILD = 'e6bc224f30';
 (function(){
 "use strict";
 

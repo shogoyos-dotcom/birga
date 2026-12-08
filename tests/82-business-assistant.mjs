@@ -131,6 +131,11 @@ try{
   await page.locator('.business-assistant input[name=question]').fill('Bu oy qancha foyda qildim?');
   await page.locator('.business-assistant button[type=submit]').click();
   await page.locator('[data-biz-answer]').getByText('Yalpi foyda').waitFor();
+  const width=await page.locator('[data-biz-board]').evaluate(board=>{
+    const metric=board.querySelector('.kv strong').getBoundingClientRect();
+    return {board:board.clientWidth,total:board.scrollWidth,amountRight:metric.right,viewport:innerWidth};
+  });
+  assert.ok(width.total<=width.board+1&&width.amountRight<=width.viewport,JSON.stringify(width));
   if(media){
     await mkdir(media,{recursive:true});
     await page.locator('[data-biz-board]').scrollIntoViewIfNeeded();
