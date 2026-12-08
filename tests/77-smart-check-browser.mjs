@@ -66,6 +66,14 @@ try {
   await p.locator('[data-sc=currency]').fill('UZS');
   await p.locator('[data-sc=total]').fill('110000');
   await p.locator('[data-sc=service]').fill('10');
+  // OCR can omit the percent sign. Review the charge type explicitly.
+  await p.locator('[data-sc=serviceType]').selectOption('percent');
+  await p.locator('[data-sc=serviceBasis]').selectOption('after');
+  await p.locator('[data-sc=serviceMode]').selectOption('proportional');
+  await p.locator('[data-sc=discount]').fill('');
+  await p.locator('[data-sc=tax]').fill('');
+  await p.locator('[data-sc=taxMode]').selectOption('included');
+
   await p.locator('[data-sc-line="0"][data-sc-key=name]').fill('Soup');
   await p.locator('[data-sc-line="0"][data-sc-key=qty]').fill('2');
   await p.locator('[data-sc-line="0"][data-sc-key=price]').fill('50000');
