@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '07294e7f1a';
+window.BIRGA_BUILD = '8f60b1e3d7';
 (function(){
 "use strict";
 
@@ -1732,7 +1732,7 @@ var SMART_CHECK = (function(){
       var bootstrap=api.createWorker(langs,1,{
         workerBlobURL:false, workerPath:new URL('worker.min.js',base).href,
         corePath:new URL('tesseract-core-lstm.wasm.js',base).href,
-        langPath:new URL('tessdata/',base).href, cacheMethod:'none', errorHandler:workerError
+        langPath:new URL('tessdata/',base).href, gzip:false, cacheMethod:'none', errorHandler:workerError
       }).then(function(instance){
         if(finished){instance.terminate();return null;}
         return instance;

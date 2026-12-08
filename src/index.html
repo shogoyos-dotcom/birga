@@ -2584,7 +2584,7 @@ var SMART_CHECK = (function(){
       var bootstrap=api.createWorker(langs,1,{
         workerBlobURL:false, workerPath:new URL('worker.min.js',base).href,
         corePath:new URL('tesseract-core-lstm.wasm.js',base).href,
-        langPath:new URL('tessdata/',base).href, cacheMethod:'none', errorHandler:workerError
+        langPath:new URL('tessdata/',base).href, gzip:false, cacheMethod:'none', errorHandler:workerError
       }).then(function(instance){
         if(finished){instance.terminate();return null;}
         return instance;

@@ -39,4 +39,9 @@ assert.equal(sc.calculate({...mixed,lines:[line('invalid',206,{a:'NaN',b:'1'})]}
 Object.assign(context,{URL,document:{baseURI:'https://test.invalid/'},setTimeout,clearTimeout,
  window:{Tesseract:{createWorker(_langs,_engine,config){config.errorHandler('missing language file');return new Promise(()=>{});}}}});
 await assert.rejects(sc.scan({},'uz'),/missing language file/);
+for(const lang of ['eng','rus','uzb','uzb_cyrl']){
+  const model=readFileSync(new URL('../ocr/tessdata/'+lang+'.traineddata',import.meta.url));
+  assert.equal(model.subarray(0,2).toString('hex'),'1f8b');
+}
+assert.match(app,/gzip:false/);
 console.log('HAMMASI O‘TDI — Uzbek/Russian OCR drafts, equal/proportional fees, rounding, discounts, taxes, multi-payer balances');

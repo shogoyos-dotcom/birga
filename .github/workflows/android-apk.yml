@@ -97,6 +97,19 @@ jobs:
             || { echo '::error::APK ichidagi config.js sozlangan'; exit 1; }
           echo "✓ APK production serverga ulanmaydi"
 
+      - name: APK OCR modellari
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apk = Path('android/app/build/outputs/apk/debug/app-debug.apk')
+          with ZipFile(apk) as z:
+              for lang in ('eng', 'rus', 'uzb', 'uzb_cyrl'):
+                  name = f'assets/public/ocr/tessdata/{lang}.traineddata'
+                  with z.open(name) as model:
+                      assert model.read(2) == bytes((31, 139)), name
+          PY
+
       - name: SHA-256
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
