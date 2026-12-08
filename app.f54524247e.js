@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'ee110648c2';
+window.BIRGA_BUILD = 'f54524247e';
 (function(){
 "use strict";
 
@@ -61,6 +61,7 @@ function applyStyles(root){
 })();
 
 var I18N = {
+  "20 MB gacha rasm tanlang.": ["Выберите изображение до 20 МБ.","Choose an image up to 20 MB."],
   "Ovozdagi valyuta amaliyot valyutasiga mos kelishi kerak.": ["Валюта в тексте должна совпадать с валютой операции.","The spoken currency must match the transaction currency."],
   "Ovozli qoralama": ["Голосовой черновик", "Voice draft"],
   "Ovozdan qoralama tayyorlanadi. Amaliyotni saqlashdan oldin maydonlarni tekshiring.": ["Из речи создаётся черновик. Проверьте поля перед сохранением операции.", "Speech creates a draft. Review the fields before saving."],
@@ -8594,6 +8595,7 @@ function openSmartCheck(groupId){
         if(!confirm.checked){say('Saqlashdan oldin chekni va ulushlarni tasdiqlang.');return;}
         if(!onlineNow()){say('Internet yo‘q. Qoralama shu oynada qoldi.');return;}
         var submit=app.querySelector('button[type=submit]');submit.disabled=true;smartCheckPending=true;
+        if(!locked){read();lockDraft();}
         say('Saqlanmoqda…');
         try{
           if(!await loadGroups())throw new Error('refresh');
@@ -8602,7 +8604,6 @@ function openSmartCheck(groupId){
             say('Hisob yoki guruh a’zolari o‘zgardi. Qoralama yuborilmadi.');return;
           }
           if(!locked){
-            read();
             var result=update();
             if(result.error){say('Saqlashdan oldin chekni va ulushlarni tasdiqlang.');return;}
             if(draft.currency.toUpperCase()!==String(group.currency||state.currency||'UZS').toUpperCase()){
@@ -8614,7 +8615,6 @@ function openSmartCheck(groupId){
                 date:draft.date,paidBy:entry.paidBy,amount:entry.amount,splits:entry.splits};
               return Object.assign(entryToRow(group,data),{id:crypto.randomUUID()});
             });
-            lockDraft();
           }
           var serialized=JSON.stringify({owner:owner,signature:signature,rows:locked});
           if(ST.get(key)!==serialized)ST.set(key,serialized);
@@ -8631,9 +8631,9 @@ function openSmartCheck(groupId){
           if(!sameSess(owner,session))return;
           ST.del(key);
           await smartStorageIdle();
-          if(owner===SB_UID){smartCheckPending=false;closeModal();render();}
+          if(sameSess(owner,session)){smartCheckPending=false;closeModal();render();if(!response.error)scheduleReload();}
         }catch(error){say('Saqlash tasdiqlanmadi. Shu qoralamani qayta yuborish mumkin.');}
-        finally{smartCheckPending=false;submit.disabled=false;}
+        finally{smartCheckPending=false;submit.disabled=false;if(!locked&&!restored)app.querySelectorAll('input,select,button[type=button]').forEach(function(el){el.disabled=false;});}
       };
       if(restored){
         lockDraft();

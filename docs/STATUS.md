@@ -23,8 +23,8 @@ Admin hisobotida faol to‘langan obuna verified, state va paid_until
 bilan tekshiriladi. Tarif davri joriy token bilan bog‘lanadi. Faol
 sinov va amaldagi pullik obuna bir-biridan ajratiladi.
 
-- `SMART_CHECK_AI_ON=false`, `BILLING_ON=false`, `ADS_ON=false`, `TIERS_PENDING=true`.
-- 77 regressiya to‘plami va 5 Edge testi.
+- `VOICE_AI_ON=false`, `SMART_CHECK_AI_ON=false`, `BILLING_ON=false`, `ADS_ON=false`, `TIERS_PENDING=true`.
+- 80 regressiya to‘plami va 5 Edge testi.
 - Jismoniy Android kamera, real chek korpusi va jonli Admin MFA **NOT VERIFIED**.
 
 [Smart Check sozlash](SMART-CHECK-SETUP.md) · [Skrinshotlar](../screenshots/phase04.5/README.md)
