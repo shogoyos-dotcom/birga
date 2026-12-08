@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'a6e16e5223';
+window.BIRGA_BUILD = '9fa5adbc07';
 (function(){
 "use strict";
 
@@ -8010,7 +8010,7 @@ function openTxModal(existing, presetDate, voice, planned){
   if(voice)Object.assign(t,{type:voice.type||'',amount:voice.amount||'',date:voice.date||'',
     accountId:'',categoryId:voice.category?catIdByName(voice.category,voice.type):''});
   var isEdit=!!existing;
-  var body='<form>'+(!isEdit&&!voice?voiceButton('wallet'):'')
+  var body=(planned?'<form data-smart-tools>':'<form>')+(!isEdit&&!voice&&!planned?voiceButton('wallet'):'')
     +'<div class="seg" id="tseg">'
     +'<button type="button" data-t="expense" aria-pressed="'+(t.type==='expense')+'">Chiqim</button>'
     +'<button type="button" data-t="income" aria-pressed="'+(t.type==='income')+'">Kirim</button>'
@@ -8056,7 +8056,7 @@ function openTxModal(existing, presetDate, voice, planned){
         state.transactions.push(Object.assign({id:planned.id},data));
         clearSample();
         if(save()!==false){
-          closeModal();render();
+          savingSync();closeModal();render();
           smartStorageIdle().then(function(ok){
             if(ok&&planned.validate()&&state.transactions.some(function(tx){return tx.id===planned.id;}))planned.completed();
           });
