@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@6.3.0';
-import { googleToken, PACKAGE_NAME, playGet, playSnapshot, rpc } from '../_shared/play.ts';
+import { acctHash, googleToken, PACKAGE_NAME, playAck, playGet, playSnapshot, rpc } from '../_shared/play.ts';
 
 const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 
@@ -54,14 +54,30 @@ Deno.serve(async (req) => {
     if (!pending && !await rpc('rtdn_pending', { p_message_id: message.messageId })) {
       return new Response(null, { status: 204 });
     }
-    const sub = await playGet(token, await googleToken());
+    const owner = await rpc('rtdn_owner', { p_message_id: message.messageId });
+    const access = await googleToken();
+    const sub = await playGet(token, access);
     const snapshot = sub.gone ? null : playSnapshot(sub);
-    if (!snapshot) return new Response(null, { status: 503 });
+    if (!sub.gone && !snapshot) return new Response(null, { status: 503 });
+    const state = snapshot?.state ?? 'expired';
+    let ack: boolean | null = null;
+    if (owner && snapshot && ['active', 'grace', 'cancelled'].includes(state)) {
+      ack = sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED';
+      if (!ack) {
+        if (sub.externalAccountIdentifiers?.obfuscatedExternalAccountId !== await acctHash(owner)) {
+          return new Response(null, { status: 503 });
+        }
+        ack = await playAck(token, snapshot.productId, access);
+        if (!ack) return new Response(null, { status: 503 });
+      }
+    }
     await rpc('rtdn_complete', {
       p_message_id: message.messageId,
-      p_state: snapshot.state,
-      p_paid_until: snapshot.expiry ?? null,
-      p_auto_renew: snapshot.autoRenew,
+      p_state: state,
+      p_paid_until: snapshot?.expiry ?? null,
+      p_auto_renew: snapshot?.autoRenew ?? false,
+      p_tier: snapshot?.tier ?? null,
+      p_ack: ack,
     });
     return new Response(null, { status: 204 });
   } catch {

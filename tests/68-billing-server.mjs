@@ -54,7 +54,7 @@ const B = 'ea222222-2222-2222-2222-222222222222';   /* email bor, boshqa odam */
 const N = 'ea333333-3333-3333-3333-333333333333';   /* ANONIM — email yo‘q */
 const R = 'ea444444-4444-4444-4444-444444444444';   /* A ning emaili, YANGI hisob */
 
-const as = (uid, sql) => psql("set role authenticated; "
+const as = (uid, sql, role = /purchase_submit\(/.test(sql) ? 'service_role' : 'authenticated') => psql("set role " + role + "; "
   + "select set_config('request.jwt.claim.sub','" + uid + "',false); " + sql, DB);
 const asFail = (uid, sql) => {
   try { as(uid, sql); return ''; }
@@ -85,6 +85,14 @@ try {
   must(true, 'schema-04-2-billing.sql qo‘llandi');
   psqlFile('../schema-04-2-billing.sql', DB);
   must(true, 'ikkinchi marta ham qo‘llandi (idempotent)');
+
+  try {
+    as(A, "select * from purchase_submit('local-test-token',null,null)", 'authenticated');
+    must(false, 'Mijoz tokenni serverdan tashqarida bog‘lay olmaydi');
+  } catch (error) {
+    must(/permission denied/i.test(String(error.stderr || error.message)),
+         'Mijoz tokenni serverdan tashqarida bog‘lay olmaydi');
+  }
 
   /* ---------- 1. Sinov: TASDIQLANGAN HISOB ---------- */
   console.log('\n--- 1. Sinov tasdiqlangan hisobni talab qiladi ---');
@@ -243,7 +251,7 @@ try {
   const C = 'ea555555-5555-5555-5555-555555555555';
   psql("insert into auth.users(id,email) values ('" + C + "','c@example.com')", DB);
   const TC = 'tok-parallel-cccccccccccc';
-  const par = "set role authenticated; "
+  const par = "set role service_role; "
             + "select set_config('request.jwt.claim.sub','" + C + "',false); "
             + "select state from purchase_submit('" + TC + "','birga_business','business-yearly');";
   execFileSync('bash', ['-c',
@@ -256,7 +264,7 @@ try {
   must(st(C).verified === false, 'Parallel so‘rov ham huquq bermadi');
 
   const race = 'tok-parallel-distinct-accounts';
-  const claim = uid => "set role authenticated; "
+  const claim = uid => "set role service_role; "
     + "select set_config('request.jwt.claim.sub','" + uid + "',false); "
     + "select state from purchase_submit('" + race + "',null,null);";
   const raceCommand = uid => 'psql -v ON_ERROR_STOP=1 -At -q -d ' + DB + ' -c "' + claim(uid) + '"';

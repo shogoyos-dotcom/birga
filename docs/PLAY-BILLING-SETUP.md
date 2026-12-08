@@ -100,40 +100,20 @@ ma‘lumotiga tegmaydi; sinalgan — jadvallar soni 11 → 11).
 
 ### 5.1 `verify-purchase`
 
-```bash
-supabase functions deploy verify-purchase
-supabase secrets set PLAY_SERVICE_ACCOUNT_JSON="$(cat sa.json)"
-```
+Foydalanuvchi identifikatori Supabase sessiyasidan tekshiriladi.
+Google Play javobida ilova, mahsulot, base plan, holat va obfuscated
+account ID mos kelishi kerak. `claim_play_token` tokenni atomar bog‘laydi.
+Pending xaridda pullik huquq berilmaydi. Faol xarid serverda
+acknowledge qilinadi va `apply_sub_event` orqali obuna yangilanadi.
 
-Nima qiladi: `purchases.subscriptionsv2.get` → mahsulot va hisob
-tekshiriladi → `apply_sub_event()` huquqni ochadi → faol xarid
-**acknowledge** qilinadi.
+### 5.2 Edge Function muhiti
 
-> **Acknowledge SERVERDA.** Play qoidasi: tasdiqlanmagan xarid uch
-> kundan keyin avtomatik qaytariladi. Mijozda acknowledge qilinsa,
-> tekshirilmagan xarid «qabul qilingan» bo‘lib qolardi.
-
-### 5.2 Tekshiruv zanjiri
-
-```
-ilova → purchaseToken → purchase_submit()   state='pending', HUQUQ YO‘Q
-                               ↓
-                   verify-purchase (service_role)
-                               ↓
-                 Google Play: subscriptionsv2.get
-                               ↓
-                     apply_sub_event()   HUQUQ OCHILADI
-```
-
-Har bosqichda tekshiriladi:
-
-| Nima | Qayerda |
-|---|---|
-| Token boshqa hisobniki emasmi | `purchase_submit()` (SQL) |
-| `obfuscatedExternalAccountId` mos keladimi | `verify-purchase` |
-| Mahsulot bizniki ekanmi | `PRODUCTS` ro‘yxati |
-| Paket nomi | `PACKAGE_NAME` |
-| Holat va to‘langan muddat | Play javobidan |
+Xizmat hisobi va Supabase kalitlari Edge Function secretlarida turadi.
+RTDN uchun `PLAY_RTDN_AUDIENCE` va `PLAY_RTDN_SERVICE_ACCOUNT`
+Google Pub/Sub push sozlamasiga mos kelishi shart. RTDN yo‘li Google
+JWT imzosini o‘zi tekshiradi. Sinov loyihasida ushbu funksiyani
+joylaganda Supabase gateway JWT tekshiruvi faqat RTDN yo‘li uchun
+o‘chiriladi. Xarid verifikatsiyasi Supabase sessiyasini tekshiradi.
 
 ### 5.3 RTDN (Real-time Developer Notifications)
 

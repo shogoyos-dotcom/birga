@@ -50,10 +50,14 @@ async function verifyPurchase(req: Request): Promise<Response> {
     /* 1) PAKET NOMI — javobdagi `lineItems` bizning mahsulotimizmi */
     const snapshot = playSnapshot(sub);
     if (!snapshot) return Response.json({ ok: false, reason: 'purchase' });
-    const { productId, tier, state, expiry, autoRenew } = snapshot;
+    const { productId, plan, tier, state, expiry, autoRenew } = snapshot;
     if (sub.externalAccountIdentifiers?.obfuscatedExternalAccountId !== await acctHash(uid)) {
       return Response.json({ ok: false, reason: 'account' });
     }
+    const claimed = await rpc('claim_play_token', {
+      p_token: token, p_user: uid, p_product: productId, p_plan: plan,
+    });
+    if (claimed !== true) return Response.json({ ok: false, reason: 'account' });
     if (state === 'pending') return Response.json({ ok: true, state });
 
     let ack = sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED';

@@ -237,7 +237,8 @@ begin
   --  TASDIQLANGAN HISOB. Anonim hisobda email yo'q, ya'ni uni
   --  cheksiz qayta ochib sinov olish mumkin edi (04.1 auditi).
   select u.email, u.email_confirmed_at into v_email, v_conf
-    from auth.users u where u.id = v_uid;
+    from auth.users u where u.id = v_uid
+      and not coalesce((to_jsonb(u)->>'is_anonymous')::boolean, false);
   if v_email is null or btrim(v_email) = '' then
     raise exception 'email required';
   end if;
@@ -500,6 +501,37 @@ begin
 end;
 $$;
 
+alter table purchase_tokens add column if not exists account_bound boolean not null default false;
+
+create or replace function claim_play_token(p_token text, p_user uuid, p_product text, p_plan text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into purchase_tokens (token, user_id, product_id, base_plan_id, account_bound)
+  values (p_token, p_user, p_product, p_plan, true)
+  on conflict (token) do update
+    set account_bound = true, last_seen = now(),
+        product_id = excluded.product_id, base_plan_id = excluded.base_plan_id
+    where purchase_tokens.user_id = excluded.user_id;
+  return found;
+end;
+$$;
+
+create or replace function rtdn_owner(p_message_id text)
+returns uuid
+language sql
+security definer
+set search_path = public
+as $$
+  select pt.user_id from rtdn_events e
+  join purchase_tokens pt on pt.token = e.token
+  where e.message_id = p_message_id and e.processed_at is null
+    and (pt.account_bound or pt.verified);
+$$;
+
 create or replace function rtdn_pending(p_message_id text)
 returns boolean
 language sql
@@ -512,7 +544,8 @@ as $$
 $$;
 
 create or replace function rtdn_complete(
-  p_message_id text, p_state text, p_paid_until timestamptz, p_auto_renew boolean
+  p_message_id text, p_state text, p_paid_until timestamptz, p_auto_renew boolean,
+  p_tier text default null, p_ack boolean default null
 )
 returns void
 language plpgsql
@@ -521,17 +554,18 @@ set search_path = public
 as $$
 declare
   v_event rtdn_events%rowtype;
-  v_user uuid;
+  v_token purchase_tokens%rowtype;
 begin
   select * into v_event from rtdn_events
     where message_id = p_message_id and processed_at is null for update;
   if not found then return; end if;
 
-  select user_id into v_user from purchase_tokens
-    where token = v_event.token and verified;
-  if v_user is not null then
-    perform apply_sub_event(v_user, v_event.token, p_state, null, p_paid_until,
-                            p_auto_renew, v_event.event_at, null);
+  select * into v_token from purchase_tokens
+    where token = v_event.token and (account_bound or verified);
+  if found then
+    perform apply_sub_event(v_token.user_id, v_event.token, p_state,
+      case when not v_token.verified then p_tier else null end,
+      p_paid_until, p_auto_renew, v_event.event_at, p_ack);
   end if;
 
   update rtdn_events set processed_at = now() where message_id = p_message_id;
@@ -539,10 +573,13 @@ end;
 $$;
 
 revoke all on function rtdn_pending(text) from public, anon, authenticated;
-revoke all on function rtdn_complete(text, text, timestamptz, boolean)
+revoke all on function
+  rtdn_complete(text, text, timestamptz, boolean, text, boolean),
+  rtdn_owner(text), claim_play_token(text, uuid, text, text)
   from public, anon, authenticated;
 grant execute on function rtdn_pending(text),
-  rtdn_complete(text, text, timestamptz, boolean) to service_role;
+  rtdn_complete(text, text, timestamptz, boolean, text, boolean),
+  rtdn_owner(text), claim_play_token(text, uuid, text, text) to service_role;
 
 -- ---------------------------------------------------------------- 10
 --  HUQUQLAR
@@ -561,7 +598,7 @@ revoke all on function email_key(text)                    from public, anon, aut
 
 grant execute on function sub_state()                       to authenticated;
 grant execute on function trial_start(text)                 to authenticated;
-grant execute on function purchase_submit(text, text, text) to authenticated;
+grant execute on function purchase_submit(text, text, text) to service_role;
 grant execute on function
   apply_sub_event(uuid, text, text, text, timestamptz, boolean, timestamptz, boolean),
   apply_sub_event_by_token(text, text, timestamptz),

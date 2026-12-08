@@ -97,6 +97,10 @@ jobs:
               print('YANGI TAKRORIY KALIT:', new); sys.exit(1)
           PY
 
+      - name: Billing Edge Functions (izolyatsiyalangan testlar)
+        run: |
+          npx --yes deno@2.9.6 test --no-lock --node-modules-dir=none             --allow-env --allow-read=supabase/functions tests/billing-edge.test.ts
+
       - name: Playwright va server
         run: |
           npm init -y >/dev/null

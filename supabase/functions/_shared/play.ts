@@ -97,7 +97,7 @@ export async function playGet(token: string, access: string) {
     `${encodeURIComponent(PACKAGE_NAME)}/purchases/subscriptionsv2/tokens/` +
     `${encodeURIComponent(token)}`;
   const res = await fetch(url, { headers: { authorization: `Bearer ${access}` } });
-  if (res.status === 404) return { gone: true };
+  if (res.status === 404 || res.status === 410) return { gone: true };
   if (!res.ok) throw new Error('play ' + res.status);
   return await res.json();
 }
@@ -155,5 +155,5 @@ export function playSnapshot(sub: any) {
   }
   const expiry = item.expiryTime;
   if (state !== 'pending' && !Number.isFinite(Date.parse(expiry))) return null;
-  return { productId, tier, state, expiry, autoRenew: item.autoRenewingPlan?.autoRenewEnabled === true };
+  return { productId, plan, tier, state, expiry, autoRenew: item.autoRenewingPlan?.autoRenewEnabled === true };
 }
