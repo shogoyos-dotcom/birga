@@ -121,6 +121,9 @@ try{
   assert.equal((await finance('What is my balance','range','2026-11-01','2026-11-30',day)).current,true);
   await page.locator('[data-act=business-assistant]').click();
   await page.locator('.business-assistant').waitFor();
+  await page.locator('.business-assistant input[name=onlyIdle]').check();
+  assert.deepEqual(await page.locator('[data-biz-items] summary').allTextContents(),['Kabel · 0 dona','Tosh · 2 dona']);
+  await page.locator('.business-assistant input[name=onlyIdle]').uncheck();
   await page.locator('.business-assistant summary').filter({hasText:'Harakatning tahliliy turi'}).click();
   await page.locator('[data-biz-move=ordinary]').selectOption('ordinary');
   await page.locator('[data-biz-move=back]').selectOption('return:sale');
