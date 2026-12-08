@@ -14,6 +14,37 @@ try{
   await page.goto(base+'/admin/index.html');
   assert.equal(await page.locator('#workspace').isVisible(),false);
   assert.equal(await page.locator('#login').isVisible(),true);
+  await page.route('**/admin/config.json',route=>route.fulfill({json:{url:'https://example-test.supabase.co',anonKey:'sb_publishable_test'}}));
+  await page.evaluate(()=>{
+    let verified=false;
+    window.supabase={createClient(_url,_key,options){
+      if(options.auth.persistSession)throw Error('Unexpected persisted session');
+      return {
+        auth:{signInWithPassword:async()=>({error:null}),mfa:{
+          listFactors:async()=>({data:{totp:[{id:'fixture',status:'verified'}]}}),
+          challengeAndVerify:async({code})=>{verified=code==='123456';return {error:verified?null:{message:'Invalid code'}};}
+        }},
+        rpc:async(_name,{op})=>{
+          if(!verified)return {error:{message:'Denied'}};
+          if(op==='session')return {data:{role:'analyst'}};
+          return {data:{registered:0,growth:[],metrics:[],subscriptions:[],plans:[],trials:{active:0,ended:0},rtdn:{processed:0,pending:0}}};
+        }
+      };
+    }};
+  });
+  await page.locator('[name=email]').fill('admin@example.invalid');
+  await page.locator('[name=password]').fill('test-only-password');
+  await page.locator('#credentials button').click();
+  await page.locator('#mfa').waitFor();
+  assert.equal(await page.locator('#workspace').isVisible(),false);
+  await page.locator('[name=code]').fill('000000');
+  await page.locator('#mfa button').click();
+  await page.locator('#login-status').filter({hasText:'Kirish imkoni'}).waitFor();
+  assert.equal(await page.locator('#workspace').isVisible(),false);
+  await page.locator('[name=code]').fill('123456');
+  await page.locator('#mfa button').click();
+  await page.locator('#workspace').waitFor();
+  assert.equal(await page.locator('#nav button').count(),7);
   await page.goto(base+'/admin/index.html?demo=1');
   await page.locator('#page .card').first().waitFor();
   assert.match(await page.locator('#kicker').innerText(),/sinov/);

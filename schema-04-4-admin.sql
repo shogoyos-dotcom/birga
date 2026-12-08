@@ -30,7 +30,7 @@ create table birga_admin.versions (
 create table birga_admin.metrics (
   day date not null,
   key text not null check (key in (
-    'active_daily','active_monthly','devices','converted','trial_eligible','subscriptions_active',
+    'active_daily','active_monthly','devices','converted','trial_eligible','subscriptions_active','rtdn_errors','rtdn_retries',
     'sales','refunds','commission','tax','ads_income','server_cost','ai_cost',
     'ad_impressions','ad_requests','ad_fill','ad_ecpm',
     'db_bytes','storage_bytes','egress_bytes','api_requests','realtime_connections',
@@ -95,7 +95,7 @@ language plpgsql security definer set search_path = pg_catalog
 as $$
 declare
   v_actor uuid:=auth.uid(); access_role text; hits integer;
-  start_day date; end_day date; result jsonb; category text; payload jsonb;
+  start_day date; end_day date; local_day date:=(statement_timestamp() at time zone 'Asia/Tashkent')::date; result jsonb; category text; payload jsonb;
   current_version bigint; source_version bigint; saved_version bigint;
 begin
   if v_actor is null or (auth.jwt()->>'aal') is distinct from 'aal2'
@@ -136,7 +136,7 @@ begin
     return jsonb_build_object(
       'registered',(select count(*) from auth.users u where not coalesce((to_jsonb(u)->>'is_anonymous')::boolean,false)),
       'growth',(select coalesce(jsonb_agg(to_jsonb(g) order by g.day),'[]'::jsonb) from (
-        select (u.created_at at time zone 'Asia/Tashkent')::date day,count(*) value from auth.users u
+        select (u.created_at at time zone 'Asia/Tashkent')::date as day,count(*) as value from auth.users u
         where u.created_at >= (start_day::timestamp at time zone 'Asia/Tashkent')
           and u.created_at < ((end_day+1)::timestamp at time zone 'Asia/Tashkent')
           and not coalesce((to_jsonb(u)->>'is_anonymous')::boolean,false) group by 1) g),
@@ -155,6 +155,10 @@ begin
         'pending',count(*) filter(where processed_at is null)) from public.rtdn_events
         where received_at >= (start_day::timestamp at time zone 'Asia/Tashkent')
         and received_at < ((end_day+1)::timestamp at time zone 'Asia/Tashkent')),
+      'income_periods',(select jsonb_build_object(
+        'sales_month',sum(value) filter(where day >= date_trunc('month',local_day::timestamp)::date),
+        'sales_year',sum(value))
+        from birga_admin.metrics where key='sales' and day between date_trunc('year',local_day::timestamp)::date and local_day),
       'metrics',(select coalesce(jsonb_agg(jsonb_build_object('day',day,'key',key,'value',value) order by day,key),'[]'::jsonb)
         from birga_admin.metrics where day between start_day and end_day));
   end if;

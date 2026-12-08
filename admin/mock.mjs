@@ -12,7 +12,7 @@ export const mock={
         server_cost:3100,ai_cost:0,converted:2,trial_eligible:10,ad_requests:930+i*19,
         ad_impressions:700+i*15,ad_fill:75.3,ad_ecpm:13286,db_usage:71,egress_usage:21})
         .map(([key,value])=>({day,key,value})));
-      return {registered:1284,growth:days.map((day,i)=>({day,value:10+(i*7)%17})),metrics,
+      return {registered:1284,income_periods:{sales_month:4250000,sales_year:47885000},growth:days.map((day,i)=>({day,value:10+(i*7)%17})),metrics,
         subscriptions:[{state:'active',tier:'premium',value:8,entitled:86,entitled:86},{state:'grace',tier:'business',value:14,entitled:14},{state:'cancelled',tier:'premium',value:8,entitled:8}],
         plans:[{base_plan_id:'premium-monthly',value:64},{base_plan_id:'premium-yearly',value:22}],
         trials:{active:65,ended:126},rtdn:{processed:126,pending:3}};

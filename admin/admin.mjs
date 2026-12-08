@@ -14,6 +14,7 @@ const copy = {
  ad_impressions:['Ko‘rishlar','Показы','Impressions'], ad_requests:['So‘rovlar','Запросы','Requests'], ad_fill:['To‘ldirish darajasi','Заполняемость','Fill rate'], ad_ecpm:['eCPM','eCPM','eCPM'],
  db_bytes:['Baza hajmi','Размер БД','Database size'],storage_bytes:['Storage hajmi','Размер хранилища','Storage size'],egress_bytes:['Oylik egress','Месячный трафик','Monthly egress'],api_requests:['API so‘rovlari','Запросы API','API requests'],realtime_connections:['Realtime ulanishlar','Подключения Realtime','Realtime connections'],api_error_rate:['Xatolar foizi','Доля ошибок','Error rate'],latency_p50:['p50, ms','p50, мс','p50, ms'],latency_p95:['p95, ms','p95, мс','p95, ms'],latency_p99:['p99, ms','p99, мс','p99, ms'],db_usage:['Baza limiti','Лимит БД','Database quota'],storage_usage:['Storage limiti','Лимит хранилища','Storage quota'],egress_usage:['Egress limiti','Лимит трафика','Egress quota'],
  tiers:['Tarif sozlamalari','Настройки тарифов','Tier settings'], flags:['Funksiya bayroqlari','Флаги функций','Feature flags'], notification:['Bildirishnoma','Уведомление','Notification'], preview:['Oldindan ko‘rish','Предпросмотр','Preview'], save:['Qoralamani saqlash','Сохранить черновик','Save draft'], rollback:['Qoralamani tiklash','Восстановить черновик','Restore draft'], current:['Oldingi qiymat','Предыдущее значение','Previous value'], proposed:['Yangi qoralama','Новый черновик','New draft'], saved:['Qoralama saqlandi.','Черновик сохранён.','Draft saved.'], invalid:['Qoralama yaroqsiz yoki eskirgan.','Черновик недействителен или устарел.','Draft is invalid or outdated.'], readOnly:['Faqat o‘qish','Только чтение','Read only'],
+ sales_month:['Oylik daromad','Доход за месяц','Revenue this month'], sales_year:['Yillik daromad','Доход за год','Revenue this year'], cancelled:['Bekor qilingan','Отменённые','Cancelled'], rtdn_errors:['RTDN xatolari','Ошибки RTDN','RTDN errors'], rtdn_retries:['RTDN qayta urinishlari','Повторы RTDN','RTDN retries'],
  subscriptions_active:['Faol obunalar','Активные подписки','Active subscriptions'], review:['Qoralamani tasdiqlash','Согласовать черновик','Approve draft'], reviewed:['Qoralama tasdiqlangan','Черновик согласован','Draft approved'],
  pending:['Navbatda','В очереди','Pending'], processed:['Ishlangan','Обработано','Processed'], status:['Holat','Статус','Status'], rtdn:['RTDN','RTDN','RTDN'],
 };
@@ -22,7 +23,7 @@ const $ = id => document.getElementById(id);
 const t = key => copy[key]?.[lang] ?? key;
 const names=['uz-UZ','ru-RU','en-GB'];
 const text = (tag,value,cls) => Object.assign(document.createElement(tag),{textContent:String(value),...(cls?{className:cls}:{})});
-const format = (value,key) => value == null ? t('missing') : new Intl.NumberFormat(names[lang],money.has(key)?{style:'currency',currency:'UZS',maximumFractionDigits:2}:{maximumFractionDigits:2}).format(value)+(key.endsWith('_usage')||['conversion','api_error_rate','ad_fill'].includes(key)?'%':'');
+const format = (value,key) => value == null ? t('missing') : new Intl.NumberFormat(names[lang],money.has(key)?{style:'currency',currency:'UZS',minimumFractionDigits:0,maximumFractionDigits:2}:{maximumFractionDigits:2}).format(value)+(key.endsWith('_usage')||['conversion','api_error_rate','ad_fill'].includes(key)?'%':'');
 const tabs=['overview','billing','income','ads','system','ai','drafts','audit'];
 const paths=['M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z','M4 6h16v12H4zm0 4h16','M3 18h18M5 15l5-5 4 2 5-7','M5 10h6l7-4v12l-7-4H5z','M4 5h16v5H4zm0 9h16v5H4z','M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z','M4 5h16v14H4zM8 9h8m-8 5h5','M7 3h10v18H7zm3 5h4m-4 4h4m-4 4h4'];
 function icon(index){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[index]);svg.append(path);return svg;}
@@ -60,12 +61,14 @@ function render(){
   const tierTotals=tier=>dashboard.subscriptions.filter(x=>x.tier===tier&&['active','grace','cancelled'].includes(x.state)).reduce((n,x)=>n+x.entitled,0);
   if(tab==='overview'){
     const eligible=val('trial_eligible'),converted=val('converted');
-    page.append(cards([['registered',dashboard.registered],['new_users',dashboard.growth.reduce((v,x)=>v+x.value,0)],...['active_daily','active_monthly','devices'].map(k=>[k,val(k)]),['trials',dashboard.trials.active],['conversion',eligible>0&&converted!=null?Math.round(converted/eligible*1000)/10:null],['net',net]]),panel('growth',chart(dashboard.growth,'new_users')));
+    page.append(cards([['registered',dashboard.registered],['new_users',dashboard.growth.reduce((v,x)=>v+x.value,0)],...['active_daily','active_monthly','devices'].map(k=>[k,val(k)]),['trials',dashboard.trials.active],['conversion',eligible>0&&converted!=null?Math.round(converted/eligible*1000)/10:null],['cancelled',dashboard.subscriptions.filter(row=>row.state==='cancelled').reduce((total,row)=>total+row.value,0)],
+       ['sales_month',dashboard.income_periods?.sales_month],['sales_year',dashboard.income_periods?.sales_year],
+       ...['ads_income','server_cost','ai_cost','commission'].map(k=>[k,val(k)]),['net',net]]),panel('growth',chart(dashboard.growth,'new_users')));
   } else if(tab==='billing'){
     page.append(cards([['Free',Math.max(0,dashboard.registered-tierTotals('premium')-tierTotals('business'))],['Premium',tierTotals('premium')],['Business',tierTotals('business')],['trials',dashboard.trials.active],['ended',dashboard.trials.ended]]),
       panel('status',grid(subscriptionStates.map(k=>[k,dashboard.subscriptions.filter(x=>x.state===k).reduce((n,x)=>n+x.value,0)]))),
       panel('billing',grid(dashboard.plans.map(x=>[x.base_plan_id,x.value])),chart(bucket(rows,'subscriptions_active'),'subscriptions_active')),
-      panel('rtdn',cards(Object.entries(dashboard.rtdn))),panel('conversion',chart(bucket(rows,'converted'),'converted')));
+      panel('rtdn',cards([...Object.entries(dashboard.rtdn),...['rtdn_errors','rtdn_retries'].map(k=>[k,val(k)])])),panel('conversion',chart(bucket(rows,'converted'),'converted')));
   } else if(tab==='income'){
     page.append(cards([...finance.map(k=>[k,val(k)]),['net',net]]),...finance.map(k=>panel(k,chart(bucket(rows,k),k))),panel('net',chart(range.flatMap(day=>{const amount=profit(rows,[day]);return amount==null?[]:[{day,value:amount}];}),'net')));
   } else if(tab==='ads'){

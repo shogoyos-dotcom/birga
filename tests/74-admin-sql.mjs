@@ -53,6 +53,9 @@ try{
   assert.equal(race.filter(x=>x.status==='draft').length,1);
   assert.equal(race.filter(x=>x.error==='version_conflict').length,1);
   const id=race.find(x=>x.id).id;
+  assert.throws(()=>as('admin','review_notification',{kind:'notification',expected:id}),/Admin access denied/);
+  assert.equal(as('owner','review_notification',{kind:'notification',expected:id}).status,'reviewed');
+  assert.equal(as('owner','history',{kind:'notification'})[0].reviewed,true);
   assert.equal(as('owner','rollback',{kind:'notification',expected:id,version:id}).status,'draft');
   assert.equal(as('owner','history',{kind:'notification'}).length,2);
   assert.ok(as('owner','audit').some(row=>row.operation==='save_draft'));
