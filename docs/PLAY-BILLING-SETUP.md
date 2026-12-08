@@ -103,11 +103,12 @@ ma‘lumotiga tegmaydi; sinalgan — jadvallar soni 11 → 11).
 Foydalanuvchi identifikatori Supabase sessiyasidan tekshiriladi.
 Google Play javobida ilova, mahsulot, base plan, holat va obfuscated
 account ID mos kelishi kerak. `claim_play_token` tokenni atomar bog‘laydi.
-Pending xaridda pullik huquq berilmaydi. Faol xarid serverda
+Pending xaridda token tekshiruvga uzatiladi va pullik huquq berilmaydi. Faol xarid serverda
 acknowledge qilinadi va `apply_sub_event` orqali obuna yangilanadi.
 
 ### 5.2 Edge Function muhiti
 
+`BILLING_ON` va Android `PLAY_BILLING_ENABLED` bayroqlari o‘chiq.
 Xizmat hisobi va Supabase kalitlari Edge Function secretlarida turadi.
 RTDN uchun `PLAY_RTDN_AUDIENCE` va `PLAY_RTDN_SERVICE_ACCOUNT`
 Google Pub/Sub push sozlamasiga mos kelishi shart. RTDN yo‘li Google

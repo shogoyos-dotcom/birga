@@ -3610,8 +3610,12 @@ var BILL = (function(){
     var q = BE.edge('verify-purchase', { token: String(token) });
     if(!q){ cb && cb(false, 'verify'); return; }
     q.then(function(r){
-      if(!r || r.error || !r.data || !r.data.ok || r.data.state === 'pending'){
+      if(!r || r.error || !r.data || !r.data.ok){
         cb && cb(false, 'verify');
+        return;
+      }
+      if(r.data.state === 'pending'){
+        cb && cb(false, 'pending');
         return;
       }
       ENT.refresh(function(ok){ cb && cb(ok, ok ? null : 'state'); });

@@ -17,8 +17,8 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
     private PluginCall purchaseCall;
 
     private void connected(PluginCall call, Runnable action) {
-        if (BuildConfig.DEBUG) {
-            call.reject("billing unavailable in debug");
+        if (!BuildConfig.PLAY_BILLING_ENABLED || BuildConfig.DEBUG) {
+            call.reject("billing disabled");
             return;
         }
         if (client == null) {
@@ -193,7 +193,8 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             }
             Purchase purchase = purchases.get(0);
             if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
-                call.resolve(new JSObject().put("reason", "pending"));
+                call.resolve(new JSObject().put("reason", "pending")
+                    .put("purchaseToken", purchase.getPurchaseToken()));
                 return;
             }
             call.resolve(new JSObject().put("purchaseToken", purchase.getPurchaseToken()));

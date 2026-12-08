@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '6031931f82';
+window.BIRGA_BUILD = '8592a81c46';
 (function(){
 "use strict";
 
@@ -2910,8 +2910,12 @@ var BILL = (function(){
     var q = BE.edge('verify-purchase', { token: String(token) });
     if(!q){ cb && cb(false, 'verify'); return; }
     q.then(function(r){
-      if(!r || r.error || !r.data || !r.data.ok || r.data.state === 'pending'){
+      if(!r || r.error || !r.data || !r.data.ok){
         cb && cb(false, 'verify');
+        return;
+      }
+      if(r.data.state === 'pending'){
+        cb && cb(false, 'pending');
         return;
       }
       ENT.refresh(function(ok){ cb && cb(ok, ok ? null : 'state'); });
