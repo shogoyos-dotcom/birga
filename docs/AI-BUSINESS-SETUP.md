@@ -12,8 +12,8 @@ tugmasi davrni o‘zgartiradi. Tovar qidiruvi reytingni toraytiradi.
   asl savdodagi birlik qiymati bo‘yicha teskari hisoblanadi.
   Joriy ombor qiymatida kirimning kiritilgan tannarxi ishlatiladi.
   Tafovut yoki qoplanmagan FIFO hisobotni yakuniy emas qiladi.
-- **Sof foyda** shaxsiy omborda bog‘lanmagan shaxsiy chiqimlarni
-  operatsion xarajat sifatida oladigan taxmin. Guruh bo‘yicha
+- **Sof foyda** shaxsiy omborda faqat qo‘lda belgilangan
+  operatsion xarajatlarni ayiradigan taxmin. Guruh bo‘yicha
   ishonchli operatsion xarajat yoki kassa manbasi kiritilmagan.
   Guruh aylanma mablag‘lari ko‘rinadigan ombor va a’zoning sof qarziga asoslanadi.
 - **Prognoz** kamida 14 kuzatuv kuni va 3 savdo kunini so‘raydi.

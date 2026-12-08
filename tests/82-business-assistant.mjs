@@ -47,6 +47,7 @@ try{
           go('reports');
         },
         report(args){return BUSINESS_ASSISTANT.report(...args);},
+        markOperating(){SMART_TOOLS.update(data=>{data.operating={expense:JSON.stringify(['2026-12-08',10,'rent','wallet'])};});},
         answer(q,report){return BUSINESS_ASSISTANT.answer(q,report);},
         finance(args){return FINANCE_ASSISTANT.answer(...args);},
         labels(){
@@ -84,6 +85,8 @@ try{
   const unclassified=await report();
   assert.equal(unclassified.rows.find(row=>row.id==='first').sale,96);
   assert.equal(unclassified.unknown,2);
+  assert.equal(unclassified.totals.operating,null);
+  await page.evaluate(()=>window.bizTest.markOperating());
   const tags=await page.evaluate(()=>window.bizTest.labels());
   const confirmed=await report('local',range,7,tags);
   const lamp=confirmed.rows.find(row=>row.id==='first');

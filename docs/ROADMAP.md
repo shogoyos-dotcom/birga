@@ -16,17 +16,19 @@ Monetizatsiya va AI rejasi **alohida**:
 | **PHASE 04.1** | Tariflar, huquqlar (`ENT`) va 30 kunlik bepul sinov |
 | **PHASE 04.2** | Google Play Billing arxitekturasi (**ulanmagan**) va obuna holatlari |
 
-## Keyingi — PHASE 04.3 (mustaqil auditdan KEYIN)
+| **PHASE 04.3 – 04.3F** | Billing xavfsizligi, AdMob adapteri, ombor UX va sakkiz premium mavzu |
+| **PHASE 04.4** | Alohida admin paneli va agregat monitoring |
+| **PHASE 04.5 – 04.6** | Lokal Smart Check OCR, atomar saqlash va ovozli qoralama |
+| **PHASE 04.7 – 04.8** | Lokal Finance Assistant va AI Business, FIFO ombor tahlili |
+| **PHASE 04.9** | Smart Debt, Smart Budget, to‘lov eslatmalari, shtrix-kod, bildirishnomalar, eksport va xarid tavsiyalari |
 
-| # | Vazifa | Nega |
-|---|---|---|
-| 1 | Qurilmada / emulatorda native sinov (SQLite, Keystore, biometrika, kamera) | konteynerda `/dev/kvm` yo‘q, freymvork yuklanmaydi |
-| 2 | R8/minify release da + hajm o‘lchovi | `classes*.dex` 13,7 MB |
-| 3 | **Narx va limitlarni tasdiqlash** | shundan keyingina `TIERS_PENDING` va `BILLING_ON` o‘zgaradi ([`MONETIZATION.md`](MONETIZATION.md) ▸ 5.1) |
-| 4 | Play Console, service account, Edge Function joylash | [`PLAY-BILLING-SETUP.md`](PLAY-BILLING-SETUP.md) |
-| 5 | **Haqiqiy xarid sinovi** (license tester) | [`PLAY-BILLING-SINOV.md`](PLAY-BILLING-SINOV.md) — **bajarilmagan** |
-| 6 | Smart Check: xizmat haqini ikki usulda hisoblash (A va B) | [`MONETIZATION.md`](MONETIZATION.md) ▸ 3.2 — **rejada qoladi** |
-| 7 | AdMob, AI API, admin panel | **ulanmaydi**; tartib [`MONETIZATION.md`](MONETIZATION.md) ▸ 6 da |
+## Mustaqil auditdan keyin
+
+- Izolyatsiyalangan Android qurilmasida kamera, bildirishnomalar,
+  SQLite, mikrofon, biometrika va fayl ulashishni tekshirish.
+- Tariflarni, qurilmalararo tasnif rejasini va release sinovlarini
+  alohida tasdiqlash.
+- PHASE 05 boshlanishidan oldin PHASE 04.9 mustaqil audit qilinadi.
 
 ## Keyinroq (tartib tasdiqlanmagan)
 

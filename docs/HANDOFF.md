@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 04.8 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 04.9 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -37,6 +37,11 @@ alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
 yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
+
+- [Smart Tools](SMART-TOOLS-SETUP.md) va
+  [skrinshotlar](../screenshots/phase04.9/README.md). 83-to‘plam
+  ma’lumot daxlsizligi, qarz, byudjet, shtrix-kod, to‘lov va eksportni tekshiradi.
+  Qurilmalararo savdo tasnifi uchun reja shu hujjatda.
 
 - [AI Business](AI-BUSINESS-SETUP.md) va
   [skrinshotlar](../screenshots/phase04.8/README.md). 82-to‘plam

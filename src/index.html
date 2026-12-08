@@ -799,6 +799,9 @@
   .glass-large[data-glass-swatch] .glass-wallet{width:154px;height:136px;top:4px;right:17px}
   [data-glass] .balance-hero .big{max-width:calc(100% - 90px);font-size:clamp(20px,5.9vw,30px)!important}
   [data-glass] .balance-hero .sub{max-width:calc(100% - 80px)}
+  .tools-form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .tools-form [hidden]{display:none}
+  .tools-card{padding:12px;margin-block:8px;overflow-wrap:anywhere}
   .business-assistant{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   .business-assistant > *,.business-assistant .biz-card,.business-assistant .hscroll{min-width:0}
   .business-assistant .kv > span{overflow-wrap:anywhere}
@@ -939,6 +942,58 @@ function applyStyles(root){
 })();
 
 var I18N = {
+  "Aqlli vositalar": ["Умные инструменты", "Smart tools"],
+  "To‘lov tavsiyalari": ["Рекомендации по платежам", "Payment suggestions"],
+  "Balanslarni tekshiring.": ["Проверьте балансы.", "Check the balances."],
+  "Haqiqiy xarajat": ["Фактические расходы", "Actual spending"],
+  "Ogohlantirish": ["Предупреждение", "Warning"],
+  "Kategoriya limitlari": ["Лимиты категорий", "Category limits"],
+  "Jamg‘arma maqsadi": ["Цель накопления", "Savings goal"],
+  "Maqsad": ["Цель", "Goal"],
+  "Yangi maqsad": ["Новая цель", "New goal"],
+  "Maqsad summasi": ["Целевая сумма", "Target amount"],
+  "Yig‘ilgan summa": ["Накоплено", "Saved amount"],
+  "Oylik jamg‘arma rejasi": ["Ежемесячный план накоплений", "Monthly savings plan"],
+  "Taxminiy oylar": ["Месяцев по прогнозу", "Estimated months"],
+  "Takroriy to‘lovlar": ["Регулярные платежи", "Recurring payments"],
+  "To‘lov eslatmasi": ["Напоминание о платеже", "Payment reminder"],
+  "To‘lov nomi": ["Название платежа", "Payment name"],
+  "To‘lov sanasi": ["Дата платежа", "Payment date"],
+  "Davriylik": ["Периодичность", "Frequency"],
+  "Har kuni": ["Ежедневно", "Daily"],
+  "Har hafta": ["Еженедельно", "Weekly"],
+  "Har oy": ["Ежемесячно", "Monthly"],
+  "Har yili": ["Ежегодно", "Yearly"],
+  "Eslatma qo‘shish": ["Добавить напоминание", "Add reminder"],
+  "Bir kun kechiktirish": ["Отложить на день", "Snooze one day"],
+  "To‘lovni tasdiqlash": ["Подтвердить платёж", "Confirm payment"],
+  "Qarz eslatmalari": ["Напоминания о долгах", "Debt reminders"],
+  "Minimal ombor qoldig‘i": ["Минимальный запас", "Low inventory"],
+  "Yaqinlashayotgan to‘lovlar": ["Предстоящие платежи", "Upcoming payments"],
+  "Byudjet chegarasi": ["Порог бюджета", "Budget threshold"],
+  "Obuna tugashi": ["Окончание подписки", "Subscription expiry"],
+  "Texnik ogohlantirishlar": ["Технические уведомления", "Technical alerts"],
+  "To‘lanmagan guruh qarzi bor.": ["Есть непогашенный групповой долг.", "A group debt is outstanding."],
+  "Ombor qoldig‘ini tekshiring.": ["Проверьте запасы.", "Check inventory levels."],
+  "Byudjet chegarasini tekshiring.": ["Проверьте лимит бюджета.", "Check the budget threshold."],
+  "Obuna muddatini tekshiring.": ["Проверьте срок подписки.", "Check the subscription period."],
+  "Sinxron holatini tekshiring.": ["Проверьте синхронизацию.", "Check sync status."],
+  "Shtrix-kod": ["Штрихкод", "Barcode"],
+  "Shtrix-kodni tovarga bog‘lash": ["Привязать штрихкод к товару", "Link barcode to product"],
+  "Tovar topildi.": ["Товар найден.", "Product found."],
+  "Tovar topilmadi.": ["Товар не найден.", "Product not found."],
+  "Shtrix-kod boshqa tovarga bog‘langan.": ["Штрихкод привязан к другому товару.", "Barcode is linked to another product."],
+  "Shtrix-kod o‘qilmadi. Kodni qo‘lda kiriting.": ["Штрихкод не распознан. Введите его вручную.", "Barcode could not be read. Enter it manually."],
+  "Faqat belgilangan xarajatlar biznes hisobiga kiradi.": ["В бизнес-отчёт включаются только отмеченные расходы.", "Only marked expenses are included in business results."],
+  "Xarid ro‘yxati tavsiya. Prognoz taxminiy.": ["Список закупки рекомендательный. Прогноз приблизительный.", "The purchase list is a recommendation. The forecast is an estimate."],
+  "Talab": ["Спрос", "Demand"],
+  "Fayl turi": ["Формат файла", "File format"],
+  "Tovar harakatlari": ["Движения товаров", "Inventory movements"],
+  "Savdo va foyda": ["Продажи и прибыль", "Sales and profit"],
+  "Hisobot filtrlari mos emas.": ["Фильтры отчёта несовместимы.", "The report filters do not match."],
+  "PDF uchun davrni qisqartiring.": ["Сократите период для PDF.", "Choose a shorter period for PDF."],
+  "Sozlama saqlanmadi.": ["Не удалось сохранить настройку.", "Could not save the setting."],
+  "Faylga saqlanmadi.": ["Не удалось сохранить файл.", "Could not save the file."],
   "Faqat sotilmagan tovarlar": ["Только товары без продаж","Unsold products only"],
   "Sotuv prognozi": ["Прогноз продаж", "Sales forecast"],
   "Sotilmagan tovarlar": ["Товары без продаж", "Unsold products"],
@@ -984,7 +1039,7 @@ var I18N = {
   "Omborni ko‘rish huquqi yo‘q.": ["Нет прав на просмотр склада.", "Inventory access is required."],
   "Tahliliy tur saqlanmadi.": ["Не удалось сохранить аналитическую категорию.", "Could not save the classification."],
   "Tasdiqlangan savdo, FIFO va shaxsiy kassa": ["Подтверждённые продажи, FIFO и личная касса", "Confirmed sales, FIFO and personal cash ledger"],
-  "Sof foyda bahosi yalpi foydadan bog‘lanmagan shaxsiy chiqimlarni ayiradi.": ["Из валовой прибыли вычтены личные расходы без привязки.", "Estimated net profit subtracts unlinked personal expenses from gross profit."],
+  "Sof foyda bahosi yalpi foydadan belgilangan operatsion xarajatlarni ayiradi.": ["Из валовой прибыли вычтены отмеченные операционные расходы.", "Estimated net profit subtracts marked operating expenses from gross profit."],
   "Aylanma mablag‘ ombor qiymati, sof qarz va mavjud kassa qoldig‘idan hisoblanadi.": ["Учтены запасы, чистая задолженность и доступный остаток денежных средств.", "Working capital includes inventory, net receivables and available cash."],
   "Savdo tushumidan FIFO tannarxi ayirildi.": ["Из выручки вычтена себестоимость FIFO.", "FIFO cost was subtracted from sales revenue."],
   "Tasdiqlangan sotuv miqdori bo‘yicha saralandi.": ["Сортировка по количеству подтверждённых продаж.", "Ranked by confirmed units sold."],
@@ -4352,7 +4407,8 @@ function isAnon(){ return cloudOn() && !SB_EMAIL; }
 function applySession(s){
   if((s && s.user && s.user.id || null)!==SB_UID){
     VOICE.cancel();
-    if(modalEl?.querySelector('.finance-assistant,.business-assistant'))closeModal();
+    setTimeout(syncToolNotifications,0);
+    if(modalEl?.querySelector('.finance-assistant,.business-assistant,.tools-form,[data-smart-tools]'))closeModal();
   }
   var prev = SB_UID;
   SB_UID   = (s && s.user) ? s.user.id : null;
@@ -7510,6 +7566,8 @@ function viewReports(){
         + profileChip() + syncChip() + '</div></div>' + nav + '</div>';
   h += '<button class="btn btn-block" data-act="finance-assistant">'+glassIcon('cash')+' AI Yordamchi</button>';
   h += '<button class="btn btn-block" data-act="business-assistant">'+glassIcon('box')+' AI Business</button>';
+  if(tab==='stock')h+='<button class="btn" data-act="tool-barcode">'+glassIcon('camera')+' Shtrix-kod</button>';
+  h += '<button class="btn btn-block" data-act="smart-tools-menu">'+glassIcon('layers')+' Aqlli vositalar</button>';
   h += periodBar(R.per);
   h += '<div class="rep-h rep-period">'+esc(R.label)+'</div>';
   h += '<div class="subwrap"><div class="hscroll"><div class="subtabs">' + REP_TABS.map(function(x){
@@ -8008,6 +8066,7 @@ function viewGroup(){
   if(!canEdit(g)){
     h+='<div class="note">Sizda «faqat ko‘rish» huquqi bor. Xarajat qo‘shish uchun guruh egasidan ruxsat so‘rang.</div>';
   }
+  h+='<button class="btn btn-block" data-act="smart-debt" data-gid="'+esc(g.id)+'">'+glassIcon('people')+' Smart Debt</button>';
   h+=badRowsNote();
 
   h+='<div class="balance-hero" style="padding:14px 16px">'
@@ -8826,8 +8885,9 @@ function accOptions(sel){
 }
 
 /* ---------- transaction modal ---------- */
-function openTxModal(existing, presetDate, voice){
+function openTxModal(existing, presetDate, voice, planned){
   var t=existing||{type:'expense',date:presetDate||today(),accountId:firstAccountId(),categoryId:fallbackCat('expense'),amount:'',note:''};
+  if(planned)Object.assign(t,planned.data);
   if(voice)Object.assign(t,{type:voice.type||'',amount:voice.amount||'',date:voice.date||'',
     accountId:'',categoryId:voice.category?catIdByName(voice.category,voice.type):''});
   var isEdit=!!existing;
@@ -8871,6 +8931,19 @@ function openTxModal(existing, presetDate, voice){
         date:form.date.value||today(),
         note:form.note.value.trim()
       };
+      if(planned){
+        if(type!=='expense'||!form.accountId.value||!form.categoryId.value||!planned.validate()){alert('Tekshirilmagan maydonlarni to‘ldiring.');return;}
+        if(state.transactions.some(function(tx){return tx.id===planned.id;})){closeModal();planned.completed();return;}
+        state.transactions.push(Object.assign({id:planned.id},data));
+        clearSample();
+        if(save()!==false){
+          closeModal();render();
+          smartStorageIdle().then(function(ok){
+            if(ok&&planned.validate()&&state.transactions.some(function(tx){return tx.id===planned.id;}))planned.completed();
+          });
+        }
+        return;
+      }
       if(isEdit){ Object.assign(t,data); }
       else{ state.transactions.push(Object.assign({id:uid()},data)); }
       clearSample(); closeModal(); commit();
@@ -9662,8 +9735,8 @@ var BUSINESS_ASSISTANT = (function(){
       totals.working=totals.stock+totals.owed-totals.owe;
     }else{
       var crosses=state.groups.some(function(group){return group.currency&&group.currency!==selected.currency;});
-      var operating=cashPure(range);
-      totals.operating=operating.has?operating.exp:null;
+      var operating=operatingRows(range);
+      totals.operating=operating.length?operating.reduce(function(total,tx){return total+tx.amount;},0):null;
       if(covered&&totals.operating!==null)totals.net=totals.gross-totals.operating;
       if(!crosses){
         var debt=debtNow();totals.owed=debt.owed;totals.owe=debt.owe;
@@ -9811,7 +9884,7 @@ function openBusinessAssistant(){
         +metric('Ombor qiymati',money(current.rows.length?t.stock:null))+metric('Aylanma mablag‘lar',money(t.working))
         +metric('Debitor qarz',money(t.owed))+metric('Kreditor qarz',money(t.owe))
         +'<details><summary>'+text('Qanday hisoblandi?')+'</summary><p>'+text('Tasdiqlangan savdo, FIFO va shaxsiy kassa')+'</p>'
-        +'<p>'+text('Sof foyda bahosi yalpi foydadan bog‘lanmagan shaxsiy chiqimlarni ayiradi.')+'</p>'
+        +'<p>'+text('Sof foyda bahosi yalpi foydadan belgilangan operatsion xarajatlarni ayiradi.')+'</p>'
         +'<p>'+text('Aylanma mablag‘ ombor qiymati, sof qarz va mavjud kassa qoldig‘idan hisoblanadi.')+'</p></details></div>'
         +(current.trend.length?'<div class="card biz-card fin-chart"><h3>'+text('Savdo dinamikasi')+'</h3>'+chart.map(function(row){
           return '<div><button class="chip" type="button" data-biz-month="'+esc(row[0])+'">'+esc(row[0])+'</button>'
@@ -9896,6 +9969,754 @@ function businessMethod(kind){
   if(kind==='compare')return 'Joriy va oldingi oyning tasdiqlangan savdosi solishtirildi.';
   return 'Qoldiq kunlik o‘rtacha sotuvga bo‘lindi.';
 }
+var SMART_TOOLS = (function(){
+  var types={debt:'Qarz eslatmalari',stock:'Minimal ombor qoldig‘i',payment:'Yaqinlashayotgan to‘lovlar',
+    budget:'Byudjet chegarasi',subscription:'Obuna tugashi',technical:'Texnik ogohlantirishlar'};
+  function key(){return 'birga_tools_v1:'+encodeURIComponent(SB_UID||'device');}
+  function read(){
+    try{return JSON.parse(ST.get(key())||'{}')||{};}catch(error){return {};}
+  }
+  function update(apply){
+    try{var data=read();apply(data);ST.set(key(),JSON.stringify(data));return true;}
+    catch(error){alert('Sozlama saqlanmadi.');return false;}
+  }
+  function debts(net){
+    var rows=Object.keys(net).map(function(id){return {id:id,value:net[id]};}).filter(function(row){return row.value!==0;});
+    if(rows.some(function(row){return !Number.isSafeInteger(row.value);})||
+       rows.reduce(function(total,row){return total+BigInt(row.value);},0n)!==0n)return null;
+    function match(list){
+      var due=list.filter(function(row){return row.value<0;}).sort(function(a,b){return a.value-b.value||a.id.localeCompare(b.id);});
+      var credit=list.filter(function(row){return row.value>0;}).sort(function(a,b){return b.value-a.value||a.id.localeCompare(b.id);});
+      var transfers=[],i=0,j=0;
+      while(i<due.length&&j<credit.length){
+        var amount=Math.min(-due[i].value,credit[j].value);
+        transfers.push({from:due[i].id,to:credit[j].id,amount:amount});
+        due[i]={id:due[i].id,value:due[i].value+amount};
+        credit[j]={id:credit[j].id,value:credit[j].value-amount};
+        if(due[i].value===0)i++;
+        if(credit[j].value===0)j++;
+      }
+      return transfers;
+    }
+    if(rows.length>12)return match(rows);
+    var size=1<<rows.length, sums=Array(size).fill(0n), best=new Map();
+    for(var mask=1;mask<size;mask++){
+      var bit=mask&-mask, index=31-Math.clz32(bit);
+      sums[mask]=sums[mask^bit]+BigInt(rows[index].value);
+    }
+    function solve(mask){
+      if(!mask)return [];
+      if(best.has(mask))return best.get(mask);
+      var result=match(rows.filter(function(row,index){return mask&(1<<index);}));
+      var first=mask&-mask;
+      for(var sub=(mask-1)&mask;sub;sub=(sub-1)&mask){
+        if(!(sub&first)||sums[sub]!==0n)continue;
+        var candidate=solve(sub).concat(solve(mask^sub));
+        if(candidate.length<result.length)result=candidate;
+      }
+      best.set(mask,result);
+      return result;
+    }
+    return solve(size-1);
+  }
+  function validDate(value){return FINANCE_ASSISTANT.period('range',today(),value,value)!==null;}
+  function advance(value,frequency,anchor){
+    if(frequency==='daily'||frequency==='weekly')return dateShift(value,frequency==='daily'?1:7);
+    var month=shiftMonth(value.slice(0,7),frequency==='yearly'?12:1);
+    var last=+dateShift(shiftMonth(month,1)+'-01',-1).slice(8);
+    return month+'-'+String(Math.min(anchor||+value.slice(8),last)).padStart(2,'0');
+  }
+  function level(actual,limit){
+    var ratio=limit>0?actual/limit:0;
+    return ratio>=1?100:ratio>=0.8?80:ratio>=0.5?50:0;
+  }
+  function incomplete(){return !!(BAD_ROWS||syncStale||cloudErr==='load'||cloudErr==='auth'||(SB_UID&&!onlineNow()));}
+  function budget(month){
+    var data=read(), stateCurrency=state.currency||'UZS';
+    var mixed=state.groups.some(function(group){
+      return group.currency&&group.currency!==stateCurrency&&(group.expenses||[]).some(function(entry){
+        return inPeriod(entry.date,month)&&myShareIn(group,entry)>0;
+      });
+    });
+    var flow=mixed?null:myFlow(month), limits=data.limits||{};
+    return {actual:flow?.exp??null,limit:state.budget.monthly||0,stale:incomplete(),mixed:mixed,
+      categories:state.categories.filter(function(cat){return cat.kind==='expense';}).map(function(cat){
+        var limit=limits[cat.id]||0, actual=flow?(flow.byExp[cat.id]||0):null;
+        return {id:cat.id,name:cat.name,limit:limit,actual:actual,level:level(actual,limit)};
+      })};
+  }
+  function barcodes(){return read().barcodes||{};}
+  function code(value){return typeof value==='string'&&value.length<=512&&!/[\u0000-\u001f\u007f]/.test(value)?value.trim():'';}
+  function barcodeMatch(value,known,items){
+    var lookup=code(value);
+    return lookup?items.find(function(item){return Array.isArray(known[item.id])&&known[item.id].includes(lookup);})||null:null;
+  }
+  return {read:read,update:update,debts:debts,advance:advance,level:level,budget:budget,incomplete:incomplete,
+    validDate:validDate,types:types,barcodeMatch:barcodeMatch,barcodes:barcodes,code:code};
+})();
+
+function openSmartDebt(id){
+  var group=grp(id), generation=SB_GEN, owner=SB_UID;
+  if(!group)return;
+  var net=computeBalances(group), members=new Set(group.members.map(function(member){return member.id;}));
+  var result=Object.keys(net).some(function(id){return net[id]&&!members.has(id);})?null:SMART_TOOLS.debts(net);
+  var stale=SMART_TOOLS.incomplete();
+  var body='<p class="note">'+esc(group.currency||state.currency||'UZS')+' · '+tr(stale?'YAKUNIY emas':'To‘lov tavsiyalari')+'</p>';
+  if(!result)body+='<p>Balanslarni tekshiring.</p>';
+  else if(!result.length)body+='<p>Hisob teng</p>';
+  else body+=result.map(function(row,index){
+    return '<div class="kv"><span>'+esc(memName(group,row.from))+' → '+esc(memName(group,row.to))+'</span><strong>'+fmtNum(row.amount)+'</strong></div>'
+      +(canEdit(group)&&!stale?'<button class="btn" data-debt="'+index+'">Hisob-kitobni tasdiqlash</button>':'');
+  }).join('');
+  openModal('Smart Debt','<div data-smart-tools>'+body+'</div>',{icon:'people',onMount:function(root){
+    root.querySelectorAll('[data-debt]').forEach(function(button){button.onclick=function(){
+      var fresh=grp(id);
+      if(!sameSess(owner,generation)||!fresh||!canEdit(fresh)||SMART_TOOLS.incomplete())return;
+      var selected=result[+button.dataset.debt];
+      var next=SMART_TOOLS.debts(computeBalances(fresh));
+      if(!next||!next.some(function(row){return row.from===selected.from&&row.to===selected.to&&row.amount===selected.amount;})){
+        openSmartDebt(id);return;
+      }
+      openSettleModal(fresh,null,selected);
+    };});
+  }});
+}
+
+function openSmartBudget(selectedGoal){
+  var stat=SMART_TOOLS.budget(today().slice(0,7)), prefs=SMART_TOOLS.read();
+  var goals=prefs.goals||[...(prefs.goal?[Object.assign({id:'legacy'},prefs.goal)]:[])];
+  var goal=goals.find(function(row){return row.id===selectedGoal;})||{};
+  var currency=esc(state.currency||'UZS');
+  function cost(n){return n===null?'—':fmtNum(n)+' '+currency;}
+  var body='<form class="tools-form"><p class="note">'+(stat.stale||stat.mixed?tr('YAKUNIY emas')+' · ':'')+today().slice(0,7)+'</p>'
+    +'<div class="kv"><span>Haqiqiy xarajat</span><strong>'+cost(stat.actual)+'</strong></div>'
+    +'<label class="field">Oylik byudjet<input name="monthly" inputmode="numeric" value="'+esc(stat.limit||'')+'"></label>'
+    +'<p class="note">Ogohlantirish · '+SMART_TOOLS.level(stat.actual,stat.limit)+'%</p>'
+    +'<details open><summary>Kategoriya limitlari</summary>'+stat.categories.map(function(item){
+      return '<label class="field">'+esc(item.name)+' · '+cost(item.actual)+' · '+item.level+'%<input inputmode="numeric" data-tool-limit="'+esc(item.id)+'" value="'+esc(item.limit||'')+'"></label>';
+    }).join('')+'</details><details open><summary>Jamg‘arma maqsadi</summary>'
+    +'<label class="field">Maqsad<select name="goalChoice"><option value="">Yangi maqsad</option>'+goals.map(function(row){
+      return '<option value="'+esc(row.id)+'"'+(row.id===goal.id?' selected':'')+'>'+esc(row.name)+'</option>';
+    }).join('')+'</select></label>'
+    +'<label class="field">Nomi<input name="goalName" maxlength="80" value="'+esc(goal.name||'')+'"></label>'
+    +'<div class="two"><label class="field">Maqsad summasi<input name="target" inputmode="numeric" value="'+esc(goal.target||'')+'"></label>'
+    +'<label class="field">Yig‘ilgan summa<input name="saved" inputmode="numeric" value="'+esc(goal.saved||'')+'"></label></div>'
+    +'<label class="field">Oylik jamg‘arma rejasi<input name="contribution" inputmode="numeric" value="'+esc(goal.contribution||'')+'"></label>'
+    +(goal.target&&goal.contribution?'<p class="note">Taxminiy oylar · '+Math.ceil(Math.max(0,goal.target-goal.saved)/goal.contribution)+'</p>':'')
+    +'</details><button type="submit" class="btn btn-primary">Saqlash</button></form>';
+  openModal('Smart Budget',body,{icon:'cash',onMount:function(root){
+    root.querySelector('[name=goalChoice]').onchange=function(){openSmartBudget(this.value);};
+  },onSubmit:function(form){
+    var limits=Object.create(null);
+    form.querySelectorAll('[data-tool-limit]').forEach(function(el){limits[el.dataset.toolLimit]=parseAmount(el.value);});
+    var savedGoalId=goal.id||crypto.randomUUID(), name=form.elements.goalName.value.trim();
+    var target=parseAmount(form.elements.target.value);
+    if(!SMART_TOOLS.update(function(data){
+      data.limits=limits;
+      if(name&&target>0){
+        data.goals=goals.filter(function(row){return row.id!==savedGoalId;}).concat({
+          id:savedGoalId,name:name,target:target,saved:parseAmount(form.elements.saved.value),
+          contribution:parseAmount(form.elements.contribution.value)
+        });
+      }
+    }))return;
+    var monthly=parseAmount(form.elements.monthly.value);
+    if(monthly!==state.budget.monthly){state.budget.monthly=monthly;commit();}
+    closeModal();syncToolNotifications();openSmartBudget(savedGoalId);
+  }});
+}
+
+var toolFrequencies={daily:'Har kuni',weekly:'Har hafta',monthly:'Har oy',yearly:'Har yili'};
+function editToolReminder(existing){
+  var entry=existing||{name:'',due:today(),amount:'',frequency:'monthly',categoryId:''};
+  var body='<form class="tools-form"><label class="field">To‘lov nomi<input name="entryName" maxlength="80" required value="'+esc(entry.name)+'"></label>'
+    +'<label class="field">Summa<input name="amount" inputmode="numeric" value="'+esc(entry.amount)+'"></label>'
+    +'<label class="field">To‘lov sanasi<input type="date" name="due" required value="'+esc(entry.due)+'"></label>'
+    +'<label class="field">Davriylik<select name="frequency">'+Object.keys(toolFrequencies).map(function(key){
+      return '<option value="'+key+'"'+(entry.frequency===key?' selected':'')+'>'+toolFrequencies[key]+'</option>';
+    }).join('')+'</select></label>'
+    +'<label class="field">Kategoriya<select name="categoryId">'+catOptions(entry.categoryId,'expense')+'</select></label>'
+    +'<button type="submit" class="btn btn-primary">Saqlash</button></form>';
+  openModal('To‘lov eslatmasi',body,{icon:'bell',onSubmit:function(form){
+    var fields=form.elements, date=fields.due.value, frequency=fields.frequency.value;
+    if(!SMART_TOOLS.validDate(date)||!Object.hasOwn(toolFrequencies,frequency)||!fields.entryName.value.trim())return;
+    if(SMART_TOOLS.update(function(data){
+      var rows=data.reminders||[];
+      var next={id:entry.id||crypto.randomUUID(),name:fields.entryName.value.trim(),amount:parseAmount(fields.amount.value),
+        due:date,frequency:frequency,anchor:entry.due===date&&entry.anchor?entry.anchor:+date.slice(8),
+        categoryId:fields.categoryId.value};
+      data.reminders=rows.filter(function(row){return row.id!==next.id;}).concat(next);
+    })){syncToolNotifications();openToolReminders();}
+  }});
+}
+function toolOccurrence(entry){return 'payment-'+entry.id+'-'+entry.due;}
+function advanceReminder(entry){
+  var changed=SMART_TOOLS.update(function(data){
+    data.reminders=(data.reminders||[]).map(function(row){
+      if(row.id!==entry.id||row.due!==entry.due)return row;
+      return Object.assign({},row,{due:SMART_TOOLS.advance(row.due,row.frequency,row.anchor),snooze:''});
+    });
+  });
+  if(changed)syncToolNotifications();
+}
+function confirmToolPayment(entry){
+  var id=toolOccurrence(entry);
+  if(state.transactions.some(function(tx){return tx.id===id;})){advanceReminder(entry);openToolReminders();return;}
+  var owner=SB_UID, generation=SB_GEN;
+  openTxModal(null,entry.snooze||entry.due,null,{id:id,
+    data:{amount:entry.amount,categoryId:entry.categoryId||fallbackCat('expense'),note:entry.name},
+    validate:function(){
+      return sameSess(owner,generation)&&(SMART_TOOLS.read().reminders||[]).some(function(row){
+        return row.id===entry.id&&row.due===entry.due;
+      });
+    },
+    completed:function(){advanceReminder(entry);}});
+}
+function openToolReminders(){
+  var rows=(SMART_TOOLS.read().reminders||[]).slice().sort(function(a,b){return (a.snooze||a.due).localeCompare(b.snooze||b.due);});
+  var body='<button class="btn btn-primary btn-block" data-reminder="new">Eslatma qo‘shish</button>'
+    +rows.map(function(row,index){
+      return '<div class="card tools-card"><strong>'+esc(row.name)+'</strong><p>'+esc(row.snooze||row.due)+' · '+esc(tr(toolFrequencies[row.frequency]))+'</p>'
+        +'<div class="smart-tools"><button class="btn" data-reminder="edit" data-row="'+index+'">Tahrirlash</button>'
+        +'<button class="btn" data-reminder="snooze" data-row="'+index+'">Bir kun kechiktirish</button>'
+        +'<button class="btn btn-primary" data-reminder="pay" data-row="'+index+'">To‘lovni tasdiqlash</button></div></div>';
+    }).join('');
+  openModal('Takroriy to‘lovlar',body,{icon:'bell',onMount:function(root){
+    root.querySelectorAll('[data-reminder]').forEach(function(button){button.onclick=function(){
+      var action=button.dataset.reminder, row=rows[+button.dataset.row];
+      if(action==='new'||action==='edit'){editToolReminder(row);return;}
+      if(!row)return;
+      if(action==='pay'){confirmToolPayment(row);return;}
+      if(SMART_TOOLS.update(function(data){
+        data.reminders=(data.reminders||[]).map(function(item){
+          if(item.id!==row.id||item.due!==row.due)return item;
+          var base=item.snooze||item.due;
+          return Object.assign({},item,{snooze:dateShift(base>today()?base:today(),1)});
+        });
+      })){syncToolNotifications();openToolReminders();}
+    };});
+  }});
+}
+
+function smartNoticeRows(data){
+  var enabled=data.notifications||{}, rows=[], now=today();
+  function add(type,message,date){if(enabled[type])rows.push({type:type,message:message,date:date||now});}
+  if(enabled.debt&&!SMART_TOOLS.incomplete()&&state.groups.some(function(group){return meNetForGroup(group)<0;}))add('debt','To‘lanmagan guruh qarzi bor.');
+  if(enabled.stock&&state.items.some(function(item){return item.min>0;})){
+    var qty=new Map();
+    state.stock.forEach(function(move){qty.set(move.itemId,(qty.get(move.itemId)||0)+(move.type==='out'?-move.qty:move.qty));});
+    if(state.items.some(function(item){return item.min>0&&(qty.get(item.id)||0)<=item.min;}))add('stock','Ombor qoldig‘ini tekshiring.');
+  }
+  if(enabled.budget){
+    var stat=SMART_TOOLS.budget(now.slice(0,7));
+    if(!stat.stale&&!stat.mixed&&(SMART_TOOLS.level(stat.actual,stat.limit)>0||stat.categories.some(function(cat){return cat.level>0;})))add('budget','Byudjet chegarasini tekshiring.');
+  }
+  (data.reminders||[]).forEach(function(row){
+    var due=row.snooze||row.due;
+    if(!state.transactions.some(function(tx){return tx.id===toolOccurrence(row);}))add('payment',row.name,due);
+  });
+  var end=Math.max(ENT.trial().endsAt||0,ENT.sub().until||0);
+  if(end>Date.now()&&end<Date.now()+7*86400000)add('subscription','Obuna muddatini tekshiring.');
+  if(SMART_TOOLS.incomplete())add('technical','Sinxron holatini tekshiring.');
+  return rows.sort(function(a,b){return a.date.localeCompare(b.date);});
+}
+var toolNotifyJob=Promise.resolve();
+function syncToolNotifications(){
+  var plugin=nat('LocalNotifications'), owner=SB_UID, generation=SB_GEN;
+  if(!plugin)return;
+  toolNotifyJob=toolNotifyJob.catch(function(){}).then(async function(){
+    var pending=await plugin.getPending();
+    var old=(pending.notifications||[]).filter(function(row){return row.id>=490000&&row.id<490100;});
+    var permission=await plugin.checkPermissions();
+    if(!sameSess(owner,generation))return;
+    var prefs=SMART_TOOLS.read(), seen=new Set(), desired=new Map(), immediate=new Set();
+    if(permission.display==='granted')smartNoticeRows(prefs).forEach(function(row){
+      if(seen.has(row.type)||!SMART_TOOLS.validDate(row.date))return;
+      var date=new Date(row.date+'T09:00:00'), id=490000+Object.keys(SMART_TOOLS.types).indexOf(row.type);
+      if(+date<=Date.now()){
+        if((prefs.delivered||{})[row.type]===today()&&!old.some(function(item){return item.id===id;}))return;
+        date=new Date(Date.now()+15000);immediate.add(id);
+      }
+      seen.add(row.type);
+      desired.set(id,{id:id,title:'Birga Hamyon',body:tr(SMART_TOOLS.types[row.type]),schedule:{at:date}});
+    });
+    var remove=[];
+    old.forEach(function(item){
+      var next=desired.get(item.id);
+      if(next&&(immediate.has(item.id)&&new Date(item.schedule?.at)>new Date()||
+        +new Date(item.schedule?.at)===+next.schedule.at))desired.delete(item.id);
+      else remove.push({id:item.id});
+    });
+    if(remove.length)await plugin.cancel({notifications:remove});
+    var schedule=[...desired.values()];
+    if(schedule.length&&sameSess(owner,generation)){
+      await plugin.schedule({notifications:schedule});
+      if(sameSess(owner,generation)&&schedule.some(function(item){return immediate.has(item.id);}))SMART_TOOLS.update(function(data){
+        data.delivered=data.delivered||{};
+        schedule.forEach(function(item){if(immediate.has(item.id))data.delivered[Object.keys(SMART_TOOLS.types)[item.id-490000]]=today();});
+      });
+    }
+  }).catch(function(){});
+}
+function openToolNotifications(){
+  var data=SMART_TOOLS.read(), toggles=data.notifications||{};
+  var upcoming=smartNoticeRows(data).filter(function(row){return row.date<=dateShift(today(),7);});
+  var body='<form class="tools-form">'+Object.keys(SMART_TOOLS.types).map(function(type){
+    return '<label class="chk"><input type="checkbox" data-notice="'+type+'"'+(toggles[type]?' checked':'')+'> '+SMART_TOOLS.types[type]+'</label>';
+  }).join('')+'<button type="submit" class="btn btn-primary">Saqlash</button></form>'
+    +(upcoming.length?upcoming.map(function(row){return '<p class="note">'+esc(row.date)+' · '+esc(tr(row.message))+'</p>';}).join(''):'<p>Yangi bildirishnomalar yo‘q.</p>');
+  openModal('Bildirishnomalar',body,{icon:'bell',onSubmit:async function(form){
+    var enabled=Object.create(null), owner=SB_UID, generation=SB_GEN;
+    form.querySelectorAll('[data-notice]').forEach(function(box){enabled[box.dataset.notice]=box.checked;});
+    if(!SMART_TOOLS.update(function(config){config.notifications=enabled;}))return;
+    var plugin=nat('LocalNotifications');
+    if(plugin&&Object.values(enabled).some(Boolean)){
+      try{await plugin.requestPermissions();}catch(error){}
+    }
+    if(sameSess(owner,generation)){syncToolNotifications();openToolNotifications();}
+  }});
+}
+
+function openToolBarcode(){
+  var group=omborGroup(), scope=group?.id||'local', owner=SB_UID, generation=SB_GEN;
+  if(group&&!BUSINESS_ASSISTANT.scope(scope))return;
+  var inventory=curItems();
+  var key=scope==='local'?'local':'group:'+scope;
+  var body='<form class="tools-form"><label class="field">Shtrix-kod<input name="barcode" maxlength="512" autocomplete="off"></label>'
+    +'<div class="smart-tools"><button type="button" class="btn" data-scan-camera>'+glassIcon('camera')+' Kamera</button>'
+    +'<button class="btn btn-primary" type="submit">Qidirish</button></div>'
+    +'<input type="file" accept="image/*" capture="environment" data-scan-file hidden>'
+    +'<p role="status" data-scan-status></p><div data-scan-result></div>'
+    +'<label class="field">Tovar<select name="item"><option value="">Tanlang</option>'+inventory.map(function(item){
+      return '<option value="'+esc(item.id)+'">'+esc(item.name)+'</option>';
+    }).join('')+'</select></label>'
+    +(omborCanEdit()?'<button class="btn" type="button" data-scan-link>Shtrix-kodni tovarga bog‘lash</button>':'')+'</form>';
+  openModal('Shtrix-kod',body,{icon:'box',onMount:function(root){
+    var form=root.querySelector('form'), input=form.elements.barcode, file=form.querySelector('[data-scan-file]');
+    var status=form.querySelector('[data-scan-status]'), result=form.querySelector('[data-scan-result]'), busy=false;
+    function allowed(){
+      return form.isConnected&&sameSess(owner,generation)&&omborScope()===scope&&(!group||BUSINESS_ASSISTANT.scope(scope));
+    }
+    function lookup(){
+      if(!allowed())return;
+      var item=SMART_TOOLS.barcodeMatch(input.value,SMART_TOOLS.barcodes()[key]||{},curItems());
+      result.textContent='';
+      status.textContent=tr(item?'Tovar topildi.':'Tovar topilmadi.');
+      if(!item)return;
+      form.elements.namedItem('item').value=item.id;
+      result.innerHTML='<p>'+esc(item.name)+'</p>';
+      if(!omborCanEdit())return;
+      ['in','out'].forEach(function(type){
+        var button=document.createElement('button');button.type='button';button.className='btn';
+        button.textContent=tr(type==='in'?'Kirim':'Chiqim');
+        button.onclick=function(){if(allowed()&&omborCanEdit())openStockModal(null,item.id,type);};
+        result.append(button);
+      });
+    }
+    form.addEventListener('submit',function(event){event.preventDefault();lookup();});
+    input.addEventListener('input',function(){result.textContent='';status.textContent='';});
+    var link=form.querySelector('[data-scan-link]');
+    if(link)link.onclick=function(){
+      if(!allowed()||!omborCanEdit())return;
+      var item=form.elements.namedItem('item').value, value=SMART_TOOLS.code(input.value), known=SMART_TOOLS.barcodes()[key]||{};
+      if(!value||!curItems().some(function(row){return row.id===item;}))return;
+      var other=SMART_TOOLS.barcodeMatch(value,known,curItems());
+      if(other&&other.id!==item){status.textContent=tr('Shtrix-kod boshqa tovarga bog‘langan.');return;}
+      if(SMART_TOOLS.update(function(data){
+        data.barcodes=data.barcodes||{};
+        var codes=data.barcodes[key]||{};
+        codes[item]=Array.from(new Set((codes[item]||[]).concat(value)));
+        data.barcodes[key]=codes;
+      }))lookup();
+    };
+    form.querySelector('[data-scan-camera]').onclick=async function(){
+      if(busy||!allowed())return;
+      var camera=nat('Camera'), decoder=nat('Barcode');
+      if(!camera||!decoder){file.click();return;}
+      busy=true;
+      try{
+        var photo=await camera.getPhoto({quality:82,resultType:'base64',source:'CAMERA',width:1600,height:1600,correctOrientation:true});
+        if(!allowed()||!photo.base64String)return;
+        var code=await decoder.decode({image:photo.base64String});
+        if(allowed()){input.value=SMART_TOOLS.code(code.value);lookup();}
+      }catch(error){if(allowed())status.textContent=tr('Shtrix-kod o‘qilmadi. Kodni qo‘lda kiriting.');}
+      finally{busy=false;}
+    };
+    file.onchange=async function(){
+      var image=file.files?.[0], bitmap;
+      if(!image||!allowed())return;
+      try{
+        if(typeof BarcodeDetector!=='function'||image.size>12000000)throw Error('unsupported');
+        var formats=await BarcodeDetector.getSupportedFormats();
+        var accepted=formats.filter(function(format){return ['ean_13','ean_8','code_128','code_39','upc_a','upc_e','qr_code'].includes(format);});
+        if(!accepted.length)throw Error('unsupported');
+        bitmap=await createImageBitmap(image);
+        var codes=await new BarcodeDetector({formats:accepted}).detect(bitmap);
+        if(!allowed()||codes.length!==1)throw Error('ambiguous');
+        input.value=SMART_TOOLS.code(codes[0].rawValue);lookup();
+      }catch(error){if(allowed())status.textContent=tr('Shtrix-kod o‘qilmadi. Kodni qo‘lda kiriting.');}
+      finally{bitmap?.close();file.value='';}
+    };
+  }});
+}
+
+function operatingRows(period){
+  var marks=SMART_TOOLS.read().operating||{}, movements=stockLinkedTx(), entries=entryLinkedTx();
+  return ownTx().filter(function(tx){
+    return tx.type==='expense'&&inPeriod(tx.date,period)&&!movements[tx.id]&&!entries[tx.id]&&
+      marks[tx.id]===JSON.stringify([tx.date,tx.amount,tx.categoryId,tx.accountId]);
+  });
+}
+function openOperatingExpenses(month){
+  month=/^\d{4}-\d{2}$/.test(month||'')?month:today().slice(0,7);
+  var owner=SB_UID, generation=SB_GEN, marks=SMART_TOOLS.read().operating||{};
+  var moves=stockLinkedTx(), entries=entryLinkedTx();
+  var rows=ownTx().filter(function(tx){return tx.type==='expense'&&inPeriod(tx.date,month)&&!moves[tx.id]&&!entries[tx.id];})
+    .sort(function(a,b){return b.date.localeCompare(a.date)||a.id.localeCompare(b.id);});
+  var body='<label class="field">Oy<input type="month" value="'+esc(month)+'" data-op-month></label>'
+    +'<p class="note">Faqat belgilangan xarajatlar biznes hisobiga kiradi.</p><div data-op-rows></div>'
+    +'<button class="btn" data-op-more>Yana ko‘rsatish</button>';
+  openModal('Operatsion xarajatlar','<div data-smart-tools>'+body+'</div>',{icon:'cash',onMount:function(root){
+    var limit=40, list=root.querySelector('[data-op-rows]'), more=root.querySelector('[data-op-more]');
+    function paint(){
+      list.innerHTML=rows.slice(0,limit).map(function(tx,index){
+        var fingerprint=JSON.stringify([tx.date,tx.amount,tx.categoryId,tx.accountId]);
+        return '<label class="chk"><input type="checkbox" data-op="'+index+'"'+(marks[tx.id]===fingerprint?' checked':'')+'> '
+          +esc(tx.date)+' · '+esc(tx.note||cat(tx.categoryId)?.name||tr('Chiqim'))+' · '+fmtMoney(tx.amount)+'</label>';
+      }).join('')||tr('Ma’lumot yo‘q');
+      more.hidden=limit>=rows.length;
+    }
+    list.addEventListener('change',function(event){
+      if(!event.target.hasAttribute('data-op')||!sameSess(owner,generation))return;
+      var tx=rows[+event.target.dataset.op], checked=event.target.checked;
+      if(!tx)return;
+      var fingerprint=JSON.stringify([tx.date,tx.amount,tx.categoryId,tx.accountId]);
+      if(!SMART_TOOLS.update(function(data){
+        data.operating=data.operating||{};
+        if(checked)data.operating[tx.id]=fingerprint;
+        else delete data.operating[tx.id];
+      }))event.target.checked=!checked;
+      marks=SMART_TOOLS.read().operating||{};
+    });
+    root.querySelector('[data-op-month]').onchange=function(){openOperatingExpenses(this.value);};
+    more.onclick=function(){limit+=40;paint();};
+    paint();
+  }});
+}
+
+function openSmartPurchase(){
+  var id=omborScope(), owner=SB_UID, generation=SB_GEN;
+  var body='<form class="tools-form"><label class="field">Sotuv prognozi<select name="horizon">'
+    +'<option value="7">7 kun</option><option value="14">14 kun</option><option value="30">30 kun</option></select></label>'
+    +'<p class="note">Xarid ro‘yxati tavsiya. Prognoz taxminiy.</p><div data-purchase-rows></div></form>';
+  openModal('Smart Purchase',body,{icon:'box',onMount:function(root){
+    var select=root.querySelector('select'), list=root.querySelector('[data-purchase-rows]');
+    function update(){
+      var scope=BUSINESS_ASSISTANT.scope(id);
+      if(!scope||!sameSess(owner,generation)){closeModal();return;}
+      var day=today(), labels={};
+      try{labels=JSON.parse(ST.get('birga_business_labels_v1:'+encodeURIComponent(owner||'device')+':'+encodeURIComponent(id))||'{}');}catch(error){}
+      var report=BUSINESS_ASSISTANT.report(id,{from:dateShift(day,-55),to:day},day,+select.value,30,labels);
+      if(report.stale||report.incomplete||SMART_TOOLS.incomplete()&&scope.group){
+        list.textContent=tr('YAKUNIY emas');return;
+      }
+      var prices=new Map();
+      scope.moves.forEach(function(move){
+        if(move.type!=='in'||move.date>day||!(move.price>0))return;
+        if(!prices.has(move.itemId)||prices.get(move.itemId).date<=move.date)prices.set(move.itemId,move);
+      });
+      var rows=report.rows.filter(function(row){return row.forecast;});
+      function numeric(value){return fmtNum(Math.round(value*1000)/1000);}
+      list.innerHTML=rows.map(function(row){
+        var count=Math.max(0,Math.ceil(row.forecast.projected+row.minimum-row.qty));
+        if(!count)return '';
+        var price=prices.get(row.id)?.price;
+        return '<div class="card tools-card"><h3>'+esc(row.name)+'</h3>'
+          +'<p>'+tr('Qoldiq')+' · '+numeric(row.qty)+' · '+tr('Minimal qoldiq')+' '+numeric(row.minimum)+'</p>'
+          +'<p>'+tr('Sotuv tezligi')+' · '+numeric(row.velocity)+' · '+tr('Talab')+' '+numeric(row.forecast.projected)+'</p>'
+          +'<p>'+tr('Tavsiya etilgan buyurtma')+' · '+numeric(count)+(price?' · '+numeric(count*price)+' '+esc(report.currency):'')+'</p></div>';
+      }).join('')||tr('Prognoz uchun ma’lumot yetarli emas.');
+    }
+    select.onchange=update;update();
+  }});
+}
+function openSmartTools(){
+  var actions=[['smart-budget','Smart Budget','cash'],['tool-reminders','Takroriy to‘lovlar','calendar'],
+    ['tool-barcode','Shtrix-kod','camera'],['smart-notifications','Bildirishnomalar','bell'],
+    ['professional-export','Hisobot eksporti','layers'],['smart-purchase','Smart Purchase','box'],
+    ['operating-expenses','Operatsion xarajatlar','cash']];
+  openModal('Aqlli vositalar','<div class="tools-form" data-smart-tools>'+actions.map(function(row){
+    return '<button class="btn btn-block" data-act="'+row[0]+'">'+glassIcon(row[2])+' '+row[1]+'</button>';
+  }).join('')+'</div>',{icon:'layers'});
+}
+
+var PROFESSIONAL_EXPORT = (function(){
+  var encoder=new TextEncoder();
+  function xml(value){return String(value??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,function(ch){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch];
+  });}
+  function csv(rows){
+    return '\ufeff'+rows.map(function(row){return row.map(function(value){
+      var text=String(value??'');
+      if(typeof value!=='number'&&(/^[\t\r\n]/.test(text)||/^[\s\u200b\ufeff]*[=+\-@＝＋－＠]/u.test(text)))text="'"+text;
+      return '"'+text.replace(/"/g,'""')+'"';
+    }).join(',');}).join('\r\n');
+  }
+  var crcTable=Uint32Array.from({length:256},function(_,index){
+    for(var bit=0;bit<8;bit++)index=(index&1)?0xedb88320^(index>>>1):index>>>1;
+    return index>>>0;
+  });
+  function crc(bytes){
+    var value=0xffffffff;
+    for(var i=0;i<bytes.length;i++)value=crcTable[(value^bytes[i])&255]^(value>>>8);
+    return (value^0xffffffff)>>>0;
+  }
+  function zip(files){
+    var chunks=[], directory=[], offset=0, directoryBytes=0;
+    Object.entries(files).forEach(function(entry){
+      var name=encoder.encode(entry[0]), bytes=encoder.encode(entry[1]), check=crc(bytes);
+      var local=new Uint8Array(30+name.length), l=new DataView(local.buffer);
+      l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(12,33,true);
+      l.setUint32(14,check,true);l.setUint32(18,bytes.length,true);l.setUint32(22,bytes.length,true);
+      l.setUint16(26,name.length,true);local.set(name,30);
+      var central=new Uint8Array(46+name.length), c=new DataView(central.buffer);
+      c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,33,true);
+      c.setUint32(16,check,true);c.setUint32(20,bytes.length,true);c.setUint32(24,bytes.length,true);
+      c.setUint16(28,name.length,true);c.setUint32(42,offset,true);central.set(name,46);
+      chunks.push(local,bytes);directory.push(central);
+      offset+=local.length+bytes.length;directoryBytes+=central.length;
+    });
+    var end=new Uint8Array(22), e=new DataView(end.buffer);
+    e.setUint32(0,0x06054b50,true);e.setUint16(8,directory.length,true);e.setUint16(10,directory.length,true);
+    e.setUint32(12,directoryBytes,true);e.setUint32(16,offset,true);
+    return new Blob(chunks.concat(directory,[end]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  function xlsx(rows){
+    var main='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    var rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    var packageRel='http://schemas.openxmlformats.org/package/2006/relationships';
+    var data=rows.map(function(row){
+      return '<row>'+row.map(function(value){
+        if(typeof value==='number'&&Number.isFinite(value))return '<c><v>'+value+'</v></c>';
+        return '<c t="inlineStr"><is><t xml:space="preserve">'+xml(value)+'</t></is></c>';
+      }).join('')+'</row>';
+    }).join('');
+    return zip({
+      '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+      '_rels/.rels':'<Relationships xmlns="'+packageRel+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml':'<workbook xmlns="'+main+'" xmlns:r="'+rel+'"><sheets><sheet name="Birga Hamyon" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+packageRel+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+      'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+main+'"><sheetData>'+data+'</sheetData></worksheet>'
+    });
+  }
+  async function pdf(rows){
+    if(rows.length>2500)throw Error('pdf_limit');
+    var parts=[], offsets=[0], pointer=0, ids=[], canvas=document.createElement('canvas');
+    canvas.width=1190;canvas.height=1684;
+    var ctx=canvas.getContext('2d'), size=44, stride=35, columns=rows.reduce(function(max,row){return Math.max(max,row.length);},1);
+    function append(value){
+      var bytes=typeof value==='string'?encoder.encode(value):value;
+      parts.push(bytes);pointer+=bytes.byteLength;
+    }
+    function object(id,body,stream){
+      offsets[id]=pointer;append(id+' 0 obj\n'+body);
+      if(stream){append('\nstream\n');append(stream);append('\nendstream');}
+      append('\nendobj\n');
+    }
+    append('%PDF-1.4\n');
+    object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    for(var start=0;start<rows.length;start+=size){
+      var page=rows.slice(start,start+size), id=3+ids.length*3;
+      ids.push(id);
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,1190,1684);
+      ctx.font='23px Arial,sans-serif';ctx.textBaseline='middle';
+      var width=1100/columns;
+      page.forEach(function(row,index){
+        var y=55+index*stride;
+        if(index%2===0){ctx.fillStyle='#edf5f1';ctx.fillRect(44,y-stride/2,1100,stride);}
+        ctx.fillStyle='#152721';
+        row.forEach(function(value,i){
+          var label=String(value??'').replace(/[\r\n\t]+/g,' ');
+          ctx.fillText(label,50+i*width,y,width-12);
+        });
+      });
+      var jpeg=await new Promise(function(resolve){canvas.toBlob(resolve,'image/jpeg',0.83);});
+      var image=new Uint8Array(await jpeg.arrayBuffer());
+      var command=encoder.encode('q 595 0 0 842 0 0 cm /Im Do Q');
+      object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+      object(id+1,'<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+image.length+' >>',image);
+      object(id+2,'<< /Length '+command.length+' >>',command);
+    }
+    object(2,'<< /Type /Pages /Count '+ids.length+' /Kids ['+ids.map(function(id){return id+' 0 R';}).join(' ')+'] >>');
+    var xref=pointer;
+    append('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(function(offset){return String(offset).padStart(10,'0')+' 00000 n \n';}).join('')
+      +'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+    return new Blob(parts,{type:'application/pdf'});
+  }
+  function report(kind,scopeId,range,category,currency){
+    var scope=BUSINESS_ASSISTANT.scope(scopeId);
+    if((kind==='group'||kind==='debt')&&scopeId!=='local'){
+      var ledger=grp(scopeId);
+      scope=ledger&&myMember(ledger)?{group:ledger,currency:ledger.currency||state.currency||'UZS'}:null;
+    }
+    if(!scope||scope.currency!==currency)return null;
+    var group=scope.group, warnings=!!(group&&SMART_TOOLS.incomplete());
+    var lines=[], head=[];
+    if(kind==='cash'){
+      if(group)return null;
+      var links=state.entryTx||{}, transactions=ownTx();
+      var matching=new Set(transactions.filter(function(tx){return !category||tx.categoryId===category;}).map(function(tx){return tx.id;}));
+      if(state.groups.some(function(g){return g.currency&&g.currency!==currency&&(g.expenses||[]).some(function(entry){
+        return inPeriod(entry.date,range)&&matching.has(links[entry.id]);
+      });}))return null;
+      head=['Sana','Amaliyot','Kategoriya','Izoh','Summa'];
+      var inc=0,exp=0;
+      transactions.forEach(function(tx){
+        if(!inPeriod(tx.date,range)||category&&category!==tx.categoryId)return;
+        if(tx.type==='income')inc+=tx.amount;else exp+=tx.amount;
+        lines.push([tx.date,tr(tx.type==='income'?'Kirim':'Chiqim'),cat(tx.categoryId)?.name||'',tx.note||'',tx.amount]);
+      });
+      lines.push(['',tr('Kirim'),'','',inc],['',tr('Chiqim'),'','',exp],['',tr('Sof natija'),'','',inc-exp]);
+    }else if(kind==='budget'){
+      if(group||range.from.slice(0,7)!==range.to.slice(0,7))return null;
+      var stat=SMART_TOOLS.budget(range.from.slice(0,7));
+      if(stat.mixed)return null;
+      var flow=myFlow(range);
+      head=['Kategoriya','Oylik byudjet','Haqiqiy xarajat','Farq'];
+      lines=stat.categories.filter(function(row){return !category||row.id===category;}).map(function(row){
+        var actual=flow.byExp[row.id]||0;
+        return [row.name,row.limit,actual,row.limit?row.limit-actual:null];
+      });
+      if(!category)lines.push([tr('Jami'),stat.limit,flow.exp,stat.limit?stat.limit-flow.exp:null]);
+      warnings=stat.stale;
+    }else if(kind==='group'||kind==='debt'){
+      if(!group)return null;
+      if(kind==='debt'){
+        head=['A’zolar','Summa'];
+        lines=Object.entries(computeBalances(group)).map(function(row){return [memName(group,row[0]),row[1]];});
+      }else{
+        head=['Sana','Nomi','Amaliyot','Kim to‘ladi','Summa'];
+        group.expenses.forEach(function(row){
+          if(inPeriod(row.date,range)&&(!category||row.categoryName===category))
+            lines.push([row.date,row.title,tr(row.type==='income'?'Kirim':'Chiqim'),memName(group,row.paidBy),row.amount]);
+        });
+        if(!category)(group.settlements||[]).forEach(function(row){
+          if(inPeriod(row.date,range))lines.push([row.date,memName(group,row.from)+' → '+memName(group,row.to),tr('Hisob-kitob'),memName(group,row.from),row.amount]);
+        });
+      }
+    }else{
+      var labels={};
+      try{labels=JSON.parse(ST.get('birga_business_labels_v1:'+encodeURIComponent(SB_UID||'device')+':'+encodeURIComponent(scope.id))||'{}');}catch(error){}
+      var data=BUSINESS_ASSISTANT.report(scope.id,range,today(),7,30,labels);
+      var products=new Map(scope.items.map(function(item){return [item.id,item];}));
+      function itemMatches(id){return products.has(id)&&(!category||products.get(id).cat===category);}
+      if(kind==='moves'){
+        head=['Sana','Tovar','Harakat','Miqdor','Narx','FIFO tannarxi'];
+        var moves=new Map(), results=new Map();
+        scope.moves.forEach(function(move){
+          if(move.date>range.to||!itemMatches(move.itemId))return;
+          if(!moves.has(move.itemId))moves.set(move.itemId,[]);
+          moves.get(move.itemId).push(move);
+        });
+        moves.forEach(function(rows,id){results.set(id,fifoMoves(rows).perMove);});
+        scope.moves.forEach(function(move){
+          if(itemMatches(move.itemId)&&inPeriod(move.date,range))lines.push([move.date,products.get(move.itemId).name,
+            tr(move.type==='in'?'Kirim':'Chiqim'),move.qty,move.price,results.get(move.itemId)?.[move.id]?.cost??null]);
+        });
+      }else if(kind==='stock'){
+        head=['Tovar','Joriy qoldiq','Ombor qiymati','Minimal qoldiq'];
+        lines=data.rows.filter(function(row){return itemMatches(row.id);}).map(function(row){return [row.name,row.qty,row.stock,row.minimum];});
+      }else{
+        head=['Tovar','Savdo tushumi','FIFO tannarxi','Yalpi foyda'];
+        var sales=0,cost=0;
+        lines=data.rows.filter(function(row){return itemMatches(row.id);}).map(function(row){
+          sales+=row.sale;cost+=row.cogs;return [row.name,row.sale,row.cogs,row.gross];
+        });
+        lines.push([tr('Jami'),sales,cost,sales-cost]);
+      }
+      warnings=warnings||data.incomplete||data.stale;
+    }
+    var current=kind==='stock'||kind==='debt';
+    var header=[[tr(current?'Hozirgi holat':'Davr'),current?today():range.from,current?'':range.to,currency,scope.group?.name||tr('Mening omborim')]];
+    if(warnings)header.push([tr('YAKUNIY emas')]);
+    return header.concat([head.map(tr)],lines);
+  }
+  return {csv:csv,xlsx:xlsx,pdf:pdf,report:report};
+})();
+
+async function deliverToolFile(blob,filename){
+  var fs=nat('Filesystem'), share=nat('Share');
+  if(fs&&share){
+    var base64=await new Promise(function(resolve,reject){
+      var reader=new FileReader();
+      reader.onload=function(){resolve(String(reader.result).split(',')[1]);};reader.onerror=reject;
+      reader.readAsDataURL(blob);
+    });
+    var result=await fs.writeFile({path:filename,data:base64,directory:'CACHE'});
+    await share.share({title:filename,url:result.uri});
+    return;
+  }
+  var link=document.createElement('a'), url=URL.createObjectURL(blob);
+  link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+function openProfessionalExport(){
+  var scopes=[['local',tr('Mening omborim')]];
+  state.groups.forEach(function(group){if(myMember(group)||BUSINESS_ASSISTANT.scope(group.id))scopes.push([group.id,group.name]);});
+  var types=[['cash','Kirim va chiqim'],['stock','Ombor qoldig‘i'],['moves','Tovar harakatlari'],
+    ['sales','Savdo va foyda'],['group','Guruh hisob-kitobi'],['debt','Qarzlar'],['budget','Byudjet']];
+  var currency=state.currency||'UZS', owner=SB_UID, generation=SB_GEN, initial=today();
+  var body='<form class="tools-form"><label class="field">Hisobot<select name="kind">'+types.map(function(pair){
+    return '<option value="'+pair[0]+'">'+pair[1]+'</option>';
+  }).join('')+'</select></label><label class="field">Ombor<select name="scope">'+scopes.map(function(pair){
+    return '<option value="'+esc(pair[0])+'">'+esc(pair[1])+'</option>';
+  }).join('')+'</select></label><div class="two">'
+    +'<label class="field">Boshlanishi<input type="date" name="from" value="'+initial.slice(0,8)+'01" required></label>'
+    +'<label class="field">Tugashi<input type="date" name="to" value="'+initial+'" required></label></div>'
+    +'<label class="field">Valyuta<select name="currency"><option value="'+esc(currency)+'">'+esc(currency)+'</option></select></label>'
+    +'<label class="field">Kategoriya<select name="category"></select></label>'
+    +'<label class="field">Fayl turi<select name="format"><option>CSV</option><option>XLSX</option><option>PDF</option></select></label>'
+    +'<div data-export-preview aria-live="polite"></div><button class="btn btn-primary" type="submit">Yuklab olish</button></form>';
+  openModal('Hisobot eksporti',body,{icon:'layers',onMount:function(root){
+    var form=root.querySelector('form'), fields=form.elements, preview=form.querySelector('[data-export-preview]');
+    function opts(){
+      var group=BUSINESS_ASSISTANT.scope(fields.scope.value), ledger=grp(fields.scope.value), target=group?.currency||ledger?.currency||currency;
+      fields.currency.innerHTML='<option value="'+esc(target)+'">'+esc(target)+'</option>';
+      var categories=fields.kind.value==='cash'||fields.kind.value==='budget'?state.categories.map(function(cat){return [cat.id,cat.name];}):
+        fields.kind.value==='group'?[...new Set((ledger?.expenses||[]).map(function(row){return row.categoryName;}).filter(Boolean))].map(function(name){return [name,name];}):
+        ['stock','moves','sales'].includes(fields.kind.value)?[...new Set((group?.items||[]).map(function(item){return item.cat;}).filter(Boolean))].map(function(name){return [name,name];}):[];
+      fields.category.innerHTML='<option value="">'+tr('Barchasi')+'</option>'+categories.map(function(pair){
+        return '<option value="'+esc(pair[0])+'">'+esc(pair[1])+'</option>';
+      }).join('');
+      fields.category.disabled=!categories.length;
+    }
+    function rows(){
+      if(!sameSess(owner,generation))return null;
+      var range=FINANCE_ASSISTANT.period('range',initial,fields.from.value,fields.to.value);
+      return range?PROFESSIONAL_EXPORT.report(fields.kind.value,fields.scope.value,range,fields.category.value,fields.currency.value):null;
+    }
+    function paint(){
+      var data=rows();
+      if(!data){preview.textContent=tr('Hisobot filtrlari mos emas.');return;}
+      preview.innerHTML='<div class="note">'+data[0].map(esc).join(' · ')+'</div>'
+        +data.slice(Math.max(1,data.length-3)).map(function(row){return '<p>'+row.map(function(value){return esc(String(value??''));}).join(' · ')+'</p>';}).join('');
+    }
+    form.addEventListener('change',function(event){if(event.target===fields.scope||event.target===fields.kind)opts();paint();});
+    root._exportReport=async function(){
+      var data=rows(), button=form.querySelector('[type=submit]'), name=fields.format.value.toLowerCase();
+      if(!data||button.disabled)return;
+      button.disabled=true;
+      try{
+        var blob=name==='csv'?new Blob([PROFESSIONAL_EXPORT.csv(data)],{type:'text/csv;charset=utf-8'}):
+          name==='xlsx'?PROFESSIONAL_EXPORT.xlsx(data):await PROFESSIONAL_EXPORT.pdf(data);
+        if(form.isConnected&&sameSess(owner,generation))await deliverToolFile(blob,'birga-hisobot-'+initial+'.'+name);
+      }catch(error){if(form.isConnected)preview.textContent=tr(error.message==='pdf_limit'?'PDF uchun davrni qisqartiring.':'Faylga saqlanmadi.');}
+      finally{button.disabled=false;}
+    };
+    opts();paint();
+  },onSubmit:function(){modalEl._exportReport();}});
+}
+
 function voiceOption(){return '<option value="">Tanlang</option>';}
 function voiceButton(mode,groupId){
   return '<button type="button" class="btn btn-block" data-act="voice-draft" data-mode="'+mode+'" data-gid="'+esc(groupId||'')+'">'+glassIcon('mic')+' Ovozli qoralama</button>';
@@ -12898,6 +13719,15 @@ document.addEventListener('click', function(e){
   if(a==='tx-more'){ route.lim=(route.lim||LIST_STEP)+LIST_STEP; render(); return; }
   if(a==='mv-more'){ route.mlim=(route.mlim||LIST_STEP)+LIST_STEP; render(); return; }
   if(a==='set-budget'){ openBudgetModal(); return; }
+  if(a==='smart-budget'){openSmartBudget();return;}
+  if(a==='smart-debt'){openSmartDebt(el.dataset.gid);return;}
+  if(a==='tool-reminders'){openToolReminders();return;}
+  if(a==='smart-notifications'){openToolNotifications();return;}
+  if(a==='smart-tools-menu'){openSmartTools();return;}
+  if(a==='tool-barcode'){openToolBarcode();return;}
+  if(a==='smart-purchase'){openSmartPurchase();return;}
+  if(a==='operating-expenses'){openOperatingExpenses();return;}
+  if(a==='professional-export'){openProfessionalExport();return;}
   if(a==='pick-ym'){ openMonthPicker(); return; }
   if(a==='open-day'){ go('day',{d:el.dataset.d}); return; }
   if(a==='pick-month'){ route.ym=el.dataset.ym; closeModal(); render(); return; }
@@ -12942,7 +13772,7 @@ document.addEventListener('click', function(e){
   if(a==='glass-motion'){ setAppearance(appearance.theme,!appearance.motion); return; }
   if(a==='glass-balance'){ hideBalance = !hideBalance; render(); return; }
   if(a==='glass-cancel'){ handleBack(); return; }
-  if(a==='glass-notify'){ openModal('Bildirishnomalar','<p>Yangi bildirishnomalar yo‘q.</p>'); return; }
+  if(a==='glass-notify'){openToolNotifications();return;}
   if(a==='set-theme'){
     state.settings = state.settings || {};
     state.settings.theme = el.dataset.v || 'auto';
@@ -13595,6 +14425,7 @@ function nativeInit(){
          `visibilitychange` dagidek ishlaydi, lekin Androidda u
          har doim yuborilmaydi. */
       App.addListener('appStateChange', function(st){
+        if(st && st.isActive)syncToolNotifications();
         if(!st || !st.isActive){ lockHiddenAt = Date.now(); return; }
         try{ navEnsure(); }catch(e){}
         try{ lockMaybeAsk(); }catch(e){}

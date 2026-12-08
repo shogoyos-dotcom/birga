@@ -5,6 +5,13 @@
 
 ## Hozirgi bosqich
 
+**PHASE 04.9 — Smart Tools.**
+Smart Debt, Smart Budget, foydalanuvchi tasdiqlaydigan takroriy to‘lovlar,
+lokal shtrix-kod, bildirishnomalar, hisobot eksporti va Smart Purchase.
+Biznes operatsion xarajatlari faqat qo‘lda belgilangan amaliyotlardan olinadi.
+83 regressiya to‘plami va 5 Edge testi mavjud.
+Haqiqiy Android kamera, bildirishnoma va fayl ulashish **NOT VERIFIED**.
+
 **PHASE 04.8 — AI Business va aqlli ombor tahlili.**
 Hisobotlarda mahalliy biznes tahlili, tasdiqlangan savdo, FIFO tannarxi,
 qaytarishlar, zaxira ogohlantirishlari va 7/14/30 kunlik prognoz mavjud.
