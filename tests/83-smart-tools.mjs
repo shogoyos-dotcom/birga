@@ -152,7 +152,11 @@ try{
     const bytes=await readFile(await download.path());
     if(format==='CSV')assert.match(bytes.toString('utf8'),/Обслуживание.+80/s);
     if(format==='XLSX'){assert.equal(bytes.readUInt32LE(0),0x04034b50);assert.match(bytes.toString('utf8'),/<t xml:space="preserve">=2\+2<\/t>/);}
-    if(format==='PDF')assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
+    if(format==='PDF'){
+      assert.equal(bytes.subarray(0,8).toString(),'%PDF-1.4');
+      const xref=Number(bytes.toString('latin1').match(/startxref\n(\d+)\n%%EOF/)[1]);
+      assert.equal(bytes.subarray(xref,xref+4).toString(),'xref');
+    }
   }
   await close();
   await p.evaluate(()=>window.toolsTest.notice());

@@ -15,7 +15,6 @@ Monetizatsiya va AI rejasi **alohida**:
 | **PHASE 04** | Android Capacitor, `ST` adapteri, tranzaksion saqlash |
 | **PHASE 04.1** | Tariflar, huquqlar (`ENT`) va 30 kunlik bepul sinov |
 | **PHASE 04.2** | Google Play Billing arxitekturasi (**ulanmagan**) va obuna holatlari |
-
 | **PHASE 04.3 – 04.3F** | Billing xavfsizligi, AdMob adapteri, ombor UX va sakkiz premium mavzu |
 | **PHASE 04.4** | Alohida admin paneli va agregat monitoring |
 | **PHASE 04.5 – 04.6** | Lokal Smart Check OCR, atomar saqlash va ovozli qoralama |
