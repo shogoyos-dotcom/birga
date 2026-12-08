@@ -6784,7 +6784,7 @@ function savingSync(){
   if(n === SAVING) return false;
   SAVING = n; return true;
 }
-function commit(){ save(); savingSync(); render(); }
+function commit(){ if(save()!==false)queueToolNotifications(); savingSync(); render(); }
 
 /* ---------- routing ---------- */
 var route = { name:'home', ym: today().slice(0,7) };
@@ -10220,7 +10220,12 @@ function smartNoticeRows(data){
   if(SMART_TOOLS.incomplete())add('technical','Sinxron holatini tekshiring.');
   return rows.sort(function(a,b){return a.date.localeCompare(b.date);});
 }
-var toolNotifyJob=Promise.resolve();
+var toolNotifyJob=Promise.resolve(), toolNotifyTimer=0;
+function queueToolNotifications(){
+  if(!nat('LocalNotifications'))return;
+  clearTimeout(toolNotifyTimer);
+  toolNotifyTimer=setTimeout(syncToolNotifications,700);
+}
 function syncToolNotifications(){
   var plugin=nat('LocalNotifications'), owner=SB_UID, generation=SB_GEN;
   if(!plugin)return;
@@ -10229,15 +10234,23 @@ function syncToolNotifications(){
     var old=(pending.notifications||[]).filter(function(row){return row.id>=490000&&row.id<490100;});
     var permission=await plugin.checkPermissions();
     if(!sameSess(owner,generation))return;
-    var prefs=SMART_TOOLS.read(), seen=new Set(), desired=new Map(), immediate=new Set();
+    var prefs=SMART_TOOLS.read(), seen=new Set(), desired=new Map(), immediate=new Map();
     if(permission.display==='granted')smartNoticeRows(prefs).forEach(function(row){
-      if(seen.has(row.type)||!SMART_TOOLS.validDate(row.date))return;
+      if(!SMART_TOOLS.validDate(row.date))return;
+      var slot=row.type==='payment'?'payment:'+(row.date<today()?today():row.date):row.type;
+      if(seen.has(slot))return;
       var date=new Date(row.date+'T09:00:00'), id=490000+Object.keys(SMART_TOOLS.types).indexOf(row.type);
-      if(+date<=Date.now()){
-        if((prefs.delivered||{})[row.type]===today()&&!old.some(function(item){return item.id===id;}))return;
-        date=new Date(Date.now()+15000);immediate.add(id);
+      if(row.type==='payment'){
+        if(desired.size>=80)return;
+        var seed=Date.parse(slot.slice(8))/86400000;
+        id=490010+(seed%90+90)%90;
+        while(desired.has(id))id=490010+(id-490009)%90;
       }
-      seen.add(row.type);
+      if(+date<=Date.now()){
+        if((prefs.delivered||{})[slot]===today()&&!old.some(function(item){return item.id===id;}))return;
+        date=new Date(Date.now()+15000);immediate.set(id,slot);
+      }
+      seen.add(slot);
       desired.set(id,{id:id,title:'Birga Hamyon',body:tr(SMART_TOOLS.types[row.type]),schedule:{at:date}});
     });
     var remove=[];
@@ -10252,8 +10265,8 @@ function syncToolNotifications(){
     if(schedule.length&&sameSess(owner,generation)){
       await plugin.schedule({notifications:schedule});
       if(sameSess(owner,generation)&&schedule.some(function(item){return immediate.has(item.id);}))SMART_TOOLS.update(function(data){
-        data.delivered=data.delivered||{};
-        schedule.forEach(function(item){if(immediate.has(item.id))data.delivered[Object.keys(SMART_TOOLS.types)[item.id-490000]]=today();});
+        data.delivered=Object.fromEntries(Object.entries(data.delivered||{}).filter(function(entry){return entry[1]===today();}));
+        schedule.forEach(function(item){if(immediate.has(item.id))data.delivered[immediate.get(item.id)]=today();});
       });
     }
   }).catch(function(){});
@@ -14410,6 +14423,7 @@ window.addEventListener('pageshow', function(){ navEnsure(); });
    Hamma chaqiruv `nat()` orqali, ya‘ni plagin bo‘lmasa (PWA)
    kod shunchaki o‘tkazib yuboriladi. */
 function nativeInit(){
+  queueToolNotifications();
   if(!isNative()) return;
   var App = nat('App'), KB = nat('Keyboard'), SS = nat('SplashScreen');
 
