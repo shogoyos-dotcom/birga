@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'c9c160970c';
+window.BIRGA_BUILD = '6031931f82';
 (function(){
 "use strict";
 
@@ -223,6 +223,14 @@ var I18N = {
   "Guruh egasidan so‘rang:":["Попросите владельца группы:","Ask the group owner:"],
   "da sizning ismingiz yonidagi":["рядом с вашим именем нажать","to press, next to your name,"],
   "tugmasini bossin.":["— кнопку.","."],
+  "Batafsil ko‘rsatkichlar":["Подробные показатели","Detailed figures"],
+  "Animatsiya":["Анимация","Animation"],
+  "Qo‘llash":["Применить","Apply"],
+  "Dizayn mavzulari":["Темы оформления","Design themes"],
+  "Standart ko‘rinish":["Стандартный вид","Standard appearance"],
+  "Balansni ko‘rsatish":["Показать баланс","Show balance"],
+  "Balansni yashirish":["Скрыть баланс","Hide balance"],
+  "Yangi bildirishnomalar yo‘q.":["Новых уведомлений нет.","No new notifications."],
   "Dasturdan chiqasizmi?":["Выйти из приложения?","Exit the app?"],
   "Qolish":["Остаться","Stay"],
   "Saqlamasdan chiqasizmi?":["Выйти без сохранения?","Leave without saving?"],
@@ -1144,10 +1152,68 @@ function nativeBars(bg, dark){
     if(SB.setOverlaysWebView) SB.setOverlaysWebView({ overlay: true });
   }catch(e){}
 }
+var GLASS = [
+  ['emerald','Emerald Glass'],['mint','Neon Mint'],['gold','Luxury Gold'],['royal','Royal Blue'],
+  ['amethyst','Amethyst Crystal'],['titanium','Titanium Silver'],['pearl','Pearl White'],['ocean','Ocean Glass']
+];
+var GLASS_KEY = 'birga_appearance_v1';
+var appearance = {theme:'',motion:true}, hideBalance = false;
+var glassIcons = {
+  wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M16 10h5v5h-5a2.5 2.5 0 0 1 0-5Z"/>',
+  eye:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+  eyeOff:'<path d="m3 3 18 18M9 6.5a11 11 0 0 1 3-.5c6 0 10 6 10 6a15 15 0 0 1-3 3M6 8a15 15 0 0 0-4 4s4 6 10 6a11 11 0 0 0 4-.8"/>',
+  in:'<path d="M5 19 19 5M5 10v9h9"/>',out:'<path d="M5 19 19 5m-9 0h9v9"/>',
+  box:'<path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 5 9-5m-9 5v9"/>',
+  people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m4 9v-2a5 5 0 0 0-3-4"/>',
+  bell:'<path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4Zm5 3a2 2 0 0 0 4 0"/>',
+  profile:'<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',
+  save:'<path d="M4 4h13l3 3v13H4Zm3 0v6h10V4m0 16v-6H7v6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>'
+};
+function glassIcon(key){ return '<svg class="glass-icon" viewBox="0 0 24 24" aria-hidden="true">'+glassIcons[key]+'</svg>'; }
+function glassWallet(){ return '<span class="glass-wallet" aria-hidden="true"></span>'; }
+function findGlass(key){ return GLASS.find(function(item){ return item[0] === key; }); }
+function loadAppearance(){
+  try{
+    var saved = JSON.parse(ST.get(GLASS_KEY) || '{}');
+    if(saved) appearance = {theme:findGlass(saved.theme) ? saved.theme : '', motion:saved.motion !== false};
+  }catch(e){}
+}
+function setAppearance(theme, motion){
+  var next = {theme:theme,motion:motion};
+  try{ ST.set(GLASS_KEY, JSON.stringify(next)); }catch(e){ return; }
+  appearance = next; applyTheme(); savingSync(); render();
+}
+function glassTile(theme, preview){
+  return (preview ? '<div class="glass-swatch glass-large"' : '<button class="glass-swatch" data-act="glass-preview" data-v="'+theme[0]+'" aria-pressed="'+(appearance.theme === theme[0])+'"')
+    +' data-glass-swatch="'+theme[0]+'">'+glassWallet()+theme[1]+(preview ? '</div>' : '</button>');
+}
+function glassGallery(){
+  return '<section class="card"><div class="card-h"><h2>Dizayn mavzulari</h2></div>'
+    +'<div class="glass-gallery">'+GLASS.map(function(theme){ return glassTile(theme,false); }).join('')+'</div>'
+    +'<button class="btn btn-block" data-sv="margin-top:9px" data-act="glass-motion" aria-pressed="'+appearance.motion+'">Animatsiya</button>'
+    +(appearance.theme ? '<button class="btn btn-block" data-sv="margin-top:8px" data-act="glass-apply" data-v="">Standart ko‘rinish</button>' : '')+'</section>';
+}
+function glassHeader(){
+  return '<div class="glass-head"><div class="glass-brand">'+glassIcon('wallet')+'Birga Hamyon</div>'
+    +'<div class="glass-head-actions"><button class="glass-icon-btn" data-act="glass-notify" aria-label="Bildirishnomalar">'+glassIcon('bell')+'</button>'
+    +'<button class="glass-icon-btn" data-act="nav" data-screen="profil" aria-label="Profil">'+glassIcon('profile')+'</button></div></div>';
+}
+function glassQuick(inc, exp, goods){
+  return '<div class="glass-quick">'+[
+    ['in','Kirim','tx',fmtMoney(inc)],['out','Chiqim','tx',fmtMoney(exp)],
+    ['box','Ombor','ombor',fmtMoney(goods)],['people','Guruhlar','groups',String(state.groups.length)]
+  ].map(function(link){
+    return '<button class="btn" data-act="nav" data-screen="'+link[2]+'">'+glassIcon(link[0])+link[1]+'<b>'+link[3]+'</b></button>';
+  }).join('')+'</div>';
+}
 function applyTheme(){
   var r = document.documentElement, t = curTheme(), a = curAccent();
   if(t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
   if(a) r.setAttribute('data-accent', a); else r.removeAttribute('data-accent');
+  if(appearance.theme) r.setAttribute('data-glass',appearance.theme); else r.removeAttribute('data-glass');
+  r.setAttribute('data-motion',appearance.motion ? 'on' : 'off');
   /* telefon tepasidagi chiziq ham mavzuga moslashsin */
   try{
     var bg = getComputedStyle(r).getPropertyValue('--ground').trim();
@@ -5793,8 +5859,8 @@ function viewHome(){
 
   var recent=activityList().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,5);
 
-  var h='';
-  h+='<div class="topbar"><div><h1>Asosiy</h1>'
+  var h=appearance.theme ? glassHeader() : '';
+  h+='<div class="'+(appearance.theme ? 'glass-period' : 'topbar')+'"><div>'+ (appearance.theme ? '' : '<h1>Asosiy</h1>')
     +'<div class="sub" data-sv="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
     + profileChip() + syncChip()
     + (state.isSample?'<span class="sample-tag">Namuna ma‘lumot</span>':'')
@@ -5808,6 +5874,7 @@ function viewHome(){
   h+='<div class="stack">';
 
   h+=pulimCard();
+  if(appearance.theme && !bootIssue) h+=glassQuick(inc,exp,goods);
 
   /* ---- ixcham ko‘rsatkichlar ---- */
   var t='';
@@ -5828,7 +5895,7 @@ function viewHome(){
   }
   if(owedToMe) t+=tile('owed','Menga qaytariladi', fmtMoney(owedToMe), 'pos', null, 'data-act="nav" data-screen="groups"');
   if(iOwe)     t+=tile('owe','Men qaytaraman', fmtMoney(-iOwe,true), 'neg', null, 'data-act="nav" data-screen="groups"');
-  h+='<div class="tiles">'+t+'</div>';
+  if(!appearance.theme) h+='<div class="tiles">'+t+'</div>';
   if(state.groups.length){
     h+='<div class="note" data-sv="display:flex;align-items:center;gap:8px">'
       +'<span data-sv="flex:1">Guruh amaliyoti naqd pulga «Kassaga ham yozilsin» orqali tushadi.</span>'
@@ -5844,6 +5911,7 @@ function viewHome(){
   recent.forEach(function(r){ h+=actRow(r); });
   h+='</div></div>';
 
+  if(appearance.theme) h+='<details class="glass-details"><summary>Batafsil ko‘rsatkichlar</summary><div class="tiles">'+t+'</div></details>';
   h+='<button class="btn btn-block" data-act="nav" data-screen="reports">Batafsil hisobotlar ›</button>';
 
   h+='</div>';
@@ -6296,17 +6364,20 @@ function pulimCard(){
 
   /* Pul qoldig‘i va sof boylik BITTA kartada — avval ikki kartada edi va
      birinchi ekranni egallab qo‘yardi (PHASE 01.2 auditi). */
+  var masked = appearance.theme && hideBalance;
   var h = '<div class="balance-hero" data-sv="padding:14px 16px 10px">'
+        + (appearance.theme ? glassWallet() : '')
         + '<div data-sv="display:flex;align-items:center;gap:7px">'
         +   '<span class="eyebrow">Pulim — naqd</span>'
         +   (hasMore ? infoBtn('sofboylik') : '')
+        + (appearance.theme ? '<button class="glass-icon-btn glass-eye" data-act="glass-balance" aria-label="'+(masked ? 'Balansni ko‘rsatish' : 'Balansni yashirish')+'">'+glassIcon(masked ? 'eyeOff' : 'eye')+'</button>' : '')
         + '</div>'
-        + '<span class="big '+sgn3(cash)+'" data-sv="font-size:27px">'+fmtMoney(cash)+'</span>'
-        + '<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px;margin-top:2px">Hisoblaringizdagi qoldiq'+usdLine+'</div>';
+        + '<span class="big '+sgn3(cash)+'" data-sv="font-size:27px">'+(masked ? '••••••' : fmtMoney(cash))+'</span>'
+        + '<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px;margin-top:2px">Hisoblaringizdagi qoldiq'+(masked ? '' : usdLine)+'</div>';
   if(hasMore){
     h += '<div class="kv" data-sv="border-top:1px solid var(--line);margin-top:10px;padding:9px 0 2px">'
        + '<span><b>Sof boylik</b></span>'
-       + '<b class="'+sgn3(net)+'">'+fmtMoney(net,true)+'</b></div>';
+       + '<b class="'+sgn3(net)+'">'+(masked ? '••••••' : fmtMoney(net,true))+'</b></div>';
   }
   h += '</div>';
   return h;
@@ -7200,6 +7271,7 @@ function viewPlans(){
 function viewSettings(){
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="profil">‹ Profil</button></div>'
        +'<h1 data-sv="margin:2px 0 14px">Sozlamalar</h1><div class="stack">';
+  h+=glassGallery();
   h+=themeCard();
   h+=langCard();
   h+=lockCard();
@@ -9554,16 +9626,16 @@ function openStockModal(existing, presetItem, presetType){
   var linked = isEdit ? moveTx(m) : null;
   var body = '<form>'
     + '<div class="seg" id="mseg">'
-    + '<button type="button" data-t="in" aria-pressed="'+(m.type==='in')+'">Prihod (kirim)</button>'
-    + '<button type="button" data-t="out" aria-pressed="'+(m.type==='out')+'">Rasxod (chiqim)</button>'
+    + '<button type="button" data-t="in" aria-pressed="'+(m.type==='in')+'">'+(appearance.theme ? glassIcon('in')+' ' : '')+'Prihod (kirim)</button>'
+    + '<button type="button" data-t="out" aria-pressed="'+(m.type==='out')+'">'+(appearance.theme ? glassIcon('out')+' ' : '')+'Rasxod (chiqim)</button>'
     + '</div>'
-    + '<div class="field"><label>Tovar</label><select name="itemId" id="mitem">'+itemOptions(m.itemId)+'</select></div>'
+    + '<div class="field"><label>'+ (appearance.theme ? glassIcon('box')+' ' : '') +'Tovar</label><select name="itemId" id="mitem">'+itemOptions(m.itemId)+'</select></div>'
     + '<div class="two">'
-    + '<div class="field"><label>Miqdor</label><input name="qty" inputmode="decimal" placeholder="0" value="'+(m.qty||'')+'" autofocus></div>'
+    + '<div class="field"><label>'+ (appearance.theme ? glassIcon('layers')+' ' : '') +'Miqdor</label><input name="qty" inputmode="decimal" placeholder="0" value="'+(m.qty||'')+'" autofocus></div>'
     + '<div class="field"><label id="mpl">Narx (1 dona)</label><input name="price" inputmode="numeric" placeholder="0" value="'+(m.price||'')+'"></div>'
     + '</div>'
     + '<div class="field"><label>Summa (jami)</label><input name="total" inputmode="numeric" placeholder="0"></div>'
-    + '<div class="field"><label>Sana</label><input type="date" name="date" value="'+m.date+'"></div>'
+    + '<div class="field"><label>'+ (appearance.theme ? glassIcon('calendar')+' ' : '') +'Sana</label><input type="date" name="date" value="'+m.date+'"></div>'
     + '<div class="field"><label id="mpartyl">'+partyLabel(m.type)+'</label>'
     + '<select name="party" id="mparty"></select>'
     + '<input name="partyNew" id="mpartynew" placeholder="Yangi nom" hidden data-sv="margin-top:7px">'
@@ -9579,7 +9651,10 @@ function openStockModal(existing, presetItem, presetType){
            + accOptions(linked?linked.accountId:firstAccountId())+'</select></div>'
            + '<div class="note" id="mhint"></div>'))
     + '<div data-sv="height:10px"></div>'
-    + '<button class="btn btn-primary btn-block" type="submit">'+(isEdit?'Saqlash':'Qo‘shish')+'</button>'
+    + (appearance.theme
+      ? '<div class="glass-stock-actions"><button class="btn" type="button" data-act="glass-cancel">Bekor qilish</button>'
+        +'<button class="btn btn-primary" type="submit">'+glassIcon('save')+' Saqlash</button></div>'
+      : '<button class="btn btn-primary btn-block" type="submit">'+(isEdit?'Saqlash':'Qo‘shish')+'</button>')
     + (isEdit?'<button class="btn btn-danger btn-block" type="button" data-act="del-move" data-id="'+m.id+'">O‘chirish</button>':'')
     + '</form>';
 
@@ -10432,6 +10507,19 @@ document.addEventListener('click', function(e){
     closeModal(); commit();
     return;
   }
+  if(a==='glass-preview'){
+    var preview = findGlass(el.dataset.v);
+    if(preview) openModal(preview[1],glassTile(preview,true)+'<button class="btn btn-primary btn-block" data-act="glass-apply" data-v="'+preview[0]+'">Qo‘llash</button>');
+    return;
+  }
+  if(a==='glass-apply'){
+    if(el.dataset.v && !findGlass(el.dataset.v)) return;
+    closeModal(); setAppearance(el.dataset.v || '',appearance.motion); return;
+  }
+  if(a==='glass-motion'){ setAppearance(appearance.theme,!appearance.motion); return; }
+  if(a==='glass-balance'){ hideBalance = !hideBalance; render(); return; }
+  if(a==='glass-cancel'){ handleBack(); return; }
+  if(a==='glass-notify'){ openModal('Bildirishnomalar','<p>Yangi bildirishnomalar yo‘q.</p>'); return; }
   if(a==='set-theme'){
     state.settings = state.settings || {};
     state.settings.theme = el.dataset.v || 'auto';
@@ -11132,6 +11220,7 @@ function nativeInit(){
 }
 /* ---------- go: BIRINCHI CHIZISH (BOOT GATE ichida) ---------- */
 function appStart(){
+loadAppearance();
 nativeInit();
 applyTheme();
 if(lockOn()) lockShow();
