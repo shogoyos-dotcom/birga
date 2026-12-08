@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '9fa5adbc07';
+window.BIRGA_BUILD = '7d23b058aa';
 (function(){
 "use strict";
 
@@ -9583,7 +9583,6 @@ function openSmartTools(){
 }
 
 var PROFESSIONAL_EXPORT = (function(){
-  var encoder=new TextEncoder();
   function xml(value){return String(value??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,function(ch){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch];
   });}
@@ -9604,6 +9603,7 @@ var PROFESSIONAL_EXPORT = (function(){
     return (value^0xffffffff)>>>0;
   }
   function zip(files){
+    var encoder=new TextEncoder();
     var chunks=[], directory=[], offset=0, directoryBytes=0;
     Object.entries(files).forEach(function(entry){
       var name=encoder.encode(entry[0]), bytes=encoder.encode(entry[1]), check=crc(bytes);
@@ -9642,6 +9642,7 @@ var PROFESSIONAL_EXPORT = (function(){
     });
   }
   async function pdf(rows){
+    var encoder=new TextEncoder();
     if(rows.length>2500)throw Error('pdf_limit');
     var parts=[], offsets=[0], pointer=0, ids=[], canvas=document.createElement('canvas');
     canvas.width=1190;canvas.height=1684;
