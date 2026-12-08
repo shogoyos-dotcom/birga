@@ -40,6 +40,8 @@ async function verifyPurchase(req: Request): Promise<Response> {
     }
 
     const access = await googleToken();
+    // Order concurrent results by the start of the Play read, not response arrival.
+    const observedAt = new Date().toISOString();
     const sub = await playGet(token, access);
 
     /* 404 — token umuman yo'q (soxta yoki boshqa ilovaniki) */
@@ -75,7 +77,8 @@ async function verifyPurchase(req: Request): Promise<Response> {
       p_tier: tier,
       p_paid_until: expiry,
       p_auto_renew: autoRenew,
-      p_event_at: new Date().toISOString(),
+      p_event_at: observedAt,
+      p_linked_token: snapshot.linkedToken,
       p_ack: ack,
     });
 

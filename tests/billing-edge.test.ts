@@ -62,3 +62,15 @@ Deno.test('Play snapshot rejects unsupported offers and unknown subscription sta
   sub.lineItems[0].offerDetails.basePlanId = 'business-monthly';
   expect(playSnapshot(sub) === null, 'Plan must match the subscription product');
 });
+
+Deno.test('Play snapshot carries only a valid linked purchase token', () => {
+  const sub = {
+    subscriptionState: 'SUBSCRIPTION_STATE_PENDING',
+    lineItems: [{ productId: 'birga_premium', offerDetails: { basePlanId: 'premium-monthly' } }],
+  };
+  expect(playSnapshot(sub)?.linkedToken === null, 'Link is optional');
+  expect(playSnapshot({ ...sub, linkedPurchaseToken: 'local-prior' })?.linkedToken === 'local-prior',
+    'Link remains available to the atomic database guard');
+  expect(playSnapshot({ ...sub, linkedPurchaseToken: { value: 'local-prior' } }) === null,
+    'Invalid link metadata must fail closed');
+});

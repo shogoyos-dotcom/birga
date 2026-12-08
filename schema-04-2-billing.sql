@@ -374,6 +374,7 @@ $$;
 --  ESKI HODISA YANGISINI BOSIB KETMAYDI: `p_event_at` mavjud
 --  `event_at` dan eski bo'lsa, o'zgarish QO'LLANMAYDI. RTDN lar
 --  noto'g'ri tartibda kelganda aynan shu qo'riqlaydi.
+drop function if exists apply_sub_event(uuid, text, text, text, timestamptz, boolean, timestamptz, boolean);
 create or replace function apply_sub_event(
   p_user       uuid,
   p_token      text,
@@ -382,7 +383,8 @@ create or replace function apply_sub_event(
   p_paid_until timestamptz,
   p_auto_renew boolean,
   p_event_at   timestamptz,
-  p_ack        boolean default false
+  p_ack        boolean default false,
+  p_linked_token text default null
 )
 returns boolean
 language plpgsql
@@ -391,7 +393,8 @@ security definer
 set search_path = public
 as $$
 declare
-  v_prev timestamptz;
+  v_current subscriptions%rowtype;
+  v_candidate purchase_tokens%rowtype;
   v_s    text := lower(coalesce(p_state, ''));
 begin
   if p_user is null then return false; end if;
@@ -401,25 +404,45 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtextextended(p_user::text, 0));
+  if v_s = 'pending' then return false; end if;
+
+  select * into v_current from subscriptions s where s.user_id = p_user;
+  if v_current.event_at is not null and (p_event_at is null or p_event_at <= v_current.event_at) then
+    return false;
+  end if;
   if p_token is not null then
     insert into purchase_tokens (token, user_id)
     values (p_token, p_user)
     on conflict (token) do nothing;
-    if not exists (
-      select 1 from purchase_tokens pt where pt.token = p_token and pt.user_id = p_user
+    select * into v_candidate from purchase_tokens where token = p_token;
+    if v_candidate.user_id is distinct from p_user then return false; end if;
+  end if;
+
+  if p_linked_token is not null and (
+    p_linked_token = p_token or exists (
+      select 1 from purchase_tokens where token = p_linked_token and user_id <> p_user
+    )
+  ) then return false; end if;
+
+  if v_current.purchase_token is not null and v_current.purchase_token is distinct from p_token then
+    -- Another verified token has already been superseded. Timestamp freshness cannot revive it.
+    if p_token is null or v_candidate.verified or v_candidate.state = 'revoked' or p_tier is null
+      or v_s not in ('active','grace') then return false; end if;
+    -- While an entitlement is live, only a Play-confirmed direct replacement may rotate it.
+    if p_linked_token is distinct from v_current.purchase_token and (
+      p_linked_token is not null or
+      (v_current.state in ('active','grace','cancelled') and v_current.paid_until > now())
     ) then return false; end if;
   end if;
 
-  select s.event_at into v_prev from subscriptions s where s.user_id = p_user;
-  if v_prev is not null and (p_event_at is null or p_event_at <= v_prev) then
-    return false;
+  if p_linked_token is not null and v_s in ('active','grace') then
+    -- Preserve the predecessor as a non-entitled token even if this server never saw it before.
+    insert into purchase_tokens (token, user_id, state)
+    values (p_linked_token, p_user, 'revoked')
+    on conflict (token) do update set state = 'revoked'
+      where purchase_tokens.user_id = excluded.user_id;
+    if not found then return false; end if;
   end if;
-  if (p_tier is null or v_s not in ('active','grace')) and exists (
-    select 1 from subscriptions s
-    where s.user_id = p_user and s.purchase_token is not null
-      and s.purchase_token is distinct from p_token
-  ) then return false; end if;
-  if v_s = 'pending' then return false; end if;
 
   insert into subscriptions (user_id, tier, state, paid_until, verified,
                              auto_renew, purchase_token, acknowledged,
@@ -532,6 +555,18 @@ as $$
     and (pt.account_bound or pt.verified);
 $$;
 
+create or replace function play_link_owner(p_token text)
+returns uuid
+language sql
+security definer
+set search_path = public
+as $$
+  select pt.user_id
+  from purchase_tokens pt
+  join subscriptions s on s.user_id = pt.user_id and s.purchase_token = pt.token
+  where pt.token = p_token and (pt.account_bound or pt.verified);
+$$;
+
 create or replace function rtdn_pending(p_message_id text)
 returns boolean
 language sql
@@ -543,9 +578,11 @@ as $$
   );
 $$;
 
+drop function if exists rtdn_complete(text, text, timestamptz, boolean, text, boolean);
 create or replace function rtdn_complete(
   p_message_id text, p_state text, p_paid_until timestamptz, p_auto_renew boolean,
-  p_tier text default null, p_ack boolean default null
+  p_tier text default null, p_ack boolean default null,
+  p_linked_token text default null, p_observed_at timestamptz default null
 )
 returns void
 language plpgsql
@@ -565,20 +602,20 @@ begin
   if found then
     perform apply_sub_event(v_token.user_id, v_event.token, p_state,
       case when not v_token.verified then p_tier else null end,
-      p_paid_until, p_auto_renew, v_event.event_at, p_ack);
+      p_paid_until, p_auto_renew, coalesce(p_observed_at, v_event.event_at), p_ack, p_linked_token);
   end if;
 
   update rtdn_events set processed_at = now() where message_id = p_message_id;
 end;
 $$;
 
-revoke all on function rtdn_pending(text) from public, anon, authenticated;
+revoke all on function rtdn_pending(text), play_link_owner(text) from public, anon, authenticated;
 revoke all on function
-  rtdn_complete(text, text, timestamptz, boolean, text, boolean),
+  rtdn_complete(text, text, timestamptz, boolean, text, boolean, text, timestamptz),
   rtdn_owner(text), claim_play_token(text, uuid, text, text)
   from public, anon, authenticated;
-grant execute on function rtdn_pending(text),
-  rtdn_complete(text, text, timestamptz, boolean, text, boolean),
+grant execute on function rtdn_pending(text), play_link_owner(text),
+  rtdn_complete(text, text, timestamptz, boolean, text, boolean, text, timestamptz),
   rtdn_owner(text), claim_play_token(text, uuid, text, text) to service_role;
 
 -- ---------------------------------------------------------------- 10
@@ -588,7 +625,7 @@ grant execute on function rtdn_pending(text),
 revoke all on function sub_state()                        from public, anon, authenticated;
 revoke all on function trial_start(text)                  from public, anon, authenticated;
 revoke all on function purchase_submit(text, text, text)  from public, anon, authenticated;
-revoke all on function apply_sub_event(uuid, text, text, text, timestamptz, boolean, timestamptz, boolean)
+revoke all on function apply_sub_event(uuid, text, text, text, timestamptz, boolean, timestamptz, boolean, text)
                                                           from public, anon, authenticated;
 revoke all on function apply_sub_event_by_token(text, text, timestamptz)
                                                           from public, anon, authenticated;
@@ -600,7 +637,7 @@ grant execute on function sub_state()                       to authenticated;
 grant execute on function trial_start(text)                 to authenticated;
 grant execute on function purchase_submit(text, text, text) to service_role;
 grant execute on function
-  apply_sub_event(uuid, text, text, text, timestamptz, boolean, timestamptz, boolean),
+  apply_sub_event(uuid, text, text, text, timestamptz, boolean, timestamptz, boolean, text),
   apply_sub_event_by_token(text, text, timestamptz),
   rtdn_enqueue(text, text, text, integer, timestamptz, jsonb) to service_role;
 

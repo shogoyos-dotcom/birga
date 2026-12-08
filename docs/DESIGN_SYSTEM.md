@@ -1,6 +1,6 @@
 # Birga Hamyon dizayn tizimi
 
-PHASE 04.3D prototiplari Sozlamalar → Dizayn mavzulari orqali tanlanadi.
+PHASE 04.3F mavzulari Sozlamalar → Dizayn mavzulari orqali tanlanadi.
 Emerald Glass birinchi variant. Har bir mavzu o‘z yoritishi, shisha
 chegarasi, hamyon materiali va fon naqshiga ega. Neon Mint neon to‘r,
 Luxury Gold sayqallangan oltin, Royal Blue safir fasetlar, Amethyst
@@ -17,4 +17,11 @@ Mavjud tizim, yorug‘ va qorong‘i rejimlar saqlangan. Animatsiyani qo‘lda
 o‘chirish mumkin. `prefers-reduced-motion` tizim tanlovi ham ishlaydi.
 Shisha effekti gradientlardan iborat va og‘ir blur talab qilmaydi.
 
-Tasdiqlash uchun [24 ta ishlaydigan ilova skrinshoti](../screenshots/phase04.3-design/README.md).
+Vizual mezonlar [to‘rtta asl maket](design-references/README.md) asosida olindi.
+Hamyon SVG katlamlari mavzu yoritishi, faset, to‘lqin yoki metall
+materialini ifodalaydi. Markaziy qo‘shish tugmasi olti navigatsiya
+bo‘limini saqlaydi. Pearl White och tizim ranglari, forma va hisobot
+yuzalaridan foydalanadi. 72-to‘plam balans, amaliyot raqamlari,
+navigatsiya va miqdor inputlari uchun kamida 4,5:1 kontrastni tekshiradi.
+
+Tasdiqlash uchun [26 ta ishlaydigan ilova skrinshoti](../screenshots/phase04.3F/README.md).

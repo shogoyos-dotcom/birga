@@ -155,5 +155,10 @@ export function playSnapshot(sub: any) {
   }
   const expiry = item.expiryTime;
   if (state !== 'pending' && !Number.isFinite(Date.parse(expiry))) return null;
-  return { productId, plan, tier, state, expiry, autoRenew: item.autoRenewingPlan?.autoRenewEnabled === true };
+  const linkedToken = sub.linkedPurchaseToken;
+  if (linkedToken != null && (typeof linkedToken !== 'string' || !linkedToken.trim() || linkedToken.length > 4096)) {
+    return null;
+  }
+  return { productId, plan, tier, state, expiry, linkedToken: linkedToken ?? null,
+    autoRenew: item.autoRenewingPlan?.autoRenewEnabled === true };
 }

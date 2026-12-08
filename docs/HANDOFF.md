@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 04.3 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 04.3F uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -34,6 +34,8 @@ bilan CI da ishlaydi. Alohida Edge testlari `tests/billing-edge.test.ts` da.
 - Reklama faqat debug banner va UMP uchun tayyor.
   [AdMob yo‘riqnomasi](ADMOB-SETUP.md).
 - Mavzular alohida `ST` kalitida. [Dizayn tizimi](DESIGN_SYSTEM.md) va
-  [skrinshotlar](../screenshots/phase04.3-design/README.md) tasdiqlash uchun.
+  [skrinshotlar](../screenshots/phase04.3F/README.md) tasdiqlash uchun.
+- Asl PNG fayllar [design-references](design-references/README.md) da.
+  Token almashuvi va parallel RTDN uchun 68-to‘plamni ishlating.
 - `BILLING_ON = false`, `ADS_ON = false`, `TIERS_PENDING = true`.
   Keyingi ish — dizayn tasdig‘i va izolyatsiyalangan qurilma sinovi.

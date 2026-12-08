@@ -54,17 +54,29 @@ Deno.serve(async (req) => {
     if (!pending && !await rpc('rtdn_pending', { p_message_id: message.messageId })) {
       return new Response(null, { status: 204 });
     }
-    const owner = await rpc('rtdn_owner', { p_message_id: message.messageId });
+    let owner = await rpc('rtdn_owner', { p_message_id: message.messageId });
     const access = await googleToken();
+    // Order concurrent results by the start of the Play read, not response arrival.
+    const observedAt = new Date().toISOString();
     const sub = await playGet(token, access);
     const snapshot = sub.gone ? null : playSnapshot(sub);
     if (!sub.gone && !snapshot) return new Response(null, { status: 503 });
     const state = snapshot?.state ?? 'expired';
+    const accountId = sub.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+    if (!owner && snapshot?.linkedToken && snapshot.linkedToken !== token) {
+      const linkedOwner = await rpc('play_link_owner', { p_token: snapshot.linkedToken });
+      if (linkedOwner && (!accountId || accountId === await acctHash(linkedOwner))) {
+        const claimed = await rpc('claim_play_token', {
+          p_token: token, p_user: linkedOwner, p_product: snapshot.productId, p_plan: snapshot.plan,
+        });
+        if (claimed) owner = linkedOwner;
+      }
+    }
     let ack: boolean | null = null;
     if (owner && snapshot && ['active', 'grace', 'cancelled'].includes(state)) {
       ack = sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED';
       if (!ack) {
-        if (sub.externalAccountIdentifiers?.obfuscatedExternalAccountId !== await acctHash(owner)) {
+        if (accountId && accountId !== await acctHash(owner)) {
           return new Response(null, { status: 503 });
         }
         ack = await playAck(token, snapshot.productId, access);
@@ -78,6 +90,8 @@ Deno.serve(async (req) => {
       p_auto_renew: snapshot?.autoRenew ?? false,
       p_tier: snapshot?.tier ?? null,
       p_ack: ack,
+      p_linked_token: snapshot?.linkedToken ?? null,
+      p_observed_at: observedAt,
     });
     return new Response(null, { status: 204 });
   } catch {

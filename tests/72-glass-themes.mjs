@@ -73,6 +73,31 @@ try {
     await page.screenshot({path:join(dir,name+'.png'), animations:'disabled'});
   }
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  async function checkContrast(theme, screens) {
+    const scores = await page.evaluate(screens => {
+      const root = getComputedStyle(document.documentElement);
+      const context = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
+      function luminance(color) {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const rgb = Array.from(context.getImageData(0, 0, 1, 1).data).slice(0,3);
+        return rgb.map(value => value / 255).map(value => value <= .04045 ? value / 12.92 :
+          Math.pow((value + .055) / 1.055, 2.4)).reduce((total, curr, i) =>
+          total + curr * [.2126,.7152,.0722][i], 0);
+      }
+      return screens.map(([selector, tokens]) => {
+        const element = document.querySelector(selector);
+        if (!element) throw new Error('Missing contrast target ' + selector);
+        const text = luminance(getComputedStyle(element).color);
+        return [selector, Math.min(...tokens.map(token => {
+          const base = luminance(root.getPropertyValue(token).trim());
+          return (Math.max(text, base) + .05) / (Math.min(text, base) + .05);
+        }))];
+      });
+    }, screens);
+    for (const [selector, score] of scores) assert.ok(score >= 4.5, theme + ' ' + selector + ' contrast ' + score.toFixed(2));
+  }
   for (const theme of themes) {
     await settings();
     assert.equal(await page.locator('.glass-gallery > button').count(), 8);
@@ -83,6 +108,17 @@ try {
     await page.locator('#tabbar [data-screen="home"]').click();
     assert.equal(await page.locator('#screen .glass-gallery').count(),0);
     assert.equal(await page.locator('.balance-hero .glass-wallet').count(),1);
+    assert.equal(await page.locator('#tabbar [data-screen]').count(),6);
+    assert.equal(await page.locator('#screen .row .glass-icon-avatar svg').count(),2);
+    assert.equal(await page.locator('.balance-hero .glass-wallet > svg').count(),1);
+    await checkContrast(theme, [
+      ['.balance-hero .big',['--g0','--g1']],
+      ['.glass-quick b',['--surface','--surface-2']],
+      ['.row .end .a.pos',['--surface','--surface-2']],
+      ['.row .end .a.neg',['--surface','--surface-2']],
+      ['#tabbar [data-screen="home"]',['--surface','--surface-2']],
+    ]);
+    if (theme === 'pearl') assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).colorScheme),'light');
     await shot(theme,'dashboard');
     await page.locator('#tabbar [data-screen="ombor"]').click();
     await page.locator('#fab').click();
@@ -91,8 +127,23 @@ try {
     assert.equal(await page.locator('#modal [name="qty"]').inputValue(),'100 000');
     await page.locator('#modal [name="price"]').fill('5');
     await page.locator('#modal [name="price"]').focus();
+    await checkContrast(theme, [
+      ['#modal [name="qty"]',['--surface','--surface-2']],
+      ['#modal [name="total"]',['--surface','--surface-2']],
+    ]);
     await shot(theme,'prihod-rasxod');
-    await page.locator('#modal .close-x').click();
+    if (theme === 'mint' && images) {
+      await page.locator('#modal [data-act="glass-cancel"]').click();
+      await page.locator('#exitask').waitFor();
+      await shot(theme,'qoralama-tasdiqi');
+      await page.locator('#exyes').click();
+    } else {
+      await page.locator('#modal .close-x').click();
+    }
+    if (theme === 'pearl' && images) {
+      await page.locator('#tabbar [data-screen="reports"]').click();
+      await shot(theme,'hisobotlar');
+    }
     assert.equal(digest(await snapshot()),initialHash);
   }
 

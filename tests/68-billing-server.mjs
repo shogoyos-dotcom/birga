@@ -65,11 +65,12 @@ const st = uid => {
   return r ? JSON.parse(r) : null;
 };
 /* Edge Function ning o‘rniga — u aynan shu funksiyani chaqiradi */
-const apply = (uid, tok, state, tier, until, auto, at, ack) =>
+const apply = (uid, tok, state, tier, until, auto, at, ack, linked = null) =>
   psql("select apply_sub_event('" + uid + "'," + (tok ? "'" + tok + "'" : 'null')
      + ",'" + state + "'," + (tier ? "'" + tier + "'" : 'null') + ","
      + (until ? "'" + until + "'::timestamptz" : 'null') + "," + (auto ? 'true' : 'false') + ","
-     + (at ? "'" + at + "'::timestamptz" : 'now()') + "," + (ack ? 'true' : 'false') + ");", DB);
+     + (at ? "'" + at + "'::timestamptz" : 'now()') + "," + (ack ? 'true' : 'false')
+     + "," + (linked ? "'" + linked + "'" : 'null') + ");", DB);
 
 try {
   psqlFile('rls/supabase-stub.sql', DB);
@@ -297,6 +298,45 @@ try {
        '`purchase_tokens` da ham yo‘q');
   must(psql("select count(*) from pg_policies where tablename in ('trial_grants','rtdn_events','trial_salt')", DB) === '0',
        'Maxfiy jadvallarda siyosat umuman yo‘q — hamma narsa rad etiladi');
+
+  /* ---------- 15. Google Play token lifecycle ---------- */
+  const old = 'token-lifecycle-old';
+  const newer = 'token-lifecycle-new';
+  const future = '2100-01-01T00:00:00Z';
+  const time = second => '2099-01-01T00:00:0' + second + 'Z';
+  must(apply(N, old, 'active', 'premium', future, true, time(1), true) === 't', 'Birinchi token faol');
+  must(apply(N, newer, 'active', 'business', future, true, time(2), true) === 'f', 'Bog‘lanmagan token faol obunani almashtirmaydi');
+  must(apply(N, newer, 'active', 'business', future, true, time(3), true, TOK) === 'f', 'Begona hisob tokeniga bog‘lash rad etiladi');
+  must(apply(N, newer, 'active', 'business', future, true, time(3), true, old) === 't', 'Play tasdiqlagan linkedPurchaseToken almashadi');
+  must(apply(N, old, 'active', 'premium', future, true, time(4), true) === 'f', 'Eski faol token yangi obunani almashtirmaydi');
+  psql("select rtdn_enqueue('lifecycle-new','" + newer + "',null,13,'" + time(4) + "','{}');", DB);
+  psql("select rtdn_complete('lifecycle-new','expired',null,false,null,null,null,'" + time(5) + "');", DB);
+  must(apply(N, newer, 'active', 'business', future, true, time(4), true, old) === 'f',
+       'RTDN dan keyin yetib kelgan eski verifikatsiya rad etiladi');
+  must(st(N).state === 'expired', 'Kech verifikatsiya huquqni qayta ochmaydi');
+  must(apply(N, newer, 'active', 'business', future, true, time(7), true, old) === 't', 'Yangi Play kuzatuvi qabul qilinadi');
+  psql("select rtdn_enqueue('lifecycle-stale','" + newer + "',null,13,'" + time(8) + "','{}');", DB);
+  psql("select rtdn_complete('lifecycle-stale','expired',null,false,null,null,null,'" + time(6) + "');", DB);
+  must(st(N).state === 'active', 'Kech kelgan eski RTDN yangi verifikatsiyani bosmaydi');
+  must(psql("select rtdn_pending('lifecycle-stale')", DB) === 'f', 'Eskirgan RTDN qayta ishlash navbatida qolmaydi');
+  const lifecycleUser = 'ea666666-6666-6666-6666-666666666666';
+  psql("insert into auth.users(id) values ('" + lifecycleUser + "')", DB);
+  psql("select rtdn_enqueue('lifecycle-race','" + newer + "',null,13,'" + time(9) + "','{}');", DB);
+  const oldRead = "select pg_sleep(0.15); select apply_sub_event('" + N + "','" + newer
+    + "','active','business','" + future + "',true,'" + time(8) + "',true,'" + old + "');";
+  const freshRead = "select rtdn_complete('lifecycle-race','expired',null,false,null,null,null,'" + time(9) + "');";
+  const command = sql => 'psql -v ON_ERROR_STOP=1 -At -q -d ' + DB + ' -c "' + sql + '"';
+  execFileSync('bash', ['-c', command(oldRead) + ' & stale=$!; '
+    + command(freshRead) + ' & fresh=$!; wait "$stale" && wait "$fresh"'],
+    { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  must(st(N).state === 'expired', 'Ikki PostgreSQL sessiyasida ham oxirgi Play kuzatuvi ustun');
+  const unseen = 'token-lifecycle-unseen';
+  const successor = 'token-lifecycle-successor';
+  must(apply(lifecycleUser, successor, 'active', 'business', future, true, time(1), true, unseen) === 't',
+       'Avval ko‘rilmagan Google Play o‘tmish tokeni qayd etiladi');
+  must(apply(lifecycleUser, successor, 'expired', null, null, false, time(2), true) === 't', 'Vorisi muddati tugadi');
+  must(apply(lifecycleUser, unseen, 'active', 'premium', future, true, time(3), true) === 'f',
+       'Avval verifikatsiya qilinmagan o‘tmish tokeni ham qayta ochilmaydi');
 
 } catch (e) {
   console.log('✗ FAIL kutilmagan xato: ' + (e.stderr || e.message));

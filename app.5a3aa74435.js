@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '8592a81c46';
+window.BIRGA_BUILD = '5a3aa74435';
 (function(){
 "use strict";
 
@@ -1168,11 +1168,59 @@ var glassIcons = {
   bell:'<path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4Zm5 3a2 2 0 0 0 4 0"/>',
   profile:'<circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',
   save:'<path d="M4 4h13l3 3v13H4Zm3 0v6h10V4m0 16v-6H7v6"/>',
+  cloud:'<path d="M7 18a4 4 0 1 1 .6-8A5 5 0 0 1 17 9a4.5 4.5 0 0 1 .5 9H7Z"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
+  settings:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="10" cy="17" r="2" fill="var(--surface)"/>',
+  cash:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.2"/><path d="M6 12h1m10 0h1"/>',
+  tag:'<path d="M3 11V5a2 2 0 0 1 2-2h6l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  note:'<path d="M5 3h10l4 4v14H5Zm10 0v5h4M8 12h8m-8 4h6"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  exit:'<path d="M12 5H5v14h7m-1-7h10m-4-4 4 4-4 4"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
   layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>'
 };
 function glassIcon(key){ return '<svg class="glass-icon" viewBox="0 0 24 24" aria-hidden="true">'+glassIcons[key]+'</svg>'; }
-function glassWallet(){ return '<span class="glass-wallet" aria-hidden="true"></span>'; }
+var walletGraphicId = 0;
+function glassWallet(){
+  var id = 'wallet-graphic-' + (++walletGraphicId);
+  function paint(name){ return 'url(#'+id+'-'+name+')'; }
+  return '<span class="glass-wallet" aria-hidden="true"><svg viewBox="0 0 180 155" focusable="false">'
+    +'<defs>'
+    +'<linearGradient id="'+id+'-leather" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox">'
+      +'<stop stop-color="var(--g2)"/><stop offset=".19" stop-color="var(--g1)"/>'
+      +'<stop offset=".68" stop-color="var(--g0)"/><stop offset="1" stop-color="var(--g1)"/></linearGradient>'
+    +'<linearGradient id="'+id+'-light" x2=".25" y2="1.15">'
+      +'<stop stop-color="white" stop-opacity=".92"/><stop offset=".21" stop-color="var(--g2)" stop-opacity=".59"/>'
+      +'<stop offset=".62" stop-color="var(--g2)" stop-opacity=".04"/><stop offset="1" stop-color="white" stop-opacity=".19"/></linearGradient>'
+    +'<linearGradient id="'+id+'-brass" x1=".12" y1="0" x2=".8" y2="1">'
+      +'<stop stop-color="white"/><stop offset=".32" stop-color="var(--gm)"/><stop offset="1" stop-color="var(--g1)"/></linearGradient>'
+    +'<radialGradient id="'+id+'-halo"><stop stop-color="var(--g2)" stop-opacity=".59"/>'
+      +'<stop offset="1" stop-color="var(--g2)" stop-opacity="0"/></radialGradient>'
+    +'</defs>'
+    +'<ellipse cx="93" cy="111" rx="84" ry="38" fill="'+paint('halo')+'" opacity=".55"/>'
+    +'<ellipse cx="92" cy="128" rx="58" ry="11" fill="#000" opacity=".24"/>'
+    +'<g fill="none" transform="rotate(-25 90 81)"><ellipse class="orbit" cx="90" cy="82" rx="81" ry="28" stroke-width="1.1"/>'
+      +'<path d="M22 95C49 113 139 114 171 83" stroke="var(--gm)" stroke-width="1" opacity=".47"/></g>'
+    +'<g transform="rotate(-11 94 79)">'
+      +'<path d="M42 61 127 35c9-3 18 4 20 12l9 52c1 8-6 14-13 17l-91 18c-8 1-16-4-17-12l-8-40c-2-10 6-17 15-21Z" fill="var(--g0)" stroke="var(--g2)" stroke-width="1.15"/>'
+      +'<path d="M58 57 116 27c6-3 12 0 15 6l9 19-73 25Z" fill="'+paint('brass')+'" stroke="var(--gm)" stroke-width=".9"/>'
+      +'<path d="m68 59 47-24m-44 29 36-18" stroke="var(--g0)" stroke-opacity=".45" stroke-width="1.4"/>'
+      +'<path d="M42 58 134 44c7-1 15 5 16 13l7 51c1 10-5 16-15 18l-91 14c-9 1-16-5-17-13l-9-53c-1-8 6-15 17-16Z" fill="'+paint('leather')+'" stroke="var(--g2)" stroke-width="1.7"/>'
+      +'<path d="M42 58 134 44c7-1 15 5 16 13l7 51c1 10-5 16-15 18l-91 14c-9 1-16-5-17-13l-9-53c-1-8 6-15 17-16Z" fill="'+paint('light')+'" opacity=".75"/>'
+      +'<path class="facet" d="m30 73 94-26-47 47 63 26-104 10 41-36Z" fill="var(--g2)" opacity=".22"/>'
+      +'<path class="wave" d="M30 89c34-39 66 39 120-8M34 101c36-32 61 33 119-5" fill="none" stroke="var(--gm)" stroke-opacity=".5" stroke-width="2"/>'
+      +'<path class="brush" d="m29 80 111-20M31 87l111-20M34 95l111-20m-109 28 111-20m-109 28 110-18" fill="none" stroke="var(--gm)" stroke-opacity=".31"/>'
+      +'<path class="seam" d="m43 65 89-14q9-1 11 9l7 50q1 8-9 10l-89 14q-10 1-12-8l-9-51q-1-8 12-10Z" fill="none" stroke="var(--g2)" stroke-opacity=".7" stroke-dasharray="3 2"/>'
+      +'<path d="m134 79 24-4q5-1 6 4l3 13q1 5-4 6l-25 5q-10 2-12-8l-1-4q-1-9 9-12Z" fill="'+paint('brass')+'" stroke="var(--gm)"/>'
+      +'<circle cx="136" cy="91" r="5.4" fill="'+paint('brass')+'" stroke="var(--gm)" stroke-width=".85"/>'
+    +'</g></svg></span>';
+}
+function glassAvatar(icon, tone){
+  return '<div class="avatar glass-icon-avatar'+(tone ? ' '+tone : '')+'">'+glassIcon(icon)+'</div>';
+}
+function glassLabel(icon, label){
+  return (appearance.theme ? glassIcon(icon)+' ' : '')+esc(label);
+}
 function findGlass(key){ return GLASS.find(function(item){ return item[0] === key; }); }
 function loadAppearance(){
   try{
@@ -5626,6 +5674,7 @@ function render(){
     var lockedStock = (route.name==='ombor'||route.name==='items'||route.name==='item'||route.name==='moves') && !omborCanSee();
     /* faqat o‘qish rejimida qo‘shish tugmasi ham ko‘rinmaydi */
     fabWrap.hidden = !!bootIssue || (route.name==='profil') || (route.name==='settings') || (route.name==='plans') || (route.name==='reports') || lockedStock;
+    fabWrap.dataset.label = tr('Yangi');
     var html='';
     if(route.name==='home') html=viewHome();
     else if(route.name==='tx') html=viewTx();
@@ -5819,7 +5868,7 @@ function syncChip(){
 function profileChip(){
   var g = omborGroup();
   return '<span class="eyebrow tap" data-act="nav" data-screen="profil" data-sv="cursor:pointer">'
-       + (g ? '☁ ' : '') + esc(omborName()) + ' ›</span>';
+       + (g ? glassIcon('cloud')+' ' : '') + esc(omborName()) + ' ›</span>';
 }
 var TILE_IC = {
   in:    '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
@@ -6517,10 +6566,9 @@ function activityList(){
 }
 function actRow(r){
   var inc=r.type==='income';
-  var col=colorFor(r.catId||r.catName||r.id);
   var av = safeImgSrc(r.receipt)
     ? '<div class="avatar rcimg"><img src="'+esc(safeImgSrc(r.receipt))+'" alt=""></div>'
-    : '<div class="avatar" data-sv="background:'+col+'">'+esc(initials(r.kind==='entry'?r.title:r.catName))+'</div>';
+    : glassAvatar(inc ? 'in' : 'out', inc ? 'pos' : 'neg');
   var sub = r.kind==='entry'
     ? (esc(r.gname)+' · '+esc(r.payerName)+(r.mine>0?' · ulush '+fmtMoney(r.mine):''))
     : esc(r.catName);
@@ -6677,7 +6725,7 @@ function viewGroups(){
     var cls = Math.abs(n)<1 ? '' : n>0 ? 'pos' : 'neg';
     var pend=(g.members||[]).filter(function(m){return !m.user_id;}).length;
     h+='<div class="card row tap" data-act="open-group" data-id="'+g.id+'" data-sv="align-items:center">'
-      +'<div class="avatar" data-sv="background:'+colorFor(g.id)+'">'+esc(initials(g.name))+'</div>'
+      +glassAvatar('people')
       +'<div class="main"><div class="t">'+esc(g.name)+'</div><div class="s">'+g.members.length+' a‘zo'+(pend?(' · '+pend+' taklif kutmoqda'):'')+'</div>'
       +'<div class="s">Xarajat '+fmtMoney(gExp)+(gInc>0?(' · Tushum '+fmtMoney(gInc)):'')+'</div></div>'
       +'<div class="end"><div class="a '+cls+'">'+(Math.abs(n)<1?'—':fmtMoney(n,true))+'</div><div class="s">'+label+'</div></div>'
@@ -6701,9 +6749,9 @@ function viewGroup(){
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="groups">‹ Guruhlar</button>'
     +'<span class="eyebrow">'+esc(roleLabel(myRole(g)))+'</span></div>';
   h+='<div data-sv="display:flex;align-items:center;gap:12px;padding:2px 0 14px">'
-    +'<div class="avatar" data-sv="width:44px;height:44px;border-radius:13px;background:'+colorFor(g.id)+'">'+esc(initials(g.name))+'</div>'
+    +glassAvatar('people')
     +'<div><h1 data-sv="font-size:21px">'+esc(g.name)+'</h1>'
-    +'<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px">☁ '+g.members.length+' a‘zo · Xarajat '+fmtMoney(total)+(totalIn>0?' · Tushum '+fmtMoney(totalIn):'')+'</div></div></div>';
+    +'<div class="sub" data-sv="color:var(--ink-2);font-size:12.5px"">'+glassIcon('cloud')+' '+g.members.length+' a‘zo · Xarajat '+fmtMoney(total)+(totalIn>0?' · Tushum '+fmtMoney(totalIn):'')+'</div></div></div>';
 
   if(cloudErr==='load' || cloudErr==='auth'){
     h+='<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2)">Bulut bilan aloqa yo‘q — o‘zgarishlar saqlanmasligi mumkin. Internetni tekshiring.</div>';
@@ -6759,7 +6807,7 @@ function viewGroup(){
         return e.paidBy===m.id || (e.splits||[]).some(function(x){ return x.memberId===m.id; });
       }).length;
       h+='<div class="row tap" data-act="member-view" data-gid="'+g.id+'" data-id="'+m.id+'">'
-        +'<div class="avatar" data-sv="background:'+colorFor(m.id)+'">'+esc(initials(m.name))+'</div>'
+        +glassAvatar('profile')
         +'<div class="main"><div class="t">'+esc(m.name)+(m.id===meId(g)?' (siz)':'')+'</div>'
         +'<div class="s">'+lbl+(cnt?(' · '+cnt+' ta amaliyot'):'')+'</div></div>'
         +'<div class="end"><div class="a '+cls+'">'+(Math.abs(v)<1?'—':fmtMoney(v,true))+'</div></div>'
@@ -6788,7 +6836,7 @@ function viewGroup(){
       /* egasi — hammani (oxirgi egadan tashqari), tahrirlovchi — egadan boshqasini chiqaradi */
       var canDel = canMng && !isMe && (owner ? !(m.role==='owner' && ownerCount<=1) : m.role!=='owner');
       h+='<div class="row">'
-        +'<div class="avatar" data-sv="background:'+colorFor(m.id)+'">'+esc(initials(m.name))+'</div>'
+        +glassAvatar('profile')
         +'<div class="main"><div class="t">'+esc(m.name)+(isMe?' (siz)':'')+'</div>'
         +'<div class="s">'+(pending ? 'taklif kutilyapti'
              : (roleLabel(m.role) + (canSeeStock2(g, m) ? '' : ' · ombor yopiq')))+'</div></div>';
@@ -7342,7 +7390,7 @@ function viewProfil(){
   incc.forEach(function(c){ h+=catRow(c); });
   h+='</div></div>';
 
-  h+='<button class="btn btn-block" data-act="nav" data-screen="settings">⚙ Sozlamalar</button>';
+  h+='<button class="btn btn-block" data-act="nav" data-screen="settings"">'+glassIcon('settings')+' Sozlamalar</button>';
   h+='<button class="btn btn-block" data-act="app-exit">Ilovadan chiqish</button>';
 
   h+='</div>';
@@ -7368,12 +7416,12 @@ function profileCard(){
 function profileRow(id, name, sub, on, cloud){
   return '<div class="row tap" data-act="oscope" data-s="'+esc(id)+'">'
     + '<div class="avatar" data-sv="background:'+colorFor(id)+'">'+esc(initials(name))+'</div>'
-    + '<div class="main"><div class="t">'+(cloud?'☁ ':'')+esc(name)+'</div><div class="s">'+esc(sub)+'</div></div>'
+    + '<div class="main"><div class="t">'+(cloud?glassIcon('cloud')+' ':'')+esc(name)+'</div><div class="s">'+esc(sub)+'</div></div>'
     + '<div class="end">'+(on?'<span class="mini-btn">tanlangan</span>':'')+'</div></div>';
 }
 function catRow(c){
   return '<div class="row tap" data-act="edit-category" data-id="'+c.id+'">'
-    +'<div class="avatar" data-sv="width:30px;height:30px;font-size:11px;background:'+colorFor(c.id)+'">'+esc(initials(c.name))+'</div>'
+    +glassAvatar('tag')
     +'<div class="main"><div class="t">'+esc(c.name)+'</div></div></div>';
 }
 mountFns.profil=function(){};
@@ -7394,7 +7442,7 @@ function openModal(title, body, opts){
   opts=opts||{};
   modalEl.innerHTML=tr('<div class="scrim" data-act="close-modal"></div>'
     +'<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'
-    +'<div class="sheet-h"><h2>'+esc(title)+'</h2><button class="close-x" data-act="close-modal" aria-label="Yopish">✕</button></div>'
+    +'<div class="sheet-h"><h2>'+(appearance.theme && opts.icon ? glassIcon(opts.icon) : '')+esc(title)+'</h2><button class="close-x" data-act="close-modal" aria-label="Yopish">✕</button></div>'
     +'<div class="sheet-b">'+body+'</div></div>');
   modalEl.hidden=false; ADS.sync();
   applyStyles(modalEl);
@@ -9111,11 +9159,11 @@ function viewOmbor(){
   var canEd = omborCanEdit(), g = omborGroup();
   var h = '<div class="topbar"><h1>Ombor</h1>'
         + '<span class="eyebrow tap" data-act="nav" data-screen="profil">'
-        + (g ? '☁ ' : '') + esc(omborName()) + (g ? ' · '+esc(roleLabel(myRole(g))) : '') + ' ›</span>'
+        + (g ? glassIcon('cloud')+' ' : '') + esc(omborName()) + (g ? ' · '+esc(roleLabel(myRole(g))) : '') + ' ›</span>'
         + '</div>';
 
   if(g && !canSeeStock(g)){
-    return h + '<div class="empty">🔒 Guruh egasi sizga ombor huquqini bermagan.'
+    return h + '<div class="empty">'+glassIcon('lock')+' Guruh egasi sizga ombor huquqini bermagan.'
       + '<br>«'+esc(g.name)+'» omborini ko‘rish uchun undan ruxsat so‘rang.</div>';
   }
 
@@ -9325,7 +9373,7 @@ function viewItems(){
     else                       sub = 'narx kiritilmagan';
     if(!cf && cl.length>1 && catOf(i)!==NOCAT) sub = esc(catOf(i)) + ' · ' + sub;
     h += '<div class="row tap" data-act="open-item" data-id="'+i.id+'">'
-       + '<div class="avatar" data-sv="background:'+colorFor(i.id)+'">'+esc(initials(i.name))+'</div>'
+       + glassAvatar('box')
        + '<div class="main"><div class="t">'+esc(i.name)+(low?' ⚠':'')+'</div>'
        + '<div class="s">'+sub+'</div></div>'
        + '<div class="end"><div class="a '+(qty<=0?'neg':'')+'">'+fmtQty(qty, i.unit)+'</div>'
@@ -9474,9 +9522,9 @@ function mvMoves(p){
 function viewMoves(){
   var g = omborGroup(), canEd = omborCanEdit();
   var h = '<div class="topbar"><button class="back-btn" data-act="nav" data-screen="ombor">‹ Ombor</button>'
-        + '<span class="eyebrow">'+(g?'☁ ':'')+esc(omborName())+'</span></div>';
+        + '<span class="eyebrow">'+(g?glassIcon('cloud')+' ':'')+esc(omborName())+'</span></div>';
   if(g && !canSeeStock(g)){
-    return h + '<div class="empty">🔒 Guruh egasi sizga ombor huquqini bermagan.</div>';
+    return h + '<div class="empty">'+glassIcon('lock')+' Guruh egasi sizga ombor huquqini bermagan.</div>';
   }
 
   var per = repPeriod(), R = repSel(route.ym || today().slice(0,7));
@@ -9636,15 +9684,15 @@ function openStockModal(existing, presetItem, presetType){
     + '<div class="field"><label>'+ (appearance.theme ? glassIcon('box')+' ' : '') +'Tovar</label><select name="itemId" id="mitem">'+itemOptions(m.itemId)+'</select></div>'
     + '<div class="two">'
     + '<div class="field"><label>'+ (appearance.theme ? glassIcon('layers')+' ' : '') +'Miqdor</label><input name="qty" inputmode="decimal" placeholder="0" value="'+(m.qty||'')+'" autofocus></div>'
-    + '<div class="field"><label id="mpl">Narx (1 dona)</label><input name="price" inputmode="numeric" placeholder="0" value="'+(m.price||'')+'"></div>'
+    + '<div class="field"><label id="mpl">'+glassLabel('tag','Narx (1 dona)')+'</label><input name="price" inputmode="numeric" placeholder="0" value="'+(m.price||'')+'"></div>'
     + '</div>'
-    + '<div class="field"><label>Summa (jami)</label><input name="total" inputmode="numeric" placeholder="0"></div>'
+    + '<div class="field"><label>'+glassLabel('cash','Summa (jami)')+'</label><input name="total" inputmode="numeric" placeholder="0"></div>'
     + '<div class="field"><label>'+ (appearance.theme ? glassIcon('calendar')+' ' : '') +'Sana</label><input type="date" name="date" value="'+m.date+'"></div>'
-    + '<div class="field"><label id="mpartyl">'+partyLabel(m.type)+'</label>'
+    + '<div class="field"><label id="mpartyl">'+glassLabel('profile',partyLabel(m.type))+'</label>'
     + '<select name="party" id="mparty"></select>'
     + '<input name="partyNew" id="mpartynew" placeholder="Yangi nom" hidden data-sv="margin-top:7px">'
     + '</div>'
-    + '<div class="field"><label>Izoh</label>'
+    + '<div class="field"><label>'+glassLabel('note','Izoh')+'</label>'
     + '<input name="note" list="notehints" value="'+esc(m.note||'')+'" placeholder="ixtiyoriy">'
     + '<datalist id="notehints">'+noteHints().map(function(t){ return '<option value="'+esc(t)+'">'; }).join('')+'</datalist>'
     + '</div>'
@@ -9656,7 +9704,7 @@ function openStockModal(existing, presetItem, presetType){
            + '<div class="note" id="mhint"></div>'))
     + '<div data-sv="height:10px"></div>'
     + (appearance.theme
-      ? '<div class="glass-stock-actions"><button class="btn" type="button" data-act="glass-cancel">Bekor qilish</button>'
+      ? '<div class="glass-stock-actions"><button class="btn" type="button" data-act="glass-cancel">'+glassIcon('close')+' Bekor qilish</button>'
         +'<button class="btn btn-primary" type="submit">'+glassIcon('save')+' Saqlash</button></div>'
       : '<button class="btn btn-primary btn-block" type="submit">'+(isEdit?'Saqlash':'Qo‘shish')+'</button>')
     + (isEdit?'<button class="btn btn-danger btn-block" type="button" data-act="del-move" data-id="'+m.id+'">O‘chirish</button>':'')
@@ -9667,6 +9715,7 @@ function openStockModal(existing, presetItem, presetType){
     if(ab) body = '<div class="view-meta" data-sv="margin-bottom:12px">'+ab+'</div>' + body;
   }
   openModal(isEdit?'Harakatni tahrirlash':'Prihod / Rasxod', body, {
+    icon:'wallet',
     onMount:function(root){
       var type = m.type;
       var form = root.querySelector('form');
@@ -9694,7 +9743,7 @@ function openStockModal(existing, presetItem, presetType){
           + '<option value="__new">'+tr('+ Yangi…')+'</option>';
         psel.value = (cur && list.indexOf(cur)>=0) ? cur : '';
         pnew.hidden = true; pnew.value = '';
-        root.querySelector('#mpartyl').textContent = tr(partyLabel(type));
+        root.querySelector('#mpartyl').innerHTML = glassLabel('profile', tr(partyLabel(type)));
       };
       psel.addEventListener('change', function(){
         if(psel.value==='__new'){ pnew.hidden=false; pnew.focus(); }
@@ -9704,7 +9753,7 @@ function openStockModal(existing, presetItem, presetType){
       var paint = function(){
         var it = itm(form.itemId.value);
         var unit = (it && it.unit) || 'dona';
-        root.querySelector('#mpl').textContent = (type==='in' ? 'Kirim narxi' : 'Sotish narxi') + ' (1 '+unit+')';
+        root.querySelector('#mpl').innerHTML = glassLabel('tag', (type==='in' ? 'Kirim narxi' : 'Sotish narxi') + ' (1 '+unit+')');
         if(isGroup) return;                 /* guruh omborida izoh o‘zgarmaydi */
         var amt = parseQty(form.qty.value) * parseAmount(form.price.value);
         var txt;
@@ -11107,6 +11156,7 @@ function askExit(discard){
   exitAsked = true;
   var el = document.getElementById('exitask');
   el.innerHTML = tr('<div class="ex-bg"></div><div class="ex-box" role="alertdialog" aria-modal="true">'
+    + (appearance.theme ? '<div class="glass-icon-avatar avatar">'+glassIcon('exit')+'</div>' : '')
     + '<div class="ex-t">' + (discard ? 'Saqlamasdan chiqasizmi?' : 'Dasturdan chiqasizmi?') + '</div>'
     + '<div class="ex-row">'
     + '<button class="btn" type="button" id="exno">' + (discard ? 'Tahrirlashni davom ettirish' : 'Qolish') + '</button>'
