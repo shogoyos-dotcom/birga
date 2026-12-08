@@ -57,7 +57,7 @@ try{
           return {ordinary:mark('ordinary','ordinary'),back:mark('back','return','sale'),'z-sale':mark('z-sale','sale')};
         },
         hash:()=>new Promise(resolve=>sha256Hex(canonJson(stateForDisk()),resolve)),
-        permissions(allowed){state.groups[0].members[0].can_stock=allowed;},
+        permissions(allowed){state.groups[0].members[0].can_stock=allowed;render();},
         offline(){onlineNow=()=>false;},
         switchAccount(){applySession({user:{id:'another-fixture'}});},
         measure(count){
@@ -150,6 +150,12 @@ try{
     console.log(`${count} stock moves: ${result.elapsed.toFixed(1)} ms`);
   }
   assert.equal(await hash(),baseline);
+  await page.locator('.business-assistant select[name=scope]').selectOption('group');
+  await page.locator('[data-biz-board]').getByText('Sinov ombori · USD').waitFor();
+  await page.evaluate(()=>window.bizTest.permissions(false));
+  await page.locator('.business-assistant').waitFor({state:'hidden'});
+  await page.evaluate(()=>window.bizTest.permissions(true));
+  await page.locator('[data-act=business-assistant]').click();
   await page.evaluate(()=>window.bizTest.switchAccount());
   await page.locator('.business-assistant').waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);

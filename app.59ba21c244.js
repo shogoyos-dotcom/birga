@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'e6bc224f30';
+window.BIRGA_BUILD = '59ba21c244';
 (function(){
 "use strict";
 
@@ -6031,6 +6031,8 @@ var ADS = (function(){
 })();
 function render(){
   try{
+    var businessScope=modalEl?.querySelector('.business-assistant [name=scope]');
+    if(businessScope&&!BUSINESS_ASSISTANT.scope(businessScope.value))closeModal();
     var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil',plans:'profil'};
     tabbar.innerHTML = tr(NAV_HTML); applyStyles(tabbar);
     Array.prototype.forEach.call(tabbar.children, function(btn){
@@ -8978,7 +8980,8 @@ function openBusinessAssistant(){
       }
     });
     root._businessAnswer=function(){
-      if(!current||!sameSess(account,generation)||!controls.question.value.trim())return;
+      if(!sameSess(account,generation)||!BUSINESS_ASSISTANT.scope(controls.scope.value)){closeModal();return;}
+      if(!current||!controls.question.value.trim())return;
       var q=controls.question.value.trim().replace(/[.?]+$/,'');
       var result=BUSINESS_ASSISTANT.answer(q,current);
       var rows=result?.items||[];
