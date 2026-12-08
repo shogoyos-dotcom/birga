@@ -36,4 +36,7 @@ for(const e of calc.entries)for(const x of e.splits)resulting.set(x.memberId,(re
 for(const x of calc.shares)assert.equal(resulting.get(x.memberId),x.share);
 assert.equal(sc.calculate({...mixed,taxMode:'included',total:'200',paid:{a:'200'}},ids).error,undefined);
 assert.equal(sc.calculate({...mixed,lines:[line('invalid',206,{a:'NaN',b:'1'})]},ids).error,'members');
+Object.assign(context,{URL,document:{baseURI:'https://test.invalid/'},setTimeout,clearTimeout,
+ window:{Tesseract:{createWorker(_langs,_engine,config){config.errorHandler('missing language file');return new Promise(()=>{});}}}});
+await assert.rejects(sc.scan({},'uz'),/missing language file/);
 console.log('HAMMASI O‘TDI — Uzbek/Russian OCR drafts, equal/proportional fees, rounding, discounts, taxes, multi-payer balances');

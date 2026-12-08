@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'bf7eb4e7e0';
+window.BIRGA_BUILD = '07294e7f1a';
 (function(){
 "use strict";
 
@@ -1722,15 +1722,29 @@ var SMART_CHECK = (function(){
     var api=await load();
     var base=new URL('./ocr/',document.baseURI);
     var langs=locale==='uz'?['uzb','uzb_cyrl','eng']:locale==='ru'?['rus','eng']:['eng'];
-    var worker=await api.createWorker(langs,1,{
-      workerBlobURL:false, workerPath:new URL('worker.min.js',base).href,
-      corePath:new URL('tesseract-core-lstm.wasm.js',base).href,
-      langPath:new URL('tessdata/',base).href, cacheMethod:'none'
+    var worker, finished=false, timer;
+    var failed=new Promise(function(_,reject){
+      timer=setTimeout(function(){reject(new Error('ocr-timeout'));},45000);
     });
+    var workerError;
+    var errors=new Promise(function(_,reject){workerError=reject;});
     try {
-      var result=await worker.recognize(canvas);
+      var bootstrap=api.createWorker(langs,1,{
+        workerBlobURL:false, workerPath:new URL('worker.min.js',base).href,
+        corePath:new URL('tesseract-core-lstm.wasm.js',base).href,
+        langPath:new URL('tessdata/',base).href, cacheMethod:'none', errorHandler:workerError
+      }).then(function(instance){
+        if(finished){instance.terminate();return null;}
+        return instance;
+      });
+      worker=await Promise.race([bootstrap,failed,errors]);
+      var result=await Promise.race([worker.recognize(canvas),failed,errors]);
+      if(typeof result.data.text!=='string'||!result.data.text.trim())throw new Error('ocr-empty');
       return {draft:parse(result.data.text), confidence:Number(result.data.confidence)||0};
-    }finally{await worker.terminate();}
+    }finally{
+      finished=true;clearTimeout(timer);
+      if(worker)await worker.terminate();
+    }
   }
   return {parse:parse,calculate:calculate,scan:scan,usage:usage};
 })();

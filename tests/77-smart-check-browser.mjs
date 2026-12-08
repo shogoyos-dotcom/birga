@@ -8,6 +8,9 @@ const media=process.env.BIRGA_SMART_SCREENSHOTS;
 const b=await chromium.launch();
 try {
   const p=await b.newPage({viewport:{width:390,height:940},serviceWorkers:'block'});
+  if(media)await p.addInitScript(()=>{
+    localStorage.setItem('birga_appearance_v1',JSON.stringify({theme:'emerald',motion:false}));
+  });
   const failures=[];
   p.on('pageerror',error=>failures.push(error.message));
   await p.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
