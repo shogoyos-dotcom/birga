@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 04.4** | Alohida admin UI, MFA/RLS va rollar, biznes agregatlari va CSV, versiyali qoralamalar, audit, izolyatsiyalangan mock va SQL rollback taklifi. | [Admin sozlash](ADMIN-SETUP.md) |
 | **PHASE 04.3F** | Asl maketlardan premium dizayn, sakkiz mavzuda kontrast, umumiy shisha yuzalar, SVG ikonkalar va yangilangan nav. Oldingi xarid tokeni hamda eskirgan verification/RTDN natijalariga qarshi lifecycle regressiyalari. | [Skrinshotlar](../screenshots/phase04.3F/README.md) |
 | **PHASE 04.3** | Sessiyaga bog‘langan xarid tekshiruvi, autentifikatsiyalangan RTDN, Android Billing, o‘chiq AdMob, miqdor formatlash va Back tasdiqlovi. Sakkiz mavzu prototipi va 24 skrinshot tasdiqlashga tayyor. | [Dizayn](DESIGN_SYSTEM.md) · [AdMob](ADMOB-SETUP.md) |
 | **PHASE 04.2** | Google Play Billing arxitekturasi: `BILL` adapteri (**o‘chiq**), markazlashgan Product ID, server tekshiruvi (`subscriptionsv2.get` + acknowledge) va RTDN Edge Function lari (**joylashtirilmagan**), 11 ta obuna holati, token o‘g‘irlashdan va teskari tartibdagi xabardan himoya. PHASE 04.1 auditidan **7 ta tuzatish**: sinov uchun tasdiqlangan hisob, monoton soat, cheklangan oflayn huquq. 67 → **69** test to‘plami | [`HISOBOT-04.2.md`](archive/HISOBOT-04.2.md) |

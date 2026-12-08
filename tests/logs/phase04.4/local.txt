@@ -1,0 +1,2 @@
+HAMMASI O‘TDI — admin agregatlari, CSV va xavfsizlik konfiguratsiyasi
+HAMMASI O‘TDI — admin desktop/mobile, uch tilli interfeys, draft preview, XSS va CSV

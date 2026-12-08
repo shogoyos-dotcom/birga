@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 04.3F uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 04.4 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -37,6 +37,9 @@ alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
 yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
+
+- Alohida admin UI va SQL takliflari uchun [ADMIN-SETUP](ADMIN-SETUP.md).
+  Admin testlari `73–75`, [mock skrinshotlar](../screenshots/phase04.4/README.md).
 
 - Billing server taklifi `schema-04-2-billing.sql`, Edge funksiyalari
   `supabase/functions/`. Test loyihasidan tashqarida SQL yoki deploy
