@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'f54524247e';
+window.BIRGA_BUILD = 'a9ef0bf493';
 (function(){
 "use strict";
 
@@ -8200,7 +8200,7 @@ var VOICE = (function(){
   var half=new Set(['yarim','ярим','half','полтора','полторы']);
   function normalize(s){return String(s||'').toLowerCase().replace(/[’ʻʼ'`]/g,'‘').replace(/ё/g,'е');}
   function numericToken(token){
-    var n=token.replace(/[ ,]/g,function(c){return c===','?'.':'';});
+    var n=token.replace(/[ \u00a0\u202f]/g,'').replace(',','.');
     return /^\d+(?:\.\d+)?$/.test(n)?Number(n):null;
   }
   function read(tokens){
@@ -8218,9 +8218,10 @@ var VOICE = (function(){
     var value=total+group;
     return seen&&Number.isFinite(value)&&value>0&&value<=1000000000000?value:null;
   }
-  function extract(text){
+  function extract(text,language){
     var normalized=normalize(text).replace(/с половиной/g,' half').replace(/and a half/g,' half');
-    var tokens=normalized.match(/\d+(?:[ \u00a0]\d{3})+(?=[^\d]|$)|\d+(?:[.,]\d+)?|[\p{L}‘]+/gu)||[];
+    if(language==='en-US')normalized=normalized.replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g,function(value){return value.replace(/,/g,'');});
+    var tokens=normalized.match(/\d+(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?(?![\d.,])|\d+(?:[.,]\d+)?|[\p{L}‘]+/gu)||[];
     var values=[], buffer=[];
     function flush(){if(buffer.length){var n=read(buffer);if(n!==null)values.push(n);buffer=[];}}
     tokens.forEach(function(token){
@@ -8243,7 +8244,7 @@ var VOICE = (function(){
     var pad=function(x){return String(x).padStart(2,'0');};
     return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   }
-  function parse(text, mode, now){
+  function parse(text, mode, now, language){
     var original=String(text||'').slice(0,400), clean=normalize(original);
     var date=dateOf(original,now);
     var currencies=[['UZS',/so‘m|сўм|\buzs\b/],['USD',/\$|dollar|доллар|\busd\b/],
@@ -8253,18 +8254,23 @@ var VOICE = (function(){
     clean=clean.replace(/\b\d{4}[-/.]\d{2}[-/.]\d{2}\b|\b\d{2}[./]\d{2}[./]\d{4}\b/g,' ');
     var income=/tushdi|kirim|тушди|кирим|поступ|получил|received|earned|income|revenue/.test(clean);
     var expense=/sarfladim|chiqim|to‘ladim|сарфладим|чиқим|потрат|оплат|spent|paid|expense/.test(clean);
-    var category=/benzin|бензин|fuel|gasoline/.test(clean)?'Benzin':/savdo|савдо|торгов|sales/.test(clean)?'Savdo':/ovqat|овқат|еда|обед|food|lunch/.test(clean)?'Ovqat':'';
+    var categories=[['Benzin',/benzin|бензин|fuel|gasoline/],['Savdo',/savdo|савдо|торгов|sales/],
+      ['Ovqat',/ovqat|овқат|еда|обед|food|lunch/]].filter(function(pair){return pair[1].test(clean);});
+    var category=categories.length===1?categories[0][0]:'';
+
     if(mode==='stock'){
       var item=(clean.match(/\b\d+\s*[xх×]\s*\d+\b/i)||[])[0]||'';
       var body=clean.replace(/\b\d+\s*[xх×]\s*\d+\b/gi,' ');
-      var movement=/sotdim|сотдим|продал|sold|chiqim|чиқим|stock out/.test(body)?'out':/oldim|олдим|купил|bought|kirim|кирим|stock in/.test(body)?'in':null;
+      var leaving=/sotdim|сотдим|продал|sold|chiqim|чиқим|stock out/.test(body);
+      var entering=/oldim|олдим|купил|bought|kirim|кирим|stock in/.test(body);
+      var movement=leaving===entering?null:leaving?'out':'in';
       var parts=body.split(/(?:\bdona\b|дона|штук[аи]?|\bunits?\b|\bpieces?\b)/i);
-      var quantities=parts.length===2?extract(parts[0]):[], prices=parts.length===2?extract(parts[1]):[];
+      var quantities=parts.length===2?extract(parts[0],language):[], prices=parts.length===2?extract(parts[1],language):[];
       var qty=quantities.length===1?quantities[0]:null;
       var price=prices.length===1&&Number.isSafeInteger(prices[0])?prices[0]:null;
       return {type:movement,item:item,qty:qty,price:price,amount:qty&&price?Math.round(qty*price):null,date:date,currency:currency,currencyConflict:currencies.length>1};
     }
-    var numbers=extract(clean);
+    var numbers=extract(clean,language);
     return {type:mode==='group'?'expense':income!==expense?(income?'income':'expense'):null,
       amount:numbers.length===1&&Number.isSafeInteger(numbers[0])?numbers[0]:null,category:category,date:date,currency:currency,currencyConflict:currencies.length>1};
   }
@@ -8316,7 +8322,7 @@ function openVoiceDraft(mode,groupId){
       submit.disabled=busy||!text.value.trim();
     }
     function preview(){
-      var draft=VOICE.parse(text.value,mode), unknown=tr('Aniqlanmadi');
+      var draft=VOICE.parse(text.value,mode,null,form.elements.language.value), unknown=tr('Aniqlanmadi');
       var rows=mode==='stock'?[['Tovar',draft.item],['Miqdor',draft.qty],['Bir dona narxi',draft.price]]:[['Kategoriya',draft.category],['Hisob',null]];
       var types={income:'Kirim',expense:'Chiqim',in:'Kirim',out:'Chiqim'};
       rows.unshift(['Amaliyot',tr(types[draft.type]||'')]);
@@ -8325,6 +8331,7 @@ function openVoiceDraft(mode,groupId){
       controls();
     }
     text.addEventListener('input',preview);
+    form.elements.language.addEventListener('change',preview);
     consent.addEventListener('change',controls);
     buttons.forEach(function(button){button.addEventListener('click',async function(){
       var action=button.dataset.voice;
@@ -8348,7 +8355,7 @@ function openVoiceDraft(mode,groupId){
     Promise.resolve(plugin.availability()).then(function(result){if(form.isConnected){available=result;controls();}},function(){say('Ovozni tanib bo‘lmadi. Matnni qo‘lda kiriting.');});
   },onSubmit:function(form){
     if(!sameSess(owner,session)||!form.elements.transcript.value.trim())return;
-    var draft=VOICE.parse(form.elements.transcript.value,mode);
+    var draft=VOICE.parse(form.elements.transcript.value,mode,null,form.elements.language.value);
     var group=mode==='group'?grp(groupId):mode==='stock'?omborGroup():null;
     var currency=group?.currency||state.currency||'UZS';
     if(draft.currencyConflict||draft.currency&&draft.currency!==currency){

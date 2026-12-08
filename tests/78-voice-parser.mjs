@@ -25,6 +25,11 @@ assert.deepEqual([fractional.type,fractional.qty,fractional.amount],['out',1.5,3
 assert.equal(VOICE.parse('Kecha ovqatga sakson besh ming sarfladim','wallet',now).date,'2026-12-07');
 assert.equal(VOICE.parse('spent 20 on 07.12.2026','wallet',now).date,'2026-12-07');
 assert.equal(VOICE.parse('spent 25 for 30','wallet').amount,null);
+assert.equal(VOICE.parse('spent $1,000','wallet',now,'en-US').amount,1000);
+assert.equal(VOICE.parse('spent $1,000.50','wallet',now,'en-US').amount,null);
+assert.equal(VOICE.parse('spent 25 on food and fuel','wallet').category,'');
+assert.equal(VOICE.parse('купил 15x15 1 000,5 штук по 10','stock',now,'ru-RU').qty,1000.5);
+
 assert.equal(VOICE.parse('maybe later','wallet').type,null);
 assert.equal(VOICE.parse('spent 25','group').type,'expense');
 let complete,cancelled=0;
