@@ -9259,12 +9259,19 @@ var FINANCE_ASSISTANT = (function(){
     if(!range)return {error:'period'};
     if(kind==='budget'||kind==='compare')range=period('month',day);
     var currency=state.currency||'UZS';
-    var incompatible=state.groups.some(function(g){return g.currency&&g.currency!==currency;});
+    var incompatible=state.groups.filter(function(g){return g.currency&&g.currency!==currency;});
     var current=['balance','owe','owed','stock','wealth'].includes(kind);
     var row={kind:kind,range:current?{from:day,to:day}:range,currency:currency,items:[],
       stale:!!(BAD_ROWS||syncStale||cloudErr==='load'||cloudErr==='auth'||(SB_UID&&!onlineNow())),source:'Iqtisodiy oqim'};
     function add(label,value){row.items.push({label:label,value:value});}
-    if(incompatible&&!['balance','cash','stock','largest','recurring'].includes(kind))return {error:'currency'};
+    if(incompatible.length&&kind!=='stock'){
+      var cashOnly=['balance','cash','largest','recurring'].includes(kind);
+      var links=state.entryTx||{};
+      var crossCurrencyLink=incompatible.some(function(group){
+        return (group.expenses||[]).some(function(entry){return !!links[entry.id];});
+      });
+      if(!cashOnly||crossCurrencyLink)return {error:'currency'};
+    }
     if(kind==='balance'){
       row.source='Hisoblar';
       if(state.accounts.length)add('Pul qoldig‘i',walletTotal());

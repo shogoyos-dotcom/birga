@@ -42,6 +42,7 @@ try{
         locale(value){state.settings.lang=value;closeModal();go('reports');},
         partial(value){syncStale=value;},
         differentCurrency(value){state.groups[0].currency=value;},
+        linked(value){state.entryTx=value?{entry:'linked'}:{};},
         switchAccount(){applySession({user:{id:'other-fixture'}});},
         performance(count){
           const old=state.transactions;
@@ -86,8 +87,10 @@ try{
   assert.equal((await answer('How much did I spend this month?')).stale,true);
   await page.evaluate(()=>window.finTest.differentCurrency('USD'));
   assert.equal((await answer('How much did I spend this month?')).error,'currency');
+  assert.equal((await answer('How much money do I have left?')).error,'currency');
+  await page.evaluate(()=>window.finTest.linked(false));
   assert.equal((await answer('How much money do I have left?')).items[0].value,11700);
-  await page.evaluate(()=>{window.finTest.differentCurrency('UZS');window.finTest.partial(false);});
+  await page.evaluate(()=>{window.finTest.linked(true);window.finTest.differentCurrency('UZS');window.finTest.partial(false);});
   const open=()=>page.locator('[data-act=finance-assistant]').click();
   const ask=async question=>{
     await page.locator('textarea[name=question]').fill(question);
