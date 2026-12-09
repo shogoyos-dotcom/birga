@@ -29,3 +29,5 @@ CI izolyatsiyalangan RLS/RPC, delta, kassa va FIFO, qaytarish, Smart Check, bill
 Android biometrik plagini per-operation Keystore kaliti bilan almashtirildi.
 Biometrik tasdiq CryptoObject va muvaffaqiyatli shifrlashga bog‘liq. PIN
 muqobil usul bo‘lib qoladi. [Advisory](https://github.com/advisories/GHSA-vx5f-vmr6-32wf)
+
+Build CLI uchun node-tar override tekshirildi. CI JDK 21 va Node 22 ishlatadi.
