@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '674afd1806';
+window.BIRGA_BUILD = '28c9b4f1cb';
 (function(){
 "use strict";
 
@@ -8071,13 +8071,26 @@ function openTxModal(existing, presetDate, voice, planned){
       };
       if(planned){
         if(type!=='expense'||!form.accountId.value||!form.categoryId.value||!planned.validate()){alert('Tekshirilmagan maydonlarni to‘ldiring.');return;}
-        if(state.transactions.some(function(tx){return tx.id===planned.id;})){closeModal();planned.completed();return;}
-        state.transactions.push(Object.assign({id:planned.id},data));
-        clearSample();
-        if(save()!==false){
-          savingSync();closeModal();render();
-          planned.completed();
-        }
+        var submit=form.querySelector('[type=submit]');
+        if(submit.disabled)return;
+        submit.disabled=true;
+        withLock(function(){
+          try{
+            if(!form.isConnected||!planned.validate())return;
+            var disk=JSON.parse(ST.get(STORE_KEY)||'null');
+            if(disk?.transactions?.some(function(tx){return tx.id===planned.id;})||
+              state.transactions.some(function(tx){return tx.id===planned.id;})){
+              closeModal();planned.completed();return;
+            }
+            state.transactions.push(Object.assign({id:planned.id},data));
+            clearSample();
+            if(save()!==false){
+              savingSync();closeModal();render();
+              planned.completed();
+            }
+          }catch(error){alert('Oxirgi amal saqlanmadi');}
+          finally{submit.disabled=false;}
+        });
         return;
       }
       if(isEdit){ Object.assign(t,data); }
