@@ -5,6 +5,10 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1 — staging va qurilma sinoviga tayyorgarlik.**
+[Staging](STAGING-SETUP.md) · [Android dalillari](DEVICE-TEST-RESULTS.md) · [Play materiallari](play-assets/README.md).
+Qurilma va masofaviy staging sinovlari NOT VERIFIED. Feature freeze.
+
 **PHASE 05 — security, stability va Google Play tayyorgarligi.**
 API 36, izolyatsiyalangan APK/AAB va native alignment nazorati.
 86 regressiya to‘plami va 6 Edge testi mavjud.

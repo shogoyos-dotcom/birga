@@ -9,6 +9,8 @@
 
 ## Izolyatsiyalangan qurilma sinovi — NOT VERIFIED
 
+PHASE 06.1 ADB tekshiruvida jismoniy qurilma aniqlanmadi. API 36 16 KB emulyatori ADB orqali boot yakunini tasdiqlamadi. [Qadamlar va dalillar](DEVICE-TEST-RESULTS.md) · [Staging](STAGING-SETUP.md) · [Play materiallari](play-assets/README.md).
+
 Birga Hamyon debug paketini alohida test Supabase loyihasi va sun’iy hisob bilan ishga tushiring. Xiaomi 14T Pro va Android 16/16 KB qurilmasini alohida qayd eting. `adb shell getconf PAGE_SIZE` 16 KB sinovida 16384 qaytarishi kerak.
 
 | Sinov | Holat |

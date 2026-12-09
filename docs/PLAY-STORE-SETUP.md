@@ -7,8 +7,8 @@ Holat: Play Console uchun qoralama. Developer rekvizitlari, URLlar, retention va
 | Ilova nomi | Birga Hamyon |
 | Qisqa tavsif | Kirim, chiqim, byudjet, ombor va guruh hisob-kitobini kuzating. |
 | Kategoriya | Finance |
-| Privacy Policy URL | Tasdiqlanmagan. Uch tilli siyosatni ochiq HTTPS sahifada joylang. |
-| Account deletion URL | Tasdiqlanmagan. Tasdiqlangan veb ilova URLida `?account-deletion=1` yo‘lini real so‘rov bilan tekshiring. |
+| Privacy Policy URL | Domen tasdiqlanishi kerak. [Uch tilli HTML](play-assets/privacy.html). |
+| Account deletion URL | Domen va haqiqiy so‘rov yo‘li tasdiqlanishi kerak. [Alohida HTML](play-assets/account-deletion.html). |
 | Reklama | Ushbu buildda berilmaydi. Play javobini tarqatiladigan build bo‘yicha qayta tekshiring. |
 | Target audience | Kattalar uchun qoralama. Yosh auditoriyasi va hududni egasi tasdiqlaydi. |
 | Content rating | IARC savollarini haqiqiy build bo‘yicha to‘ldiring. Guruh orqali matn va chek ulashish mavjud. |
