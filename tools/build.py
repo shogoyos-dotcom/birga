@@ -93,7 +93,7 @@ def build():
     sw = re.sub(r"const CACHE = '[^']*';", "const CACHE = 'birga-%s';" % h, sw)
     shell = ("const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',\n"
              "  './%s', './%s',\n"
-             "  './icon-192.png', './icon-512.png', './icon-180.png', './allwallet-mark.svg', './allwallet-192.png', './allwallet-512.png'];" % (js_name, css_name))
+             "  './icon-192.png', './icon-512.png', './icon-180.png', './allwallet-180.png', './allwallet-192.png', './allwallet-512.png', './allwallet-maskable.png'];" % (js_name, css_name))
     sw = re.sub(r"const SHELL = \[[^\]]*\];", shell, sw, flags=re.S)
     sw = ("// Birga Hamyon — yig'ilgan fayl. MANBASI: src/sw.js\n"
           "// Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi.\n") + sw
@@ -117,7 +117,7 @@ def current():
 # faqat PWA uchun kerak — Androidda u ortiqcha qatlam bo'lib,
 # yangilanish mantig'ini chalkashtiradi.
 DIST_EXTRA = ['config.js', 'manifest.webmanifest',
-              'icon-192.png', 'icon-512.png', 'icon-180.png', 'allwallet-mark.svg', 'allwallet-192.png', 'allwallet-512.png']
+              'icon-192.png', 'icon-512.png', 'icon-180.png', 'allwallet-180.png', 'allwallet-192.png', 'allwallet-512.png', 'allwallet-maskable.png']
 
 
 def write_dist(want, js_name, css_name, debug=False):

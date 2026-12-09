@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 06.1A uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 06.1A.1 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -21,7 +21,8 @@ cd android
 gradlew.bat --no-daemon :app:assembleDebug
 ```
 
-GitHub Actions `android-debug-apk` artefakti SHA-256 bilan chiqadi.
+GitHub Actions `android-debug-apk` artefakti SHA-256 bilan chiqadi. Reliz
+oldidan uni [doimiy mahalliy debug kaliti](../ANDROID-IMZOLASH.md#allwallet-debug-relizi) bilan qayta imzolang.
 Workflow APK ichida production endpoint va kalit topilsa muvaffaqiyatsiz
 tugaydi. `tests/run.sh` izolyatsiyalangan PostgreSQL 16 va Playwright
 bilan CI da ishlaydi. Alohida Edge testlari `tests/billing-edge.test.ts` da.
@@ -31,14 +32,14 @@ bilan CI da ishlaydi. Alohida Edge testlari `tests/billing-edge.test.ts` da.
 Har PHASE yakunida `shogoyos-dotcom/birga` reposida yangi debug APK
 uchun pre-release yarating. Muvaffaqiyatli `android-debug-apk` CI
 artefakti yakuniy commitga tegishli ekanini va SHA-256 mosligini
-tekshiring. Tagni aynan build commitiga bog‘lang. `birga-hamyon-debug.apk`
-va `birga-hamyon-debug.apk.sha256` fayllarini GitHub Releases’ga
+tekshiring. Tagni aynan build commitiga bog‘lang. `allwallet-debug.apk`
+va `allwallet-debug.apk.sha256` fayllarini GitHub Releases’ga
 alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
 yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
 
-- [AllWallet variantlari](branding/allwallet/README.md). Yakuniy belgi va savdo belgisi tekshiruvi ochiq. Android launcher, splash va yangilanish NOT VERIFIED.
+- [Tasdiqlangan AllWallet belgisi](branding/allwallet/README.md). Savdo belgisi tekshiruvi ochiq. Android launcher, splash va yangilanish NOT VERIFIED.
 
 - [Staging](STAGING-SETUP.md), [qurilma dalillari](DEVICE-TEST-RESULTS.md) va
   [Play materiallari](play-assets/README.md). USB qurilma, staging ref,

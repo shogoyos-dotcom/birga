@@ -17,7 +17,8 @@ try {
     const hook = 'function nativeInit(){';
     const source = await response.text();
     assert.ok(source.includes(hook));
-    const body = source.replace(hook, `window.rebrandPreview = ({language, theme}) => {
+    const body = source.replace(hook, `window.rebrandLogin = openSignIn;
+    window.rebrandPreview = ({language, theme}) => {
       state.settings.lang = language;
       setAppearance(theme, false);
     };
@@ -45,6 +46,17 @@ try {
       }
     }
   }
+  await page.evaluate(() => window.rebrandLogin());
+  const loginLogo = page.locator('#modal img[src="allwallet-192.png"]');
+  await loginLogo.waitFor();
+  await loginLogo.evaluate(image => image.decode());
+  if (media) await page.screenshot({path:join(media, 'login-en.png')});
+  await page.goto(new URL('/admin/', base).href);
+  const adminLogo = page.locator('.brand img[src="allwallet-logo.png"]');
+  await adminLogo.waitFor();
+  await adminLogo.evaluate(image => image.decode());
+  assert.equal(await page.title(), 'AllWallet Admin');
+  if (media) await page.screenshot({path:join(media, 'admin.png')});
   const manifest = await (await page.request.get(new URL('/manifest.webmanifest', base).href)).json();
   assert.equal(manifest.name, 'AllWallet');
   assert.equal(manifest.short_name, 'AllWallet');

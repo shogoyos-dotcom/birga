@@ -6,7 +6,7 @@
 | 02 Gold Seal — konvert shakli va geometrik oltin muhr | [SVG](02-gold-seal.svg) | [PNG](02-gold-seal.png) |
 | 03 Emerald Stack — qatlamli kartalar va W belgisi | [SVG](03-emerald-stack.svg) | [PNG](03-emerald-stack.png) |
 
-01 debug va ko‘rib chiqish uchun vaqtinchalik qo‘llandi. Yakuniy tanlov foydalanuvchi tasdig‘ini kutadi. Eski grafik resurslar repoda saqlangan.
+[Yakuniy tasdiqlangan 3D hamyon](final-logo.webp) asl PNG bilan pikselma-piksel bir xil. Ikonka variantlarida rasm to‘liq saqlangan. Yuqoridagi takliflar va avvalgi grafiklar arxiv sifatida saqlangan.
 
 [Play 512 × 512 ikonasi](../../play-assets/icon.png) · [Feature graphic](../../play-assets/feature-graphic.png) · [PWA 192](../../../allwallet-192.png) · [PWA 512](../../../allwallet-512.png)
 
@@ -16,4 +16,4 @@ Barcha moliyaviy hisoblaringiz bir joyda
 
 AllWallet savdo belgisining yakuniy huquqiy tekshiruvi ochiq.
 
-[Avvalgi Play grafiklari](previous-play/) tasdiqqacha saqlanadi.
+[Avvalgi Play grafiklari](previous-play/) arxivda saqlanadi.

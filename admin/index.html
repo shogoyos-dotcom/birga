@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>AllWallet Admin</title>
+<link rel="icon" type="image/png" href="allwallet-logo.png">
 <link rel="stylesheet" href="./admin.css">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5gu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script type="module" src="./admin.mjs"></script>
 </head>
 <body>
 <header class="mobile-bar">
-  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◈</span><span>AllWallet Admin</span></a>
+  <a class="brand" href="./"><img class="brand-mark" src="allwallet-logo.png" width="42" height="42" alt=""><span>AllWallet Admin</span></a>
   <div class="utilities"><label><span class="sr-only">Language</span><select id="language"><option value="uz">UZ</option><option value="ru">RU</option><option value="en">EN</option></select></label><button id="theme" type="button" aria-label="Theme">◐</button><button id="signout" type="button" hidden data-t="signout"></button></div>
 </header>
 <main>

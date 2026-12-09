@@ -5,6 +5,8 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1A.1 — tasdiqlangan AllWallet logotipi.** Yo‘qotishsiz [asl grafik](branding/allwallet/final-logo.webp) Android, PWA, Admin va Play materiallarida. Mahalliy doimiy debug sertifikati joriy etildi. Qurilma sinovlari NOT VERIFIED.
+
 **PHASE 06.1A — AllWallet.** Uchta [logotip varianti](branding/allwallet/README.md). 01 vaqtinchalik; yakuniy tanlov ochiq. Identifikatorlar saqlangan. Android launcher, splash va qurilmada yangilanish NOT VERIFIED.
 
 **PHASE 06.1 — staging va qurilma sinoviga tayyorgarlik.**

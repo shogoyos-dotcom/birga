@@ -158,3 +158,16 @@ App Signing yoqilgan bo‘lishi tavsiya etiladi**.
 - `applicationId` ni tasdiqlanmagan holda Play ga yuborish —
   `uz.birga.hamyon` hozircha **TAKLIF**, yakuniy identifikator emas
   (`ANDROID-VERSIYALAR.md` ▸ «Ilova identifikatorlari»).
+
+## AllWallet debug relizi
+
+CI APK va uning SHA-256 faylini aynan reliz commitidan oling. CI dagi vaqtinchalik Android debug imzosi GitHub Releases uchun ishlatilmaydi. Windowsdagi doimiy debug imzosi `%USERPROFILE%/.android/allwallet-debug.keystore` faylida saqlanadi. Ushbu debug nusxa eski mahalliy debug kalitidan olingan. Uni almashtirmang, Git yoki GitHub Secrets’ga yuklamang. Xavfsiz, shifrlangan ichki zaxira nusxasi SAQLANSIN.
+
+```powershell
+$ciHash = ((Get-Content .\birga-hamyon-debug.apk.sha256) -split '\s+')[0]
+.\tools\sign-allwallet-debug.ps1 -CiApk .\birga-hamyon-debug.apk -CiSha256 $ciHash -OutputDirectory .\out\allwallet-debug
+```
+
+Skript paket ID, manba SHA-256, yakuniy imzo sertifikati va 16 KB ZIP alignmentni tekshiradi. GitHub Releases’ga faqat yakuniy APK va yangi SHA-256 fayli yuklanadi. Tag CI build commitiga biriktiriladi. Imzo: `eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3` (ommaviy sertifikat SHA-256).
+
+v0.5.1 GitHub pre-release vaqtinchalik CI sertifikati bilan imzolangan. Uning maxfiy kaliti mahalliy muhitda topilmadi. v0.5.2 o‘sha APK ustidan o‘rnatilmaydi. Sinov ma’lumotiga ega o‘rnatmani saqlang va [zaxira/ko‘chirish tartibi](docs/DATA_SAFETY.md) dan foydalaning. Production imzosi va paketiga ushbu jarayon tatbiq etilmaydi.

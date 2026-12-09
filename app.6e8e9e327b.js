@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '1451865e1f';
+window.BIRGA_BUILD = '6e8e9e327b';
 (function(){
 "use strict";
 
@@ -1470,7 +1470,7 @@ function glassGallery(){
     +(appearance.theme ? '<button class="btn btn-block" data-sv="margin-top:8px" data-act="glass-apply" data-v="">Standart ko‘rinish</button>' : '')+'</section>';
 }
 function glassHeader(){
-  return '<div class="glass-head"><div class="glass-brand"><img src="allwallet-mark.svg" width="30" height="30" alt="">AllWallet</div>'
+  return '<div class="glass-head"><div class="glass-brand"><img src="allwallet-192.png" width="30" height="30" alt="">AllWallet</div>'
     +'<div class="glass-head-actions"><button class="glass-icon-btn" data-act="glass-notify" aria-label="Bildirishnomalar">'+glassIcon('bell')+'</button>'
     +'<button class="glass-icon-btn" data-act="nav" data-screen="profil" aria-label="Profil">'+glassIcon('profile')+'</button></div></div>';
 }
@@ -3634,7 +3634,7 @@ function openLinkEmail(){
     + '<div data-sv="height:6px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">Saqlash</button>'
     + '</form>';
-  openModal('Email va parol qo‘shish', '<p class="note"><b>AllWallet</b></p>'+body, {
+  openModal('Email va parol qo‘shish', '<p class="note"><img src="allwallet-192.png" width="44" height="44" alt=""> <b>AllWallet</b></p>'+body, {
     onSubmit:function(form){
       var em=form.email.value.trim(), p1=form.pass.value, p2=form.pass2.value;
       if(!/.+@.+\..+/.test(em)){ alert('Email to‘g‘ri yozilmagan.'); form.email.focus(); return; }
@@ -3670,7 +3670,7 @@ function openSignIn(){
       + 'Diqqat: hozir shu qurilmada ochilgan guruhlar <b>boshqa hisobga</b> tegishli. Kirgandan keyin ular ko‘rinmay qoladi. '
       + 'Agar maqsadingiz hozirgi hisobni saqlash bo‘lsa, «Email qo‘shish» dan foydalaning.</div>'
     : '';
-  var body='<form novalidate><p class="note"><b>AllWallet</b><br>Barcha moliyaviy hisoblaringiz bir joyda</p>'+warn
+  var body='<form novalidate><p class="note"><img src="allwallet-192.png" width="44" height="44" alt=""> <b>AllWallet</b><br>Barcha moliyaviy hisoblaringiz bir joyda</p>'+warn
     + '<div class="field"><label>Email</label><input name="email" type="email" inputmode="email" autocomplete="email" autofocus></div>'
     + '<div class="field"><label>Parol</label><input name="pass" type="password" autocomplete="current-password"></div>'
     + '<div data-sv="height:6px"></div>'
@@ -6353,7 +6353,7 @@ function viewHome(){
   var recent=activityList().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,5);
 
   var h=appearance.theme ? glassHeader() : '';
-  h+='<div class="'+(appearance.theme ? 'glass-period' : 'topbar')+'"><div>'+ (appearance.theme ? '' : '<h1>Asosiy</h1><div>AllWallet</div>')
+  h+='<div class="'+(appearance.theme ? 'glass-period' : 'topbar')+'"><div>'+ (appearance.theme ? '' : '<h1>Asosiy</h1><div class="glass-brand"><img src="allwallet-192.png" width="30" height="30" alt="">AllWallet</div>')
     +'<div class="sub" data-sv="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
     + profileChip() + syncChip()
     + (state.isSample?'<span class="sample-tag">Namuna ma‘lumot</span>':'')
