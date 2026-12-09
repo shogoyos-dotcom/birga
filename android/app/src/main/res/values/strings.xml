@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Birga Hamyon</string>
-    <string name="title_activity_main">Birga Hamyon</string>
+    <string name="app_name">AllWallet</string>
+    <string name="title_activity_main">AllWallet</string>
     <string name="package_name">uz.birga.hamyon</string>
     <string name="custom_url_scheme">uz.birga.hamyon</string>
 </resources>

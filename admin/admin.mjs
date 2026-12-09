@@ -142,7 +142,7 @@ function start(){
   form.elements.preset.onchange=()=>{if(form.elements.preset.value!=='custom')setPeriod();};
   for(const field of [form.elements.from,form.elements.to])field.oninput=()=>{form.elements.preset.value='custom';};
   form.onsubmit=e=>{e.preventDefault();loadDashboard();};
-  $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([csvReport(dashboard.metrics,appliedRange)],{type:'text/csv;charset=utf-8'}));const a=text('a','');a.href=url;a.download='birga-business.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([csvReport(dashboard.metrics,appliedRange)],{type:'text/csv;charset=utf-8'}));const a=text('a','');a.href=url;a.download='allwallet-business.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   $('credentials').onsubmit=async e=>{
     e.preventDefault();const values=Object.fromEntries(new FormData(e.target));e.target.reset();
     try{if(!api)await connect();const {error}=await api.auth.signInWithPassword(values);if(error)throw error;

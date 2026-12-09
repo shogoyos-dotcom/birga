@@ -89,7 +89,7 @@ public class SecureBiometricPlugin extends Plugin {
                         }
                     });
                 BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
-                    .setTitle("Birga Hamyon")
+                    .setTitle("AllWallet")
                     .setSubtitle(call.getString("subtitle", ""))
                     .setAllowedAuthenticators(STRONG)
                     .setNegativeButtonText("PIN")

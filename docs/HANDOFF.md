@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 06.1 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 06.1A uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -37,6 +37,8 @@ alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
 yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
+
+- [AllWallet variantlari](branding/allwallet/README.md). Yakuniy belgi va savdo belgisi tekshiruvi ochiq. Android launcher, splash va yangilanish NOT VERIFIED.
 
 - [Staging](STAGING-SETUP.md), [qurilma dalillari](DEVICE-TEST-RESULTS.md) va
   [Play materiallari](play-assets/README.md). USB qurilma, staging ref,

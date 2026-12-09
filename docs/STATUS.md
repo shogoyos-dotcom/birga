@@ -5,6 +5,8 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1A — AllWallet.** Uchta [logotip varianti](branding/allwallet/README.md). 01 vaqtinchalik; yakuniy tanlov ochiq. Identifikatorlar saqlangan. Android launcher, splash va qurilmada yangilanish NOT VERIFIED.
+
 **PHASE 06.1 — staging va qurilma sinoviga tayyorgarlik.**
 [Staging](STAGING-SETUP.md) · [Android dalillari](DEVICE-TEST-RESULTS.md) · [Play materiallari](play-assets/README.md).
 Qurilma va masofaviy staging sinovlari NOT VERIFIED. Feature freeze.

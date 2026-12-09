@@ -53,7 +53,7 @@ try{
   await page.locator('#nav button').nth(2).click();
   const pending=page.waitForEvent('download');
   await page.locator('#export').click();
-  assert.equal((await pending).suggestedFilename(),'birga-business.csv');
+  assert.equal((await pending).suggestedFilename(),'allwallet-business.csv');
   await shot('admin-moliya');
   await page.locator('#nav button').nth(6).click();
   await page.locator('#page select').first().selectOption('notification');

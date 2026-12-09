@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1A** | AllWallet nomi, uch logotip varianti, Android/PWA grafiklari va uch tilli Play materiallari. Texnik identifikatorlar saqlangan. | [Brend](branding/allwallet/README.md) |
 | **PHASE 06.1** | Staging build yo‘riqnomasi, haqiqiy qurilma test protokoli, uch tilli statik sahifalar va Play materiallari. | [Qurilma dalillari](DEVICE-TEST-RESULTS.md) |
 | **PHASE 05** | API 36, izolyatsiyalangan APK/AAB auditi, COMMIT nazorati, PDF chegarasi, staging o‘chirish yo‘li va Play hujjatlari. | [Checklist](RELEASE-CHECKLIST.md) |
 | **PHASE 04.9** | Smart Debt, byudjet va jamg‘arma maqsadlari, to‘lov eslatmalari, shtrix-kod, lokal bildirishnomalar, CSV/XLSX/PDF eksport va Smart Purchase. | [Smart Tools](SMART-TOOLS-SETUP.md) |

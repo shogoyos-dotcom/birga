@@ -32,7 +32,7 @@ const reb = t => t.split(HASH).join(B);
 const DIR = join(tmpdir(), 'birga-sw2-' + process.pid);
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(DIR, { recursive: true });
-['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'].forEach(f => {
+['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'allwallet-mark.svg', 'allwallet-192.png', 'allwallet-512.png'].forEach(f => {
   if (existsSync('../' + f)) copyFileSync('../' + f, join(DIR, f));
 });
 writeFileSync(join(DIR, 'sb-stub.js'), 'window.supabase=undefined;');

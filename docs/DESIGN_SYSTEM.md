@@ -1,5 +1,7 @@
 # Birga Hamyon dizayn tizimi
 
+AllWallet brendi barcha sakkiz mavzuda bitta [vizual belgi](branding/allwallet/README.md) ishlatadi. Emerald Fold vaqtinchalik variant. Mavzu tokenlari, mavzu nomlari va foydalanuvchi sozlamalari saqlangan.
+
 PHASE 04.3F mavzulari Sozlamalar → Dizayn mavzulari orqali tanlanadi.
 Emerald Glass birinchi variant. Har bir mavzu o‘z yoritishi, shisha
 chegarasi, hamyon materiali va fon naqshiga ega. Neon Mint neon to‘r,

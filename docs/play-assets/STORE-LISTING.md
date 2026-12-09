@@ -1,6 +1,6 @@
 # Store Listing — uz / ru / en
 
-**Nomi / Название / Name:** Birga Hamyon
+**Nomi / Название / Name:** AllWallet: Finance & Business
 
 | Til | Qisqa tavsif |
 | --- | --- |
@@ -10,15 +10,21 @@
 
 ## O‘zbekcha
 
-Birga Hamyon shaxsiy kirim va chiqimlar, byudjet va ombor hisobini bir joyda yuritishga yordam beradi. Hisobotlarni faylga eksport qiling, chekni qurilmada o‘qing va to‘lovlar uchun eslatma belgilang. Hisob bilan guruh xarajatlari, a’zolar ulushi va kim kimga qarzdorligini kuzating. Ilova mablag‘ saqlamaydi, bank hisobini ochmaydi va to‘lov yoki pul o‘tkazmasini bajarmaydi.
+AllWallet shaxsiy kirim va chiqimlar, byudjet va ombor hisobini bir joyda yuritishga yordam beradi. Hisobotlarni faylga eksport qiling, chekni qurilmada o‘qing va to‘lovlar uchun eslatma belgilang. Hisob bilan guruh xarajatlari, a’zolar ulushi va kim kimga qarzdorligini kuzating. Ilova mablag‘ saqlamaydi, bank hisobini ochmaydi va to‘lov yoki pul o‘tkazmasini bajarmaydi.
 
 ## Русский
 
-Birga Hamyon помогает учитывать личные доходы, расходы, бюджеты и запасы. Экспортируйте отчёты, распознавайте чеки на устройстве и настраивайте напоминания о платежах. С аккаунтом доступны групповые расходы, доли участников и расчёт задолженности. Приложение не хранит деньги, не открывает банковские счета и не проводит платежи или переводы.
+AllWallet помогает учитывать личные доходы, расходы, бюджеты и запасы. Экспортируйте отчёты, распознавайте чеки на устройстве и настраивайте напоминания о платежах. С аккаунтом доступны групповые расходы, доли участников и расчёт задолженности. Приложение не хранит деньги, не открывает банковские счета и не проводит платежи или переводы.
 
 ## English
 
-Birga Hamyon helps you track personal income, expenses, budgets, and inventory. Export reports, scan receipts on your device, and set payment reminders. With an account, track group expenses, member shares, and who owes whom. The app does not hold money, open bank accounts, or process payments or transfers.
+AllWallet helps you track personal income, expenses, budgets, and inventory. Export reports, scan receipts on your device, and set payment reminders. With an account, track group expenses, member shares, and who owes whom. The app does not hold money, open bank accounts, or process payments or transfers.
+
+**Shior / Слоган / Tagline**
+
+- Barcha moliyaviy hisoblaringiz bir joyda
+- Все ваши финансы в одном месте
+- All your finances in one place
 
 ## Data Safety — yuboriladigan build bo‘yicha
 

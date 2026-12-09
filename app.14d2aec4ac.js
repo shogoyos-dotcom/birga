@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '28c9b4f1cb';
+window.BIRGA_BUILD = '14d2aec4ac';
 (function(){
 "use strict";
 
@@ -459,7 +459,8 @@ var I18N = {
   "Saqlamasdan chiqasizmi?":["Выйти без сохранения?","Leave without saving?"],
   "Tahrirlashni davom ettirish":["Продолжить редактирование","Keep editing"],
   "Saqlamasdan chiqish":["Выйти без сохранения","Discard changes"],
-  "Birga Hamyondan chiqasizmi?":["Выйти из Birga Hamyon?","Leave Birga Hamyon?"],
+  "Barcha moliyaviy hisoblaringiz bir joyda":["Все ваши финансы в одном месте","All your finances in one place"],
+  "AllWalletdan chiqasizmi?":["Выйти из AllWallet?","Leave AllWallet?"],
   "Guruhdan tushum":["Доход от группы","Group income"],
   "Guruh xarajati":["Расход группы","Group expense"],
   "Pulni boshqa a‘zo to‘lagan — kassangizdagi pulga tegmaydi.":["Платил другой участник — на ваши наличные не влияет.","Another member paid — your cash is unaffected."],
@@ -564,7 +565,7 @@ var I18N = {
   "Shu guruhga ko‘chirish":["Перенести в эту группу","Move to this group"],
   "Amaliyotlar bo‘limiga":["В раздел «Операции»","In Transactions,"],
   "Amaliyotni tahrirlash":["Изменить операцию","Edit transaction"],
-  "Birga Hamyon — taklif":["Birga Hamyon — приглашение","Birga Hamyon — invite"],
+  "AllWallet — taklif":["AllWallet — приглашение","AllWallet — invite"],
   "Byudjet belgilanmagan":["Бюджет не задан","No budget set"],
   "Email tasdiqlanmagan.":["Эл. почта не подтверждена.","Email not confirmed."],
   "Kirim — kategoriyalar":["Приход — категории","Income — categories"],
@@ -1469,7 +1470,7 @@ function glassGallery(){
     +(appearance.theme ? '<button class="btn btn-block" data-sv="margin-top:8px" data-act="glass-apply" data-v="">Standart ko‘rinish</button>' : '')+'</section>';
 }
 function glassHeader(){
-  return '<div class="glass-head"><div class="glass-brand">'+glassIcon('wallet')+'Birga Hamyon</div>'
+  return '<div class="glass-head"><div class="glass-brand"><img src="allwallet-mark.svg" width="30" height="30" alt="">AllWallet</div>'
     +'<div class="glass-head-actions"><button class="glass-icon-btn" data-act="glass-notify" aria-label="Bildirishnomalar">'+glassIcon('bell')+'</button>'
     +'<button class="glass-icon-btn" data-act="nav" data-screen="profil" aria-label="Profil">'+glassIcon('profile')+'</button></div></div>';
 }
@@ -2861,21 +2862,21 @@ var TIER_ORDER = ['free','premium','business'];
    `ENT.applyConfig()` uni ustiga qo‘yadi, kod o‘zgarmaydi. */
 var TIERS = {
   free: {
-    name:'Free', ads:true,
+    name:'AllWallet Free', ads:true,
     limits:{ groups:3, members:8, items:50, entries:1000, receipts:20,
              aiCheck:5, aiVoice:0, aiAsk:0, aiBiz:0 },
     feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
             exportReports:0, multiDevice:0, audit:0, support:'hujjat' }
   },
   premium: {
-    name:'Premium', ads:false,
+    name:'AllWallet Premium', ads:false,
     limits:{ groups:25, members:50, items:2000, entries:25000, receipts:300,
              aiCheck:100, aiVoice:100, aiAsk:200, aiBiz:0 },
     feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
             exportReports:1, multiDevice:1, audit:0, support:'email' }
   },
   business: {
-    name:'Business', ads:false,
+    name:'AllWallet Business', ads:false,
     limits:{ groups:100, members:200, items:20000, entries:100000, receipts:2000,
              aiCheck:500, aiVoice:500, aiAsk:1000, aiBiz:100 },
     feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
@@ -3633,7 +3634,7 @@ function openLinkEmail(){
     + '<div data-sv="height:6px"></div>'
     + '<button class="btn btn-primary btn-block" type="submit">Saqlash</button>'
     + '</form>';
-  openModal('Email va parol qo‘shish', body, {
+  openModal('Email va parol qo‘shish', '<p class="note"><b>AllWallet</b></p>'+body, {
     onSubmit:function(form){
       var em=form.email.value.trim(), p1=form.pass.value, p2=form.pass2.value;
       if(!/.+@.+\..+/.test(em)){ alert('Email to‘g‘ri yozilmagan.'); form.email.focus(); return; }
@@ -3669,7 +3670,7 @@ function openSignIn(){
       + 'Diqqat: hozir shu qurilmada ochilgan guruhlar <b>boshqa hisobga</b> tegishli. Kirgandan keyin ular ko‘rinmay qoladi. '
       + 'Agar maqsadingiz hozirgi hisobni saqlash bo‘lsa, «Email qo‘shish» dan foydalaning.</div>'
     : '';
-  var body='<form novalidate>'+warn
+  var body='<form novalidate><p class="note"><b>AllWallet</b><br>Barcha moliyaviy hisoblaringiz bir joyda</p>'+warn
     + '<div class="field"><label>Email</label><input name="email" type="email" inputmode="email" autocomplete="email" autofocus></div>'
     + '<div class="field"><label>Parol</label><input name="pass" type="password" autocomplete="current-password"></div>'
     + '<div data-sv="height:6px"></div>'
@@ -6352,7 +6353,7 @@ function viewHome(){
   var recent=activityList().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,5);
 
   var h=appearance.theme ? glassHeader() : '';
-  h+='<div class="'+(appearance.theme ? 'glass-period' : 'topbar')+'"><div>'+ (appearance.theme ? '' : '<h1>Asosiy</h1>')
+  h+='<div class="'+(appearance.theme ? 'glass-period' : 'topbar')+'"><div>'+ (appearance.theme ? '' : '<h1>Asosiy</h1><div>AllWallet</div>')
     +'<div class="sub" data-sv="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
     + profileChip() + syncChip()
     + (state.isSample?'<span class="sample-tag">Namuna ma‘lumot</span>':'')
@@ -7400,7 +7401,7 @@ function planHeadCard(){
        + '<div class="kv"><span>Tugash sanasi</span><b>' + esc(fmtDay(tr.endsAt)) + '</b></div>';
     if(tr.daysLeft <= 7){
       h += '<div class="note" data-sv="margin-top:8px"><b>Sinov tugayapti.</b> '
-         + 'Tugagach hisob <b>Free</b> ga qaytadi. Sizdan so‘ramasdan '
+         + 'Tugagach hisob <b>AllWallet Free</b> ga qaytadi. Sizdan so‘ramasdan '
          + '<b>hech qanday pul olinmaydi</b> va ma‘lumotlaringiz joyida qoladi.</div>';
     }
   }else if(tr.used){
@@ -7423,7 +7424,7 @@ function planHeadCard(){
     /* CHEKLANGAN OFLAYN HUQUQ: server javobi eskirgan */
     h += '<div class="note" data-sv="margin-top:8px"><b>Obuna holati eskirgan.</b> '
        + 'Oxirgi tekshiruvdan ko‘p vaqt o‘tdi, shuning uchun tarif '
-       + '<b>Free</b> deb ko‘rsatilmoqda. Internet qaytganda holat '
+       + '<b>AllWallet Free</b> deb ko‘rsatilmoqda. Internet qaytganda holat '
        + 'qayta tekshiriladi. <b>Ma‘lumotlaringizga bu ta‘sir qilmaydi.</b></div>';
   }
   if(N.src === 'cache'){
@@ -7650,7 +7651,7 @@ function trialAsk(t){
     + '<b>30 kunga</b> ochiladi.<ul data-sv="margin:8px 0 0 18px;padding:0">'
     + '<li>Bank kartasi <b>so‘ralmaydi</b>.</li>'
     + '<li>Sinov tugagach <b>avtomatik pul olinmaydi</b> — hisob o‘zi '
-    + '<b>Free</b> ga qaytadi.</li>'
+    + '<b>AllWallet Free</b> ga qaytadi.</li>'
     + '<li>Ma‘lumotlaringiz <b>joyida qoladi</b>, birorta yozuv '
     + 'o‘chirilmaydi va yashirilmaydi.</li>'
     + '<li>Sinov <b>bir marta</b> beriladi; Premium va Business orasida '
@@ -7767,7 +7768,7 @@ function viewPlans(){
 
 function viewSettings(){
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="profil">‹ Profil</button></div>'
-       +'<h1 data-sv="margin:2px 0 14px">Sozlamalar</h1><div class="stack">';
+       +'<h1 data-sv="margin:2px 0 14px">Sozlamalar</h1><div class="stack"><p class="note">AllWallet</p>';
   h+=glassGallery();
   h+=themeCard();
   h+=langCard();
@@ -9420,7 +9421,7 @@ function syncToolNotifications(){
         date=new Date(Date.now()+15000);immediate.set(id,slot);
       }
       seen.add(slot);
-      desired.set(id,{id:id,title:'Birga Hamyon',body:tr(SMART_TOOLS.types[row.type]),schedule:{at:date}});
+      desired.set(id,{id:id,title:'AllWallet',body:tr(SMART_TOOLS.types[row.type]),schedule:{at:date}});
     });
     var remove=[];
     old.forEach(function(item){
@@ -9687,7 +9688,7 @@ var PROFESSIONAL_EXPORT = (function(){
     return zip({
       '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
       '_rels/.rels':'<Relationships xmlns="'+packageRel+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-      'xl/workbook.xml':'<workbook xmlns="'+main+'" xmlns:r="'+rel+'"><sheets><sheet name="Birga Hamyon" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      'xl/workbook.xml':'<workbook xmlns="'+main+'" xmlns:r="'+rel+'"><sheets><sheet name="AllWallet" sheetId="1" r:id="rId1"/></sheets></workbook>',
       'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+packageRel+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
       'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+main+'"><sheetData>'+data+'</sheetData></worksheet>'
     });
@@ -9713,10 +9714,12 @@ var PROFESSIONAL_EXPORT = (function(){
       var page=rows.slice(start,start+size), id=3+ids.length*3;
       ids.push(id);
       ctx.fillStyle='#fff';ctx.fillRect(0,0,1190,1684);
-      ctx.font='23px Arial,sans-serif';ctx.textBaseline='middle';
+      ctx.textBaseline='middle';ctx.fillStyle='#152721';ctx.font='bold 26px Arial,sans-serif';
+      ctx.fillText('AllWallet',50,40);
+      ctx.font='23px Arial,sans-serif';
       var width=1100/columns;
       page.forEach(function(row,index){
-        var y=55+index*stride;
+        var y=88+index*stride;
         if(index%2===0){ctx.fillStyle='#edf5f1';ctx.fillRect(44,y-stride/2,1100,stride);}
         ctx.fillStyle='#152721';
         row.forEach(function(value,i){
@@ -9899,7 +9902,7 @@ function openProfessionalExport(){
       try{
         var blob=name==='csv'?new Blob([PROFESSIONAL_EXPORT.csv(data)],{type:'text/csv;charset=utf-8'}):
           name==='xlsx'?PROFESSIONAL_EXPORT.xlsx(data):await PROFESSIONAL_EXPORT.pdf(data);
-        if(form.isConnected&&sameSess(owner,generation))await deliverToolFile(blob,'birga-hisobot-'+initial+'.'+name);
+        if(form.isConnected&&sameSess(owner,generation))await deliverToolFile(blob,'allwallet-report-'+initial+'.'+name);
       }catch(error){if(form.isConnected)preview.textContent=tr(error.message==='pdf_limit'?'PDF uchun davrni qisqartiring.':'Faylga saqlanmadi.');}
       finally{button.disabled=false;}
     };
@@ -10925,14 +10928,14 @@ function readBackup(raw){
    natijasidan (PHASE 04 F). Androidda fayl «Documents» ga tushadi va
    tizim «Ulashish» oynasi ochiladi; brauzerda oddiy yuklab olish. */
 function saveBackupFile(el, txt){
-  var fname = 'birga-zaxira-' + today() + '.json';
+  var fname = 'allwallet-backup-' + today() + '.json';
   var FS = nat('Filesystem'), SH = nat('Share');
   if(FS && FS.writeFile){
     FS.writeFile({path:fname, data:txt, directory:'DOCUMENTS', encoding:'utf8'})
       .then(function(r){
         if(el) el.textContent = 'Saqlandi ✓';
         if(SH && SH.share && r && r.uri){
-          return SH.share({title:'Birga Hamyon zaxirasi', url:r.uri,
+          return SH.share({title:'AllWallet zaxirasi', url:r.uri,
                            dialogTitle:'Zaxirani ulashish'});
         }
       })
@@ -11007,13 +11010,13 @@ function importBackup(raw){
   if(raw.length > MAX_IMPORT){ alert('Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.'); return; }
   var bk = readBackup(raw);
   if(!bk){
-    alert('Faylni o‘qib bo‘lmadi — bu Birga Hamyon zaxirasiga o‘xshamaydi.\n\nMavjud ma‘lumotingizga tegilmadi.');
+    alert('Faylni o‘qib bo‘lmadi — bu AllWallet zaxirasiga o‘xshamaydi.\n\nMavjud ma‘lumotingizga tegilmadi.');
     return;
   }
   var obj = bk.data;
   /* ---- TEKSHIRUV: avval hamma narsa, keyin yozish ---- */
   if(typeof obj !== 'object' || Array.isArray(obj) || !obj.version){
-    alert('Bu fayl Birga Hamyon zaxirasiga o‘xshamaydi.\n\nIchida «version» maydoni bo‘lishi kerak. Mavjud ma‘lumotingizga tegilmadi.');
+    alert('Bu fayl AllWallet zaxirasiga o‘xshamaydi.\n\nIchida «version» maydoni bo‘lishi kerak. Mavjud ma‘lumotingizga tegilmadi.');
     return;
   }
   if(badShape(obj)){
@@ -12706,7 +12709,7 @@ function copyText(txt, btn, okText, area){
 
 /* ---------- SERVER RUXSATLARI (SQL) ---------- */
 var PERM_SQL = [
-  "-- Birga Hamyon — serverni yangilash.",
+  "-- AllWallet — serverni yangilash.",
   "-- Supabase ▸ SQL Editor ▸ New query ▸ shu matnni joylab Run bosing.",
   "-- Qayta-qayta ishga tushirsa ham xavfsiz.",
   "",
@@ -12887,7 +12890,7 @@ document.addEventListener('click', function(e){
       var bl = new Blob([raw], {type:'application/json'});
       var ln = document.createElement('a');
       ln.href = URL.createObjectURL(bl);
-      ln.download = 'birga-buzilgan-' + today() + '.json';
+      ln.download = 'allwallet-recovery-' + today() + '.json';
       document.body.appendChild(ln); ln.click(); document.body.removeChild(ln);
       setTimeout(function(){ URL.revokeObjectURL(ln.href); }, 2000);
     }catch(e){ alert('Nusxa olinmadi: ' + (e && e.message)); }
@@ -13184,7 +13187,7 @@ document.addEventListener('click', function(e){
   }
   if(a==='share-link'){
     var lk=el.dataset.link;
-    if(navigator.share){ navigator.share({title:'Birga Hamyon — taklif', text:'Guruhga qo‘shiling:', url:lk}).catch(function(){}); }
+    if(navigator.share){ navigator.share({title:'AllWallet — taklif', text:'Guruhga qo‘shiling:', url:lk}).catch(function(){}); }
     else { copyText(lk, el, 'Nusxa olindi ✓', document.getElementById('ioout')); }
     return;
   }
@@ -13361,7 +13364,7 @@ function bioEnroll(cb){
     B.isAvailable({useFallback:false}).then(function(r){
       if(!r || !r.isAvailable){ bioEnrollWeb(cb); return; }
       B.verifyIdentity({enroll:true,reason:'Barmoq izini ulash',
-                        title:'Birga Hamyon',
+                        title:'AllWallet',
                         subtitle:'Qulfni barmoq izi bilan ochish',
                         description:''})
         .then(function(){ cb('native'); }, function(){ cb(null); });
@@ -13374,8 +13377,8 @@ function bioEnrollWeb(cb){
   if(!navigator.credentials || !navigator.credentials.create){ cb(null); return; }
   navigator.credentials.create({publicKey:{
     challenge: rnd32(),
-    rp: {name:'Birga Hamyon'},
-    user: {id: rnd32(), name:'birga', displayName:'Birga Hamyon'},
+    rp: {name:'AllWallet'},
+    user: {id: rnd32(), name:'birga', displayName:'AllWallet'},
     pubKeyCredParams: [{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
     authenticatorSelection: {authenticatorAttachment:'platform', userVerification:'required'},
     timeout: 60000, attestation: 'none'
@@ -13385,7 +13388,7 @@ function bioCheck(id, cb){
   var B = bioNative();
   if(id === 'native' || (B && id === 'native')){
     if(!B){ cb(false); return; }
-    B.verifyIdentity({reason:'Qulfni ochish', title:'Birga Hamyon',
+    B.verifyIdentity({reason:'Qulfni ochish', title:'AllWallet',
                       subtitle:'Barmoq izi yoki yuz', description:''})
       .then(function(){ cb(true); }, function(){ cb(false); });
     return;
@@ -13488,7 +13491,7 @@ function lockShow(){
   var pin = '', tries = 0;
   var draw = function(msg, bad){
     var bio = cfg.bio && cfg.credId;
-    lockEl.innerHTML = tr('<div class="lk-title">Birga Hamyon</div>'
+    lockEl.innerHTML = tr('<div class="lk-title">AllWallet</div>'
       + '<div class="lk-sub'+(bad?' bad':'')+'" id="lksub">'+esc(msg || (cfg.kind==='pin' ? 'PIN kodni kiriting' : 'Grafik kalitni chizing'))+'</div>'
       + (cfg.kind==='pin' ? (lockDotsHtml(pin.length, cfg.len) + lockPadHtml('OK')) : lockGridHtml())
       + (bio ? '<div class="lk-row"><button class="btn" type="button" id="lkbio">Barmoq izi / Face ID</button></div>' : ''));

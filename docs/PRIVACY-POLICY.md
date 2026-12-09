@@ -1,4 +1,4 @@
-# Birga Hamyon — Maxfiylik siyosati / Политика конфиденциальности / Privacy Policy
+# AllWallet — Maxfiylik siyosati / Политика конфиденциальности / Privacy Policy
 
 Nashr qoralamasi / Проект для публикации / Publication draft. Amaldagi aloqa, ochiq URL va retention jadvali tasdiqlanishi kerak.
 

@@ -1,10 +1,10 @@
-# PLAY STORE SETUP — Birga Hamyon
+# PLAY STORE SETUP — AllWallet
 
 Holat: Play Console uchun qoralama. Developer rekvizitlari, URLlar, retention va production o‘chirishdan foydalanish tasdiqlanishi kerak.
 
 | Maydon | Taklif |
 | --- | --- |
-| Ilova nomi | Birga Hamyon |
+| Ilova nomi | AllWallet: Finance & Business (29 belgi, uz/ru/en) |
 | Qisqa tavsif | Kirim, chiqim, byudjet, ombor va guruh hisob-kitobini kuzating. |
 | Kategoriya | Finance |
 | Privacy Policy URL | Domen tasdiqlanishi kerak. [Uch tilli HTML](play-assets/privacy.html). |
@@ -14,9 +14,11 @@ Holat: Play Console uchun qoralama. Developer rekvizitlari, URLlar, retention va
 | Content rating | IARC savollarini haqiqiy build bo‘yicha to‘ldiring. Guruh orqali matn va chek ulashish mavjud. |
 | App access | Asosiy lokal yo‘llar ochiq. Guruh va hisob funksiyalari uchun ishlaydigan alohida tester hisoblari va ko‘rsatmalar tayyorlanadi. |
 
+Google Play nomi uchun chegara 30 belgi. AllWallet savdo belgisi bo‘yicha yakuniy huquqiy tekshiruv ochiq. [Play Store nom talablari](https://support.google.com/googleplay/android-developer/answer/9859152) · [Uch tildagi listing](play-assets/STORE-LISTING.md)
+
 ## To‘liq tavsif
 
-Birga Hamyon shaxsiy kirim va chiqimlarni qayd qilish, byudjet tuzish, omborni kuzatish va guruh xarajatlarini hisoblash uchun mo‘ljallangan. Chekni qurilmada o‘qish, qarz tavsiyalari va hisobotlarni faylga chiqarish imkoniyatlari bor. Ilova bank hisobi ochmaydi, mablag‘ ushlamaydi va haqiqiy pul o‘tkazmalarini bajarmaydi.
+AllWallet shaxsiy kirim va chiqimlarni qayd qilish, byudjet tuzish, omborni kuzatish va guruh xarajatlarini hisoblash uchun mo‘ljallangan. Chekni qurilmada o‘qish, qarz tavsiyalari va hisobotlarni faylga chiqarish imkoniyatlari bor. Ilova bank hisobi ochmaydi, mablag‘ ushlamaydi va haqiqiy pul o‘tkazmalarini bajarmaydi.
 
 ## Data Safety va moliyaviy deklaratsiya
 
