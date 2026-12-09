@@ -25,7 +25,7 @@ try {
     await r.fulfill({response, body});
   });
   await page.goto(base.href);
-  await page.waitForFunction(() => typeof window.rebrandPreview === 'function');
+  assert.equal(await page.evaluate(() => typeof window.rebrandPreview), 'function');
   assert.equal(await page.title(), 'AllWallet');
   if (media) await mkdir(media, {recursive:true});
   for (const language of ['uz', 'ru', 'en']) {
@@ -34,7 +34,10 @@ try {
       const brand = page.locator('.glass-brand');
       await brand.waitFor();
       assert.equal((await brand.textContent()).trim(), 'AllWallet');
-      await page.waitForFunction(() => document.querySelector('.glass-brand img')?.naturalWidth > 0);
+      assert.ok(await brand.locator('img').evaluate(async image => {
+        await image.decode();
+        return image.naturalWidth;
+      }));
       assert.equal(await page.locator('html').getAttribute('data-glass'), theme);
       assert.doesNotMatch(await page.locator('body').innerText(), oldBrand);
       if (media && ((language === 'uz' && theme === 'emerald') || (language === 'en' && theme === 'pearl') || (language === 'ru' && theme === 'royal'))) {

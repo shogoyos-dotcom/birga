@@ -179,7 +179,7 @@ try {
     await open(pg); await pg.waitForTimeout(500); await planOpen(pg);
     const kv = await planKv(pg);
     const paid = ['active','grace','cancelled'].indexOf(st) >= 0;
-    const okTier = paid ? 'Premium' : 'Free';
+    const okTier = paid ? 'AllWallet Premium' : 'AllWallet Free';
     must(kv['Tarif'] === okTier, st + ' → tarif ' + kv['Tarif'] + ' (kutilgan ' + okTier + ')');
   }
 
@@ -188,13 +188,13 @@ try {
   await setCfg(pg, { uid: 'u1', state: 'active', verified: false,
                      tier: 'business', paid_until: future(30) });
   await open(pg); await pg.waitForTimeout(500); await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Free',
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free',
        '`verified` false → HUQUQ YO‘Q, tarif Free');
   await setCfg(pg, { uid: 'u1', state: 'active', verified: true,
                      tier: 'business', paid_until: future(30), auto_renew: true });
   await open(pg); await pg.waitForTimeout(500); await planOpen(pg);
   let kv3 = await planKv(pg);
-  must(kv3['Tarif'] === 'Business', 'Server tasdiqlagach — Business');
+  must(kv3['Tarif'] === 'AllWallet Business', 'Server tasdiqlagach — Business');
   must(kv3['Obuna'] === 'Faol', 'Holat ko‘rsatildi: ' + kv3['Obuna']);
   must(kv3['Avtomatik yangilanish'] === 'yoqilgan', 'Avtomatik yangilanish aytildi');
   must(!!kv3['Keyingi to‘lov'], 'Keyingi to‘lov sanasi bor');
@@ -204,7 +204,7 @@ try {
   await setCfg(pg, { uid: 'u1', state: 'active', verified: true,
                      tier: 'business', paid_until: past(1) });
   await open(pg); await pg.waitForTimeout(500); await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Free', 'Muddat o‘tgan → Free');
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free', 'Muddat o‘tgan → Free');
 
   /* ---------- 5. Bekor qilingan obuna — muddatgacha ishlaydi ---------- */
   console.log('\n--- 5. Bekor qilingan obuna ---');
@@ -213,7 +213,7 @@ try {
   await open(pg); await pg.waitForTimeout(500); await planOpen(pg);
   const kv5 = await planKv(pg);
   T = await txt();
-  must(kv5['Tarif'] === 'Premium', 'Bekor qilingan, lekin tarif hali Premium');
+  must(kv5['Tarif'] === 'AllWallet Premium', 'Bekor qilingan, lekin tarif hali Premium');
   must(kv5['Obuna'] === 'Bekor qilingan', 'Holat — «Bekor qilingan»');
   must(kv5['Avtomatik yangilanish'] === 'o‘chirilgan', 'Avtomatik yangilanish o‘chiq');
   must(/To‘langan muddat tugaguncha/.test(T), 'Muddatgacha ishlashi yozilgan');
@@ -224,10 +224,10 @@ try {
   await setCfg(pg, { uid: 'u1', state: 'active', verified: true,
                      tier: 'premium', paid_until: future(60), auto_renew: true });
   await open(pg); await pg.waitForTimeout(600); await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Premium', 'Onlayn — Premium');
+  must((await planKv(pg))['Tarif'] === 'AllWallet Premium', 'Onlayn — Premium');
   await ctx.setOffline(true);
   await open(pg); await pg.waitForTimeout(500); await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Premium', 'Qisqa oflaynda huquq SAQLANADI');
+  must((await planKv(pg))['Tarif'] === 'AllWallet Premium', 'Qisqa oflaynda huquq SAQLANADI');
   /* Soatni 10 kun oldinga suramiz — kesh 7 kundan eskiradi */
   await pg.evaluate(() => {
     if (!window.__realNow) window.__realNow = Date.now;
@@ -238,7 +238,7 @@ try {
   await pg.click('[data-screen="plans"]');
   await pg.locator('.ptab').first().waitFor({ state: 'visible', timeout: 8000 });
   const kv6 = await planKv(pg); T = await txt();
-  must(kv6['Tarif'] === 'Free', 'Kesh eskirgach pullik tarif BERILMAYDI: ' + kv6['Tarif']);
+  must(kv6['Tarif'] === 'AllWallet Free', 'Kesh eskirgach pullik tarif BERILMAYDI: ' + kv6['Tarif']);
   must(/Obuna holati eskirgan/.test(T), 'Sababi ekranda yozilgan');
   must(/ta‘sir qilmaydi/.test(T), 'Ma‘lumotga ta‘sir qilmasligi aytilgan');
   must(await hash(pg) === H0, 'Ma‘lumot DAXLSIZ (SHA-256 o‘sha)');
@@ -250,7 +250,7 @@ try {
   await setCfg(pg, { uid: 'u1', state: 'active', verified: true,
                      tier: 'premium', paid_until: future(3), auto_renew: true });
   await open(pg); await pg.waitForTimeout(600); await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Premium', 'Boshida Premium');
+  must((await planKv(pg))['Tarif'] === 'AllWallet Premium', 'Boshida Premium');
   /* Soatni ORQAGA suramiz — muddat UZAYMASLIGI kerak */
   await pg.evaluate(() => {
     if (!window.__realNow) window.__realNow = Date.now;
@@ -261,7 +261,7 @@ try {
   await pg.click('[data-screen="plans"]');
   await pg.locator('.ptab').first().waitFor({ state: 'visible', timeout: 8000 });
   const kv7 = await planKv(pg);
-  must(kv7['Tarif'] === 'Premium' || kv7['Tarif'] === 'Free',
+  must(kv7['Tarif'] === 'AllWallet Premium' || kv7['Tarif'] === 'AllWallet Free',
        'Soat orqaga surilsa ham tarif oshmaydi: ' + kv7['Tarif']);
   /* Soatni OLDINGA suramiz — muddat tugashi kerak */
   await pg.evaluate(() => { Date.now = () => window.__realNow() + 10 * 86400000; });
@@ -269,7 +269,7 @@ try {
   await pg.click('[data-screen="settings"]'); await pg.waitForTimeout(250);
   await pg.click('[data-screen="plans"]');
   await pg.locator('.ptab').first().waitFor({ state: 'visible', timeout: 8000 });
-  must((await planKv(pg))['Tarif'] === 'Free',
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free',
        'Soat oldinga surilsa muddat TUGAYDI (xavfsiz tomon)');
   await pg.evaluate(() => { Date.now = window.__realNow; });
 
@@ -284,7 +284,7 @@ try {
     srvNow: Date.now(), at: Date.now()
   })));
   await open(pg); await pg.waitForTimeout(800); await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Free',
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free',
        'Server «free» degach qo‘lda yozilgan «business» BEKOR bo‘ldi');
 
   /* ---------- 9. Sinov: TASDIQLANGAN HISOB ---------- */
@@ -317,7 +317,7 @@ try {
   await pg.evaluate(() => { try{ window.dispatchEvent(new Event('online')); }catch(e){} });
   await pg.waitForTimeout(3500);
   await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Free',
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free',
        'Sekin ESKI javob tez YANGI javobni bosib ketmadi: ' + (await planKv(pg))['Tarif']);
 
   /* ---------- 11. Ma'lumot daxlsizligi ---------- */

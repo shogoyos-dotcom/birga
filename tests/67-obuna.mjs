@@ -224,7 +224,7 @@ try {
   console.log('\n--- 1. Yangi foydalanuvchi ---');
   await planOpen(pg);
   let kv = await planKv(pg);
-  must(kv['Tarif'] === 'Free', 'Tarif — Free: ' + kv['Tarif']);
+  must(kv['Tarif'] === 'AllWallet Free', 'Tarif — Free: ' + kv['Tarif']);
   must(!kv['Qolgan kun'], 'Sinov faol emas');
   must(!kv['Sinov'], 'Sinov AVTOMATIK berilmadi');
   must(await pg.evaluate(() => window.__sub.trials) === 0,
@@ -265,7 +265,7 @@ try {
   await pg.click('#modal button[type=submit]');
   await pg.waitForTimeout(900);
   kv = await planKv(pg);
-  must(kv['Tarif'] === 'Premium', 'Joriy tarif — Premium: ' + kv['Tarif']);
+  must(kv['Tarif'] === 'AllWallet Premium', 'Joriy tarif — Premium: ' + kv['Tarif']);
   must(kv['Qolgan kun'] === '30', 'Qolgan kun — 30: ' + kv['Qolgan kun']);
   must(!!kv['Tugash sanasi'], 'Tugash sanasi ko‘rsatildi: ' + kv['Tugash sanasi']);
   must(await pg.evaluate(() => window.__sub.trials) === 1, 'Serverga AYNAN BIR marta so‘raldi');
@@ -300,7 +300,7 @@ try {
        'Soat 60 kun ORQAGA surilganda ham qolgan kun 30 dan oshmadi: ' + k5['Qolgan kun']);
   k5 = await shift(40);
   must(!k5['Qolgan kun'], 'Soat 40 kun oldinga surilsa sinov TUGAGAN hisoblanadi');
-  must(k5['Tarif'] === 'Free', 'Tarif Free ga qaytdi (xavfsiz tomon): ' + k5['Tarif']);
+  must(k5['Tarif'] === 'AllWallet Free', 'Tarif Free ga qaytdi (xavfsiz tomon): ' + k5['Tarif']);
   await pg.evaluate(() => { Date.now = window.__realNow; });
   k5 = await shift(0);
   must(k5['Qolgan kun'] === '30', 'Soat tiklangach sinov yana 30 kun: ' + k5['Qolgan kun']);
@@ -350,7 +350,7 @@ try {
   await pg.click('[data-act="trial-switch"][data-t="business"]');
   await pg.waitForTimeout(900);
   kv = await planKv(pg);
-  must(kv['Tarif'] === 'Business', 'Tarif Business ga almashdi: ' + kv['Tarif']);
+  must(kv['Tarif'] === 'AllWallet Business', 'Tarif Business ga almashdi: ' + kv['Tarif']);
   must(kv['Tugash sanasi'] === endBefore,
        'Tugash sanasi O‘ZGARMADI: ' + kv['Tugash sanasi'] + ' = ' + endBefore);
   must(/yangi 30 kun bermaydi/.test(await txt()), 'Buni ekran ham aytadi');
@@ -362,14 +362,14 @@ try {
   await pg.waitForTimeout(600);
   await planOpen(pg);
   kv = await planKv(pg);
-  must(kv['Tarif'] === 'Free', 'Yangi hisob — Free: ' + kv['Tarif']);
+  must(kv['Tarif'] === 'AllWallet Free', 'Yangi hisob — Free: ' + kv['Tarif']);
   must(!kv['Qolgan kun'], 'Oldingi hisobning sinovi O‘TMADI');
   const ends1 = new Date(Date.now() + 30 * 86400000).toISOString();
   await setCfg(pg, { uid: 'u1', trial_used: true, trial_tier: 'premium', trial_ends_at: ends1 });
   await open(pg);
   await pg.waitForTimeout(600);
   await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Premium', 'Egasiga qaytganda huquq ham qaytdi');
+  must((await planKv(pg))['Tarif'] === 'AllWallet Premium', 'Egasiga qaytganda huquq ham qaytdi');
 
   /* ---------- 9. Oflayn ishlash ---------- */
   console.log('\n--- 9. Oflayn ishlash ---');
@@ -379,7 +379,7 @@ try {
   await planOpen(pg);
   kv = await planKv(pg);
   T = await txt();
-  must(kv['Tarif'] === 'Premium', 'Oflaynda oxirgi TASDIQLANGAN huquq ishlaydi: ' + kv['Tarif']);
+  must(kv['Tarif'] === 'AllWallet Premium', 'Oflaynda oxirgi TASDIQLANGAN huquq ishlaydi: ' + kv['Tarif']);
   must(/oxirgi.*tasdiqlangan/i.test(T), 'Holat kesh ekani ochiq yozilgan');
   must(await hash(pg) === H0, 'Oflaynda ham ma‘lumot daxlsiz (SHA-256 o‘sha)');
   const tr0 = await pg.evaluate(() => window.__sub.trials);
@@ -402,7 +402,7 @@ try {
   await open(pg);
   await pg.waitForTimeout(900);
   await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Free',
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free',
        'Server «free» degach telefondagi «business» BEKOR bo‘ldi: ' + (await planKv(pg))['Tarif']);
   const c10 = await entCache(pg, 'u3');
   must(c10 && c10.tier === 'free', 'Kesh ham serverning javobi bilan almashdi');
@@ -415,7 +415,7 @@ try {
   await open(pg);
   await pg.waitForTimeout(700);
   await planOpen(pg);
-  must((await planKv(pg))['Tarif'] === 'Free', 'Egasi boshqa bo‘lgan kesh ISHLATILMADI');
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free', 'Egasi boshqa bo‘lgan kesh ISHLATILMADI');
 
   /* ---------- 11. Eski server (funksiya yo‘q) ---------- */
   console.log('\n--- 11. Eski versiya bilan moslik ---');
@@ -424,7 +424,7 @@ try {
   await pg.waitForTimeout(700);
   await planOpen(pg);
   T = await txt();
-  must((await planKv(pg))['Tarif'] === 'Free', 'Eski serverda tarif — Free (ilova yiqilmaydi)');
+  must((await planKv(pg))['Tarif'] === 'AllWallet Free', 'Eski serverda tarif — Free (ilova yiqilmaydi)');
   must(/schema-04-obuna\.sql/.test(T), 'Foydalanuvchiga SQL kerakligi aytildi');
   must(/usiz ham/.test(T), '«Ilova usiz ham ishlaydi» deb yozilgan');
   must(await hash(pg) === H0, 'Eski serverda ham ma‘lumot daxlsiz');
@@ -437,7 +437,7 @@ try {
   await pg.waitForTimeout(700);
   await planOpen(pg);
   kv = await planKv(pg);
-  must(kv['Tarif'] === 'Free', 'Sinov tugagach Free: ' + kv['Tarif']);
+  must(kv['Tarif'] === 'AllWallet Free', 'Sinov tugagach Free: ' + kv['Tarif']);
   must(!kv['Qolgan kun'], 'Sinov faol emas');
   must(await hash(pg) === H0, 'Tarif PASAYDI, SHA-256 baribir O‘ZGARMADI');
   const c12 = await counts(pg);
