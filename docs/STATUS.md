@@ -7,6 +7,7 @@
 
 **PHASE 05 — security, stability va Google Play tayyorgarligi.**
 API 36, izolyatsiyalangan APK/AAB va native alignment nazorati.
+86 regressiya to‘plami va 6 Edge testi mavjud.
 Takroriy to‘lov COMMIT tekshiruvi, PDF chegarasi va staging o‘chirish navbati.
 Haqiqiy qurilma, production retention va ochiq Play URLlar hali tekshirilmagan.
 [Release checklist](RELEASE-CHECKLIST.md) · [Play Console](PLAY-STORE-SETUP.md).

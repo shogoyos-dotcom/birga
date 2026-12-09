@@ -16,7 +16,7 @@ try {
   sql(database,`do $$ begin
     if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if;
     if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
-    if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls; end if;
+    if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role; end if;
   end $$;`);
   sql(database,readFileSync(new URL('../schema-05-deletion-staging.sql',import.meta.url),'utf8'));
   const id='11111111-1111-4111-8111-111111111111';
