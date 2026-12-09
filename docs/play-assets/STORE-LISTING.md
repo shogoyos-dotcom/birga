@@ -44,3 +44,11 @@ AllWallet helps you track personal income, expenses, budgets, and inventory. Exp
 Moliyaviy funksiyalar shaxsiy va guruh hisobi, byudjet, ombor va hisobotlar. Qarz kalkulyatsiyasi ishtirokchilar hisobidir. Bank, kredit berish, to‘lov vositachiligi yoki pul o‘tkazish xizmatlari yo‘q. Console variantlarini shu amaldagi funksiyalar bilan solishtiring. [Google Play deklaratsiyasi](https://support.google.com/googleplay/android-developer/answer/13849271)
 
 App access uchun lokal ekranlarga kirish qadamlarini yozing. Guruh, sinxron va hisob ekranlari uchun ajratilgan muhitda oldindan tasdiqlangan, haqiqiy ma’lumotga ega bo‘lmagan sinov hisobini tayyorlang. Reviewer oddiy login orqali zarur sahifaga yetib borsin. Amaldagi login, kirish qadamlari va tegishli izohni faqat Play Console reviewer maydoniga kiriting. Qoralama rekvizitlari tasdiqlanmagan.
+
+### Доступ для проверки
+
+Локальные разделы доступны без аккаунта. Для проверки групп и синхронизации войдите под заранее подтверждённым тестовым аккаунтом. Откройте «Группы» и выберите тестовую группу. Действующие реквизиты и точные шаги будут указаны в закрытом поле App access в Play Console после подготовки тестовой среды.
+
+### Reviewer access
+
+Local screens are available without an account. To review groups and sync, sign in with a preverified test account. Open Groups and select the test group. The working credentials and exact steps will be provided in the private Play Console App access field once the test environment is ready.
