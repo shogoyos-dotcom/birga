@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '14d2aec4ac';
+window.BIRGA_BUILD = '1451865e1f';
 (function(){
 "use strict";
 
@@ -6252,7 +6252,7 @@ var INFO = {
   tarix: ['Tarix grafigi',
     'Bu grafikning o‘z davri bor: u yuqoridagi filtrga bo‘ysunmaydi va har doim tanlangan oydan orqaga qarab oxirgi oylarni ko‘rsatadi. Tanlangan davrga mos grafik — yuqoridagi «Davr grafigi» kartasida.'],
   tarif: ['Tarif nima beradi?',
-    'Tarif faqat YANGI imkoniyatlarga va katta hajmlarga tegishli. Free da bugun ishlayotgan hamma narsa — hamyon, ombor, guruhlar, hisobotlar, oflayn ish va zaxira — Free da qoladi.\n\nChegaralar hali tasdiqlanmagan, shuning uchun hozir ular umuman qo‘llanmaydi: hech bir amal to‘silmaydi va birorta yozuv yashirilmaydi.\n\nHuquqni server beradi. Telefondagi qiymat faqat ko‘rsatish uchun: uni almashtirib qo‘ygan odam ham hech narsa yutmaydi.'],
+    'Tarif faqat YANGI imkoniyatlarga va katta hajmlarga tegishli. AllWallet Free da bugun ishlayotgan hamma narsa — hamyon, ombor, guruhlar, hisobotlar, oflayn ish va zaxira — AllWallet Free da qoladi.\n\nChegaralar hali tasdiqlanmagan, shuning uchun hozir ular umuman qo‘llanmaydi: hech bir amal to‘silmaydi va birorta yozuv yashirilmaydi.\n\nHuquqni server beradi. Telefondagi qiymat faqat ko‘rsatish uchun: uni almashtirib qo‘ygan odam ham hech narsa yutmaydi.'],
   kassamanba: ['Grafik qaysi raqamlardan chiziladi',
     'Grafik yuqoridagi «Kirim va chiqim» kartasi bilan bitta manbadan oziqlanadi: faqat kassangizdagi amaliyotlar, to‘liq summada. Guruhdagi ulushingiz bu grafikka qo‘shilmaydi — u iqtisodiy hisob, kassa harakati emas.']
 };
@@ -7375,7 +7375,7 @@ function planNow(){
 /* Obuna holatining o‘zbekcha nomi va izohi. Ro‘yxat `SUB_STATES`
    bilan bir xil bo‘lishi SHART — `70-billing.mjs` ▸ 2 tekshiradi. */
 var SUB_LABEL = {
-  free:      ['Obuna yo‘q',      'Free tarifidasiz.'],
+  free:      ['Obuna yo‘q',      'AllWallet Free tarifidasiz.'],
   trial:     ['Bepul sinov',     'Sinov davom etmoqda.'],
   active:    ['Faol',            'Obuna ishlayapti va avtomatik yangilanadi.'],
   pending:   ['Kutilmoqda',      'To‘lov hali tasdiqlanmagan. Tasdiqlangach tarif o‘zi ochiladi.'],
@@ -7383,7 +7383,7 @@ var SUB_LABEL = {
   hold:      ['To‘xtatilgan',    'To‘lov o‘tmadi. To‘lov usulini Google Play da yangilang.'],
   paused:    ['Pauzada',         'Obunani o‘zingiz pauzaga qo‘ygansiz.'],
   cancelled: ['Bekor qilingan',  'Avtomatik yangilanish o‘chirilgan. To‘langan muddat tugaguncha hamma imkoniyat ISHLAYDI.'],
-  expired:   ['Muddati tugagan', 'Obuna tugadi, hisob Free ga qaytdi.'],
+  expired:   ['Muddati tugagan', 'Obuna tugadi, hisob AllWallet Free ga qaytdi.'],
   refunded:  ['Qaytarilgan',     'Pul qaytarildi, obuna yopildi.'],
   revoked:   ['Bekor qilindi',   'Google obunani bekor qildi.']
 };
@@ -7471,9 +7471,9 @@ function planTrialCard(){
        + '<div data-sv="height:10px"></div>'
        + '<button class="btn btn-primary btn-block" data-act="link-email">Email va parol qo‘shish</button>';
   }else{
-    h += '<div class="note">Premium yoki Business ni <b>30 kun bepul</b> sinab ko‘ring. '
+    h += '<div class="note">AllWallet Premium yoki AllWallet Business tarifini <b>30 kun bepul</b> sinab ko‘ring. '
        + '<b>Bank kartasi talab qilinmaydi</b>, sinov tugagach avtomatik pul '
-       + '<b>olinmaydi</b> — hisob o‘zi Free ga qaytadi.</div>'
+       + '<b>olinmaydi</b> — hisob o‘zi AllWallet Free ga qaytadi.</div>'
        + '<div data-sv="height:10px"></div>'
        + '<button class="btn btn-primary btn-block" data-act="trial-start" data-t="premium">'
        + 'Premium ni 30 kun sinash</button>'
@@ -7513,7 +7513,7 @@ function planCompareCard(){
        + '<div class="note" data-sv="margin-top:10px"><b>Narx hali e‘lon qilinmagan.</b> '
        + 'Yuqoridagi chegaralar ham <b>tasdiqlanmagan</b> — ular hozir '
        + '<b>majburiy emas</b> va hech qanday amalni to‘smaydi. '
-       + 'Free da bugun ishlayotgan hamma narsa Free da qoladi.</div></div>';
+       + 'AllWallet Free da bugun ishlayotgan hamma narsa AllWallet Free da qoladi.</div></div>';
 }
 
 /* Limitlardan foydalanish — faqat KO‘RSATISH */
