@@ -942,6 +942,15 @@ function applyStyles(root){
 })();
 
 var I18N = {
+  "Hisobni o‘chirish so‘rovi": ["Запрос на удаление аккаунта", "Account deletion request"],
+  "So‘rov hisobga ta’sir qiladi. Avval zaxira oling va obunani Google Play orqali boshqaring. Guruh yozuvlari boshqa a’zolarga tegishli bo‘lishi mumkin.": ["Сделайте резервную копию и управляйте подпиской в Google Play. Групповые записи могут относиться к другим участникам.", "Back up your data and manage your subscription in Google Play. Group records may concern other members."],
+  "Hisobni o‘chirish so‘rovi ushbu buildda yoqilmagan.": ["Запрос на удаление отключён в этой сборке.", "Account deletion requests are disabled in this build."],
+  "Tasdiqlangan email hisobiga kiring.": ["Войдите в аккаунт с подтверждённой почтой.", "Sign in to a verified email account."],
+  "Tasdiqlash uchun DELETE yozing": ["Введите DELETE для подтверждения", "Type DELETE to confirm"],
+  "So‘rov yuborish": ["Отправить запрос", "Submit request"],
+  "So‘rov qabul qilindi. Hisob tekshiruvdan keyin ko‘rib chiqiladi.": ["Запрос принят и будет рассмотрен.", "Your request was received for review."],
+  "So‘rov qabul qilinmadi. Parol va ulanishni tekshiring.": ["Запрос не принят. Проверьте пароль и подключение.", "Request failed. Check your password and connection."],
+  "PDF 2 500 qatorgacha. Kattaroq hisobot uchun XLSX yoki CSV tanlang yoki davrni qisqartiring.": ["PDF — до 2 500 строк. Выберите XLSX или CSV либо сократите период.","PDF supports up to 2,500 rows. For larger reports, choose XLSX or CSV, or shorten the date range."],
   "Aqlli vositalar": ["Умные инструменты", "Smart tools"],
   "To‘lov tavsiyalari": ["Рекомендации по платежам", "Payment suggestions"],
   "Balanslarni tekshiring.": ["Проверьте балансы.", "Check the balances."],
@@ -3642,6 +3651,14 @@ var BE = (function(){
 
     /* --- hisob (auth) --- */
     session:       function(){ return SB.auth.getSession(); },
+    deletionAvailable: function(){
+      return !!SB&&window.BIRGA_CONFIG?.deletionStagingUrl===baseUrl()&&!!baseUrl()&&
+        window.BIRGA_CONFIG?.enableStagingDeletionRequests===true;
+    },
+    requestDeletion: function(password,confirmation){
+      if(!api.deletionAvailable())return Promise.reject(Error('disabled'));
+      return SB.functions.invoke('request-account-deletion',{body:{password:password,confirmation:confirmation}});
+    },
     signInAnon:    function(){ return SB.auth.signInAnonymously(); },
     signIn:        function(email, pass){ return SB.auth.signInWithPassword({email:email, password:pass}); },
     linkEmail:     function(email, pass){ return SB.auth.updateUser({email:email, password:pass}); },
@@ -4384,6 +4401,7 @@ function sbStart(){
       err.keepSession = true;
       throw err;
     }
+    if(new URLSearchParams(location.search).get('account-deletion')==='1')return null;
     return BE.signInAnon().then(function(x){ if(x.error) throw x.error; return x.data.session; });
   }).then(function(s){
     applySession(s); cloudErr=null;
@@ -8638,6 +8656,7 @@ function viewSettings(){
   h+=ratesCard();
   h+=installCard();
   h+=accountCard();
+  h+='<button class="btn btn-block" data-act="request-account-deletion">Hisobni o‘chirish so‘rovi</button>';
   h+='<div class="card"><div class="card-h"><h2>Tariflar va obuna</h2></div>'
     +'<div class="kv"><span>Joriy tarif</span><b>'+esc(tierName(ENT.tier()))+'</b></div>'
     +(ENT.trial().active
@@ -8938,9 +8957,7 @@ function openTxModal(existing, presetDate, voice, planned){
         clearSample();
         if(save()!==false){
           savingSync();closeModal();render();
-          smartStorageIdle().then(function(ok){
-            if(ok&&planned.validate()&&state.transactions.some(function(tx){return tx.id===planned.id;}))planned.completed();
-          });
+          planned.completed();
         }
         return;
       }
@@ -10159,10 +10176,30 @@ function advanceReminder(entry){
   });
   if(changed)syncToolNotifications();
 }
+var reminderCompletions=new Set();
+async function completeToolPayment(entry,owner,generation){
+  var id=toolOccurrence(entry), lock=JSON.stringify([owner,generation,id]);
+  if(reminderCompletions.has(lock))return false;
+  reminderCompletions.add(lock);
+  try{
+    if(!await smartStorageIdle()||!sameSess(owner,generation)||bootIssue)return false;
+    var disk=JSON.parse(ST.get(STORE_KEY)||'null');
+    if(!disk?.transactions?.some(function(tx){return tx.id===id&&tx.type==='expense'&&tx.amount>0;}))return false;
+    var current=(SMART_TOOLS.read().reminders||[]).find(function(row){return row.id===entry.id&&row.due===entry.due;});
+    if(!current)return false;
+    advanceReminder(current);
+    return true;
+  }catch(error){return false;}
+  finally{reminderCompletions.delete(lock);}
+}
 function confirmToolPayment(entry){
-  var id=toolOccurrence(entry);
-  if(state.transactions.some(function(tx){return tx.id===id;})){advanceReminder(entry);openToolReminders();return;}
-  var owner=SB_UID, generation=SB_GEN;
+  var id=toolOccurrence(entry), owner=SB_UID, generation=SB_GEN;
+  if(state.transactions.some(function(tx){return tx.id===id;})){
+    completeToolPayment(entry,owner,generation).then(function(done){
+      if(done&&sameSess(owner,generation)&&modalEl.querySelector('[data-reminder]'))openToolReminders();
+    });
+    return;
+  }
   openTxModal(null,entry.snooze||entry.due,null,{id:id,
     data:{amount:entry.amount,categoryId:entry.categoryId||fallbackCat('expense'),note:entry.name},
     validate:function(){
@@ -10170,7 +10207,7 @@ function confirmToolPayment(entry){
         return row.id===entry.id&&row.due===entry.due;
       });
     },
-    completed:function(){advanceReminder(entry);}});
+    completed:function(){completeToolPayment(entry,owner,generation);}});
 }
 function openToolReminders(){
   var rows=(SMART_TOOLS.read().reminders||[]).slice().sort(function(a,b){return (a.snooze||a.due).localeCompare(b.snooze||b.due);});
@@ -10467,6 +10504,7 @@ var PROFESSIONAL_EXPORT = (function(){
   function xml(value){return String(value??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,function(ch){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch];
   });}
+  var pdfLimit=2500;
   function csv(rows){
     return '\ufeff'+rows.map(function(row){return row.map(function(value){
       var text=String(value??'');
@@ -10524,7 +10562,7 @@ var PROFESSIONAL_EXPORT = (function(){
   }
   async function pdf(rows){
     var encoder=new TextEncoder();
-    if(rows.length>2500)throw Error('pdf_limit');
+    if(rows.length>pdfLimit)throw Error('pdf_limit');
     var parts=[], offsets=[0], pointer=0, ids=[], canvas=document.createElement('canvas');
     canvas.width=1190;canvas.height=1684;
     var ctx=canvas.getContext('2d'), size=44, stride=35, columns=rows.reduce(function(max,row){return Math.max(max,row.length);},1);
@@ -10655,7 +10693,7 @@ var PROFESSIONAL_EXPORT = (function(){
     if(warnings)header.push([tr('YAKUNIY emas')]);
     return header.concat([head.map(tr)],lines);
   }
-  return {csv:csv,xlsx:xlsx,pdf:pdf,report:report};
+  return {csv:csv,xlsx:xlsx,pdf:pdf,report:report,pdfLimit:pdfLimit};
 })();
 
 async function deliverToolFile(blob,filename){
@@ -10690,6 +10728,7 @@ function openProfessionalExport(){
     +'<label class="field">Valyuta<select name="currency"><option value="'+esc(currency)+'">'+esc(currency)+'</option></select></label>'
     +'<label class="field">Kategoriya<select name="category"></select></label>'
     +'<label class="field">Fayl turi<select name="format"><option>CSV</option><option>XLSX</option><option>PDF</option></select></label>'
+    +'<p class="note" data-export-pdf hidden>PDF 2 500 qatorgacha. Kattaroq hisobot uchun XLSX yoki CSV tanlang yoki davrni qisqartiring.</p>'
     +'<div data-export-preview aria-live="polite"></div><button class="btn btn-primary" type="submit">Yuklab olish</button></form>';
   openModal('Hisobot eksporti',body,{icon:'layers',onMount:function(root){
     var form=root.querySelector('form'), fields=form.elements, preview=form.querySelector('[data-export-preview]');
@@ -10710,8 +10749,13 @@ function openProfessionalExport(){
       return range?PROFESSIONAL_EXPORT.report(fields.kind.value,fields.scope.value,range,fields.category.value,fields.currency.value):null;
     }
     function paint(){
-      var data=rows();
+      var data=rows(), isPdf=fields.format.value==='PDF';
+      form.querySelector('[data-export-pdf]').hidden=!isPdf;
+      form.querySelector('[type=submit]').disabled=!data||(isPdf&&data.length>PROFESSIONAL_EXPORT.pdfLimit);
       if(!data){preview.textContent=tr('Hisobot filtrlari mos emas.');return;}
+      if(isPdf&&data.length>PROFESSIONAL_EXPORT.pdfLimit){
+        preview.textContent=tr('PDF uchun davrni qisqartiring.')+' '+data.length;return;
+      }
       preview.innerHTML='<div class="note">'+data[0].map(esc).join(' · ')+'</div>'
         +data.slice(Math.max(1,data.length-3)).map(function(row){return '<p>'+row.map(function(value){return esc(String(value??''));}).join(' · ')+'</p>';}).join('');
     }
@@ -10731,6 +10775,30 @@ function openProfessionalExport(){
   },onSubmit:function(){modalEl._exportReport();}});
 }
 
+function openAccountDeletion(){
+  var owner=SB_UID,generation=SB_GEN;
+  var body='<div class="tools-form" data-smart-tools>'
+    +'<p>So‘rov hisobga ta’sir qiladi. Avval zaxira oling va obunani Google Play orqali boshqaring. Guruh yozuvlari boshqa a’zolarga tegishli bo‘lishi mumkin.</p>'
+    +'<button type="button" class="btn" data-act="data-io">Ma‘lumotni ko‘chirish / joylash</button>';
+  if(!BE.deletionAvailable())body+='<p>Hisobni o‘chirish so‘rovi ushbu buildda yoqilmagan.</p>';
+  else if(!authEmail())body+='<p>Tasdiqlangan email hisobiga kiring.</p><button class="btn" data-act="sign-in">Mavjud hisobga kirish</button>';
+  else body+='<form class="tools-form"><label class="field">Parol<input type="password" name="password" autocomplete="current-password" maxlength="1024" required></label>'
+    +'<label class="field">Tasdiqlash uchun DELETE yozing<input name="confirmation" maxlength="6" autocomplete="off" required></label>'
+    +'<button type="submit" class="btn btn-primary">So‘rov yuborish</button><p data-deletion-status role="status"></p></form>';
+  openModal('Hisobni o‘chirish so‘rovi',body+'</div>',{icon:'people',onSubmit:async function(form){
+    var status=form.querySelector('[data-deletion-status]'), button=form.querySelector('[type=submit]');
+    if(!sameSess(owner,generation)||!BE.deletionAvailable()||form.elements.confirmation.value!=='DELETE'||button.disabled)return;
+    var password=form.elements.password.value;
+    form.elements.password.value='';button.disabled=true;
+    try{
+      var result=await BE.requestDeletion(password,'DELETE');
+      if(result.error||result.data?.state!=='queued')throw Error('request unavailable');
+      if(form.isConnected&&sameSess(owner,generation))status.textContent=tr('So‘rov qabul qilindi. Hisob tekshiruvdan keyin ko‘rib chiqiladi.');
+    }catch(error){
+      if(form.isConnected)status.textContent=tr('So‘rov qabul qilinmadi. Parol va ulanishni tekshiring.');
+    }finally{button.disabled=false;}
+  }});
+}
 function voiceOption(){return '<option value="">Tanlang</option>';}
 function voiceButton(mode,groupId){
   return '<button type="button" class="btn btn-block" data-act="voice-draft" data-mode="'+mode+'" data-gid="'+esc(groupId||'')+'">'+glassIcon('mic')+' Ovozli qoralama</button>';
@@ -13733,6 +13801,7 @@ document.addEventListener('click', function(e){
   if(a==='tx-more'){ route.lim=(route.lim||LIST_STEP)+LIST_STEP; render(); return; }
   if(a==='mv-more'){ route.mlim=(route.mlim||LIST_STEP)+LIST_STEP; render(); return; }
   if(a==='set-budget'){ openBudgetModal(); return; }
+  if(a==='request-account-deletion'){openAccountDeletion();return;}
   if(a==='smart-budget'){openSmartBudget();return;}
   if(a==='smart-debt'){openSmartDebt(el.dataset.gid);return;}
   if(a==='tool-reminders'){openToolReminders();return;}
@@ -14159,7 +14228,7 @@ function bioEnroll(cb){
   if(B){
     B.isAvailable({useFallback:false}).then(function(r){
       if(!r || !r.isAvailable){ bioEnrollWeb(cb); return; }
-      B.verifyIdentity({reason:'Barmoq izini ulash',
+      B.verifyIdentity({enroll:true,reason:'Barmoq izini ulash',
                         title:'Birga Hamyon',
                         subtitle:'Qulfni barmoq izi bilan ochish',
                         description:''})
@@ -14504,7 +14573,8 @@ render();
 setTimeout(function(){ ratesLoad(false, function(){ render(); }); }, 1200);
 sbReady = sbStart();
 sbReady.then(function(ok){
-  if(ok){
+  if(new URLSearchParams(location.search).get('account-deletion')==='1')openAccountDeletion();
+  if(ok&&SB_UID){
     subscribeCloud(); loadGroups();
     BE.onAuth(function(ev, sess){
       if(ev==='SIGNED_IN' || ev==='SIGNED_OUT' || ev==='USER_UPDATED' || ev==='TOKEN_REFRESHED'){

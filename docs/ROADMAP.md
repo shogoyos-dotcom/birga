@@ -20,6 +20,7 @@ Monetizatsiya va AI rejasi **alohida**:
 | **PHASE 04.5 – 04.6** | Lokal Smart Check OCR, atomar saqlash va ovozli qoralama |
 | **PHASE 04.7 – 04.8** | Lokal Finance Assistant va AI Business, FIFO ombor tahlili |
 | **PHASE 04.9** | Smart Debt, Smart Budget, to‘lov eslatmalari, shtrix-kod, bildirishnomalar, eksport va xarid tavsiyalari |
+| **PHASE 05** | Release tayyorgarligi, API 36 va 16 KB tekshiruvlari, Play hujjatlari hamda staging o‘chirish so‘rovi |
 
 ## Mustaqil auditdan keyin
 

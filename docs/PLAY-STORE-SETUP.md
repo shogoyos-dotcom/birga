@@ -1,0 +1,33 @@
+# PLAY STORE SETUP — Birga Hamyon
+
+Holat: Play Console uchun qoralama. Developer rekvizitlari, URLlar, retention va production o‘chirishdan foydalanish tasdiqlanishi kerak.
+
+| Maydon | Taklif |
+| --- | --- |
+| Ilova nomi | Birga Hamyon |
+| Qisqa tavsif | Kirim, chiqim, byudjet, ombor va guruh hisob-kitobini kuzating. |
+| Kategoriya | Finance |
+| Privacy Policy URL | Tasdiqlanmagan. Uch tilli siyosatni ochiq HTTPS sahifada joylang. |
+| Account deletion URL | Tasdiqlanmagan. Tasdiqlangan veb ilova URLida `?account-deletion=1` yo‘lini real so‘rov bilan tekshiring. |
+| Reklama | Ushbu buildda berilmaydi. Play javobini tarqatiladigan build bo‘yicha qayta tekshiring. |
+| Target audience | Kattalar uchun qoralama. Yosh auditoriyasi va hududni egasi tasdiqlaydi. |
+| Content rating | IARC savollarini haqiqiy build bo‘yicha to‘ldiring. Guruh orqali matn va chek ulashish mavjud. |
+| App access | Asosiy lokal yo‘llar ochiq. Guruh va hisob funksiyalari uchun ishlaydigan alohida tester hisoblari va ko‘rsatmalar tayyorlanadi. |
+
+## To‘liq tavsif
+
+Birga Hamyon shaxsiy kirim va chiqimlarni qayd qilish, byudjet tuzish, omborni kuzatish va guruh xarajatlarini hisoblash uchun mo‘ljallangan. Chekni qurilmada o‘qish, qarz tavsiyalari va hisobotlarni faylga chiqarish imkoniyatlari bor. Ilova bank hisobi ochmaydi, mablag‘ ushlamaydi va haqiqiy pul o‘tkazmalarini bajarmaydi.
+
+## Data Safety va moliyaviy deklaratsiya
+
+- Lokal hamyon, ombor va AI tahlillari qurilmada ishlaydi. Ularni serverga jo‘natilgan guruh yozuvlaridan ajrating.
+- Sozlangan Supabase ishlatilganda hisob identifikatori, bog‘langan email, guruh a’zoligi, guruh amaliyotlari, summalar, izohlar hamda foydalanuvchi biriktirgan guruh cheklari serverda qayta ishlanadi. Ovozning tizim tanish rejimi OS xizmatiga audio yuborishi mumkin.
+- Kamera chek yoki shtrix-kod uchun, mikrofon ixtiyoriy nutq yozish uchun, bildirishnoma foydalanuvchi yoqqan mahalliy eslatmalar uchun. Biometrika qurilma autentifikatsiyasiga bog‘liq. Fayllar foydalanuvchi amali bilan import, eksport yoki ulashiladi.
+- Ma’lumot uzatishda release backend HTTPS bo‘lishi shart. Yig‘ish, ulashish, shifrlash va o‘chirish javoblarini final artefakt, SDKlar va real joylashuv bo‘yicha tasdiqlang. Accounting/budgeting tavsifidan foydalaning. Qarz qaydi kredit berish, to‘lov vositachiligi yoki pul o‘tkazish sifatida ko‘rsatilmaydi.
+- Siyosat matni [PRIVACY-POLICY](PRIVACY-POLICY.md) da. [Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469) · [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271) · [O‘chirish talabi](https://support.google.com/googleplay/android-developer/answer/13327111)
+
+## Platforma va yopiq sinov
+
+API 36, minSdk 23. APK/AAB hamda 16 KB dalillarini [RELEASE-CHECKLIST](RELEASE-CHECKLIST.md) bo‘yicha yig‘ing. Android 16 uchun tizim paneli, klaviatura, gesture va uch tugmali Back holatlarini tekshiring. Joriy Back yo‘li uchun vaqtinchalik predictive-back opt-out ishlatiladi. [Target API](https://support.google.com/googleplay/android-developer/answer/11926878) · [Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)
+
+Izolyatsiyalangan backend va sun’iy akkauntlar bilan testni bajaring. Faqat alohida ruxsatdan keyin signed AAB yuboriladi. 2023-11-13 dan keyin ochilgan tegishli shaxsiy developer hisoblari uchun amaldagi qoida 12 tester uzluksiz 14 kun. [Yopiq test talablari](https://support.google.com/googleplay/android-developer/answer/14151465)

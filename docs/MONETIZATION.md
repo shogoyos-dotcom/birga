@@ -547,3 +547,28 @@ hisoboti bilan. **Hech biri hozir boshlanmaydi.**
 - AI javobini tekshirmasdan saqlash — **yo‘q**;
 - AI kalitini ilovaga joylash — **yo‘q**;
 - admin panelda foydalanuvchi yozuvlarini ko‘rish — **yo‘q**.
+
+
+## PHASE 05 muhokama qoralamasi
+
+| Tarif | Reja | Oylik / yillik taklif |
+| --- | --- | --- |
+| Free | Asosiy hamyon, guruh, byudjet va lokal vositalar | 0 / 0 UZS |
+| Premium | Kengroq shaxsiy limitlar va reklamasiz tajriba | 29 000 / 290 000 UZS |
+| Business | Ombor tahlili va kengaytirilgan biznes limitlari | 69 000 / 690 000 UZS |
+
+Takliflar va 30 kunlik kartasiz sinov egasi tasdig‘iga bog‘liq. Supabase Free
+$0, 500 MB DB va 5 GB egress; bo‘sag‘a oshsa rollout to‘xtatilib, rejani qayta
+ko‘rib chiqish kerak. Pro $25 dan boshlanadi, hisobda yoqilmaydi. [Supabase pricing](https://supabase.com/pricing)
+
+Masofaviy AI xarajati hozir 0. Model tanlanganda so‘rov narxi
+`(input × input_rate + output × output_rate) / 1 000 000`.
+Reklama hozir 0. Keyingi taxmin uchun amaldagi AdMob eCPM va
+ko‘rsatilgan bannerlar sonidan foydalaniladi. [OpenAI pricing](https://developers.openai.com/api/docs/pricing) · [AdMob eCPM](https://support.google.com/admob/answer/15337570)
+
+Avtomatik yangilanadigan obuna uchun 15% namunaviy Play komissiyasi bilan
+oylik sof tushum soliqlardan avval Premium uchun 24 650 UZS, Business uchun
+58 650 UZS. Hudud va billing rejimini tekshiring. Xarajatni qoplash soni
+`ceil(oylik doimiy xarajat / (sof narx − foydalanuvchi o‘zgaruvchan xarajati))`.
+Masalan, 1 000 000 UZS oylik xarajat va o‘zgaruvchan xarajat nol bo‘lsa,
+faqat Premiumda 41 yoki faqat Businessda 18 obuna kerak. [Google Play service fees](https://support.google.com/googleplay/android-developer/answer/112622)

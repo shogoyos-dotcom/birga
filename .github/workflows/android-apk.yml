@@ -3,7 +3,7 @@
 # XAVFSIZLIK: APK `config.debug.js` bilan yig'iladi — backend UMUMAN
 # sozlanmagan. Yuklashdan OLDIN APK ichida production manzili yoki
 # anon kaliti yo'qligi tekshiriladi; topilsa job YIQILADI va hech
-# narsa yuklanmaydi. Release build va imzolash bu yerda YO'Q.
+# narsa yuklanmaydi. Release AAB izolyatsiyalangan va imzosiz.
 name: android-debug-apk
 
 on:
@@ -14,6 +14,7 @@ on:
       - 'admin/**'
       - 'android/**'
       - 'tools/build.py'
+      - 'tools/check-android-artifact.py'
       - 'capacitor.config.json'
       - 'config.debug.js'
       - 'package.json'
@@ -69,7 +70,7 @@ jobs:
             echo "sdkmanager: $SM"
             echo "$(dirname "$SM")" >> "$GITHUB_PATH"
             yes | "$SM" --licenses >/dev/null 2>&1 || true
-            "$SM" "platforms;android-35" "build-tools;35.0.0" "platform-tools" >/dev/null \
+            "$SM" "platforms;android-36" "build-tools;36.0.0" "platform-tools" >/dev/null \
               || echo "::warning::sdkmanager paketlarni o‘rnatolmadi — obrazdagilari ishlatiladi"
           else
             echo "::warning::sdkmanager topilmadi — obrazdagi tayyor SDK ishlatiladi"
@@ -77,8 +78,21 @@ jobs:
           echo "--- mavjud platformalar:"; ls "$SDK/platforms" 2>/dev/null || true
           echo "--- build-tools:";         ls "$SDK/build-tools" 2>/dev/null || true
 
-      - name: Debug APK
-        run: cd android && ./gradlew --no-daemon assembleDebug
+      - name: Debug APK and isolated unsigned release AAB
+        run: cd android && ./gradlew --no-daemon assembleDebug bundleRelease
+
+      - name: Native ELF, APK ZIP alignment and bundle alignment
+        run: |
+          set -o pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          python3 tools/check-android-artifact.py "$APK" "$AAB" | tee android-audit.txt
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c -P 16 4 "$APK"
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o /tmp/birga-bundletool.jar
+          java -jar /tmp/birga-bundletool.jar validate --bundle="$AAB"
+          java -jar /tmp/birga-bundletool.jar dump config --bundle="$AAB" | grep PAGE_ALIGNMENT_16K
+          sha256sum "$AAB" >> android-audit.txt
+          cat android-audit.txt >> "$GITHUB_STEP_SUMMARY"
 
       - name: APK production serverga ULANMASLIGINI tekshirish
         run: |
@@ -87,7 +101,6 @@ jobs:
           python3 tools/prod-config.py > /tmp/prod.txt   # topilmasa YIQILADI
           URL=$(sed -n 1p /tmp/prod.txt)
           KEY=$(sed -n 2p /tmp/prod.txt)
-          echo "tekshirilayotgan host: $URL · kalit uzunligi: ${#KEY}"
           rm -rf /tmp/apkx && mkdir -p /tmp/apkx && unzip -qo "$APK" -d /tmp/apkx
           if grep -rqF "$URL" /tmp/apkx; then
             echo "::error::APK ichida production manzili TOPILDI"; exit 1; fi
@@ -114,6 +127,7 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           mkdir -p apk-out
+          cp android-audit.txt apk-out/
           cp "$APK" apk-out/birga-hamyon-debug.apk
           cd apk-out
           sha256sum birga-hamyon-debug.apk | tee birga-hamyon-debug.apk.sha256

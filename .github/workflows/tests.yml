@@ -99,7 +99,7 @@ jobs:
 
       - name: Billing Edge Functions (izolyatsiyalangan testlar)
         run: |
-          npx --yes deno@2.9.6 test --no-lock --node-modules-dir=none             --allow-env --allow-read=supabase/functions tests/billing-edge.test.ts
+          npx --yes deno@2.9.6 test --no-lock --node-modules-dir=none             --allow-env --allow-read=supabase/functions tests/billing-edge.test.ts tests/account-deletion-edge.test.ts
 
       - name: Playwright va server
         run: |

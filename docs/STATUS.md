@@ -5,6 +5,12 @@
 
 ## Hozirgi bosqich
 
+**PHASE 05 — security, stability va Google Play tayyorgarligi.**
+API 36, izolyatsiyalangan APK/AAB va native alignment nazorati.
+Takroriy to‘lov COMMIT tekshiruvi, PDF chegarasi va staging o‘chirish navbati.
+Haqiqiy qurilma, production retention va ochiq Play URLlar hali tekshirilmagan.
+[Release checklist](RELEASE-CHECKLIST.md) · [Play Console](PLAY-STORE-SETUP.md).
+
 **PHASE 04.9 — Smart Tools.**
 Smart Debt, Smart Budget, foydalanuvchi tasdiqlaydigan takroriy to‘lovlar,
 lokal shtrix-kod, bildirishnomalar, hisobot eksporti va Smart Purchase.

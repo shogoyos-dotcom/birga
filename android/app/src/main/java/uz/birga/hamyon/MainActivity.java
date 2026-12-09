@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AdsPlugin.class);
         registerPlugin(VoicePlugin.class);
         registerPlugin(BarcodePlugin.class);
+        registerPlugin(SecureBiometricPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

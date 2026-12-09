@@ -1,12 +1,12 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 04.9 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 05 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
 ## Muhit
 
-Windows’da JDK 21 va Android SDK 35 mavjud. Sessiyada JDK 21 ni
+Windows’da JDK 21 va Android SDK 36 mavjud. Sessiyada JDK 21 ni
 `JAVA_HOME` ga, SDK ni `ANDROID_HOME` va `ANDROID_SDK_ROOT` ga belgilang.
 Windows’da `python`, `npm.cmd`, `npx.cmd` va `android/gradlew.bat` ishlatiladi.
 
@@ -37,6 +37,11 @@ alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
 yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
+
+- [Release checklist](RELEASE-CHECKLIST.md), [Play Console](PLAY-STORE-SETUP.md),
+  [uch tilli maxfiylik siyosati](PRIVACY-POLICY.md) va
+  [production migratsiya rejasi](PRODUCTION-MIGRATION-PLAN.md).
+  O‘chirish navbati faqat staging. Real qurilma natijalari NOT VERIFIED.
 
 - [Smart Tools](SMART-TOOLS-SETUP.md) va
   [skrinshotlar](../screenshots/phase04.9/README.md). 83-to‘plam
