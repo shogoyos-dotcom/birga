@@ -1,4 +1,10 @@
-# PHASE 06.1 — Android qurilma sinovi
+# Android qurilma sinovi
+
+## PHASE 06.1B — 2026-12-10
+
+ADB va Windows USB qurilmalar ro‘yxatida Xiaomi 14T Pro yoki tayyor emulyator aniqlanmadi. Kamera, OCR, mikrofon, shtrix-kod, biometrika, SQLite, bildirishnoma, fayl ulashish, launcher, sakkiz mavzu, Android 6/16 va 16 KB runtime qurilmada **NOT VERIFIED**. Alohida Supabase staging credentials ulanmagani sababli guruhlar, Delta Sync va tarmoq uzilishi ham **NOT VERIFIED**. Brauzer mavzu testi hamda statik 16 KB tekshiruvi qurilma dalili hisoblanmaydi. [Staging](STAGING-SETUP.md) · [Xavfsiz yangilanish](DEBUG-BACKUP-RESTORE.md)
+
+## PHASE 06.1 — oldingi audit
 
 **Sana:** 2026-12-09. **Audit bazasi:** `8b0f95d`.
 ADB tekshiruvida jismoniy Android qurilma aniqlanmadi. API 36 16 KB x86_64 emulyatorida ADB guest yuklanishi tasdiqlanmadi. Phase 05 APK va AAB static ELF/ZIP alignment dalili saqlanadi. Runtime va tezlik holati quyida.

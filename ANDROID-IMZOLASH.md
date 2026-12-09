@@ -171,3 +171,9 @@ $ciHash = ((Get-Content .\birga-hamyon-debug.apk.sha256) -split '\s+')[0]
 Skript paket ID, manba SHA-256, yakuniy imzo sertifikati va 16 KB ZIP alignmentni tekshiradi. GitHub Releases’ga faqat yakuniy APK va yangi SHA-256 fayli yuklanadi. Tag CI build commitiga biriktiriladi. Imzo: `eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3` (ommaviy sertifikat SHA-256).
 
 v0.5.1 GitHub pre-release vaqtinchalik CI sertifikati bilan imzolangan. Uning maxfiy kaliti mahalliy muhitda topilmadi. v0.5.2 o‘sha APK ustidan o‘rnatilmaydi. Sinov ma’lumotiga ega o‘rnatmani saqlang va [zaxira/ko‘chirish tartibi](docs/DATA_SAFETY.md) dan foydalaning. Production imzosi va paketiga ushbu jarayon tatbiq etilmaydi.
+
+### Shifrlangan debug kalit zaxirasi
+
+1. Doimiy keystore nusxasini AES-256 bilan shifrlangan ichki vaultga saqlang. Ikkinchi nusxani shifrlangan oflayn diskda saqlang. Vault paroli va tiklash rekvizitlari uchun alohida, ruxsatlari cheklangan parol menejeridan foydalaning. Git, GitHub Secrets, CI artefaktlari va umumiy diskka joylamang.
+2. Keystore’ni shifrlangan ish katalogiga vaqtincha tiklab, `keytool -list -v` bilan ma’lum debug sertifikat SHA-256 qiymatini solishtiring. Qayta imzolash skriptini ajratilgan ommaviy debug APKga ishlatib, `apksigner verify --print-certs` bilan tasdiqlang. Zaxira nusxasining ishlashini sinovdan keyin qayd eting.
+3. Kalitdan foydalanish va tiklash huquqi faqat reliz mas’ullariga beriladi. Imzo yo‘qolsa mavjud reliz uchun avtomatik yangi kalit tanlanmaydi. [Ma’lumotlarni xavfsiz ko‘chirish](docs/DEBUG-BACKUP-RESTORE.md)

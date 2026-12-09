@@ -28,6 +28,11 @@ AllWallet shaxsiy kirim va chiqimlarni qayd qilish, byudjet tuzish, omborni kuza
 - Ma’lumot uzatishda release backend HTTPS bo‘lishi shart. Yig‘ish, ulashish, shifrlash va o‘chirish javoblarini final artefakt, SDKlar va real joylashuv bo‘yicha tasdiqlang. Accounting/budgeting tavsifidan foydalaning. Qarz qaydi kredit berish, to‘lov vositachiligi yoki pul o‘tkazish sifatida ko‘rsatilmaydi.
 - Siyosat matni [PRIVACY-POLICY](PRIVACY-POLICY.md) da. [Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469) · [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271) · [O‘chirish talabi](https://support.google.com/googleplay/android-developer/answer/13327111)
 
+## Ommaviy sahifalar uchun qolgan ish
+
+- Operatorning yuridik nomi, maxfiylik bo‘yicha aloqasi, domeni va saqlash muddatlarini egasi tasdiqlaydi. Joylashtirilgan Privacy Policy URLi ochiq HTTPS orqali uch tilda tekshiriladi.
+- Alohida Account Deletion sahifasida amaldagi so‘rov usuli, tasdiqlash, status, guruh egaligi va saqlash istisnolarini e’lon qilishdan oldin operator bilan aniqlang. Staging navbatidagi qabulni real production ijrosi bilan tenglashtirmang. [Operator rejasi](ACCOUNT-DELETION-OPERATIONS.md)
+
 ## Platforma va yopiq sinov
 
 API 36, minSdk 23. APK/AAB hamda 16 KB dalillarini [RELEASE-CHECKLIST](RELEASE-CHECKLIST.md) bo‘yicha yig‘ing. Android 16 uchun tizim paneli, klaviatura, gesture va uch tugmali Back holatlarini tekshiring. Joriy Back yo‘li uchun vaqtinchalik predictive-back opt-out ishlatiladi. [Target API](https://support.google.com/googleplay/android-developer/answer/11926878) · [Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)

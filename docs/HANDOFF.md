@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 06.1A.1 uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
+PHASE 06.1B uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
 [DATA_SAFETY](DATA_SAFETY.md) ni o‘qing.
 
@@ -38,6 +38,8 @@ alohida biriktiring. Reliz pre-release ekanini va ikkala fayl bevosita
 yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
+
+- [Staging Android debug overlay](STAGING-SETUP.md) va [debug ko‘chirish](DEBUG-BACKUP-RESTORE.md). Ishlaydigan Free staging va ADB qurilmasi kutilmoqda.
 
 - [Tasdiqlangan AllWallet belgisi](branding/allwallet/README.md). Savdo belgisi tekshiruvi ochiq. Android launcher, splash va yangilanish NOT VERIFIED.
 

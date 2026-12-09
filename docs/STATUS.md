@@ -5,9 +5,11 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1B — staging va qurilma verifikatsiyasi.** Lokal staging overlay production refini rad etadi. [Staging](STAGING-SETUP.md) · [Qurilma dalillari](DEVICE-TEST-RESULTS.md) · [Backup/restore](DEBUG-BACKUP-RESTORE.md). Xiaomi va backendli sinovlar NOT VERIFIED.
+
 **PHASE 06.1A.1 — tasdiqlangan AllWallet logotipi.** Yo‘qotishsiz [asl grafik](branding/allwallet/final-logo.webp) Android, PWA, Admin va Play materiallarida. Mahalliy doimiy debug sertifikati joriy etildi. Qurilma sinovlari NOT VERIFIED.
 
-**PHASE 06.1A — AllWallet.** Uchta [logotip varianti](branding/allwallet/README.md). 01 vaqtinchalik; yakuniy tanlov ochiq. Identifikatorlar saqlangan. Android launcher, splash va qurilmada yangilanish NOT VERIFIED.
+**PHASE 06.1A — AllWallet.** Uchta [logotip varianti](branding/allwallet/README.md). Yakuniy 3D logotip PHASE 06.1A.1 da tasdiqlangan. Identifikatorlar saqlangan. Android launcher, splash va qurilmada yangilanish NOT VERIFIED.
 
 **PHASE 06.1 — staging va qurilma sinoviga tayyorgarlik.**
 [Staging](STAGING-SETUP.md) · [Android dalillari](DEVICE-TEST-RESULTS.md) · [Play materiallari](play-assets/README.md).

@@ -1,26 +1,18 @@
-# PHASE 06.1 — Izolyatsiyalangan staging
+# PHASE 06.1B — AllWallet izolyatsiyalangan staging
 
-1. Supabase Dashboard’da Birga Hamyon Staging nomli yangi **Free** loyiha oching. Free kvota to‘lgan bo‘lsa to‘xtang. Dashboard’dan staging project refni yozib olib, production refdan farqini tekshiring. Production backup, foydalanuvchi, kalit yoki fayllarini ko‘chirmang.
-2. Bo‘sh staging schema snapshotini oling. [Migratsiya rejasi](PRODUCTION-MIGRATION-PLAN.md) dagi baseline, security, indeks va Delta Sync SQL fayllarini ketma-ket qo‘llang. Har SQL Editor amali oldidan staging refni tekshiring. Chek fayllari uchun [Smart Check](SMART-CHECK-SETUP.md) yo‘riqnomasini qo‘llang.
-3. Email tasdig‘ini saqlang, jamoa boshqaradigan alohida sun’iy A/B hisoblar bilan sinang. Guest test uchun anonim kirishni faqat stagingda yoqing. Redirect ro‘yxatida aniq staging originlaridan foydalaning. Billing, Ads, masofaviy AI va Admin integratsiyalarini yoqmang. [Supabase Auth](https://supabase.com/docs/guides/auth/general-configuration)
-4. A/B bilan guruh egasi va a’zo rollarini tekshiring. A’zo bo‘lmagan hisobda guruh o‘qish va yozish rad etilsin. Uzilishdan keyin ID, summa va balansni solishtiring.
+1. Supabase Dashboard’da alohida AllWallet Staging **Free** loyihasini oching. Project ref va Connect dialogidagi URL’ni yozib oling. Production zaxirasi, hisoblari va fayllarini stagingga ko‘chirmang. [Supabase API kalitlari](https://supabase.com/docs/guides/getting-started/api-keys)
+2. Bo‘sh staging schema snapshotini oling. [Migratsiya rejasi](PRODUCTION-MIGRATION-PLAN.md) bo‘yicha staging bazasiga baseline, security, indeks va Delta Sync fayllarini ketma-ket qo‘llang. SQL Editor sarlavhasida refni tekshiring. Chek fayllari uchun [Smart Check](SMART-CHECK-SETUP.md) yo‘riqnomasini qo‘llang.
+3. Email tasdig‘ini saqlang. Egasi, a’zosi va begona foydalanuvchi rollari uchun faqat sun’iy A/B/C hisoblar yarating. Billing, Ads va masofaviy AI o‘chiq.
+4. A va B’da guruh va Delta Sync’ni sinang. C guruh yozuvlarini o‘qiy yoki yoza olmasin. B tarmoqdan uzilganda A’da bitta sun’iy yozuvni qo‘lda yarating. B qayta ulanganda ID, miqdor, balans va takror yozuvni tekshiring.
 
-## Klient konfiguratsiyasi
+## Faqat ichki Android debug APK
 
-Vaqtinchalik checkoutda `python tools/build.py --dist --debug` bajaring, keyin **faqat dist/config.js** ichiga quyidagi shablonni haqiqiy staging qiymatlari bilan yozing.
+Vaqtinchalik checkoutda `python tools/build.py --dist --debug`, `npm ci` va `npx cap sync android` ni bajaring. So‘ng `python tools/staging-apk.py --project-ref <STAGING_REF> --url https://<STAGING_REF>.supabase.co` ni ishga tushiring. Shu staging loyihasi Connect dialogidan `sb_publishable_…` kalitni yashirin promptga yozing. Opaque publishable kalitning qaysi loyihaga tegishliligi Dashboard’da tekshiriladi. Tool production ref va kalitni lokal konfiguratsiya bilan solishtirib rad etadi. Faqat refga aynan mos canonical HTTPS originni qabul qiladi.
 
-```js
-window.BIRGA_CONFIG = {
-  backend: "supabase",
-  apiUrl: "https://STAGING_PROJECT_REF.supabase.co",
-  anonKey: "STAGING_PUBLIC_KEY"
-};
-```
+Konfiguratsiya Git e’tiborsiz qoldiradigan Android `src/debug` overlay’iga yoziladi. `cd android` va `gradlew.bat :app:assembleDebug` dan keyin APK application IDsi `uz.birga.hamyon.debug` va `assets/public/config.js` ichidagi URL staging originiga aynan tengligini tekshiring. Staging APK faqat ajratilgan sinov qurilmasi yoki test profilida ishlatiladi. Bitta debug package ID sababli bir profilda staging va oflayn debug saqlovi aralashishi mumkin. Ommaviy reliz imzolash vositasi staging konfiguratsiyasi bor APK’ni rad etadi.
 
-`npm ci`, `npx cap sync android`, `cd android`, `gradlew.bat :app:assembleDebug`. APK ichidagi `assets/public/config.js` URL va kalitini staging Dashboard bilan solishtiring. Kalit publishable/anon turida bo‘lsin. Secret, service role va DB parolni klientga bermang. `apkanalyzer manifest application-id app-debug.apk` natijasi `uz.birga.hamyon.debug` bo‘lsin. Staging APK faqat ichki test uchun. Ommaviy debug CI buildi bo‘sh backend bilan chiqadi. Production paket IDsi `uz.birga.hamyon`.
-
-Staging PWA’ni alohida aniq HTTPS originda ishlating. Production bilan origin yoki storage umumiy bo‘lmasin. Staging shablonini production fayllariga yoki Gitga yozmang.
+Sinov tugaganda `python tools/staging-apk.py --clear` bilan faqat yaratilgan overlay’ni olib tashlang. Oflayn APK kerak bo‘lsa, qayta yig‘ing. Qurilmadagi saqlovga tegilmaydi.
 
 ## O‘chirish so‘rovi
 
-Faqat stagingda `schema-05-deletion-staging.sql`ni qo‘llang va `request-account-deletion` Edge funksiyasini aniq staging project ref bilan deploy qiling. `DELETION_REQUEST_MODE=staging`, `DELETION_STAGING_URL` (aniq backend URL) va `DELETION_STAGING_WEB_ORIGIN` (aniq staging PWA origin) belgilang. Faqat staging PWA klient configiga `enableStagingDeletionRequests: true` va `deletionStagingUrl` (apiUrl bilan bir xil) qo‘shing. `?account-deletion=1` orqali tasdiqlangan sun’iy email/parol bilan yuboring, bitta navbat yozuvi hosil bo‘lishini, takroriy so‘rov yozuvni ko‘paytirmasligini va boshqa hisob bevosita kira olmasligini tekshiring. [Operator tartibi](ACCOUNT-DELETION-OPERATIONS.md)
+Navbat va Edge funksiyasi uchun [operator tartibi](ACCOUNT-DELETION-OPERATIONS.md) hamda [staging o‘chirish rejasi](PRODUCTION-MIGRATION-PLAN.md#hisobni-ochirish-sorovi--staging) amal qiladi. Ommaviy so‘rov URLi, operator rekvizitlari va saqlash muddatlari tasdiqlanishi kerak.

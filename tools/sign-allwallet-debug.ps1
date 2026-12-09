@@ -18,6 +18,19 @@ $metadata = & (Join-Path $buildTools 'aapt.exe') dump badging $inputPath
 if ($LASTEXITCODE -ne 0 -or -not ($metadata -match "^package: name='uz\.birga\.hamyon\.debug'")) {
     throw 'Only the AllWallet debug package may be signed.'
 }
+$archive = [IO.Compression.ZipFile]::OpenRead($inputPath)
+try {
+    $entries = @($archive.Entries | Where-Object FullName -CEQ 'assets/public/config.js')
+    if ($entries.Count -ne 1) { throw 'APK must contain one offline debug config.' }
+    $reader = [IO.StreamReader]::new($entries[0].Open())
+    try {
+        $actual = $reader.ReadToEnd().Replace("`r`n", "`n")
+        $expected = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../config.debug.js')).Replace("`r`n", "`n")
+        if ($actual -cne $expected) { throw 'Public release signing refuses staging or modified backend config.' }
+    }
+    finally { $reader.Dispose() }
+}
+finally { $archive.Dispose() }
 if (-not (Test-Path -LiteralPath $key -PathType Leaf)) {
     throw 'Persistent AllWallet debug keystore is missing. Restore it locally.'
 }

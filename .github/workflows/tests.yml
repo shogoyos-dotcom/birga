@@ -53,7 +53,9 @@ jobs:
           node --check /tmp/app.js
 
       - name: Boot kodi xavfsizligi (ma'lumot daxlsizligi)
-        run: python3 tests/boot-xavfsizligi.py
+        run: |
+          python3 tests/boot-xavfsizligi.py
+          python3 tests/staging-guard.py
 
       # PHASE 03: ilova yig'iladi. Yig'ilgan fayllar manbaga mos
       # kelmasa, joylashda HTML va JS versiyalari ajralib ketardi.
