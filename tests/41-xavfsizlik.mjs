@@ -220,7 +220,9 @@ for (const [name, payload] of EVIL) {
     must(!(await pg.evaluate(() => !!window.__pwned)), 'Zararli taklif havolasi ishlamadi: ' + h.slice(0, 32));
     const shown = (await pg.locator('#screen').innerHTML())
                 + (await pg.locator('#modal').innerHTML());
-    must(!/onerror=|<img|<script/i.test(shown), 'Havoladagi HTML sahifaga tushmadi');
+    // Remove only the exact static dashboard mark; any added attribute still fails.
+    const withoutLogo = shown.replace('<img src="allwallet-192.png" width="30" height="30" alt="">', '');
+    must(!/onerror=|<img|<script/i.test(withoutLogo), 'Havoladagi HTML sahifaga tushmadi');
     must(!/invite=/.test(await pg.evaluate(() => location.hash)), 'Havola manzildan tozalandi');
   }
   await ctx.close();
