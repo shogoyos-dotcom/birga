@@ -17,6 +17,12 @@
   .settings-icon--wallet {--settings-light:#a57928;--settings-dark:#614107}
   .settings-icon--book {--settings-light:#7762b4;--settings-dark:#403080}
   .settings-icon--exit {--settings-light:#547fa0;--settings-dark:#24475f}
+  .settings-icon--globe,.settings-icon--cloud {--settings-light:#347eb7;--settings-dark:#1a3f89}
+  .settings-icon--palette {--settings-light:#a766c9;--settings-dark:#57267b}
+  .settings-icon--coins,.settings-icon--crown {--settings-light:#b48435;--settings-dark:#6c481b}
+  .settings-icon--shield {--settings-light:#2ba88a;--settings-dark:#1a6050}
+  .settings-icon--database {--settings-light:#587786;--settings-dark:#284853}
+  .settings-icon--phone {--settings-light:#4b83a9;--settings-dark:#244764}
   :root{
     --ground:#F6F5F0;
     --surface:#FFFFFF;

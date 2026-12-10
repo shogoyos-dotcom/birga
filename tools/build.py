@@ -44,11 +44,17 @@ def build():
 
     css = '\n'.join(s.strip('\n') for s in styles) + '\n'
     js = '\n;\n'.join(s.strip('\n') for s in scripts) + '\n'
-    with io.open(os.path.join(ROOT, 'docs', 'user-guide', 'uz.md'), encoding='utf-8') as guide_file:
-        chapters = re.findall(r'^## (.+)\n([\s\S]*?)(?=^## |\Z)', guide_file.read(), re.M)
-    if [title.split('.')[0] for title, _ in chapters] != [f'{n:02d}' for n in range(1, 42)]:
-        raise SystemExit('The AllWallet guide must have 41 consecutive chapters.')
-    js = 'window.ALLWALLET_GUIDE_UZ = ' + json.dumps(chapters, ensure_ascii=False) + ';\n' + js
+    with io.open(os.path.join(ROOT, 'docs/localization/catalog-04-13.json'), encoding='utf-8') as catalog_file:
+        catalog = json.load(catalog_file)
+    js = 'window.ALLWALLET_LOCALE_CATALOG = ' + json.dumps(catalog, ensure_ascii=False) + ';\n' + js
+    guides = {}
+    for locale in ('uz', 'en', 'ru'):
+        with io.open(os.path.join(ROOT, 'docs', 'user-guide', locale + '.md'), encoding='utf-8') as guide_file:
+            chapters = re.findall(r'^## (.+)\n([\s\S]*?)(?=^## |\Z)', guide_file.read(), re.M)
+        if [title.split('.')[0] for title, _ in chapters] != [f'{n:02d}' for n in range(1, 42)]:
+            raise SystemExit(f'The {locale} AllWallet guide must have 41 consecutive chapters.')
+        guides[locale] = chapters
+    js = 'window.ALLWALLET_GUIDES = ' + json.dumps(guides, ensure_ascii=False) + ';\n' + js
 
     # `style="…"` → `data-sv="…"`: CSP dan `style-src 'unsafe-inline'` ni
     # olib tashlash uchun. Ilovadagi `applyStyles()` qiymatni CSSOM orqali

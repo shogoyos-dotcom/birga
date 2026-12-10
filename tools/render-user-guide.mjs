@@ -1,0 +1,63 @@
+import {mkdir, readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from '../tests/browser.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const locale = process.argv[2] || 'uz';
+if (!/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(locale)) throw new Error('Invalid guide locale');
+const source = await readFile(join(root, 'docs/user-guide', locale + '.md'), 'utf8');
+const logo = await readFile(join(root, 'docs/branding/allwallet/final-logo.webp'));
+const capture = await readFile(join(root, 'screenshots/phase06.1C', `guide-${locale}.png`))
+  .catch(error => { if(error.code !== 'ENOENT') throw error; return null; });
+const output = process.argv[3] || join(root, 'docs/user-guide/pdf');
+const escape = text => text.replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
+}[c]));
+const title = source.match(/^# (.+)$/m)?.[1];
+const chapters = [...source.matchAll(/^## (\d\d)\. (.+)\r?\n([\s\S]*?)(?=^## |$\s*(?![\s\S]))/gm)];
+if (!title || chapters.length !== 41 || chapters.some(([, n], index) => Number(n) !== index + 1)) {
+  throw new Error('A title and 41 numbered chapters are required');
+}
+const direction = ['ar','ur'].includes(locale) ? 'rtl' : 'ltr';
+const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta charset="utf-8">
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;color:#132c28;font:11pt/1.6 system-ui,sans-serif}
+  .cover {min-height:245mm;display:grid;align-content:center;justify-items:center;text-align:center;
+    padding:20mm;background:radial-gradient(ellipse at 65% 25%,#187454,#042720 68%);color:#f5fff9;break-after:page}
+  .cover img {inline-size:46mm;border-radius:12mm;box-shadow:0 3mm 12mm #061915}
+  h1 {font-size:29pt;line-height:1.2;margin-block:12mm 4mm}
+  h2 {font-size:16pt;color:#12624c;margin-block:6mm 2mm;break-after:avoid}
+  nav {columns:2;column-gap:8mm;break-after:page}
+  nav a {display:block;break-inside:avoid;color:#145e4c;text-decoration:none;padding-block:1mm}
+  p {margin-block:0 3mm;orphans:3;widows:3}
+  .capture {display:block;max-inline-size:70mm;max-block-size:100mm;margin:6mm auto;object-fit:contain}
+</style><title>${escape(title)}</title>
+<header class="cover">
+  <img alt="AllWallet" src="data:image/webp;base64,${logo.toString('base64')}">
+  <h1>${escape(title)}</h1><p>AllWallet 0.5.4 · ${locale.toUpperCase()} · 0.1</p>
+</header>
+<nav aria-label="Index">${chapters.map(([, n, heading]) => `<a href="#chapter-${n}">${n}. ${escape(heading)}</a>`).join('')}</nav>
+${chapters.map(([, n, heading, body]) => `<section id="chapter-${n}"><h2>${n}. ${escape(heading)}</h2>${
+  body.trim().split(/\r?\n\s*\r?\n/).map(paragraph => `<p>${escape(paragraph.replace(/\*\*/g,''))}</p>`).join('')
+}</section>`).join('')}
+${capture ? `<img class="capture" alt="${escape(title)}" src="data:image/png;base64,${capture.toString('base64')}">` : ''}`;
+
+await mkdir(output, {recursive:true});
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage();
+  await page.route('**/*', route => route.abort());
+  await page.setContent(html);
+  await page.evaluate(() => document.fonts.ready);
+  await page.pdf({
+    path:join(output, `AllWallet-User-Guide-${locale.toUpperCase()}.pdf`),
+    format:'A4', printBackground:true, displayHeaderFooter:true, tagged:true,
+    headerTemplate:'<div></div>',
+    footerTemplate:'<div style="width:100%;text-align:center;font-size:9px;color:#355850"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
+    margin:{top:'13mm',bottom:'13mm',left:'15mm',right:'15mm'},
+  });
+} finally {
+  await browser.close();
+}

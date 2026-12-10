@@ -21,7 +21,8 @@ try {
     await route.fulfill({response,body});
   });
   await page.goto(base.href);
-  await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDE_UZ?.length===41);
+  await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDES?.uz?.length===41);
+  assert.equal(await page.evaluate(()=>window.ALLWALLET_GUIDES.en.length),41);
   const financial=()=>page.evaluate(()=>localStorage.getItem('birga_v1'));
   const before=await financial();
   await context.setOffline(true);
@@ -44,6 +45,30 @@ try {
   await page.getByRole('button',{name:'Mundarija'}).click();
   assert.equal(await page.locator('[data-guide-content] li').count(),41);
   assert.equal(await financial(),before);
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=set-lang][data-l=en]').click();
+  await page.locator('[data-act=user-guide]').click();
+  assert.equal(await page.locator('[data-guide-content]').getAttribute('lang'),'en');
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-en.png')});
+  await page.locator('[data-guide-search]').fill('thermal labels');
+  assert.ok(await page.locator('[data-guide-index="16"]').isVisible());
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=set-lang][data-l=ru]').click();
+  await page.locator('[data-act=user-guide]').click();
+  assert.equal(await page.locator('[data-guide-content]').getAttribute('lang'),'ru');
+  assert.equal(await page.locator('[data-guide-content] li').count(),41);
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-ru.png')});
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=locale-preview]').click();
+  for(const [locale, label] of [['ar','الإعدادات'],['ur','ترتیبات']]){
+    await page.locator('[data-locale-preview]').selectOption(locale);
+    const sample=page.locator('[data-locale-content]');
+    assert.equal(await sample.getAttribute('lang'),locale);
+    assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),'rtl');
+    assert.equal(await sample.locator('li').first().innerText(),label);
+    if(screenshots)await page.screenshot({path:join(screenshots,`locale-preview-${locale}.png`)});
+  }
+  assert.equal(await page.locator('[data-act=set-lang][data-l=ru]').getAttribute('aria-pressed'),'true');
   console.log('PASS — 41 chapters, offline search, chapter navigation, resume and unchanged financial storage');
 } finally {
   await browser.close();
