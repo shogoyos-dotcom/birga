@@ -5,7 +5,7 @@
 
 ## Hozirgi bosqich
 
-**PHASE 06.1B — staging va qurilma verifikatsiyasi.** Lokal staging overlay production refini rad etadi. [Staging](STAGING-SETUP.md) · [Qurilma dalillari](DEVICE-TEST-RESULTS.md) · [Backup/restore](DEBUG-BACKUP-RESTORE.md). Xiaomi va backendli sinovlar NOT VERIFIED.
+**PHASE 06.1B — staging va qurilma verifikatsiyasi.** Lokal staging overlay production refini rad etadi. [Staging](STAGING-SETUP.md) · [Qurilma dalillari](DEVICE-TEST-RESULTS.md) · [Backup/restore](DEBUG-BACKUP-RESTORE.md). Xiaomi 14T Pro / Android 16 (4 KB) da v0.5.3 ishga tushirildi va SQLite xatosi topildi. v0.5.4 tuzatildi; qurilmada qayta tekshirish va backendli sinovlar NOT VERIFIED.
 
 **PHASE 06.1A.1 — tasdiqlangan AllWallet logotipi.** Yo‘qotishsiz [asl grafik](branding/allwallet/final-logo.webp) Android, PWA, Admin va Play materiallarida. Mahalliy doimiy debug sertifikati joriy etildi. Qurilma sinovlari NOT VERIFIED.
 

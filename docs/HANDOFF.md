@@ -39,7 +39,7 @@ yuklab olinishini tekshiring.
 
 ## Qayerdan davom etish
 
-- [Staging Android debug overlay](STAGING-SETUP.md) va [debug ko‘chirish](DEBUG-BACKUP-RESTORE.md). Ishlaydigan Free staging va ADB qurilmasi kutilmoqda.
+- [Staging Android debug overlay](STAGING-SETUP.md) va [debug ko‘chirish](DEBUG-BACKUP-RESTORE.md). Free staging ulanmagan. Xiaomi Android 16 / 4 KB dalili bor. v0.5.4 USB yangilanishi uchun Xiaomi ruxsati kerak.
 
 - [Tasdiqlangan AllWallet belgisi](branding/allwallet/README.md). Savdo belgisi tekshiruvi ochiq. Android launcher, splash va yangilanish NOT VERIFIED.
 

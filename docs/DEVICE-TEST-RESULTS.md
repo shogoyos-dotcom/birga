@@ -2,7 +2,12 @@
 
 ## PHASE 06.1B — 2026-12-10
 
-ADB va Windows USB qurilmalar ro‘yxatida Xiaomi 14T Pro yoki tayyor emulyator aniqlanmadi. Kamera, OCR, mikrofon, shtrix-kod, biometrika, SQLite, bildirishnoma, fayl ulashish, launcher, sakkiz mavzu, Android 6/16 va 16 KB runtime qurilmada **NOT VERIFIED**. Alohida Supabase staging credentials ulanmagani sababli guruhlar, Delta Sync va tarmoq uzilishi ham **NOT VERIFIED**. Brauzer mavzu testi hamda statik 16 KB tekshiruvi qurilma dalili hisoblanmaydi. [Staging](STAGING-SETUP.md) · [Xavfsiz yangilanish](DEBUG-BACKUP-RESTORE.md)
+- Xiaomi 14T Pro (2407FPN8EG) ADB’da `device`. Android 16 / API 36, ARM64, sahifa o‘lchami 4096 bayt.
+- Oflayn v0.5.3 debug APK SHA-256 tasdiqlandi va alohida AllWallet-QA profilida o‘rnatildi. Birinchi ochilishda SQLite ulanishi uzildi. Ikkinchi sovuq ishga tushirishda Dashboard ochildi. [Haqiqiy qurilma skrinshotlari](../screenshots/phase06.1B/README.md)
+- Xato sababi: SQLite plagini ilk shifrlash kaliti yaratilganda barcha ulanishlarni yopadi. v0.5.4 xavfsiz do‘konni asosiy SQLite ulanishidan avval ochadi. Regressiya dublyori ulanishlarning yopilishini taqlid qiladi. Android Capacitor bridge loglari o‘chirildi.
+- v0.5.4 bir xil doimiy sertifikat bilan yig‘ildi. Xiaomi USB o‘rnatish siyosati yangilanishni `INSTALL_FAILED_USER_RESTRICTED` bilan rad etdi. v0.5.4 qurilmada qayta tekshirish va SQLite yozuvi/force-stop **NOT VERIFIED**. Qurilma ADB input yuborishni ham rad etdi.
+- Kamera, OCR, mikrofon, shtrix-kod, biometrika, bildirishnoma, fayl ulashish, sakkiz mavzu va launcher **NOT VERIFIED**. Alohida Supabase staging ulanmagani sababli guruh, Delta Sync va tarmoq uzilishi **NOT VERIFIED**. Android 6 va 16 KB runtime **NOT VERIFIED**. [Staging](STAGING-SETUP.md) · [Xavfsiz yangilanish](DEBUG-BACKUP-RESTORE.md)
+
 
 ## PHASE 06.1 — oldingi audit
 
@@ -12,7 +17,7 @@ ADB tekshiruvida jismoniy Android qurilma aniqlanmadi. API 36 16 KB x86_64 emuly
 ## Ishga tushirish
 
 1. Alohida test telefonida Developer options → USB debugging’ni yoqing va shu kompyuterga RSA ruxsatini bering. `adb devices -l` natijasi `device` bo‘lsin. Bir nechta qurilmada buyruqlarga `-s SERIAL` qo‘shing.
-2. [Phase 05 debug APK va SHA-256](https://github.com/shogoyos-dotcom/birga/releases/tag/birga-v0.5.0-debug) fayllarini oling, `Get-FileHash birga-hamyon-debug.apk -Algorithm SHA256` bilan solishtiring. `adb install birga-hamyon-debug.apk`. Guruhlar uchun [staging APK](STAGING-SETUP.md) ishlatiladi. Shaxsiy telefon profilida faqat ajratilgan test qurilmasi/profilini ishlating. Yangilanishdan avval debug paketidagi mavjud test ma’lumotini zaxiralang.
+2. [AllWallet v0.5.3 debug APK va SHA-256](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.3-debug) fayllarini oling, `Get-FileHash birga-hamyon-debug.apk -Algorithm SHA256` bilan solishtiring. `adb install allwallet-debug.apk`. Guruhlar uchun [staging APK](STAGING-SETUP.md) ishlatiladi. Shaxsiy telefon profilida faqat ajratilgan test qurilmasi/profilini ishlating. Yangilanishdan avval debug paketidagi mavjud test ma’lumotini zaxiralang.
 3. `adb shell getprop ro.build.version.sdk`, `adb shell getconf PAGE_SIZE`, `adb shell getprop ro.product.cpu.abi` natijalarini qayd eting. Android 16 uchun API 36, 16 KB muhit uchun 16384, Android 6 uchun API 23 dalilini yozing. 16 KB moslik rejimini o‘chirib, app ochilishi va SQLite saqlashini sinang. [Android yo‘riqnomasi](https://developer.android.com/guide/practices/page-sizes)
 
 | Sinov | Amal | Natija |
