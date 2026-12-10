@@ -10,7 +10,7 @@ const must = (c, m) => { const l = (c ? '✓ ' : '✗ FAIL ') + m; console.log(l
 const b = await chromium.launch();
 // SW ni to'xtatamiz: aks holda u index.html ni keshdan beradi va
 // SB_UID yamog'i ikkinchi reload da yo'qoladi (Playwright SW so'rovlarini tutmaydi)
-const pg = await b.newPage({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+const pg = await b.newPage({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', timezoneId: 'UTC' });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
@@ -25,7 +25,9 @@ await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq b
 /* ---- sanalar ---- */
 const z = n => String(n).padStart(2, '0');
 const iso = dt => dt.getUTCFullYear() + '-' + z(dt.getUTCMonth() + 1) + '-' + z(dt.getUTCDate());
-const now = new Date();
+// Keep both month and year boundaries covered regardless of the CI calendar.
+const now = new Date('2026-07-09T12:00:00Z');
+await pg.clock.setFixedTime(now);
 const base = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 const shift = n => { const d = new Date(base); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
 const T = iso(base), Y = shift(-1), W5 = shift(-5), W9 = shift(-9);
