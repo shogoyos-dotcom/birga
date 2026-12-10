@@ -37,16 +37,22 @@ const STUB = () => {
   const disk = () => { try { return JSON.parse(localStorage.getItem('__sq') || '{}'); } catch (e) { return {}; } };
   const flush = d => localStorage.setItem('__sq', JSON.stringify(d));
   window.__sq = { sets: 0, batches: [] };
+  const connections = new Set();
   const fail = m => Promise.reject(new Error(m));
   window.Capacitor = {
     isNativePlatform: () => true,
     Plugins: {
       CapacitorSQLite: {
-        createConnection: () => cfg().openErr ? fail('createConnection') : Promise.resolve({}),
-        open: () => Promise.resolve({}),
+        createConnection: ({database}) => {
+          if (database === 'birga' && cfg().openErr) return fail('createConnection');
+          connections.add(database);
+          return Promise.resolve({});
+        },
+        open: ({database}) => connections.has(database) ? Promise.resolve({}) : fail('Missing SQLite connection'),
         close: () => Promise.resolve({}),
         execute: () => Promise.resolve({ changes: { changes: 0 } }),
         query: o => {
+          if (!connections.has(o.database)) return fail('Missing SQLite connection');
           const key = /from sec/.test(o.statement) ? '__sqsec'
                     : /from kv/.test(o.statement) ? '__sq' : null;
           if (!key) return Promise.resolve({ values: [] });
@@ -55,6 +61,7 @@ const STUB = () => {
           return Promise.resolve({ values: Object.keys(d).map(k => ({ k, v: d[k] })) });
         },
         executeSet: o => {
+          if (!connections.has(o.database)) return fail('Missing SQLite connection');
           window.__sq.sets++;
           window.__sq.batches.push(o.set.map(x => (x.values || [])[0]));
           const commit = () => {
@@ -81,6 +88,7 @@ const STUB = () => {
         /* ---- Keystore taqlidi: parol EncryptedSharedPreferences da ---- */
         isSecretStored: () => Promise.resolve({ result: !!localStorage.getItem('__keystore') }),
         setEncryptionSecret: o => {
+          connections.clear(); // Native SQLite closes every connection before setting the secret.
           if (cfg().secErr) return fail('keystore yo‘q');
           localStorage.setItem('__keystore', String((o && o.passphrase) || ''));
           window.__sq.secretLen = String((o && o.passphrase) || '').length;

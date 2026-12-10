@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '6e8e9e327b';
+window.BIRGA_BUILD = 'f5359e2a1a';
 (function(){
 "use strict";
 
@@ -2437,8 +2437,23 @@ var ST = (function(){
         }
         /* Xom plagin: bundler yo‘q, ya‘ni `SQLiteConnection` qobig‘i
            ham yo‘q — hamma amal obyekt argument bilan chaqiriladi. */
-        plugin.createConnection({database:DBN, version:1, encrypted:false,
-                                 mode:'no-encryption', readonly:false})
+        Promise.resolve().then(function(){
+            /* setEncryptionSecret() barcha ochiq ulanishlarni yopadi.
+               Avval maxfiy bazani, so‘ng asosiy bazani ochamiz.
+               Maxfiy do‘kon — ALOHIDA, shifrlangan baza. Ochilmasa
+               ilova baribir ishlaydi (token faqat xotirada qoladi,
+               ya‘ni qayta ochilganda yangi sessiya so‘raladi). */
+            return secOpen(plugin).then(function(impl){
+              sec = impl;
+              if(!sec) return null;
+              return sec.load().then(function(m){
+                var k;
+                for(k in m) if(Object.prototype.hasOwnProperty.call(m,k)) MIR[k] = m[k];
+              }, function(){});
+            }, function(){ sec = null; });
+          })
+          .then(function(){ return plugin.createConnection({database:DBN, version:1, encrypted:false,
+                                 mode:'no-encryption', readonly:false}); })
           .then(function(){ return plugin.open({database:DBN, readonly:false}); })
           .then(function(){
             return plugin.execute({database:DBN, readonly:false, transaction:true,
@@ -2458,17 +2473,6 @@ var ST = (function(){
             for(i=0;i<rows.length;i++){
               if(rows[i] && typeof rows[i].k === 'string') MIR[rows[i].k] = String(rows[i].v);
             }
-            /* Maxfiy do‘kon — ALOHIDA, shifrlangan baza. Ochilmasa
-               ilova baribir ishlaydi (token faqat xotirada qoladi,
-               ya‘ni qayta ochilganda yangi sessiya so‘raladi). */
-            return secOpen(plugin).then(function(impl){
-              sec = impl;
-              if(!sec) return null;
-              return sec.load().then(function(m){
-                var k;
-                for(k in m) if(Object.prototype.hasOwnProperty.call(m,k)) MIR[k] = m[k];
-              }, function(){});
-            }, function(){ sec = null; });
           })
           .then(function(){ finish(null); })
           .catch(function(e){

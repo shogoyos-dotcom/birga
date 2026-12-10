@@ -3,6 +3,7 @@
   "appName": "AllWallet",
   "webDir": "dist",
   "android": {
+    "loggingBehavior": "none",
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false
