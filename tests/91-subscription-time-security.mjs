@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from './browser.mjs';
 
 const base=new URL(process.env.BIRGA_URL || 'http://127.0.0.1:8099');
@@ -18,6 +19,14 @@ const financial={
 };
 const browser=await chromium.launch();
 const context=await browser.newContext({serviceWorkers:'block'});
+async function waitUntil(read,description){
+  const deadline=Date.now()+5000;
+  do{
+    if(await read())return;
+    await delay(25);
+  }while(Date.now()<deadline);
+  assert.fail(description);
+}
 try{
   await context.route('**/*',r=>{
     const url=new URL(r.request().url());
@@ -90,7 +99,7 @@ try{
   const page=await context.newPage();
   const open=async()=>{
     await page.goto(base.href);
-    await page.waitForFunction(()=>window.entQA?.ready());
+    await waitUntil(()=>page.evaluate(()=>window.entQA?.ready()),'QA app did not start');
   };
   const use=(uid='qa-a',online=false)=>page.evaluate(([u,o])=>entQA.use(u,o),[uid,online]);
   const time=(wall=null,mono=null)=>page.evaluate(([w,m])=>entQA.time(w,m),[wall,mono]);
@@ -169,11 +178,11 @@ try{
     await page.evaluate(()=>entQA.plans());
     await page.getByText('Obunani tekshirish uchun internetga ulaning.',{exact:true}).waitFor();
     await page.evaluate(()=>entQA.network(true,null));
-    await page.waitForFunction(()=>entQA.snapshot().requests===1);
+    await waitUntil(async()=>(await snapshot()).requests===1,'Reconnect did not request subscription state');
     assert.equal((await snapshot()).paid,'free');
     pass('network return with failed server reply');
     await page.evaluate(r=>entQA.network(true,r),row());
-    await page.waitForFunction(()=>entQA.snapshot().paid==='premium');
+    await waitUntil(async()=>(await snapshot()).paid==='premium','Server confirmation did not restore Premium');
     assert.equal((await snapshot()).theme,'mint');
     pass('server reconfirmation restores saved theme');
 
@@ -206,7 +215,7 @@ try{
     await page.evaluate(()=>entQA.settings());
     await page.locator('[data-act=glass-preview][data-v=gold]').click();
     await time(epoch+201,10201);
-    await page.waitForFunction(()=>document.documentElement.dataset.glass==='emerald');
+    await page.locator('html[data-glass="emerald"]').waitFor({state:'attached'});
     await page.locator('#modal [data-act=glass-apply]').getByText('Tariflar va obuna').waitFor();
     pass('timer locks an already open preview without input');
 
@@ -246,7 +255,7 @@ try{
     await seed();
     const count=(await snapshot()).requests;
     const delayed=page.evaluate(()=>entQA.refresh('hold'));
-    await page.waitForFunction(n=>entQA.snapshot().requests===n+1,count);
+    await waitUntil(async()=>(await snapshot()).requests===count+1,'Delayed request did not start');
     await time(epoch+hour,10000+hour);
     await page.evaluate(r=>entQA.finish(r),row({paid_until:iso(epoch+30*minute)}));
     assert.equal(await delayed,true);
@@ -255,7 +264,7 @@ try{
     await use('qa-a',true);
     const previousRequests=(await snapshot()).requests;
     const old=page.evaluate(()=>entQA.refresh('hold'));
-    await page.waitForFunction(n=>entQA.snapshot().requests===n+1,previousRequests);
+    await waitUntil(async()=>(await snapshot()).requests===previousRequests+1,'Previous account request did not start');
     await use('qa-b',true);
     assert.equal(await refresh(row({tier:'free',state:'free',verified:false})),true);
     await page.evaluate(r=>entQA.finish(r),row({tier:'business'}));
