@@ -1,0 +1,91 @@
+{
+  "locales": [
+    {
+      "code": "hi",
+      "name": "हिन्दी",
+      "dir": "ltr"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "dir": "ltr"
+    },
+    {
+      "code": "pt-BR",
+      "name": "Português (Brasil)",
+      "dir": "ltr"
+    },
+    {
+      "code": "id",
+      "name": "Bahasa Indonesia",
+      "dir": "ltr"
+    },
+    {
+      "code": "ar",
+      "name": "العربية",
+      "dir": "rtl"
+    },
+    {
+      "code": "tr",
+      "name": "Türkçe",
+      "dir": "ltr"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "dir": "ltr"
+    },
+    {
+      "code": "ur",
+      "name": "اردو",
+      "dir": "rtl"
+    },
+    {
+      "code": "bn",
+      "name": "বাংলা",
+      "dir": "ltr"
+    },
+    {
+      "code": "vi",
+      "name": "Tiếng Việt",
+      "dir": "ltr"
+    }
+  ],
+  "messages": {
+    "Sozlamalar": ["सेटिंग्स", "Ajustes", "Configurações", "Pengaturan", "الإعدادات", "Ayarlar", "Paramètres", "ترتیبات", "সেটিংস", "Cài đặt"],
+    "Profil": ["प्रोफ़ाइल", "Perfil", "Perfil", "Profil", "الملف الشخصي", "Profil", "Profil", "پروفائل", "প্রোফাইল", "Hồ sơ"],
+    "Asosiy": ["होम", "Inicio", "Início", "Beranda", "الرئيسية", "Ana sayfa", "Accueil", "ہوم", "হোম", "Trang chủ"],
+    "Guruhlar": ["समूह", "Grupos", "Grupos", "Grup", "المجموعات", "Gruplar", "Groupes", "گروپس", "গ্রুপ", "Nhóm"],
+    "A‘zolar": ["सदस्य", "Miembros", "Membros", "Anggota", "الأعضاء", "Üyeler", "Membres", "اراکین", "সদস্য", "Thành viên"],
+    "Hisobotlar": ["रिपोर्टें", "Informes", "Relatórios", "Laporan", "التقارير", "Raporlar", "Rapports", "رپورٹس", "প্রতিবেদন", "Báo cáo"],
+    "Hisoblar": ["खाते", "Cuentas", "Contas", "Rekening", "الحسابات", "Hesaplar", "Comptes", "اکاؤنٹس", "অ্যাকাউন্ট", "Tài khoản"],
+    "Kirim": ["आय", "Ingreso", "Receita", "Pemasukan", "الدخل", "Gelir", "Revenu", "آمدنی", "আয়", "Thu nhập"],
+    "Chiqim": ["खर्च", "Gasto", "Despesa", "Pengeluaran", "المصروفات", "Gider", "Dépense", "اخراجات", "ব্যয়", "Chi tiêu"],
+    "Valyuta": ["मुद्रा", "Moneda", "Moeda", "Mata uang", "العملة", "Para birimi", "Devise", "کرنسی", "মুদ্রা", "Tiền tệ"],
+    "Naqd pul": ["नकद", "Efectivo", "Dinheiro em espécie", "Uang tunai", "النقد", "Nakit", "Espèces", "نقد رقم", "নগদ", "Tiền mặt"],
+    "Ombor": ["गोदाम", "Almacén", "Estoque", "Gudang", "المخزون", "Depo", "Stock", "گودام", "গুদাম", "Kho hàng"],
+    "Tovarlar": ["उत्पाद", "Productos", "Produtos", "Produk", "المنتجات", "Ürünler", "Produits", "مصنوعات", "পণ্য", "Sản phẩm"],
+    "Tovar nomi": ["उत्पाद का नाम", "Nombre del producto", "Nome do produto", "Nama produk", "اسم المنتج", "Ürün adı", "Nom du produit", "مصنوع کا نام", "পণ্যের নাম", "Tên sản phẩm"],
+    "Miqdor": ["मात्रा", "Cantidad", "Quantidade", "Jumlah", "الكمية", "Miktar", "Quantité", "مقدار", "পরিমাণ", "Số lượng"],
+    "Prihod": ["स्टॉक में आवक", "Entrada de existencias", "Entrada de estoque", "Barang masuk", "إدخال إلى المخزون", "Stok girişi", "Entrée en stock", "اسٹاک میں آمد", "মজুতে প্রবেশ", "Nhập kho"],
+    "Rasxod": ["स्टॉक से जावक", "Salida de existencias", "Saída de estoque", "Barang keluar", "إخراج من المخزون", "Stok çıkışı", "Sortie de stock", "اسٹاک سے اخراج", "মজুত থেকে বহির্গমন", "Xuất kho"],
+    "Foyda": ["लाभ", "Beneficio", "Lucro", "Laba", "الربح", "Kâr", "Bénéfice", "منافع", "লাভ", "Lợi nhuận"],
+    "Summa": ["राशि", "Importe", "Valor", "Nominal", "المبلغ", "Tutar", "Montant", "رقم", "টাকার পরিমাণ", "Số tiền"],
+    "Jami": ["कुल", "Total", "Total", "Total", "الإجمالي", "Toplam", "Total", "کل", "মোট", "Tổng cộng"],
+    "Sana": ["तारीख", "Fecha", "Data", "Tanggal", "التاريخ", "Tarih", "Date", "تاریخ", "তারিখ", "Ngày"],
+    "Izoh": ["नोट", "Nota", "Observação", "Catatan", "ملاحظة", "Not", "Note", "نوٹ", "নোট", "Ghi chú"],
+    "Qidirish…": ["खोजें…", "Buscar…", "Pesquisar…", "Cari…", "بحث…", "Ara…", "Rechercher…", "تلاش کریں…", "খুঁজুন…", "Tìm kiếm…"],
+    "Saqlash": ["सहेजें", "Guardar", "Salvar", "Simpan", "حفظ", "Kaydet", "Enregistrer", "محفوظ کریں", "সংরক্ষণ করুন", "Lưu"],
+    "Bekor qilish": ["रद्द करें", "Cancelar", "Cancelar", "Batal", "إلغاء", "İptal", "Annuler", "منسوخ کریں", "বাতিল করুন", "Hủy"],
+    "Tahrirlash": ["संपादित करें", "Editar", "Editar", "Edit", "تعديل", "Düzenle", "Modifier", "ترمیم کریں", "সম্পাদনা করুন", "Chỉnh sửa"],
+    "O‘chirish": ["हटाएँ", "Eliminar", "Excluir", "Hapus", "حذف", "Sil", "Supprimer", "حذف کریں", "মুছুন", "Xóa"],
+    "Qo‘shish": ["जोड़ें", "Añadir", "Adicionar", "Tambah", "إضافة", "Ekle", "Ajouter", "شامل کریں", "যোগ করুন", "Thêm"],
+    "Yaratish": ["बनाएँ", "Crear", "Criar", "Buat", "إنشاء", "Oluştur", "Créer", "بنائیں", "তৈরি করুন", "Tạo"],
+    "Yopish": ["बंद करें", "Cerrar", "Fechar", "Tutup", "إغلاق", "Kapat", "Fermer", "بند کریں", "বন্ধ করুন", "Đóng"],
+    "Ulashish": ["साझा करें", "Compartir", "Compartilhar", "Bagikan", "مشاركة", "Paylaş", "Partager", "شیئر کریں", "শেয়ার করুন", "Chia sẻ"],
+    "Kirish": ["साइन इन करें", "Iniciar sesión", "Entrar", "Masuk", "تسجيل الدخول", "Oturum aç", "Se connecter", "سائن ان کریں", "সাইন ইন করুন", "Đăng nhập"],
+    "Chiqish": ["साइन आउट करें", "Cerrar sesión", "Sair da conta", "Keluar dari akun", "تسجيل الخروج", "Oturumu kapat", "Se déconnecter", "سائن آؤٹ کریں", "সাইন আউট করুন", "Đăng xuất"],
+    "Parol": ["पासवर्ड", "Contraseña", "Senha", "Kata sandi", "كلمة المرور", "Parola", "Mot de passe", "پاس ورڈ", "পাসওয়ার্ড", "Mật khẩu"],
+    "Oflayn": ["ऑफ़लाइन", "Sin conexión", "Off-line", "Luring", "غير متصل", "Çevrimdışı", "Hors connexion", "آف لائن", "অফলাইন", "Ngoại tuyến"]
+  }
+}

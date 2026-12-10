@@ -7,16 +7,16 @@
 | uz | Mavjud | 41 bob, loyiha | Ochiq | Mavjud | Lokal lotin/kirill modellari | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
 | en | Mavjud | Ochiq | Ochiq | Mavjud | Lokal model | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
 | ru | Mavjud | Ochiq | Ochiq | Mavjud | Lokal model | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| hi | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| es | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| pt-BR | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| id | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| ar | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| tr | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| fr | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| ur | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| bn | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
-| vi | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| hi | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| es | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| pt-BR | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| id | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| ar | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| tr | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| fr | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| ur | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| bn | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+| vi | 35 kalitli katalog | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
 | de | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
 | ja | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
 | ko | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
@@ -24,6 +24,12 @@
 | it | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
 | th | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
 | fil | Ochiq | Ochiq | Ochiq | Ochiq | Model yo‘q | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan | Tekshirilmagan |
+
+## 4–13-tillar katalogi
+
+[Katalog](catalog-04-13.json) har bir kalit uchun `locales` tartibida 10 ta tarjima beradi. Arab va urdu tillari RTL deb belgilangan. Katalog 1 012 ta mavjud noyob kalitdan 35 tasini qamrab oladi. Tarjimalar sifat tekshiruvidan o‘tmagan va tillar ilova tanlovida hali yoqilmagan.
+
+`node tests/89-localization-catalog.mjs` e’lon qilingan qamrov ichida to‘liq tarjima, noyob va mavjud kalitlar hamda til metama’lumotlarini tekshiradi. `--require-full` butun mavjud lug‘at uchun qat’iy rejim bo‘lib, hozircha 977 ta ochiq kalitni ko‘rsatadi.
 
 ## Ixtiyoriy OCR modellari rejasi
 
