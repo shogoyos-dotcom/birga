@@ -98,6 +98,16 @@ try{
   await entitlement({tier:'business'});
   assert.equal(await active(),'gold');
   assert.equal(await financial(),initial);
+  await p.evaluate(()=>{
+    localStorage.removeItem('birga_appearance_v1');
+    localStorage.setItem('birga_v1',JSON.stringify({version:1,settings:{theme:'light'},transactions:[]}));
+  });
+  const legacy=await financial();
+  await p.reload();
+  await p.locator('#screen h1').waitFor();
+  assert.equal(await active(),null);
+  assert.equal(await p.locator('html').getAttribute('data-theme'),'light');
+  assert.equal(await financial(),legacy);
   console.log('PASS — appearance defaults, preview, Free/trial/Premium/Business, offline, expiry, sign-out, renewal, retained data');
 }finally{
   await browser.close();

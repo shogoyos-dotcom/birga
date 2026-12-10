@@ -27,6 +27,8 @@
     border:1px solid #b68a36;border-radius:9px;padding:2px 5px;font-size:.68rem;margin-top:5px}
   .glass-premium .glass-icon {width:13px;height:13px}
   .glass-free {background:#092d24;color:#c5ffe0;border-color:#447e65}
+  .visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #mpartyl .glass-icon {margin-inline-end:4px}
   :root{
     --ground:#F6F5F0;
     --surface:#FFFFFF;

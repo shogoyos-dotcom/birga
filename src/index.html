@@ -42,6 +42,8 @@
     border:1px solid #b68a36;border-radius:9px;padding:2px 5px;font-size:.68rem;margin-top:5px}
   .glass-premium .glass-icon {width:13px;height:13px}
   .glass-free {background:#092d24;color:#c5ffe0;border-color:#447e65}
+  .visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #mpartyl .glass-icon {margin-inline-end:4px}
 </style>
 <title>AllWallet</title>
 <meta name="theme-color" content="#F6F5F0" media="(prefers-color-scheme: light)">
@@ -2377,6 +2379,7 @@ function glassLabel(icon, label){
 }
 function findGlass(key){ return GLASS.find(function(item){ return item[0] === key; }); }
 function loadAppearance(){
+  preferredTheme=BOOT_RAW && state.settings.glassDefault!=='emerald'?'':'emerald';
   try{
     var saved = JSON.parse(ST.get(GLASS_KEY) || 'null');
     if(saved){
@@ -7350,7 +7353,7 @@ function viewHome(){
 
   var recent=activityList().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,5);
 
-  var h=appearance.theme ? glassHeader() : '';
+  var h=appearance.theme ? '<h1 class="visually-hidden">Asosiy</h1>'+glassHeader() : '';
   h+='<div class="'+(appearance.theme ? 'glass-period' : 'topbar')+'"><div>'+ (appearance.theme ? '' : '<h1>Asosiy</h1><div class="glass-brand"><img src="allwallet-192.png" width="30" height="30" alt="">AllWallet</div>')
     +'<div class="sub" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">'
     + profileChip() + syncChip()
@@ -13161,7 +13164,7 @@ function openStockModal(existing, presetItem, presetType, voice){
     + '</div>'
     + '<div class="field"><label>'+glassLabel('cash','Summa (jami)')+'</label><input name="total" inputmode="numeric" placeholder="0"></div>'
     + '<div class="field"><label>'+ (appearance.theme ? glassIcon('calendar')+' ' : '') +'Sana</label><input type="date" name="date" value="'+m.date+'"></div>'
-    + '<div class="field"><label id="mpartyl">'+glassLabel('profile',partyLabel(m.type))+'</label>'
+    + '<div class="field"><label id="mpartyl">'+(appearance.theme?glassIcon('profile'):'')+esc(partyLabel(m.type))+'</label>'
     + '<select name="party" id="mparty"></select>'
     + '<input name="partyNew" id="mpartynew" placeholder="Yangi nom" hidden style="margin-top:7px">'
     + '</div>'
@@ -13216,7 +13219,7 @@ function openStockModal(existing, presetItem, presetType, voice){
           + '<option value="__new">'+tr('+ Yangi…')+'</option>';
         psel.value = (cur && list.indexOf(cur)>=0) ? cur : '';
         pnew.hidden = true; pnew.value = '';
-        root.querySelector('#mpartyl').innerHTML = glassLabel('profile', tr(partyLabel(type)));
+        root.querySelector('#mpartyl').innerHTML = (appearance.theme?glassIcon('profile'):'')+esc(tr(partyLabel(type)));
       };
       psel.addEventListener('change', function(){
         if(psel.value==='__new'){ pnew.hidden=false; pnew.focus(); }
@@ -14778,7 +14781,10 @@ function nativeInit(){
 }
 /* ---------- go: BIRINCHI CHIZISH (BOOT GATE ichida) ---------- */
 function appStart(){
-if(!BOOT_RAW && !bootIssue && !state.settings.theme)state.settings.theme='dark';
+if(!BOOT_RAW && !bootIssue){
+  if(!state.settings.theme)state.settings.theme='dark';
+  state.settings.glassDefault='emerald';
+}
 loadAppearance();
 nativeInit();
 applyTheme();
