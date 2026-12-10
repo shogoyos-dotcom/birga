@@ -59,7 +59,7 @@ Foiz mavjud 1 012 ta lug‘at kalitiga nisbatan hisoblanadi. «Katalog» boshqar
 
 ## Qo‘llanmalar va Play
 
-Uzbek, English va Russian tillarida 41 bobli HTML va A4 PDF loyihalari mavjud. [PDF fayllari](../user-guide/pdf/) ilovadan tashqarida saqlanadi. [Play uchun qisqa tavsiflar](play-short-descriptions.json) 20 tilni qamrab oladi. Ispan tili uchun ikkita variant mavjud. Qolgan to‘liq Play materiallari va Play Console locale mosligi ochiq.
+Uzbek, English va Russian tillarida 41 bobli HTML va A4 PDF loyihalari mavjud. [PDF fayllari](../user-guide/pdf/) ilovadan tashqarida saqlanadi. [Play nomi, tavsifi va reliz eslatmasi](play-listing-drafts.json) hamda [qisqa tavsiflar](play-short-descriptions.json) 20 tilni qamrab oladi. Ispan tili uchun ikkita variant mavjud. Mahalliylashtirilgan Play tasvirlari, maxfiylik matni va App Access yo‘riqnomasi ochiq. O‘zbekcha listing matni loyiha sifatida saqlanadi. [Store Listing tillari](https://support.google.com/googleplay/android-developer/answer/9844778#zippy=%2Cview-list-of-available-languages).
 
 ## Ixtiyoriy OCR modellari rejasi
 

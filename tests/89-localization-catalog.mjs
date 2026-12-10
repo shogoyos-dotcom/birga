@@ -45,7 +45,14 @@ assert.deepEqual(Object.keys(store), ['uz','en-US','ru-RU','hi-IN','es-ES','es-4
   'fr-FR','ur','bn-BD','vi','de-DE','ja-JP','ko-KR','zh-CN','it-IT','th','fil']);
 assert.ok(Object.values(store).every(value => value.trim() && [...value].length <= 80));
 assert.equal(new Set(Object.values(store)).size, Object.keys(store).length);
-console.log('PASS — 21 short-description drafts including both Spanish variants');
+const listings = JSON.parse(read('../docs/localization/play-listing-drafts.json'));
+assert.deepEqual(Object.keys(listings),Object.keys(store));
+for(const [code,{title,description,updates}] of Object.entries(listings)){
+  assert.ok(title.startsWith('AllWallet') && [...title].length<=30,`Invalid app title: ${code}`);
+  assert.ok(description.trim() && [...description].length<=4000,`Invalid description: ${code}`);
+  assert.ok(updates.trim() && [...updates].length<=500,`Invalid update text: ${code}`);
+}
+console.log('PASS — 21 listing drafts including both Spanish variants');
 
 const draftDir = new URL('../docs/localization/drafts/', import.meta.url);
 const seen = new Map();

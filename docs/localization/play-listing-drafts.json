@@ -1,0 +1,107 @@
+{
+  "uz": {
+    "title": "AllWallet: Moliya va biznes",
+    "description": "Shaxsiy hamyoningizga kirim va chiqimlarni yozing, guruh xarajatlarini a’zolar o‘rtasida taqsimlang va ombordagi tovar harakatini kuzating. Davr va valyuta bo‘yicha hisobotlarni ko‘ring. AllWallet moliyaviy yozuvlarni yuritishga yordam beradi va pul o‘tkazmaydi.",
+    "updates": "Oflayn o‘zbekcha qo‘llanma va yangilangan sozlamalar."
+  },
+  "en-US": {
+    "title": "AllWallet: Finance & Business",
+    "description": "Record income and expenses, split group costs, and track inventory movements. Review reports for a selected period and currency. AllWallet helps organize financial records and does not transfer money.",
+    "updates": "Offline English guide and updated settings."
+  },
+  "ru-RU": {
+    "title": "AllWallet: Финансы и бизнес",
+    "description": "Записывайте доходы и расходы, распределяйте траты между участниками группы и отслеживайте движение товаров. Просматривайте отчёты за выбранный период и в нужной валюте. AllWallet ведёт учёт и не переводит деньги.",
+    "updates": "Руководство на русском доступно без интернета. Обновлены настройки."
+  },
+  "hi-IN": {
+    "title": "AllWallet: वित्त और कारोबार",
+    "description": "आमदनी और खर्च दर्ज करें, समूह के खर्च बाँटें और स्टॉक की आवाजाही पर नज़र रखें। चुनी हुई अवधि और मुद्रा की रिपोर्ट देखें। AllWallet वित्तीय रिकॉर्ड व्यवस्थित करने में मदद करता है और पैसे नहीं भेजता।",
+    "updates": "सेटिंग्स का लेआउट अपडेट किया गया है।"
+  },
+  "es-ES": {
+    "title": "AllWallet: Finanzas y negocio",
+    "description": "Registra ingresos y gastos, reparte los gastos del grupo y consulta el movimiento de existencias. Revisa informes por periodo y moneda. AllWallet te ayuda a organizar tus registros y no realiza transferencias de dinero.",
+    "updates": "Se ha actualizado el diseño de los ajustes."
+  },
+  "es-419": {
+    "title": "AllWallet: Finanzas y negocio",
+    "description": "Registra ingresos y gastos, divide los gastos del grupo y revisa los movimientos de inventario. Consulta reportes por período y moneda. AllWallet organiza tus registros financieros y no realiza transferencias de dinero.",
+    "updates": "Actualizamos el diseño de la configuración."
+  },
+  "pt-BR": {
+    "title": "AllWallet: Finanças e negócios",
+    "description": "Registre receitas e despesas, divida gastos em grupo e acompanhe as movimentações de estoque. Consulte relatórios por período e moeda. O AllWallet ajuda a organizar seus registros financeiros e não transfere dinheiro.",
+    "updates": "As configurações ganharam um novo visual."
+  },
+  "id": {
+    "title": "AllWallet: Keuangan & Bisnis",
+    "description": "Catat pemasukan dan pengeluaran, bagi biaya bersama, dan pantau pergerakan stok. Lihat laporan berdasarkan periode dan mata uang. AllWallet membantu mengelola catatan keuangan dan tidak mengirim uang.",
+    "updates": "Tampilan pengaturan telah diperbarui."
+  },
+  "ar": {
+    "title": "AllWallet: المال والأعمال",
+    "description": "سجّل دخلك ومصروفاتك، وقسّم التكاليف بين أعضاء المجموعة، وتابع حركة المخزون. راجع التقارير حسب الفترة والعملة. يساعدك AllWallet على تنظيم سجلاتك المالية ولا يحوّل الأموال.",
+    "updates": "تم تحديث تصميم الإعدادات."
+  },
+  "tr-TR": {
+    "title": "AllWallet: Finans ve İş",
+    "description": "Gelir ve giderleri kaydedin, grup masraflarını paylaşın ve stok hareketlerini takip edin. Raporları dönem ve para birimine göre inceleyin. AllWallet finans kayıtlarını düzenlemenize yardımcı olur ve para transferi yapmaz.",
+    "updates": "Ayarlar ekranı güncellendi."
+  },
+  "fr-FR": {
+    "title": "AllWallet : finance et gestion",
+    "description": "Enregistrez vos revenus et vos dépenses, partagez les frais de groupe et suivez les mouvements de stock. Consultez les rapports par période et par devise. AllWallet aide à organiser vos comptes et ne transfère pas d’argent.",
+    "updates": "La présentation des paramètres a été mise à jour."
+  },
+  "ur": {
+    "title": "AllWallet: مالیات اور کاروبار",
+    "description": "آمدنی اور اخراجات درج کریں، گروپ کا خرچ تقسیم کریں اور اسٹاک کی آمد و رفت دیکھیں۔ مدت اور کرنسی کے لحاظ سے رپورٹیں دیکھیں۔ AllWallet مالی ریکارڈ منظم کرنے میں مدد دیتا ہے اور رقم منتقل نہیں کرتا۔",
+    "updates": "ترتیبات کی اسکرین کا ڈیزائن بدل گیا ہے۔"
+  },
+  "bn-BD": {
+    "title": "AllWallet: অর্থ ও ব্যবসা",
+    "description": "আয় ও ব্যয় লিখে রাখুন, দলের খরচ ভাগ করুন এবং মজুতের গতিবিধি দেখুন। সময়কাল ও মুদ্রা অনুযায়ী প্রতিবেদন দেখুন। AllWallet আর্থিক হিসাব গুছিয়ে রাখতে সাহায্য করে এবং টাকা পাঠায় না।",
+    "updates": "সেটিংসের নকশা হালনাগাদ করা হয়েছে।"
+  },
+  "vi": {
+    "title": "AllWallet: Quản lý tài chính",
+    "description": "Ghi thu chi, chia chi phí trong nhóm và theo dõi nhập xuất kho. Xem báo cáo theo kỳ và loại tiền tệ. AllWallet giúp sắp xếp sổ sách tài chính và không chuyển tiền.",
+    "updates": "Giao diện phần cài đặt đã được cập nhật."
+  },
+  "de-DE": {
+    "title": "AllWallet: Finanzen & Geschäft",
+    "description": "Erfassen Sie Einnahmen und Ausgaben, teilen Sie Gruppenkosten und verfolgen Sie Lagerbewegungen. Sehen Sie Berichte nach Zeitraum und Währung ein. AllWallet dient der Finanzübersicht und führt keine Überweisungen aus.",
+    "updates": "Die Einstellungen wurden neu gestaltet."
+  },
+  "ja-JP": {
+    "title": "AllWallet：家計・ビジネス",
+    "description": "収入と支出を記録し、グループの費用を分担し、入出庫を追跡できます。期間と通貨を選んでレポートを確認できます。AllWalletは財務記録を整理するアプリで、送金は行いません。",
+    "updates": "設定画面のデザインを更新しました。"
+  },
+  "ko-KR": {
+    "title": "AllWallet: 재정 및 비즈니스",
+    "description": "수입과 지출을 기록하고 모임 비용을 나누며 재고의 입출고를 추적하세요. 기간과 통화별로 보고서를 확인할 수 있습니다. AllWallet은 재무 기록 관리 도구이며 송금 기능을 제공하지 않습니다.",
+    "updates": "설정 화면 디자인을 업데이트했습니다."
+  },
+  "zh-CN": {
+    "title": "AllWallet：财务与经营",
+    "description": "记录收入和支出、分摊群组费用，并跟踪商品出入库。按时间段和币种查看报表。AllWallet 用于整理财务记录，不提供转账服务。",
+    "updates": "更新了设置界面。"
+  },
+  "it-IT": {
+    "title": "AllWallet: Finanza e impresa",
+    "description": "Registra entrate e uscite, dividi le spese di gruppo e segui i movimenti delle scorte. Consulta i report per periodo e valuta. AllWallet aiuta a organizzare i dati finanziari e non effettua trasferimenti di denaro.",
+    "updates": "La schermata delle impostazioni è stata rinnovata."
+  },
+  "th": {
+    "title": "AllWallet: การเงินและธุรกิจ",
+    "description": "บันทึกรายรับรายจ่าย แบ่งค่าใช้จ่ายกลุ่ม และติดตามการเคลื่อนไหวของสต็อก ดูรายงานตามช่วงเวลาและสกุลเงิน AllWallet ช่วยจัดระเบียบบันทึกการเงินและไม่โอนเงิน",
+    "updates": "ปรับปรุงหน้าการตั้งค่า"
+  },
+  "fil": {
+    "title": "AllWallet: Pera at negosyo",
+    "description": "Itala ang kita at gastos, hatiin ang gastusin ng grupo, at subaybayan ang galaw ng stock. Tingnan ang ulat ayon sa panahon at salapi. Tumutulong ang AllWallet sa pag-aayos ng mga tala sa pananalapi at hindi naglilipat ng pera.",
+    "updates": "Na-update ang disenyo ng mga setting."
+  }
+}
