@@ -2453,20 +2453,24 @@ function openLocalePreview(){
   openModal('Tarjima namunalari','<p class="note">Sinov katalogi. Ilova tili o‘zgarmaydi.</p>'
     +'<label>Til <select data-locale-preview>'+options.map(function(locale){
       return '<option value="'+esc(locale.code)+'" lang="'+esc(locale.code)+'" dir="'+esc(locale.dir)+'">'
-        +esc(locale.name)+'</option>';
-    }).join('')+'</select></label><div data-locale-content></div>',{onMount:function(root){
+    +esc(locale.name)+'</option>';
+    }).join('')+'</select></label><div data-locale-content></div>'
+    +'<button type="button" class="btn btn-block" data-locale-guide hidden>Foydalanish qo‘llanmasi</button>',{onMount:function(root){
       var select=root.querySelector('[data-locale-preview]');
       var content=root.querySelector('[data-locale-content]');
+      var guideButton=root.querySelector('[data-locale-guide]');
       function show(){
         var locale=options.find(function(item){return item.code===select.value;});
         if(!locale)return;
         var index=catalog.locales.indexOf(locale);
         content.lang=index<0?'uz':locale.code;
         content.dir=index<0?'ltr':locale.dir;
+        guideButton.hidden=!Object.hasOwn(window.ALLWALLET_GUIDES || {},locale.code);
         content.innerHTML=index<0?'<p class="note">Tarjima tayyorlanmoqda.</p>':'<ul>'+
           Object.values(catalog.messages).map(function(row){return '<li>'+esc(row[index])+'</li>';}).join('')+'</ul>';
       }
       select.addEventListener('change',show);
+      guideButton.addEventListener('click',function(){openUserGuide(select.value);});
       show();
     }});
 }
@@ -8774,21 +8778,30 @@ mountFns.settings = function(){
   var cur = document.getElementById('cur');
   if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
 };
-function openUserGuide(){
+function openUserGuide(localeOverride){
   var guides=window.ALLWALLET_GUIDES || {};
-  var locale=guides[lang()]?lang():'uz';
+  var requested=localeOverride || lang();
+  var locale=Object.hasOwn(guides,requested)?requested:'uz';
   var chapters=guides[locale] || [];
+  var direction=locale==='ar'||locale==='ur'?'rtl':'ltr';
   var labels=locale==='en'
     ? {title:'User guide',search:'Search chapters',index:'Contents',prev:'Previous',next:'Next',empty:'No chapters found.'}
     : locale==='ru'
     ? {title:'Руководство пользователя',search:'Поиск по главам',index:'Содержание',prev:'Назад',next:'Далее',empty:'Главы не найдены.'}
+    : locale==='ar'
+    ? {title:'دليل الاستخدام',search:'البحث في الفصول',index:'المحتويات',prev:'السابق',next:'التالي',empty:'لم يُعثر على فصول.'}
+    : locale==='ur'
+    ? {title:'استعمال کی رہنما کتاب',search:'ابواب تلاش کریں',index:'فہرست',prev:'پچھلا',next:'اگلا',empty:'کوئی باب نہیں ملا۔'}
     : {title:'Foydalanish qo‘llanmasi',search:'Bo‘limlarni qidirish',index:'Mundarija',prev:'Oldingi',next:'Keyingi',empty:'Bo‘lim topilmadi.'};
   var chapterKey='allwallet.guide.'+locale+'.chapter';
   var last=-1;
   try{ last=parseInt(ST.get(chapterKey),10); }catch(e){}
-  openModal(labels.title,(locale!==lang()?'<p lang="uz">Qo‘llanma o‘zbek tilida ochildi.</p>':'')
+  openModal(labels.title,(locale!==requested?'<p lang="uz">Qo‘llanma o‘zbek tilida ochildi.</p>':'')
     +'<label>'+labels.search+' <input type="search" data-guide-search></label>'
-    +'<div data-guide-content lang="'+locale+'"></div>',{onMount:function(root){
+    +'<div data-guide-content></div>',{onMount:function(root){
+      var sheet=root.querySelector('.sheet');
+      sheet.lang=locale;
+      sheet.dir=direction;
       var search=root.querySelector('[data-guide-search]');
       var content=root.querySelector('[data-guide-content]');
       function show(index){

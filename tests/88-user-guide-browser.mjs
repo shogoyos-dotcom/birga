@@ -16,8 +16,8 @@ try {
   const page=await context.newPage();
   await page.route(/app\.[a-f0-9]+\.js/,async route=>{
     const response=await route.fetch();
-    const body=(await response.text()).replace('function openUserGuide(){',
-      'window.guideTestSettings=(theme)=>{closeModal();if(theme)setAppearance(theme,false);go("settings");};function openUserGuide(){');
+    const body=(await response.text()).replace('function openUserGuide(localeOverride){',
+      'window.guideTestSettings=(theme)=>{closeModal();if(theme)setAppearance(theme,false);go("settings");};function openUserGuide(localeOverride){');
     await route.fulfill({response,body});
   });
   await page.goto(base.href);
@@ -48,14 +48,14 @@ try {
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=set-lang][data-l=en]').click();
   await page.locator('[data-act=user-guide]').click();
-  assert.equal(await page.locator('[data-guide-content]').getAttribute('lang'),'en');
+  assert.equal(await page.locator('.sheet:has([data-guide-content])').getAttribute('lang'),'en');
   if(screenshots)await page.screenshot({path:join(screenshots,'guide-en.png')});
   await page.locator('[data-guide-search]').fill('thermal labels');
   assert.ok(await page.locator('[data-guide-index="16"]').isVisible());
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=set-lang][data-l=ru]').click();
   await page.locator('[data-act=user-guide]').click();
-  assert.equal(await page.locator('[data-guide-content]').getAttribute('lang'),'ru');
+  assert.equal(await page.locator('.sheet:has([data-guide-content])').getAttribute('lang'),'ru');
   assert.equal(await page.locator('[data-guide-content] li').count(),41);
   if(screenshots)await page.screenshot({path:join(screenshots,'guide-ru.png')});
   await page.evaluate(()=>window.guideTestSettings());
@@ -67,6 +67,14 @@ try {
     assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),'rtl');
     assert.equal(await sample.locator('li').first().innerText(),label);
     if(screenshots)await page.screenshot({path:join(screenshots,`locale-preview-${locale}.png`)});
+    await page.locator('[data-locale-guide]').click();
+    const guide=page.locator('.sheet:has([data-guide-content])');
+    assert.equal(await guide.getAttribute('lang'),locale);
+    assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),'rtl');
+    assert.equal(await guide.locator('li').count(),41);
+    if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
+    await page.evaluate(()=>window.guideTestSettings());
+    await page.locator('[data-act=locale-preview]').click();
   }
   assert.equal(await page.locator('[data-act=set-lang][data-l=ru]').getAttribute('aria-pressed'),'true');
   for(const theme of ['emerald','mint','gold','royal','amethyst','titanium','pearl','ocean']){
