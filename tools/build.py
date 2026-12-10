@@ -48,7 +48,7 @@ def build():
         catalog = json.load(catalog_file)
     js = 'window.ALLWALLET_LOCALE_CATALOG = ' + json.dumps(catalog, ensure_ascii=False) + ';\n' + js
     guides = {}
-    for locale in ('uz', 'en', 'ru', 'ar', 'ur'):
+    for locale in ('uz', 'en', 'ru', 'ar', 'ur', 'es'):
         with io.open(os.path.join(ROOT, 'docs', 'user-guide', locale + '.md'), encoding='utf-8') as guide_file:
             chapters = re.findall(r'^## (.+)\n([\s\S]*?)(?=^## |\Z)', guide_file.read(), re.M)
         if [title.split('.')[0] for title, _ in chapters] != [f'{n:02d}' for n in range(1, 42)]:

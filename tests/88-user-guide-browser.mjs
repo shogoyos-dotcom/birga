@@ -60,17 +60,17 @@ try {
   if(screenshots)await page.screenshot({path:join(screenshots,'guide-ru.png')});
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=locale-preview]').click();
-  for(const [locale, label] of [['ar','الإعدادات'],['ur','ترتیبات']]){
+  for(const [locale, label, direction] of [['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr']]){
     await page.locator('[data-locale-preview]').selectOption(locale);
     const sample=page.locator('[data-locale-content]');
     assert.equal(await sample.getAttribute('lang'),locale);
-    assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),'rtl');
+    assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await sample.locator('li').first().innerText(),label);
     if(screenshots)await page.screenshot({path:join(screenshots,`locale-preview-${locale}.png`)});
     await page.locator('[data-locale-guide]').click();
     const guide=page.locator('.sheet:has([data-guide-content])');
     assert.equal(await guide.getAttribute('lang'),locale);
-    assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),'rtl');
+    assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await guide.locator('li').count(),41);
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
     await page.evaluate(()=>window.guideTestSettings());
