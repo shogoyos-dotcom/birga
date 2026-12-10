@@ -281,8 +281,7 @@ try {
 
   /* ---------- 5. Telefon soatini surish sinovni uzaytirmaydi ---------- */
   console.log('\n--- 5. Telefon vaqtini o‘zgartirish ---');
-  /* Soatni 60 kun ORQAGA suramiz: oflayn hisob «o‘tgan vaqt» ga
-     tayanadi, manfiy qiymat esa NOLGA tenglashtiriladi. */
+  await ctx.setOffline(true);
   const shift = async days => {
     await pg.evaluate(d => {
       if (!window.__realNow) window.__realNow = Date.now;
@@ -296,14 +295,15 @@ try {
     return planKv(pg);
   };
   let k5 = await shift(-60);
-  must(Number(k5['Qolgan kun'] || 0) <= 30,
-       'Soat 60 kun ORQAGA surilganda ham qolgan kun 30 dan oshmadi: ' + k5['Qolgan kun']);
+  must(k5['Tarif'] === 'AllWallet Free' && !k5['Qolgan kun'],
+       'Soat orqaga surilganda sinov ishonchli tasdiqqacha yopiladi');
   k5 = await shift(40);
   must(!k5['Qolgan kun'], 'Soat 40 kun oldinga surilsa sinov TUGAGAN hisoblanadi');
   must(k5['Tarif'] === 'AllWallet Free', 'Tarif Free ga qaytdi (xavfsiz tomon): ' + k5['Tarif']);
   await pg.evaluate(() => { Date.now = window.__realNow; });
   k5 = await shift(0);
-  must(k5['Qolgan kun'] === '30', 'Soat tiklangach sinov yana 30 kun: ' + k5['Qolgan kun']);
+  must(k5['Tarif'] === 'AllWallet Free' && !k5['Qolgan kun'],
+       'Soat tiklanganda server tasdig‘isiz sinov qaytmaydi');
 
   /* ---------- 5b. Tarif pasayganda yozuvlar YASHIRILMAYDI ----------
      Hisob O‘ZGARMAYDI (u1), faqat sinov tugaydi — ya‘ni ekrandagi
@@ -320,6 +320,7 @@ try {
   must(await pg.locator('#fab').isVisible(), 'Qo‘shish tugmasi joyida — amal to‘silmagan');
   must(await hash(pg) === H0, 'SHA-256 o‘zgarmadi');
   await pg.evaluate(() => { Date.now = window.__realNow; });
+  await ctx.setOffline(false);
 
   /* ---------- 6. Qayta o‘rnatish yangi sinov bermaydi ---------- */
   console.log('\n--- 6. Ilovani qayta o‘rnatish ---');

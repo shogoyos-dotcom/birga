@@ -1,6 +1,6 @@
 # AllWallet user guide
 
-Draft for AllWallet 0.5.5. All examples use fictional people, products, and amounts.
+Draft for AllWallet 0.5.6. All examples use fictional people, products, and amounts.
 
 ## 01. About AllWallet
 Use AllWallet to record personal income and expenses, split group costs, and manage inventory. A settlement or purchase suggestion does not move money or place an order.
@@ -105,6 +105,8 @@ A new installation opens in dark Emerald Glass, which stays free. Preview all ei
 
 ## 33. Free, Premium, and Business
 Review your current plan under Settings → Plans and subscription. Pricing and purchases depend on availability and approved release details.
+
+If the device clock moves significantly backwards or the cached subscription time is invalid, reconnect to the internet. Paid access returns after the server verifies the subscription again. Offline verification lasts up to seven days after the last server check.
 
 ## 34. PIN and biometrics
 Manage the app lock in Settings. Set up a fingerprint or other supported biometric method in the phone’s settings first.

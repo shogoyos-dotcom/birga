@@ -1,6 +1,6 @@
 # AllWallet foydalanish qo‘llanmasi
 
-Qo‘llanma loyihasi · AllWallet 0.5.5 · Misollardagi odamlar, tovarlar va summalar sun’iy.
+Qo‘llanma loyihasi · AllWallet 0.5.6 · Misollardagi odamlar, tovarlar va summalar sun’iy.
 
 ## 01. AllWallet haqida
 
@@ -137,6 +137,8 @@ Yangi o‘rnatishda Emerald Glass qorong‘i rejimda ochiladi va doim bepul. Soz
 ## 33. Free, Premium va Business tariflari
 
 Sozlamalar → Tariflar va obuna orqali joriy holatni ko‘ring. Narx yoki xarid yoqilmagan bo‘lsa, tasdiqlangan ma’lumot e’lon qilinishini kuting.
+
+Qurilma soati sezilarli orqaga surilsa yoki obuna vaqti saqlangan kesh tekshiruvdan o‘tmasa, internetga ulaning. Pulli huquq serverning yangi tasdig‘idan keyin tiklanadi. Oflayn tasdiq oxirgi server tekshiruvidan ko‘pi bilan yetti kun amal qiladi.
 
 ## 34. PIN va biometrika
 

@@ -251,6 +251,7 @@ try {
                      tier: 'premium', paid_until: future(3), auto_renew: true });
   await open(pg); await pg.waitForTimeout(600); await planOpen(pg);
   must((await planKv(pg))['Tarif'] === 'AllWallet Premium', 'Boshida Premium');
+  await ctx.setOffline(true);
   /* Soatni ORQAGA suramiz — muddat UZAYMASLIGI kerak */
   await pg.evaluate(() => {
     if (!window.__realNow) window.__realNow = Date.now;
@@ -261,8 +262,8 @@ try {
   await pg.click('[data-screen="plans"]');
   await pg.locator('.ptab').first().waitFor({ state: 'visible', timeout: 8000 });
   const kv7 = await planKv(pg);
-  must(kv7['Tarif'] === 'AllWallet Premium' || kv7['Tarif'] === 'AllWallet Free',
-       'Soat orqaga surilsa ham tarif oshmaydi: ' + kv7['Tarif']);
+  must(kv7['Tarif'] === 'AllWallet Free', 'Soat orqaga surilsa pullik huquq yopiladi');
+  must(/Obunani tekshirish uchun internetga ulaning/.test(await txt()), 'Soat xatosi uchun qayta tekshirish xabari bor');
   /* Soatni OLDINGA suramiz — muddat tugashi kerak */
   await pg.evaluate(() => { Date.now = () => window.__realNow() + 10 * 86400000; });
   await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(250);
@@ -272,6 +273,7 @@ try {
   must((await planKv(pg))['Tarif'] === 'AllWallet Free',
        'Soat oldinga surilsa muddat TUGAYDI (xavfsiz tomon)');
   await pg.evaluate(() => { Date.now = window.__realNow; });
+  await ctx.setOffline(false);
 
   /* ---------- 8. Telefondagi keshni buzib huquq olib bo‘lmaydi ---------- */
   console.log('\n--- 8. Keshni qo‘lda o‘zgartirish ---');

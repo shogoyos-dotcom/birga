@@ -27,34 +27,34 @@
 
 ## 4–13-tillar katalogi
 
-[Katalog](catalog-04-13.json) har bir kalit uchun `locales` tartibida 10 ta tarjima beradi. Arab va urdu tillari RTL deb belgilangan. Katalog 1 017 ta mavjud noyob kalitdan 35 tasini qamrab oladi. Tarjimalar sifat tekshiruvidan o‘tmagan. Sozlamalardagi sinov katalogi ularni ko‘rsatadi. Ilova tili o‘zgarmaydi. Arab va urdu namunalari Chromium brauzerida RTL holatida tekshirildi. Butun ilova va Android RTL sinovi NOT VERIFIED.
+[Katalog](catalog-04-13.json) har bir kalit uchun `locales` tartibida 10 ta tarjima beradi. Arab va urdu tillari RTL deb belgilangan. Katalog 1 018 ta mavjud noyob kalitdan 35 tasini qamrab oladi. Tarjimalar sifat tekshiruvidan o‘tmagan. Sozlamalardagi sinov katalogi ularni ko‘rsatadi. Ilova tili o‘zgarmaydi. Arab va urdu namunalari Chromium brauzerida RTL holatida tekshirildi. Butun ilova va Android RTL sinovi NOT VERIFIED.
 
-`node tests/89-localization-catalog.mjs` e’lon qilingan qamrov ichida to‘liq tarjima, noyob va mavjud kalitlar hamda til metama’lumotlarini tekshiradi. `--require-full` butun mavjud lug‘at uchun qat’iy rejim bo‘lib, hozircha 982 ta ochiq kalitni ko‘rsatadi.
+`node tests/89-localization-catalog.mjs` e’lon qilingan qamrov ichida to‘liq tarjima, noyob va mavjud kalitlar hamda til metama’lumotlarini tekshiradi. `--require-full` butun mavjud lug‘at uchun qat’iy rejim bo‘lib, hozircha 983 ta ochiq kalitni ko‘rsatadi.
 
 ## Yangi tillarda o‘lchangan qamrov
 
-Foiz 1 017 ta mavjud lug‘at kalitiga nisbatan hisoblanadi. Ustunlar takrorlanmaydi: tekshirilgan qiymatlar qoralama sonidan chiqariladi. «Faol i18n» ilova tili sifatida ishlaydigan yangi tarjimalarni bildiradi. Sozlamalardagi namunalar bu songa kirmaydi.
+Foiz 1 018 ta mavjud lug‘at kalitiga nisbatan hisoblanadi. Ustunlar takrorlanmaydi: tekshirilgan qiymatlar qoralama sonidan chiqariladi. «Faol i18n» ilova tili sifatida ishlaydigan yangi tarjimalarni bildiradi. Sozlamalardagi namunalar bu songa kirmaydi.
 
 <!-- localization-coverage -->
 | Til | Qoralama va tekshirilmagan katalog | Mazmuni tekshirilgan | Faol i18n | Yetishmaydi |
 |---|---:|---:|---:|---:|
-| hi | 990/1017 (97.3%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 12/1017 (1.2%) |
-| es | 961/1017 (94.5%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 41/1017 (4.0%) |
-| pt-BR | 967/1017 (95.1%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 35/1017 (3.4%) |
-| id | 960/1017 (94.4%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 42/1017 (4.1%) |
-| ar | 986/1017 (97.0%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 16/1017 (1.6%) |
-| tr | 963/1017 (94.7%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 39/1017 (3.8%) |
-| fr | 947/1017 (93.1%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 55/1017 (5.4%) |
-| ur | 990/1017 (97.3%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 12/1017 (1.2%) |
-| bn | 983/1017 (96.7%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 19/1017 (1.9%) |
-| vi | 967/1017 (95.1%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 35/1017 (3.4%) |
-| de | 932/1017 (91.6%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 70/1017 (6.9%) |
-| ja | 979/1017 (96.3%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 23/1017 (2.3%) |
-| ko | 984/1017 (96.8%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 18/1017 (1.8%) |
-| zh-CN | 983/1017 (96.7%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 19/1017 (1.9%) |
-| it | 971/1017 (95.5%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 31/1017 (3.0%) |
-| th | 989/1017 (97.2%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 13/1017 (1.3%) |
-| fil | 991/1017 (97.4%) | 15/1017 (1.5%) | 0/1017 (0.0%) | 11/1017 (1.1%) |
+| hi | 990/1018 (97.2%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 13/1018 (1.3%) |
+| es | 961/1018 (94.4%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 42/1018 (4.1%) |
+| pt-BR | 967/1018 (95.0%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 36/1018 (3.5%) |
+| id | 960/1018 (94.3%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 43/1018 (4.2%) |
+| ar | 986/1018 (96.9%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 17/1018 (1.7%) |
+| tr | 963/1018 (94.6%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 40/1018 (3.9%) |
+| fr | 947/1018 (93.0%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 56/1018 (5.5%) |
+| ur | 990/1018 (97.2%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 13/1018 (1.3%) |
+| bn | 983/1018 (96.6%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 20/1018 (2.0%) |
+| vi | 967/1018 (95.0%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 36/1018 (3.5%) |
+| de | 932/1018 (91.6%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 71/1018 (7.0%) |
+| ja | 979/1018 (96.2%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 24/1018 (2.4%) |
+| ko | 984/1018 (96.7%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 19/1018 (1.9%) |
+| zh-CN | 983/1018 (96.6%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 20/1018 (2.0%) |
+| it | 971/1018 (95.4%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 32/1018 (3.1%) |
+| th | 989/1018 (97.2%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 14/1018 (1.4%) |
+| fil | 991/1018 (97.3%) | 15/1018 (1.5%) | 0/1018 (0.0%) | 12/1018 (1.2%) |
 <!-- /localization-coverage -->
 
 [Moliyaviy lug‘at](finance-glossary.json) 20 tilda 13 ta tushunchani qamrab oladi. [Ko‘rib chiqilgan matnlar](reviewed-finance.json) o‘zbekcha manbaga solishtirildi. Hisobni o‘chirishdagi DELETE buyrug‘i aynan saqlandi. Lokal model paketlari sifat tekshiruvi kutilayotgan qoralamalardir. [M2M100 modeli](https://huggingface.co/facebook/m2m100_418M).

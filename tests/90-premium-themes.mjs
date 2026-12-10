@@ -33,8 +33,12 @@ try{
       window.themeEntitlement=(fixture)=>{
         const now=Date.now();
         if(fixture===null) ENT.load(null);
-        else CUR={tier:'premium',state:'active',verified:true,paidUntil:now+3600000,
-          srvNow:now,at:now,...fixture};
+        else {
+          CUR={v:EV,uid:'test-theme',tier:'premium',state:'active',verified:true,paidUntil:now+3600000,
+            srvNow:now,at:now,peak:now,age:0,trialEnds:0,clockBlocked:false,...fixture};
+          write(CUR.uid,CUR);
+          startClock();
+        }
         render();
       };`).replace('function appStart(){',`window.themeSettings=()=>go('settings');
       window.tryTheme=theme=>setAppearance(theme,false);

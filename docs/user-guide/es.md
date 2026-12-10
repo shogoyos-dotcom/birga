@@ -1,6 +1,6 @@
 # Guía de uso de AllWallet
 
-Borrador para AllWallet 0.5.5. Las personas, los productos y las cantidades de los ejemplos son ficticios.
+Borrador para AllWallet 0.5.6. Las personas, los productos y las cantidades de los ejemplos son ficticios.
 
 ## 01. Acerca de AllWallet
 Registra ingresos y gastos personales, reparte gastos de grupo y organiza el inventario. Las sugerencias de liquidación y de compra no transfieren dinero ni hacen pedidos.
@@ -105,6 +105,8 @@ Una instalación nueva abre Emerald Glass en modo oscuro. Esta opción permanece
 
 ## 33. Free, Premium y Business
 Consulta tu plan actual en Ajustes → Planes y suscripción. Las compras y precios dependen de la disponibilidad y de las condiciones aprobadas.
+
+Si el reloj del dispositivo retrocede considerablemente o el tiempo de suscripción en caché no es válido, conéctate a internet. El acceso de pago se recupera cuando el servidor verifica la suscripción. La confirmación sin conexión dura hasta siete días desde la última comprobación con el servidor.
 
 ## 34. PIN y biometría
 Configura el bloqueo de la aplicación en Ajustes. Para usar la biometría, registra primero una huella u otro método compatible en el teléfono.

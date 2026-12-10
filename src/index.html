@@ -1994,7 +1994,8 @@ var I18N = {
   "Premium mavzu":["Тема Premium","Premium theme"],
   "Pulli mavzu":["Платная тема","Paid theme"],
   "Oldindan ko‘rish":["Предпросмотр","Preview"],
-  "Mavzuni qo‘llash":["Применить тему","Apply theme"]
+  "Mavzuni qo‘llash":["Применить тему","Apply theme"],
+  "Obunani tekshirish uchun internetga ulaning.":["Подключитесь к интернету, чтобы повторно проверить подписку.","Connect to the internet to verify your subscription again."]
 };
 
 /* ---------- TIL ---------- */
@@ -2394,10 +2395,24 @@ function canApplyGlass(theme){
 }
 function syncAppearance(){
   clearTimeout(themeExpiryTimer);
+  themeExpiryTimer=null;
   var next=canApplyGlass(preferredTheme)?preferredTheme:'emerald';
   if(next!==appearance.theme){appearance.theme=next;applyTheme();}
   if(next && next!=='emerald'){
     themeExpiryTimer=setTimeout(render,Math.min(60000,ENT.paidRemaining()+1));
+  }
+  if(modalEl && !modalEl.hidden){
+    var preview=modalEl.querySelector('[data-glass-preview]');
+    if(preview){
+      var locked=!canApplyGlass(preview.dataset.glassPreview);
+      preview.querySelector('[data-act="glass-apply"]').textContent=tr(locked?'Tariflar va obuna':'Mavzuni qo‘llash');
+      preview.querySelector('[data-glass-lock-note]').hidden=!locked;
+      var badge=preview.querySelector('[data-glass-lock-badge]');
+      if(badge)badge.hidden=!locked;
+      if(!themeExpiryTimer && !locked && preview.dataset.glassPreview!=='emerald'){
+        themeExpiryTimer=setTimeout(render,Math.min(60000,ENT.paidRemaining()+1));
+      }
+    }
   }
 }
 function saveAppearance(theme, motion){
@@ -2413,11 +2428,12 @@ function glassTile(theme, preview){
   var locked=!canApplyGlass(theme[0]);
   return (preview ? '<div class="glass-swatch glass-large"' : '<button class="glass-swatch" data-act="glass-preview" data-v="'+theme[0]+'" aria-pressed="'+(appearance.theme === theme[0])+'"')
     +' data-glass-swatch="'+theme[0]+'">'+glassWallet()+theme[1]
-    +(locked?'<span class="glass-premium" aria-label="Premium mavzu">'+glassIcon('lock')+' Premium</span>':theme[0]==='emerald'?'<span class="glass-premium glass-free">Bepul</span>':'')
+    +(theme[0]!=='emerald' && (preview || locked)?'<span class="glass-premium" data-glass-lock-badge aria-label="Premium mavzu"'+(locked?'':' hidden')+'>'+glassIcon('lock')+' Premium</span>':theme[0]==='emerald'?'<span class="glass-premium glass-free">Bepul</span>':'')
     +(preview ? '</div>' : '</button>');
 }
 function glassGallery(){
   return '<section class="card"><div class="card-h"><h2>Dizayn mavzulari</h2></div>'
+    +(ENT.clockIssue()?'<p class="note" role="status">Obunani tekshirish uchun internetga ulaning.</p>':'')
     +'<div class="glass-gallery">'+GLASS.map(function(theme){ return glassTile(theme,false); }).join('')+'</div>'
     +'<button class="btn btn-block" style="margin-top:9px" data-act="glass-motion" aria-pressed="'+appearance.motion+'">Animatsiya</button></section>';
 }
@@ -3928,11 +3944,11 @@ var PLAY_PERIODS = ['monthly', 'yearly'];
 
 var ENT = (function(){
   var EKEY  = 'birga_ent';       /* kesh — uid kesimida */
-  var EV    = 2;                 /* PHASE 04.2: shakl o‘zgardi */
-  /* Serverning oxirgi javobi. `at` — SHU QURILMADAGI `Date.now()`,
-     `mono` — `performance.now()` (monoton), faqat O‘TGAN vaqtni
-     o‘lchash uchun. */
+  var EV    = 3;
   var CUR   = null;
+  var CLOCK = null;
+  var NEEDS_TIME_CHECK = false;
+  var CLOCK_ROLLBACK_TOLERANCE = 2000;
   var SRC   = 'none';            /* 'server' | 'cache' | 'none' */
   var BUSY  = false;
   var HAS   = null;              /* serverda obuna jadvali bormi */
@@ -3948,67 +3964,80 @@ var ENT = (function(){
   function okState(s){ return SUB_STATES.indexOf(String(s||'')) >= 0 ? String(s) : 'free'; }
   function mono(){
     try{
-      if(window.performance && typeof performance.now === 'function') return performance.now();
+      if(window.performance && typeof performance.now === 'function') return Math.floor(performance.now());
     }catch(e){}
     return null;
   }
 
-  /* ---------- kesh ---------- */
+  function nonnegative(n){ return Number.isSafeInteger(n) && n >= 0; }
+  function serverDate(value){
+    if(typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value))return NaN;
+    var date=value.slice(0,10);
+    var utc=new Date(date+'T00:00:00Z');
+    return Number.isFinite(utc.getTime()) && utc.toISOString().slice(0,10)===date ? Date.parse(value) : NaN;
+  }
+  function validClock(o){
+    return nonnegative(o.at) && o.at > 0 && nonnegative(o.srvNow) && o.srvNow > 0
+      && nonnegative(o.age) && nonnegative(o.peak) && o.peak >= o.at
+      && o.age >= o.peak - o.at && typeof o.clockBlocked === 'boolean'
+      && nonnegative(o.paidUntil) && nonnegative(o.trialEnds);
+  }
   function read(uid){
     if(!uid) return null;
-    var raw = null, o = null;
-    try{ raw = ST.get(key(uid)); }catch(e){ return null; }
-    if(!raw) return null;
-    try{ o = JSON.parse(raw); }catch(e){ return null; }
-    if(!o || o.v !== EV || o.uid !== uid) return null;   /* begona kesh KO‘RSATILMAYDI */
-    return o;
+    try{
+      var raw = ST.get(key(uid));
+      if(raw == null) return null;
+      var o = JSON.parse(raw);
+      if(o && o.v === EV && o.uid === uid && validClock(o)) return o;
+    }catch(e){}
+    return undefined;
   }
   function write(uid, o){
-    if(!uid) return false;
     try{ ST.set(key(uid), JSON.stringify(o)); return true; }catch(e){ return false; }
   }
 
-  /* ---------- VAQT: monoton soat + o‘tgan vaqtning KATTAROG‘I -------
-     PHASE 04.1 da faqat `Date.now()` ishlatilardi. Telefon soatini
-     orqaga surish sinovni uzaytirmasdi (manfiy qiymat nolga
-     tenglashtirilardi), lekin uni **to‘xtatib** turardi: soat
-     orqada qolgan ekan o‘tgan vaqt doim 0 bo‘lardi.
-
-     Endi ikkita o‘lchov bor va KATTAROG‘I olinadi:
-       * `performance.now()` — MONOTON, tizim soatiga bog‘liq emas,
-         ya‘ni soat orqaga surilsa ham o‘sishda davom etadi;
-       * devor soati — qurilma uyquda turganda `performance.now()`
-         to‘xtab qolishi mumkin, devor soati esa o‘sadi.
-     Kattarog‘ini olish ikkala kamchilikni ham yopadi va HAR DOIM
-     xavfsiz tomonga ishlaydi: muddat faqat TEZROQ tugashi mumkin. */
+  /* Kesh server tasdig‘idagi tayanchni va kuzatilgan eng katta yoshni
+     saqlaydi. Har seans monoton soatni o‘z boshlanish nuqtasidan sanaydi. */
+  function startClock(){
+    CLOCK = {mono:mono()};
+    NEEDS_TIME_CHECK = CUR.clockBlocked;
+  }
   function elapsed(){
-    if(!CUR) return 0;
-    var w = Date.now() - (CUR.at || 0);
-    if(!(w > 0)) w = 0;
-    var m = mono(), mo = 0;
-    if(m !== null && typeof CUR.mono === 'number') {
-      mo = m - CUR.mono;
-      if(!(mo > 0)) mo = 0;
+    if(!CUR || !CLOCK) return 0;
+    var wall=Date.now(), m=mono();
+    if(!nonnegative(wall) || wall <= 0 || !nonnegative(m) || !nonnegative(CLOCK.mono)
+       || m < CLOCK.mono || wall < CUR.peak - CLOCK_ROLLBACK_TOLERANCE){
+      NEEDS_TIME_CHECK=true;
     }
-    return (mo > w) ? mo : w;
+    var delta=nonnegative(m) && nonnegative(CLOCK.mono) ? Math.max(0,m-CLOCK.mono) : 0;
+    CLOCK.mono=m;
+    var peak=Math.max(CUR.peak, nonnegative(wall)?wall:0);
+    var age=Math.max(CUR.age+delta,peak-CUR.at);
+    if(age!==CUR.age || peak!==CUR.peak || NEEDS_TIME_CHECK!==CUR.clockBlocked){
+      var disk=read(CUR.uid);
+      if(disk && disk.at===CUR.at && disk.srvNow===CUR.srvNow){
+        peak=Math.max(peak,disk.peak);
+        age=Math.max(age,disk.age,peak-CUR.at);
+        NEEDS_TIME_CHECK=NEEDS_TIME_CHECK || disk.clockBlocked || wall<peak-CLOCK_ROLLBACK_TOLERANCE;
+        CUR.age=age; CUR.peak=peak; CUR.clockBlocked=NEEDS_TIME_CHECK;
+        if((disk.age!==age || disk.peak!==peak || disk.clockBlocked!==NEEDS_TIME_CHECK) && !write(CUR.uid,CUR)){
+          NEEDS_TIME_CHECK=true;
+        }
+      }else{
+        CUR.age=age; CUR.peak=peak;
+        NEEDS_TIME_CHECK=true;
+        CUR.clockBlocked=true;
+      }
+    }
+    return CUR.age;
   }
   function srvNow(){
-    if(!CUR || !CUR.srvNow) return 0;
-    return CUR.srvNow + elapsed();
+    return CUR ? CUR.srvNow + elapsed() : 0;
   }
-  /* ---------- CHEKLANGAN OFLAYN HUQUQ -------------------------------
-     Serverning javobi `OFF_MAX` dan eski bo‘lsa, PULLIK huquq
-     ko‘rsatilmaydi: tarif Free ga tushadi. Sabab oddiy — obunani
-     Google Play da bekor qilish yoki qaytarib olish MUMKIN, biz esa
-     uzoq vaqt oflayn turgan telefonda buni bilmaymiz.
-
-     Bu HECH NARSANI TO‘SMAYDI: chegaralar baribir majburlanmaydi
-     (`TIERS_PENDING`), ya‘ni foydalanuvchi oflaynda ham hamma
-     yozuvini ko‘radi va yozadi. */
   function stale(){
-    if(!CUR || !CUR.srvNow) return true;
-    return elapsed() > OFF_MAX;
+    return !CUR || elapsed() >= OFF_MAX || NEEDS_TIME_CHECK;
   }
+  function clockIssue(){ elapsed(); return NEEDS_TIME_CHECK; }
 
   function trial(){
     var t = { active:false, tier:null, endsAt:0, daysLeft:0, used:false, ms:0 };
@@ -4017,7 +4046,7 @@ var ENT = (function(){
     t.tier  = CUR.trialTier || null;
     t.endsAt = CUR.trialEnds || 0;
     if(!t.endsAt || stale()) return t;
-    var left = t.endsAt - srvNow();
+    var left = t.endsAt - CUR.srvNow - CUR.age;
     t.ms = left > 0 ? left : 0;
     t.active = left > 0;
     t.daysLeft = left > 0 ? Math.ceil(left / 86400000) : 0;
@@ -4033,7 +4062,7 @@ var ENT = (function(){
     if(!CUR) return s;
     s.state     = okState(CUR.state);
     s.until     = CUR.paidUntil || 0;
-    s.verified  = !!CUR.verified;
+    s.verified  = CUR.verified === true;
     s.autoRenew = !!CUR.autoRenew;
     if(s.until){
       var left = s.until - srvNow();
@@ -4051,9 +4080,9 @@ var ENT = (function(){
      tarif BERA OLMAYDI. */
   function paidTier(){
     if(!CUR || stale()) return 'free';
-    if(!CUR.verified) return 'free';
+    if(CUR.verified !== true) return 'free';
     if(SUB_KEEP.indexOf(okState(CUR.state)) < 0) return 'free';
-    if(!CUR.paidUntil || CUR.paidUntil <= srvNow()) return 'free';
+    if(!CUR.paidUntil || CUR.paidUntil <= CUR.srvNow + CUR.age) return 'free';
     return okTier(CUR.tier);
   }
 
@@ -4107,54 +4136,68 @@ var ENT = (function(){
   }
 
   /* ---------- serverdan o‘qish ---------- */
-  function adopt(d, uid, no, gen){
+  function adopt(d, uid, no, gen, sent){
     if(!d || typeof d !== 'object') return false;
     /* ESKI JAVOB YANGI HOLATNI ALMASHTIRMAYDI (PHASE 04.2 auditi).
        Ikki «⟳» ketma-ket bosilsa yoki xaridan keyin ikkita so‘rov
        ketsa, sekin javob tez javobni bosib ketardi. */
     if(gen !== GEN) return false;
     if(no <= APPLIED) return false;
-    var srv = Date.parse(d.now || d.server_now || '') || 0;
-    if(!srv) return false;                    /* server vaqtisiz ishonmaymiz */
+    if(uid !== SB_UID || (Object.hasOwn(d,'uid') && d.uid !== uid)
+       || (Object.hasOwn(d,'user_id') && d.user_id !== uid))return false;
+    var srv = serverDate(d.now || d.server_now);
+    var wall = Date.now(), receivedMono=mono();
+    if(!nonnegative(srv) || srv<=0 || !nonnegative(wall) || wall<=0
+       || !nonnegative(sent.wall) || !nonnegative(sent.mono) || !nonnegative(receivedMono)
+       || receivedMono<sent.mono || wall<sent.wall-CLOCK_ROLLBACK_TOLERANCE
+       || (CUR && CUR.uid===uid && srv<CUR.srvNow))return false;
+    /* Javob yo‘lda bo‘lgan vaqtni ham ayiramiz. Kechikkan RPC
+       tasdiqlangan muddatni qabul qilingan lahzadan boshlab uzaytirmaydi. */
+    var transit=Math.max(wall-sent.wall,receivedMono-sent.mono);
+    if(wall<=transit)return false;
+    var paidUntil = d.paid_until ?? d.current_period_end;
+    var trialEnds = d.trial_ends_at;
+    paidUntil = paidUntil == null ? 0 : serverDate(paidUntil);
+    trialEnds = trialEnds == null ? 0 : serverDate(trialEnds);
+    if(!nonnegative(paidUntil) || !nonnegative(trialEnds))return false;
     APPLIED = no;
     CUR = {
+      v:          EV,
       tier:       okTier(d.tier),
       state:      okState(d.state || d.sub_state),
-      paidUntil:  Date.parse(d.paid_until || d.current_period_end || '') || 0,
-      verified:   !!d.verified,
+      paidUntil:  paidUntil,
+      verified:   d.verified === true,
       autoRenew:  !!d.auto_renew,
       trialTier:  d.trial_tier ? okTier(d.trial_tier) : null,
-      trialEnds:  Date.parse(d.trial_ends_at || '') || 0,
+      trialEnds:  trialEnds,
       trialUsed:  !!d.trial_used,
       srvNow:     srv,
-      at:         Date.now(),
-      mono:       mono(),
+      at:         wall-transit,
+      peak:       wall,
+      age:        transit,
+      clockBlocked:false,
       uid:        uid
     };
     SRC = 'server';
-    write(uid, { v:EV, uid:uid, tier:CUR.tier, state:CUR.state,
-                 paidUntil:CUR.paidUntil, verified:CUR.verified,
-                 autoRenew:CUR.autoRenew, trialTier:CUR.trialTier,
-                 trialEnds:CUR.trialEnds, trialUsed:CUR.trialUsed,
-                 srvNow:CUR.srvNow, at:CUR.at });
+    startClock();
+    if(!nonnegative(CLOCK.mono) || !write(uid,CUR))NEEDS_TIME_CHECK=true;
     return true;
   }
   /* Hisob almashdi yoki ilova endi ochildi: keshdan tiklaymiz.
      Kesh FAQAT serverning oldingi javobidan iborat — telefonning
      o‘zi yozgan huquq yo‘q. */
   function load(uid){
-    CUR = null; SRC = 'none'; LASTERR = null;
-    GEN++; APPLIED = 0;            /* yangi hisob — eski javoblar BEKOR */
+    elapsed();
+    CUR = null; CLOCK = null; SRC = 'none'; LASTERR = null;
+    BUSY = false; HAS = null; NEEDS_TIME_CHECK = false;
+    GEN++; APPLIED = 0;
     if(!uid) return;
     var o = read(uid);
+    if(o === undefined){ NEEDS_TIME_CHECK=true; return; }
     if(!o) return;
-    CUR = o; CUR.uid = uid; SRC = 'cache';
-    /* Qayta yuklangandan keyin `performance.now()` noldan boshlanadi,
-       ya‘ni keshdagi `mono` ga taqqoslab bo‘lmaydi. Shuning uchun u
-       BEKOR qilinadi va o‘tgan vaqt devor soatidan o‘lchanadi;
-       devor soati orqaga surilgan bo‘lsa o‘tgan vaqt 0 bo‘ladi —
-       muddat UZAYMAYDI, shunchaki joyida turadi. */
-    CUR.mono = null;
+    CUR = o; SRC = 'cache';
+    startClock();
+    elapsed();
   }
   function refresh(cb){
     var uid = SB_UID;
@@ -4166,12 +4209,13 @@ var ENT = (function(){
     if(!BE.hasRpc()){ HAS = false; cb && cb(false); return; }
     if(!onlineNow()){ cb && cb(false); return; }
     BUSY = true;
-    var no = ++SEQ, gen = GEN;
+    var no = ++SEQ, gen = GEN, sent={wall:Date.now(),mono:mono()};
     var p;
     try{ p = BE.rpc('sub_state', {}); }
     catch(e){ BUSY = false; HAS = false; cb && cb(false); return; }
     if(!p || typeof p.then !== 'function'){ BUSY = false; HAS = false; cb && cb(false); return; }
     p.then(function(r){
+      if(gen !== GEN || uid !== SB_UID){ cb && cb(false); return; }
       BUSY = false;
       if(r && r.error){
         if(isMissingFn(r.error)) HAS = false;       /* eski server — jim o‘tamiz */
@@ -4182,9 +4226,12 @@ var ENT = (function(){
       var d = r && r.data;
       if(d && d.length) d = d[0];
       if(uid !== SB_UID){ cb && cb(false); return; }  /* hisob almashdi — kech javob */
-      var ok = adopt(d, uid, no, gen);
+      var ok = adopt(d, uid, no, gen, sent);
       cb && cb(ok);
-    }, function(e){ BUSY = false; LASTERR = (e && e.message) || 'tarmoq'; cb && cb(false); });
+    }, function(e){
+      if(gen === GEN && uid === SB_UID){ BUSY = false; LASTERR = (e && e.message) || 'tarmoq'; }
+      cb && cb(false);
+    });
   }
   /* 30 KUNLIK SINOVNI FAQAT FOYDALANUVCHI BOSHLAYDI.
      Avtomatik chaqiruv YO‘Q — `data-act="trial-start"` tugmasidan
@@ -4201,7 +4248,7 @@ var ENT = (function(){
     if(!authEmail()){ cb && cb(false, 'email'); return; }
     if(!BE.hasRpc()){ HAS = false; cb && cb(false, 'rpc'); return; }
     if(!onlineNow()){ cb && cb(false, 'offline'); return; }
-    var no = ++SEQ, gen = GEN;
+    var no = ++SEQ, gen = GEN, sent={wall:Date.now(),mono:mono()};
     var p2;
     try{ p2 = BE.rpc('trial_start', { p_tier: okTier(t) }); }
     catch(e){ cb && cb(false, (e && e.message) || 'rpc'); return; }
@@ -4213,7 +4260,7 @@ var ENT = (function(){
       }
       var d = r && r.data; if(d && d.length) d = d[0];
       if(uid !== SB_UID){ cb && cb(false, 'uid'); return; }
-      var ok = adopt(d, uid, no, gen);
+      var ok = adopt(d, uid, no, gen, sent);
       cb && cb(ok, ok ? null : 'javob');
     }, function(e){ cb && cb(false, (e && e.message) || 'tarmoq'); });
   }
@@ -4222,9 +4269,9 @@ var ENT = (function(){
     tier:tier, conf:conf, limits:limits, limit:limit, can:can, ads:ads,
     usage:usage, used:used, trial:trial, sub:sub, paidTier:paidTier,
     paidRemaining:function(){
-      return CUR ? Math.max(0, Math.min(CUR.paidUntil - srvNow(), OFF_MAX - elapsed())) : 0;
+      return paidTier()==='free' ? 0 : Math.max(0,Math.min(CUR.paidUntil-CUR.srvNow-CUR.age,OFF_MAX-CUR.age));
     },
-    source:function(){ return SRC; }, stale:stale,
+    source:function(){ return SRC; }, stale:stale, clockIssue:clockIssue, checkpoint:elapsed,
     has:function(){ return HAS; }, err:function(){ return LASTERR; },
     enforced:enforced, blocked:blocked, srvNow:srvNow,
     load:load, refresh:refresh, startTrial:startTrial,
@@ -8421,7 +8468,9 @@ function planHeadCard(){
        + (sb.autoRenew ? 'yoqilgan' : 'o‘chirilgan') + '</b></div>'
        + '<div class="note" style="margin-top:8px">' + esc(subNote(sb.state)) + '</div>';
   }
-  if(N.stale && sb && sb.verified){
+  if(ENT.clockIssue()){
+    h += '<div class="note" role="status">Obunani tekshirish uchun internetga ulaning.</div>';
+  }else if(N.stale && sb && sb.verified){
     /* CHEKLANGAN OFLAYN HUQUQ: server javobi eskirgan */
     h += '<div class="note" style="margin-top:8px"><b>Obuna holati eskirgan.</b> '
        + 'Oxirgi tekshiruvdan ko‘p vaqt o‘tdi, shuning uchun tarif '
@@ -14056,10 +14105,11 @@ document.addEventListener('click', function(e){
     var preview = findGlass(el.dataset.v);
     if(preview){
       var locked=!canApplyGlass(preview[0]);
-      openModal(preview[1],'<p class="note">Oldindan ko‘rish</p>'+glassTile(preview,true)
-        +(locked?'<p class="note">Pulli mavzu</p>':'')
+      openModal(preview[1],'<div data-glass-preview="'+preview[0]+'"><p class="note">Oldindan ko‘rish</p>'+glassTile(preview,true)
+        +'<p class="note" data-glass-lock-note'+(locked?'':' hidden')+'>Pulli mavzu</p>'
         +'<button class="btn btn-primary btn-block" data-act="glass-apply" data-v="'+preview[0]+'">'
-        +(locked?'Tariflar va obuna':'Mavzuni qo‘llash')+'</button>');
+        +(locked?'Tariflar va obuna':'Mavzuni qo‘llash')+'</button></div>');
+      syncAppearance();
     }
     return;
   }
@@ -14632,9 +14682,13 @@ function lockMaybeAsk(){
   if(lockHiddenAt && Date.now() - lockHiddenAt > 60000) lockShow();
 }
 document.addEventListener('visibilitychange', function(){
+  ENT.checkpoint();
   if(document.hidden){ lockHiddenAt = Date.now(); return; }
   lockMaybeAsk();
+  render();
+  if(ENT.clockIssue())entTick(true);
 });
+window.addEventListener('pagehide', ENT.checkpoint);
 
 /* ================= TELEFONDAGI «ORQAGA» TUGMASI =================
    PWA da orqaga bosilsa ilova shartta yopiladi. Shuning uchun tarixda
@@ -14726,12 +14780,14 @@ function nativeInit(){
          `visibilitychange` dagidek ishlaydi, lekin Androidda u
          har doim yuborilmaydi. */
       App.addListener('appStateChange', function(st){
+        ENT.checkpoint();
         if(st && st.isActive)syncToolNotifications();
         if(!st || !st.isActive){ lockHiddenAt = Date.now(); return; }
         try{ navEnsure(); }catch(e){}
         try{ lockMaybeAsk(); }catch(e){}
         try{ if(cloudOn()) syncIfChanged(); }catch(e){}
         render();
+        if(ENT.clockIssue())entTick(true);
       });
     }catch(e){}
   }
@@ -14764,7 +14820,7 @@ function nativeInit(){
       NW.addListener('networkStatusChange', function(st){
         NET_NATIVE = !!(st && st.connected);
         render();
-        if(NET_NATIVE){ retrySession(); if(cloudOn()) syncIfChanged(); }
+        if(NET_NATIVE){ retrySession(); entTick(true); if(cloudOn()) syncIfChanged(); }
       });
       if(NW.getStatus) NW.getStatus().then(function(st){
         NET_NATIVE = !!(st && st.connected); render();
