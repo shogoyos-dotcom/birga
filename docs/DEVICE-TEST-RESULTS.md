@@ -1,5 +1,10 @@
 # Android qurilma sinovi
 
+## PHASE 06.1D — Xiaomi 11T
+
+2026-12-11. Android 14 (API 34), 4 KB. AllWallet-QA profilida v0.5.4 ishga tushdi va CI da yig‘ilgan imzolangan v0.5.5 APK ustidan o‘rnatildi. Paket ID, sertifikat va QA ma’lumot katalogining inode qiymati mos. Asosiy profilda debug APK o‘rnatilmagan. [Splash](../screenshots/phase06.1D/xiaomi-11t-splash.png) · [Emerald Glass](../screenshots/phase06.1D/xiaomi-11t-emerald.png). Oq chaqnash butun o‘tish davomida alohida o‘lchanmagan; Xiaomi 14T Pro va Android 16 runtime NOT VERIFIED.
+
+
 ## PHASE 06.1B — 2026-12-10
 
 - Xiaomi 14T Pro (2407FPN8EG) ADB’da `device`. Android 16 / API 36, ARM64, sahifa o‘lchami 4096 bayt.

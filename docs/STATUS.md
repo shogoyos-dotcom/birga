@@ -5,7 +5,7 @@
 
 ## Hozirgi bosqich
 
-**PHASE 06.1D — v0.5.5 debug.** AllWallet splash resursi API 31+ ga ulandi, fon #03120F va Android 15+ tizim insetlari qo‘llandi. Yangi o‘rnatishda qorong‘i Emerald Glass. Qolgan 7 mavzu uchun tasdiqlangan pulli Premium yoki Business talab qilinadi. Qurilmadagi natijalar alohida tekshiriladi.
+**PHASE 06.1D — v0.5.5 debug.** AllWallet splash resursi API 31+ ga ulandi, fon #03120F va Android 15+ tizim insetlari qo‘llandi. Yangi o‘rnatishda qorong‘i Emerald Glass. Qolgan 7 mavzu uchun tasdiqlangan pulli Premium yoki Business talab qilinadi. Xiaomi 11T Android 14 da v0.5.4 → v0.5.5 yangilanishi, splash va bosh ekran tekshirildi. Xiaomi 14T Pro va Android 16 runtime NOT VERIFIED. [Dalillar](DEVICE-TEST-RESULTS.md).
 
 **PHASE 06.1C davom etmoqda.** Uz/en/ru/ar/ur/es tillarida 41 bobli oflayn qo‘llanmalar va [A4 PDF loyihalari](user-guide/pdf/) mavjud. [Til holati](localization/LOCALIZATION-STATUS.md) 8 paket, tekshirilgan matnlar va faol tillarni alohida hisoblaydi. 406 qiymat yetishmaydi; yangi tillar faollashtirilmagan. Arab va urdu sinov namunalari RTL, to‘liq RTL va reliz ochiq.
 
