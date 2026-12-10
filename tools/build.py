@@ -17,7 +17,7 @@ bilan beriladi. Agar JS nomi o'zgarmasa, yangi HTML eski JS bilan
 juftlashib qolishi mumkin edi. Nom hash bilan bo'lgani uchun bunday
 juftlik UMUMAN bo'lmaydi: yangi HTML faqat o'z JS ini so'raydi.
 """
-import hashlib, io, os, re, sys
+import hashlib, io, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_HTML = os.path.join(ROOT, 'src', 'index.html')
@@ -44,6 +44,11 @@ def build():
 
     css = '\n'.join(s.strip('\n') for s in styles) + '\n'
     js = '\n;\n'.join(s.strip('\n') for s in scripts) + '\n'
+    with io.open(os.path.join(ROOT, 'docs', 'user-guide', 'uz.md'), encoding='utf-8') as guide_file:
+        chapters = re.findall(r'^## (.+)\n([\s\S]*?)(?=^## |\Z)', guide_file.read(), re.M)
+    if [title.split('.')[0] for title, _ in chapters] != [f'{n:02d}' for n in range(1, 42)]:
+        raise SystemExit('The AllWallet guide must have 41 consecutive chapters.')
+    js = 'window.ALLWALLET_GUIDE_UZ = ' + json.dumps(chapters, ensure_ascii=False) + ';\n' + js
 
     # `style="…"` → `data-sv="…"`: CSP dan `style-src 'unsafe-inline'` ni
     # olib tashlash uchun. Ilovadagi `applyStyles()` qiymatni CSSOM orqali

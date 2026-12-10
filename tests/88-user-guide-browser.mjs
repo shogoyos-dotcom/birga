@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from './browser.mjs';
+
+const base=new URL(process.env.BIRGA_URL || 'http://127.0.0.1:8099');
+const browser=await chromium.launch();
+const screenshots=process.env.ALLWALLET_GUIDE_SCREENSHOTS;
+try {
+  const context=await browser.newContext({viewport:{width:320,height:720},serviceWorkers:'block'});
+  await context.route('**/*', route=>{
+    if(new URL(route.request().url()).origin!==base.origin)return route.abort();
+    if(new URL(route.request().url()).pathname==='/config.js')return route.fulfill({body:'',contentType:'application/javascript'});
+    return route.continue();
+  });
+  const page=await context.newPage();
+  await page.route(/app\.[a-f0-9]+\.js/,async route=>{
+    const response=await route.fetch();
+    const body=(await response.text()).replace('function openUserGuide(){',
+      'window.guideTestSettings=()=>{closeModal();go("settings");};function openUserGuide(){');
+    await route.fulfill({response,body});
+  });
+  await page.goto(base.href);
+  await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDE_UZ?.length===41);
+  const financial=()=>page.evaluate(()=>localStorage.getItem('birga_v1'));
+  const before=await financial();
+  await context.setOffline(true);
+  await page.evaluate(()=>window.guideTestSettings());
+  if(screenshots){
+    await mkdir(screenshots,{recursive:true});
+    await page.screenshot({path:join(screenshots,'settings-uz.png'),fullPage:true});
+  }
+  await page.locator('[data-act=user-guide]').click();
+  assert.equal(await page.locator('[data-guide-content] li').count(),41);
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-uz.png')});
+  await page.locator('[data-guide-search]').fill('termoetiketka');
+  await page.locator('[data-guide-index="16"]').click();
+  assert.match(await page.locator('[data-guide-content]').innerText(),/500 000/);
+  await page.getByRole('button',{name:'Keyingi',exact:true}).click();
+  assert.match(await page.locator('[data-guide-content] h3').innerText(),/FIFO/);
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=user-guide]').click();
+  assert.match(await page.locator('[data-guide-content] h3').innerText(),/FIFO/);
+  await page.getByRole('button',{name:'Mundarija'}).click();
+  assert.equal(await page.locator('[data-guide-content] li').count(),41);
+  assert.equal(await financial(),before);
+  console.log('PASS — 41 chapters, offline search, chapter navigation, resume and unchanged financial storage');
+} finally {
+  await browser.close();
+}

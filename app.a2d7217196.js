@@ -1,6 +1,7 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = 'f5359e2a1a';
+window.BIRGA_BUILD = 'a2d7217196';
+window.ALLWALLET_GUIDE_UZ = [["01. AllWallet haqida", "\nAllWallet shaxsiy kirim-chiqim, guruh hisobi va omborni yuritishga yordam beradi. Guruh qarzi yoki xarid tavsiyasi pulni bank orqali o‘tkazmaydi.\n\n"], ["02. Dasturni o‘rnatish", "\nAndroidda rasmiy relizdan APK va uning SHA-256 faylini oling. Yangilanishda Android imzo mos emas desa, avval eski ilovada zaxira oling va uning ochilishini tekshiring. Brauzerda PWA o‘rnatish taklifi chiqsa, uni bosh ekranga qo‘shishingiz mumkin.\n\n"], ["03. Ro‘yxatdan o‘tish va hisobga kirish", "\nProfil orqali ilovada ko‘rsatilgan kirish usulidan foydalaning. Email tasdiqlash xati kelsa, manzilni tekshirib, xatdagi havolani oching. Boshqa qurilmadan kirishdan oldin mahalliy ma’lumotlar uchun zaxira oling.\n\n"], ["04. Dashboard va navigatsiya", "\nBosh sahifada balans, kirim, chiqim va so‘nggi amaliyotlarni ko‘ring. Davr filtrini tekshiring. Pastki navigatsiyadan Ombor, Guruhlar yoki Hisobotlarga o‘ting, markazdagi yangi amaliyot tugmasidan yozuv boshlang.\n\n"], ["05. Shaxsiy hamyon", "\nAmaliyot qo‘shishdan oldin shaxsiy hamyon ochiq ekanini tekshiring. Guruh va shaxsiy hisobotlar turli amaliyotlarni ko‘rsatishi mumkin.\n\n"], ["06. Naqd pul va bank karta hisoblari", "\nProfil → Hisoblar → Qo‘shish orqali har bir hisobga tushunarli nom bering. Amaliyotda haqiqiy pul chiqqan yoki tushgan hisobni tanlang.\n\n"], ["07. Kirim va chiqim", "\nYangi amaliyotda turni, summani, sanani va hisobni tekshirib, Saqlashni bosing. Nol balansga 5 000 000 so‘m kirim va 1 500 000 so‘m chiqim yozilsa, shu hisobda 3 500 000 so‘m qoladi.\n\n"], ["08. Kategoriyalar va valyutalar", "\nProfil → Kategoriyalarda kirim va chiqim toifalarini boshqaring. Sozlamalardagi valyuta belgisi mavjud summalarni kurs bo‘yicha o‘girmaydi. Hisobotda valyutalarni alohida tekshiring.\n\n"], ["09. Kalkulyator", "\nKalkulyator mavjud bo‘lgan maydonda ifodani kiriting va natijani ko‘ring. Masalan, 100 000 × 5 = 500 000. Saqlashdan oldin kerakli maydonga natija tushganini tekshiring.\n\n"], ["10. Guruh yaratish", "\nGuruhlar bo‘limida yangi guruh oching, nom bering va ulashish kerak bo‘lsa, bulutli guruh holatini tekshiring. Shaxsiy xarajatni guruhga tasodifan yozib yubormaslik uchun ekran sarlavhasiga qarang.\n\n"], ["11. Guruhga a’zolarni taklif qilish", "\nBulutli guruhning a’zolar bo‘limidan mavjud taklif funksiyasini ishlating. Taklifni kerakli odamga yuboring va u ro‘yxatda paydo bo‘lganini tekshiring.\n\n"], ["12. A’zolar huquqlari", "\nGuruhdagi a’zolar ro‘yxatida kim egasi va kim a’zo ekanini tekshiring. Huquq bilan bog‘liq tugma chiqmasa, guruh egasiga murojaat qiling.\n\n"], ["13. Guruh xarajatlarini taqsimlash", "\nGuruhdagi yangi amaliyotda to‘lagan odam va xarajatga qatnashgan a’zolarni belgilang. Saqlashdan oldin ulushlar jami xarajatga mosligini tekshiring.\n\n"], ["14. Smart Debt va qarzlarni yopish", "\nGuruhdagi qarz tavsiyasida oluvchi, to‘lovchi va valyutani tekshiring. Masalan, Ali +60 000, Dilnoza +40 000, Bek −30 000, Lola −30 000 va Otabek −40 000 bo‘lsa, Bek va Lola Aliga, Otabek Dilnozaga to‘lab, uchta o‘tkazma bilan hisobni tenglashtirishi mumkin. Tavsiyani faqat haqiqiy hisob-kitobdan keyin tasdiqlang.\n\n"], ["15. Shaxsiy va guruh ombori", "\nOmborga kirganda qaysi profil tanlanganini tekshiring. Bir xil nomli tovar turli omborlarda alohida qoldiqqa ega bo‘lishi mumkin.\n\n"], ["16. Tovar yaratish", "\nOmbordagi tovar qo‘shish shaklida nom va o‘lchov birligini to‘ldiring. Takroriy tovar yaratmaslik uchun ro‘yxatdan nomini qidiring.\n\n"], ["17. Prihod/Rasxod", "\nOmbor kirimi yoki chiqimida tovar, miqdor, narx va sanani tekshiring. Misol uchun, 100 000 dona termoetiketkani 5 so‘mdan qabul qilish tannarxi 500 000 so‘m. Keyin 20 000 donadan sotilsa, qaytarish bo‘lmaganda 80 000 dona qoladi.\n\n"], ["18. FIFO tannarxi va foyda", "\nFIFO chiqimni avvalgi kirim partiyalarining tannarxidan hisoblaydi. Yuqoridagi partiyadan 20 000 dona 8 so‘mdan sotilsa, tushum 160 000, tannarx 100 000 va yalpi foyda 60 000 so‘m. Sof foydani baholashda tegishli biznes operatsion xarajatlarini ham hisobga oling.\n\n"], ["19. Tovar qaytarish", "\nQaytarishdan oldin asl tovar harakatini, qaytariladigan miqdor va omborni tekshiring. Yakunda qoldiq va tannarx hisobotini asl savdo bilan solishtiring.\n\n"], ["20. Shtrix-kod skaneri", "\nOmbordagi skaner bilan kodni kadrga to‘liq oling. Kod tanilmasa, yorug‘likni yaxshilang yoki mavjud tovarni qidiring. Kod boshidagi nollarni saqlang.\n\n"], ["21. Hisobotlar va grafiklar", "\nHisobotda davr, valyuta va mavjud ombor yoki kategoriya filtrlarini tanlang. Grafik bilan jadvalni taqqoslashda ikkisi uchun bir xil filtr ishlatilganini tekshiring.\n\n"], ["22. CSV, XLSX va PDF eksport", "\nHisobotni filtrlab, kerakli formatni tanlang. PDF 2 500 qator bilan cheklanganda XLSX yoki CSV tanlang yoki davrni qisqartiring. Ulashishdan avval eksportdagi summani ekran bilan solishtiring.\n\n"], ["23. AI Smart Check", "\nGuruhdagi yangi amaliyotdan AI Smart Check’ni oching. Kamera yoki Galereyadan chekni tanlang, fonni kesib, Qurilmada skanerlashni bosing. Qoralamadagi taom nomlari, valyuta va jami summani asl chek bilan solishtiring. Bo‘sh yoki xato maydonlarni tekshirib to‘ldiring.\n\nMisol. To‘rt kishi uchun alohida taomlar 40 000, 30 000, 20 000 va 10 000 so‘m. 20 000 so‘mlik umumiy taomni to‘rtga bo‘lganda ulushlar 45 000, 35 000, 25 000 va 15 000 bo‘ladi. Chegirmasiz 10% xizmat haqi 12 000 so‘m. Teng taqsimda har biriga 3 000 so‘m qo‘shiladi. Mutanosib taqsimda mos ravishda 4 500, 3 500, 2 500 va 1 500 so‘m qo‘shiladi.\n\nChegirma bo‘lsa, xizmat haqi chegirmadan oldingi yoki keyingi qiymatga asoslanishini chekdagi qoida bilan solishtiring. Teng taqsimli, chegirmasiz misolda birinchi kishi 80 000 va ikkinchisi 52 000 so‘m to‘lasa, birinchi kishiga 32 000, ikkinchisiga 14 000 so‘m qaytishi kerak. Qolganlar mos ravishda 28 000 va 18 000 so‘m qarzdor. Haqiqiy to‘lovlarni kiriting, tekshirish katagini belgilang va faqat shundan keyin saqlang.\n\n"], ["24. AI Voice", "\nOvozli qoralama ekranida mikrofon ruxsatini bering va amaliyotni ayting. Tanish mavjudligi qurilma va tilga bog‘liq. Summani, hisobni va amaliyot turini tekshirib, o‘zingiz tasdiqlang.\n\n"], ["25. AI Finance Assistant", "\nMoliyaviy tahlilni tegishli davr va valyutada oching. Natijani hisobot bilan solishtiring. Tushunarsiz natijada filtrlarni tekshirib, oddiy hisobotdan foydalaning.\n\n"], ["26. AI Business", "\nSavdo, tannarx va operatsion xarajatlar tahlilida ombor va davrni tekshiring. Shaxsiy sarfni avtomatik biznes xarajati sifatida hisoblamang. Kesh to‘liqsiz bo‘lsa, sinxronlanishini kuting.\n\n"], ["27. Smart Budget", "\nOylik byudjet va kategoriyalar bo‘yicha limit belgilang. 1 000 000 so‘mlik limitda 500 000, 800 000 va 1 000 000 so‘m mos ravishda 50%, 80% va 100%. Limitdan oshish haqida bildirishnoma hisobotni tahlil qilish uchun xizmat qiladi.\n\n"], ["28. Jamg‘arma maqsadlari", "\nJamg‘arma maqsadiga summa va mavjud bo‘lsa muddatni kiriting. Masalan, 3 000 000 so‘m uchun har oy 500 000 jamg‘arsangiz, noldan taxminan olti oy kerak. Prognozni haqiqiy jamg‘arma bilan tekshiring.\n\n"], ["29. Smart Purchase", "\nSavdo tezligi, joriy qoldiq, minimal zaxira va 7/14/30 kunlik talabni birga ko‘ring. Masalan, kuniga 20 dona sotilsa, taxmin 140/280/600 dona. Joriy qoldiq 100 dona va saqlanadigan zaxira 30 dona bo‘lsa, yetti kun uchun rejalashtirish hisobida 70 dona qo‘shimcha kerak bo‘ladi. Buyurtmani o‘zingiz hal qiling.\n\n"], ["30. Takroriy to‘lov eslatmalari", "\nTo‘lov uchun davr va sanani belgilang. Vaqti kelganda eslatmani kechiktiring yoki bajarilgan to‘lovni o‘zingiz tasdiqlang. Ilova yopilib qolsa, qayta tasdiqlashdan oldin amaliyotlar ro‘yxatini tekshiring.\n\n"], ["31. Bildirishnomalar", "\nSozlamalarda kerakli bildirishnoma turini yoqing. Xabar kelmasa, Android ruxsati va ilovadagi alohida sozlamani tekshiring.\n\n"], ["32. Sakkizta dizayn mavzusi", "\nSozlamalar → Dizayn mavzularida Emerald Glass, Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White va Ocean Glass’ni ko‘rib, Qo‘llashni bosing.\n\n"], ["33. Free, Premium va Business tariflari", "\nSozlamalar → Tariflar va obuna orqali joriy holatni ko‘ring. Narx yoki xarid yoqilmagan bo‘lsa, tasdiqlangan ma’lumot e’lon qilinishini kuting.\n\n"], ["34. PIN va biometrika", "\nSozlamalardan ilova qulfini boshqaring. Biometrika uchun avval telefon sozlamalarida barmoq izi yoki boshqa mos usul ro‘yxatdan o‘tganini tekshiring.\n\n"], ["35. Internet bo‘lmaganda ishlash", "\nOflayn shaxsiy yozuvlar qurilmada ko‘rinadi. Bulutli guruhda eski kesh ko‘rinishi mumkin. Aloqa tiklangach guruh holatini tekshiring.\n\n"], ["36. Qurilmalararo sinxronizatsiya", "\nBulut belgili guruhlar uchun internet va hisob holatini tekshiring. Shaxsiy hamyonni boshqa qurilmaga o‘tkazishda zaxira eksporti va tiklash tartibidan foydalaning.\n\n"], ["37. Zaxira olish va tiklash", "\nSozlamalar → Ma’lumotni ko‘chirish / joylash orqali eksport qiling. Faylni xavfsiz joyda saqlang. Tiklashdan oldin joriy ma’lumotdan ham zaxira oling va import tasdig‘ini o‘qing.\n\n"], ["38. Eski Birga Hamyondan AllWalletga o‘tish", "\nAvval eski ilovadan zaxira oling. Yangilanish imzosi mos bo‘lsa, Android orqali yangilang. Import kerak bo‘lsa, eski zaxirani AllWallet’da tanlang. Balans va yozuvlar sonini solishtirgandan keyin ko‘chirish yakunlanganini hisoblang.\n\n"], ["39. Maxfiylik va hisobni o‘chirish", "\nMaxfiylik siyosatida qaysi ma’lumot qurilmada qolishi va qaysi holatda server ishlatilishini tekshiring. Sozlamalar → Hisobni o‘chirish so‘rovidan oldin kerakli zaxirani oling va guruh a’zoligiga ta’sirini ko‘rib chiqing.\n\n"], ["40. Ko‘p beriladigan savollar", "\n**Nega balans boshqacha?** Davr, profil, hisob va valyutani tekshiring. **Nega chek summasi bo‘sh?** Chek atrofidagi fonni kesing, qayta skanerlang va asl chek bilan solishtiring. **Til o‘zgarsa summa o‘zgaradimi?** Til ko‘rinishga ta’sir qiladi, qiymatni konvertatsiya qilmaydi.\n\n"], ["41. Muammolar va ularning yechimlari", "\nKamera ochilmasa Android ruxsatini tekshiring. Eksport ochilmasa fayl formatiga mos ilova ishlating. Guruh yangilanmasa hisob va internet holatini tekshiring. Muammo qaytarilsa, ilova versiyasi, ekran, amal va xato matnini qayd eting. Hisob tafsilotlari va maxfiy zaxiralarni ommaviy joyga yubormang.\n"]];
 (function(){
 "use strict";
 
@@ -1403,7 +1404,8 @@ var glassIcons = {
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   exit:'<path d="M12 5H5v14h7m-1-7h10m-4-4 4 4-4 4"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
-  layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>'
+  layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/>'
 };
 function glassIcon(key){ return '<svg class="glass-icon" viewBox="0 0 24 24" aria-hidden="true">'+glassIcons[key]+'</svg>'; }
 var walletGraphicId = 0;
@@ -1851,6 +1853,12 @@ var SMART_CHECK = (function(){
         }
       }
       pendingName='';
+      if(!row && !dateMatch && !time){
+        var simple=line.match(new RegExp('^(.+?)\\s+'+digit+'(?:\\s+(?:UZS|USD|RUB|EUR))?$','i'));
+        if(simple && /^\p{L}[\p{L}\p{M} ‘’'ʻ().,&/-]*$/u.test(simple[1]) && money(simple[2])>0){
+          row=[line,simple[1],'','',simple[2]];
+        }
+      }
       if(row && /\p{L}/u.test(row[1]) && draft.lines.length<40){
         draft.lines.push({name:row[1].trim().slice(0,100),qty:row[2],price:row[3],amount:row[4],discount:'',weights:{}});
       }else if(!draft.merchant && !dateMatch && !time && !/\d/.test(line)){
@@ -7770,24 +7778,30 @@ function viewPlans(){
   return h;
 }
 
+function settingsIcon(icon){
+  return '<span class="settings-icon settings-icon--'+icon+'" aria-hidden="true">'+glassIcon(icon)+'</span>';
+}
 function viewSettings(){
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="profil">‹ Profil</button></div>'
-       +'<h1 data-sv="margin:2px 0 14px">Sozlamalar</h1><div class="stack"><p class="note">AllWallet</p>';
+       +'<h1 data-sv="margin:2px 0 14px">Sozlamalar</h1><div class="stack">'
+       +'<section class="settings-group"><h2>Umumiy</h2>';
   h+=glassGallery();
   h+=themeCard();
   h+=langCard();
-  h+=lockCard();
   h+=ratesCard();
   h+=installCard();
+  h+='</section><section class="settings-group"><h2>Hisob va xavfsizlik</h2>';
+  h+=lockCard();
   h+=accountCard();
   h+='<button class="btn btn-block" data-act="request-account-deletion">Hisobni o‘chirish so‘rovi</button>';
-  h+='<div class="card"><div class="card-h"><h2>Tariflar va obuna</h2></div>'
+  h+='</section><section class="settings-group"><h2>Xizmatlar</h2>';
+  h+='<div class="card"><div class="card-h"><h2>'+settingsIcon('wallet')+'Tariflar va obuna</h2></div>'
     +'<div class="kv"><span>Joriy tarif</span><b>'+esc(tierName(ENT.tier()))+'</b></div>'
     +(ENT.trial().active
         ? '<div class="kv"><span>Sinov</span><b>'+ENT.trial().daysLeft+' kun qoldi</b></div>'
         : '')
     +'<div data-sv="height:10px"></div>'
-    +'<button class="btn btn-block" data-act="nav" data-screen="plans">Tariflar va obuna ›</button></div>';
+    +'<button class="btn btn-block" data-act="nav" data-screen="plans">Tariflar va obuna ›</button></div></section>';
 
   h+='<div class="card"><div class="card-h"><h2>Ma‘lumot</h2></div>'
     +'<div class="field"><label>Valyuta</label><select id="cur">'
@@ -7806,7 +7820,11 @@ function viewSettings(){
 
   h+='<div class="note">Shaxsiy hamyon va oddiy guruhlar faqat shu qurilmada saqlanadi — boshqa telefonga «Ma‘lumotni ko‘chirish» orqali o‘tkazing. ☁ bilan belgilangan bulutli guruhlar esa a‘zolar bilan avtomatik sinxronlanadi.</div>';
 
-  h+='<button class="btn btn-block" data-act="app-exit" data-sv="margin-top:6px">Ilovadan chiqish</button>';
+  h+='<section class="settings-group"><h2>Yordam</h2><div class="card"><div class="card-h"><h2>'
+    +settingsIcon('book')+'Foydalanish qo‘llanmasi</h2></div>'
+    +'<button class="btn btn-block" data-act="user-guide">Foydalanish qo‘llanmasi</button></div></section>';
+  h+='<section class="settings-group"><h2>Chiqish</h2><button class="btn btn-block" data-act="app-exit">'
+    +settingsIcon('exit')+'Ilovadan chiqish</button></section>';
   h+='</div>';
   return h;
 }
@@ -7814,6 +7832,48 @@ mountFns.settings = function(){
   var cur = document.getElementById('cur');
   if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
 };
+function openUserGuide(){
+  var chapters=window.ALLWALLET_GUIDE_UZ || [];
+  var chapterKey='allwallet.guide.uz.chapter';
+  var last=-1;
+  try{ last=parseInt(ST.get(chapterKey),10); }catch(e){}
+  openModal('Foydalanish qo‘llanmasi','<p lang="uz">Qo‘llanma hozircha o‘zbek tilida.</p>'
+    +'<label>Bo‘limlarni qidirish <input type="search" data-guide-search></label>'
+    +'<div data-guide-content lang="uz"></div>',{onMount:function(root){
+      var search=root.querySelector('[data-guide-search]');
+      var content=root.querySelector('[data-guide-content]');
+      function show(index){
+        if(!chapters[index])return;
+        var chapter=chapters[index];
+        try{ ST.set(chapterKey,String(index)); }catch(e){}
+        content.innerHTML='<h3 tabindex="-1">'+esc(chapter[0])+'</h3>'
+          +chapter[1].trim().split(/\n\s*\n/).map(function(paragraph){
+            return '<p>'+esc(paragraph.replace(/\*\*/g,''))+'</p>';
+          }).join('')
+          +'<div><button type="button" class="btn" data-guide-index="-1">Mundarija</button> '
+          +(index>0?'<button type="button" class="btn" data-guide-index="'+(index-1)+'">Oldingi</button> ':'')
+          +(index+1<chapters.length?'<button type="button" class="btn" data-guide-index="'+(index+1)+'">Keyingi</button>':'')+'</div>';
+        content.querySelector('h3').focus();
+      }
+      function list(){
+        var query=search.value.trim().toLocaleLowerCase('uz');
+        var matches=chapters.map(function(chapter,index){
+          if(chapter.join(' ').toLocaleLowerCase('uz').indexOf(query)<0)return '';
+          return '<li><button type="button" class="link" data-guide-index="'+index+'">'+esc(chapter[0])+'</button></li>';
+        }).join('');
+        content.innerHTML=matches?'<ul>'+matches+'</ul>':'<p>Bo‘lim topilmadi.</p>';
+      }
+      search.addEventListener('input',list);
+      content.addEventListener('click',function(event){
+        var button=event.target.closest('[data-guide-index]');
+        if(!button)return;
+        var index=Number(button.dataset.guideIndex);
+        if(index<0){ search.value='';list();search.focus(); }
+        else show(index);
+      });
+      if(chapters[last])show(last);else list();
+    }});
+}
 function viewProfil(){
   var h='<div class="topbar"><h1>Profil</h1>'
        +'<button class="link" data-act="nav" data-screen="settings">Sozlamalar ›</button></div><div class="stack">';
@@ -12941,6 +13001,7 @@ document.addEventListener('click', function(e){
   if(a==='mv-more'){ route.mlim=(route.mlim||LIST_STEP)+LIST_STEP; render(); return; }
   if(a==='set-budget'){ openBudgetModal(); return; }
   if(a==='request-account-deletion'){openAccountDeletion();return;}
+  if(a==='user-guide'){openUserGuide();return;}
   if(a==='smart-budget'){openSmartBudget();return;}
   if(a==='smart-debt'){openSmartDebt(el.dataset.gid);return;}
   if(a==='tool-reminders'){openToolReminders();return;}

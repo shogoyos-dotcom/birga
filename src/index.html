@@ -14,6 +14,24 @@
 <link rel="apple-touch-icon" href="allwallet-180.png">
 <link rel="icon" type="image/png" href="allwallet-192.png">
 <style>*{box-sizing:border-box}html{color-scheme:light dark}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+  .settings-group {display:grid;gap:10px;min-width:0}
+  .settings-group > h2 {margin:8px 4px 0;font-size:.88rem;letter-spacing:.045em}
+  .settings-group > .card {
+    background:linear-gradient(155deg,var(--surface-2),var(--surface) 62%);
+    border-color:var(--edge-light,var(--line));
+    box-shadow:inset 0 1px 0 #ffffff26,0 9px 24px #03171521;
+  }
+  .settings-group > .card h2 {display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+  .settings-icon {
+    display:inline-grid;place-items:center;inline-size:36px;block-size:36px;flex:none;
+    border-radius:11px;color:#fff;border:1px solid #ffffff65;
+    background:linear-gradient(135deg,var(--settings-light,#3fbda3),var(--settings-dark,#145046));
+    box-shadow:inset 0 1px 2px #ffffff80,0 3px 7px #08232733;
+  }
+  .settings-icon .glass-icon {inline-size:20px;block-size:20px;margin:0;color:inherit}
+  .settings-icon--wallet {--settings-light:#a57928;--settings-dark:#614107}
+  .settings-icon--book {--settings-light:#7762b4;--settings-dark:#403080}
+  .settings-icon--exit {--settings-light:#547fa0;--settings-dark:#24475f}
 </style>
 <title>AllWallet</title>
 <meta name="theme-color" content="#F6F5F0" media="(prefers-color-scheme: light)">
@@ -2285,7 +2303,8 @@ var glassIcons = {
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   exit:'<path d="M12 5H5v14h7m-1-7h10m-4-4 4 4-4 4"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
-  layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>'
+  layers:'<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  book:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/>'
 };
 function glassIcon(key){ return '<svg class="glass-icon" viewBox="0 0 24 24" aria-hidden="true">'+glassIcons[key]+'</svg>'; }
 var walletGraphicId = 0;
@@ -2733,6 +2752,12 @@ var SMART_CHECK = (function(){
         }
       }
       pendingName='';
+      if(!row && !dateMatch && !time){
+        var simple=line.match(new RegExp('^(.+?)\\s+'+digit+'(?:\\s+(?:UZS|USD|RUB|EUR))?$','i'));
+        if(simple && /^\p{L}[\p{L}\p{M} ‘’'ʻ().,&/-]*$/u.test(simple[1]) && money(simple[2])>0){
+          row=[line,simple[1],'','',simple[2]];
+        }
+      }
       if(row && /\p{L}/u.test(row[1]) && draft.lines.length<40){
         draft.lines.push({name:row[1].trim().slice(0,100),qty:row[2],price:row[3],amount:row[4],discount:'',weights:{}});
       }else if(!draft.merchant && !dateMatch && !time && !/\d/.test(line)){
@@ -8652,24 +8677,30 @@ function viewPlans(){
   return h;
 }
 
+function settingsIcon(icon){
+  return '<span class="settings-icon settings-icon--'+icon+'" aria-hidden="true">'+glassIcon(icon)+'</span>';
+}
 function viewSettings(){
   var h='<div class="topbar"><button class="back-btn" data-act="nav" data-screen="profil">‹ Profil</button></div>'
-       +'<h1 style="margin:2px 0 14px">Sozlamalar</h1><div class="stack"><p class="note">AllWallet</p>';
+       +'<h1 style="margin:2px 0 14px">Sozlamalar</h1><div class="stack">'
+       +'<section class="settings-group"><h2>Umumiy</h2>';
   h+=glassGallery();
   h+=themeCard();
   h+=langCard();
-  h+=lockCard();
   h+=ratesCard();
   h+=installCard();
+  h+='</section><section class="settings-group"><h2>Hisob va xavfsizlik</h2>';
+  h+=lockCard();
   h+=accountCard();
   h+='<button class="btn btn-block" data-act="request-account-deletion">Hisobni o‘chirish so‘rovi</button>';
-  h+='<div class="card"><div class="card-h"><h2>Tariflar va obuna</h2></div>'
+  h+='</section><section class="settings-group"><h2>Xizmatlar</h2>';
+  h+='<div class="card"><div class="card-h"><h2>'+settingsIcon('wallet')+'Tariflar va obuna</h2></div>'
     +'<div class="kv"><span>Joriy tarif</span><b>'+esc(tierName(ENT.tier()))+'</b></div>'
     +(ENT.trial().active
         ? '<div class="kv"><span>Sinov</span><b>'+ENT.trial().daysLeft+' kun qoldi</b></div>'
         : '')
     +'<div style="height:10px"></div>'
-    +'<button class="btn btn-block" data-act="nav" data-screen="plans">Tariflar va obuna ›</button></div>';
+    +'<button class="btn btn-block" data-act="nav" data-screen="plans">Tariflar va obuna ›</button></div></section>';
 
   h+='<div class="card"><div class="card-h"><h2>Ma‘lumot</h2></div>'
     +'<div class="field"><label>Valyuta</label><select id="cur">'
@@ -8688,7 +8719,11 @@ function viewSettings(){
 
   h+='<div class="note">Shaxsiy hamyon va oddiy guruhlar faqat shu qurilmada saqlanadi — boshqa telefonga «Ma‘lumotni ko‘chirish» orqali o‘tkazing. ☁ bilan belgilangan bulutli guruhlar esa a‘zolar bilan avtomatik sinxronlanadi.</div>';
 
-  h+='<button class="btn btn-block" data-act="app-exit" style="margin-top:6px">Ilovadan chiqish</button>';
+  h+='<section class="settings-group"><h2>Yordam</h2><div class="card"><div class="card-h"><h2>'
+    +settingsIcon('book')+'Foydalanish qo‘llanmasi</h2></div>'
+    +'<button class="btn btn-block" data-act="user-guide">Foydalanish qo‘llanmasi</button></div></section>';
+  h+='<section class="settings-group"><h2>Chiqish</h2><button class="btn btn-block" data-act="app-exit">'
+    +settingsIcon('exit')+'Ilovadan chiqish</button></section>';
   h+='</div>';
   return h;
 }
@@ -8696,6 +8731,48 @@ mountFns.settings = function(){
   var cur = document.getElementById('cur');
   if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
 };
+function openUserGuide(){
+  var chapters=window.ALLWALLET_GUIDE_UZ || [];
+  var chapterKey='allwallet.guide.uz.chapter';
+  var last=-1;
+  try{ last=parseInt(ST.get(chapterKey),10); }catch(e){}
+  openModal('Foydalanish qo‘llanmasi','<p lang="uz">Qo‘llanma hozircha o‘zbek tilida.</p>'
+    +'<label>Bo‘limlarni qidirish <input type="search" data-guide-search></label>'
+    +'<div data-guide-content lang="uz"></div>',{onMount:function(root){
+      var search=root.querySelector('[data-guide-search]');
+      var content=root.querySelector('[data-guide-content]');
+      function show(index){
+        if(!chapters[index])return;
+        var chapter=chapters[index];
+        try{ ST.set(chapterKey,String(index)); }catch(e){}
+        content.innerHTML='<h3 tabindex="-1">'+esc(chapter[0])+'</h3>'
+          +chapter[1].trim().split(/\n\s*\n/).map(function(paragraph){
+            return '<p>'+esc(paragraph.replace(/\*\*/g,''))+'</p>';
+          }).join('')
+          +'<div><button type="button" class="btn" data-guide-index="-1">Mundarija</button> '
+          +(index>0?'<button type="button" class="btn" data-guide-index="'+(index-1)+'">Oldingi</button> ':'')
+          +(index+1<chapters.length?'<button type="button" class="btn" data-guide-index="'+(index+1)+'">Keyingi</button>':'')+'</div>';
+        content.querySelector('h3').focus();
+      }
+      function list(){
+        var query=search.value.trim().toLocaleLowerCase('uz');
+        var matches=chapters.map(function(chapter,index){
+          if(chapter.join(' ').toLocaleLowerCase('uz').indexOf(query)<0)return '';
+          return '<li><button type="button" class="link" data-guide-index="'+index+'">'+esc(chapter[0])+'</button></li>';
+        }).join('');
+        content.innerHTML=matches?'<ul>'+matches+'</ul>':'<p>Bo‘lim topilmadi.</p>';
+      }
+      search.addEventListener('input',list);
+      content.addEventListener('click',function(event){
+        var button=event.target.closest('[data-guide-index]');
+        if(!button)return;
+        var index=Number(button.dataset.guideIndex);
+        if(index<0){ search.value='';list();search.focus(); }
+        else show(index);
+      });
+      if(chapters[last])show(last);else list();
+    }});
+}
 function viewProfil(){
   var h='<div class="topbar"><h1>Profil</h1>'
        +'<button class="link" data-act="nav" data-screen="settings">Sozlamalar ›</button></div><div class="stack">';
@@ -13823,6 +13900,7 @@ document.addEventListener('click', function(e){
   if(a==='mv-more'){ route.mlim=(route.mlim||LIST_STEP)+LIST_STEP; render(); return; }
   if(a==='set-budget'){ openBudgetModal(); return; }
   if(a==='request-account-deletion'){openAccountDeletion();return;}
+  if(a==='user-guide'){openUserGuide();return;}
   if(a==='smart-budget'){openSmartBudget();return;}
   if(a==='smart-debt'){openSmartDebt(el.dataset.gid);return;}
   if(a==='tool-reminders'){openToolReminders();return;}
