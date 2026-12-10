@@ -4,6 +4,10 @@ Monetizatsiya va AI rejasi **alohida**:
 [`MONETIZATION.md`](MONETIZATION.md). Bajarilgan bosqichlar:
 [`CHANGELOG.md`](CHANGELOG.md). Hozirgi holat: [`STATUS.md`](STATUS.md).
 
+## Davom etmoqda
+
+PHASE 06.1C da o‘zbekcha oflayn qo‘llanma loyihasi qo‘shildi. Qolgan tarjimalar, lokalizatsiyalangan PDF va Play materiallari, premium sozlamalar va reliz tekshiruvi ochiq. [Til holati](localization/LOCALIZATION-STATUS.md).
+
 ## Bajarilgan
 
 | Bosqich | Mavzu |

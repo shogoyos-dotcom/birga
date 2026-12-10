@@ -1,5 +1,7 @@
 # Birga Hamyon dizayn tizimi
 
+PHASE 06.1C sozlamalarida mavzu ranglaridan olingan shisha kartochkalar va lokal SVG belgilar ishlatiladi. Yordam qo‘llanmasi uchun kitob, tariflar uchun hamyon va ilovadan chiqish uchun eshik belgisi mavjud. Qolgan sozlama belgilarining dizayni ochiq.
+
 AllWallet brendi barcha sakkiz mavzuda bitta [vizual belgi](branding/allwallet/README.md) ishlatadi. Tasdiqlangan 3D hamyon barcha mavzularda ishlatiladi. Mavzu tokenlari, mavzu nomlari va foydalanuvchi sozlamalari saqlangan.
 
 PHASE 04.3F mavzulari Sozlamalar → Dizayn mavzulari orqali tanlanadi.

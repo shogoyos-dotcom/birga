@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1C — davom etmoqda** | 41 bobli o‘zbekcha oflayn qo‘llanma loyihasi, qidiruv va oxirgi bobga qaytish. | [Qo‘llanma](user-guide/uz.md) |
 | **PHASE 06.1B — v0.5.4** | Xiaomi’da aniqlangan birinchi ishga tushish SQLite ulanishi tuzatildi. Android bridge diagnostika loglari o‘chirildi. | [Qurilma dalillari](DEVICE-TEST-RESULTS.md) |
 | **PHASE 06.1B** | Staging debug overlay himoyasi, doimiy ommaviy imzo nazorati va xavfsiz ko‘chirish yo‘riqnomasi. | [Qurilma dalillari](DEVICE-TEST-RESULTS.md) |
 | **PHASE 06.1A.1** | Tasdiqlangan 3D hamyon, xavfsiz adaptive joylashuv va mahalliy doimiy debug imzosi. | [Brend](branding/allwallet/README.md) |

@@ -5,6 +5,9 @@ Bu fayl — **qisqa indeks**. Batafsil qoidalar tegishli hujjatlarda
 
 ## Avval shu uchtasini o‘qing
 
+Foydalanuvchiga ko‘rinadigan funksiya o‘zgarsa, tegishli tarjima va
+[foydalanish qo‘llanmasi](docs/user-guide/uz.md) bo‘limini ham yangilang.
+
 | Fayl | Nima uchun |
 |---|---|
 | [`docs/STATUS.md`](docs/STATUS.md) | qayerdamiz, nima ochiq (80 qatorgacha) |
