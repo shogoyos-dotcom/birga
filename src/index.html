@@ -13995,6 +13995,7 @@ document.addEventListener('click', function(e){
     commit(); return;
   }
   if(a==='set-lang'){
+    if(!LANGS.some(function(locale){return locale[0]===el.dataset.l;}))return;
     state.settings = state.settings || {};
     state.settings.lang = el.dataset.l;
     commit(); return;

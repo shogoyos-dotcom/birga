@@ -60,6 +60,11 @@ try {
   if(screenshots)await page.screenshot({path:join(screenshots,'guide-ru.png')});
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=locale-preview]').click();
+  const initialSample=page.locator('[data-locale-content]');
+  assert.equal(await initialSample.locator('li').filter({hasText:'एक दिन के लिए टालें'}).count(),1);
+  assert.equal(await initialSample.locator('li').filter({hasText:'स्टॉक में बची मात्रा जाँचें।'}).count(),1);
+  assert.equal(await initialSample.locator('li').filter({hasText:'एक दिन सोना'}).count(),0);
+  const languageBeforePreview=await financial();
   for(const [locale, label, direction] of [['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr']]){
     await page.locator('[data-locale-preview]').selectOption(locale);
     const sample=page.locator('[data-locale-content]');
@@ -77,6 +82,8 @@ try {
     await page.locator('[data-act=locale-preview]').click();
   }
   assert.equal(await page.locator('[data-act=set-lang][data-l=ru]').getAttribute('aria-pressed'),'true');
+  assert.equal(await financial(),languageBeforePreview);
+  assert.deepEqual(await page.locator('[data-act=set-lang]').evaluateAll(buttons=>buttons.map(button=>button.dataset.l)),['uz','ru','en']);
   for(const theme of ['emerald','mint','gold','royal','amethyst','titanium','pearl','ocean']){
     await page.evaluate(theme=>window.guideTestSettings(theme),theme);
     assert.equal(await page.locator('html').getAttribute('data-glass'),theme);

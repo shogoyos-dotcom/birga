@@ -5,7 +5,7 @@
 
 ## Hozirgi bosqich
 
-**PHASE 06.1C davom etmoqda.** Uz/en/ru/ar/ur/es tillarida 41 bobli oflayn qo‘llanmalar va [A4 PDF loyihalari](user-guide/pdf/) mavjud. [20 til holati](localization/LOCALIZATION-STATUS.md) katalog va tarjima qoralamalarini alohida hisoblaydi. Arab va urdu sinov namunalari RTL, to‘liq RTL va reliz ochiq.
+**PHASE 06.1C davom etmoqda.** Uz/en/ru/ar/ur/es tillarida 41 bobli oflayn qo‘llanmalar va [A4 PDF loyihalari](user-guide/pdf/) mavjud. [Til holati](localization/LOCALIZATION-STATUS.md) 8 paket, tekshirilgan matnlar va faol tillarni alohida hisoblaydi. 406 qiymat yetishmaydi; yangi tillar faollashtirilmagan. Arab va urdu sinov namunalari RTL, to‘liq RTL va reliz ochiq.
 
 **PHASE 06.1B — staging va qurilma verifikatsiyasi.** Lokal staging overlay production refini rad etadi. [Staging](STAGING-SETUP.md) · [Qurilma dalillari](DEVICE-TEST-RESULTS.md) · [Backup/restore](DEBUG-BACKUP-RESTORE.md). Xiaomi 14T Pro / Android 16 (4 KB) da v0.5.3 ishga tushirildi va SQLite xatosi topildi. v0.5.4 tuzatildi; qurilmada qayta tekshirish va backendli sinovlar NOT VERIFIED.
 
