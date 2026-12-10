@@ -17,7 +17,7 @@ try {
   await page.route(/app\.[a-f0-9]+\.js/,async route=>{
     const response=await route.fetch();
     const body=(await response.text()).replace('function openUserGuide(){',
-      'window.guideTestSettings=()=>{closeModal();go("settings");};function openUserGuide(){');
+      'window.guideTestSettings=(theme)=>{closeModal();if(theme)setAppearance(theme,false);go("settings");};function openUserGuide(){');
     await route.fulfill({response,body});
   });
   await page.goto(base.href);
@@ -69,6 +69,15 @@ try {
     if(screenshots)await page.screenshot({path:join(screenshots,`locale-preview-${locale}.png`)});
   }
   assert.equal(await page.locator('[data-act=set-lang][data-l=ru]').getAttribute('aria-pressed'),'true');
+  for(const theme of ['emerald','mint','gold','royal','amethyst','titanium','pearl','ocean']){
+    await page.evaluate(theme=>window.guideTestSettings(theme),theme);
+    assert.equal(await page.locator('html').getAttribute('data-glass'),theme);
+    for(const width of [320,360,390,412,460]){
+      await page.setViewportSize({width,height:720});
+      assert.ok(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),`${theme}/${width}px settings overflow`);
+    }
+    if(screenshots)await page.screenshot({path:join(screenshots,`settings-${theme}.png`),fullPage:true});
+  }
   console.log('PASS — 41 chapters, offline search, chapter navigation, resume and unchanged financial storage');
 } finally {
   await browser.close();

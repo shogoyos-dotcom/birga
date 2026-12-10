@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 06.1C da [o‘zbekcha qo‘llanma](user-guide/uz.md) build paytida ilovaga joylanadi. Tarjimalar, PDF, premium sozlamalar va reliz ochiq. [Til holati](localization/LOCALIZATION-STATUS.md).
+PHASE 06.1C da uz/en/ru qo‘llanmalari ilovaga build paytida joylanadi. [PDF loyihalari](user-guide/pdf/) alohida. 128 kalitli birinchi lokal tarjima qoralama paketi tekshiruv uchun saqlandi. Keyingi paketlar, to‘liq RTL va reliz ochiq. [Til holati](localization/LOCALIZATION-STATUS.md).
 
 PHASE 06.1B uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md) va
