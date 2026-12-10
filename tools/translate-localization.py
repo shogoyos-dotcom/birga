@@ -40,8 +40,8 @@ def translate(model_path, output, packet_number=None):
     existing = json.loads((LOCALIZATION / 'catalog-04-13.json').read_text(encoding='utf-8'))
     covered = {locale['code']: set(existing['messages']) for locale in existing['locales']}
     keys = list(source_keys().items())
-    if len(keys) != 1012:
-        raise ValueError(f'Unexpected source key count: {len(keys)}')
+    if not keys:
+        raise ValueError('The application dictionary is empty')
     for offset in range(0, len(keys), 128):
         if packet_number is not None and offset // 128 + 1 != packet_number:
             continue

@@ -1,6 +1,6 @@
 # AllWallet user guide
 
-Draft for AllWallet 0.5.4. All examples use fictional people, products, and amounts.
+Draft for AllWallet 0.5.5. All examples use fictional people, products, and amounts.
 
 ## 01. About AllWallet
 Use AllWallet to record personal income and expenses, split group costs, and manage inventory. A settlement or purchase suggestion does not move money or place an order.
@@ -100,7 +100,8 @@ Choose a schedule and date. When due, snooze the reminder or confirm a payment y
 Enable the notification types you want in Settings. If a notification fails to arrive, check the Android permission and the switch for that type.
 
 ## 32. Eight design themes
-In Settings → Design themes, preview Emerald Glass, Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White, or Ocean Glass. Select Apply to use it.
+
+A new installation opens in dark Emerald Glass, which stays free. Preview all eight themes in Settings → Design themes. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White, and Ocean Glass require a verified paid Premium or Business subscription. A locked theme offers Plans and subscription. A free trial does not unlock paid themes. If access ends, the display returns to Emerald Glass and keeps your previous selection. Renewed access restores it. Light, dark, automatic mode, and animation controls are free.
 
 ## 33. Free, Premium, and Business
 Review your current plan under Settings → Plans and subscription. Pricing and purchases depend on availability and approved release details.

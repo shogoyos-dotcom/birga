@@ -38,6 +38,10 @@
   .settings-icon--shield {--settings-light:#2ba88a;--settings-dark:#1a6050}
   .settings-icon--database {--settings-light:#587786;--settings-dark:#284853}
   .settings-icon--phone {--settings-light:#4b83a9;--settings-dark:#244764}
+  .glass-premium {display:flex;align-items:center;gap:4px;width:max-content;background:#2c210a;color:#ffe2a0;
+    border:1px solid #b68a36;border-radius:9px;padding:2px 5px;font-size:.68rem;margin-top:5px}
+  .glass-premium .glass-icon {width:13px;height:13px}
+  .glass-free {background:#092d24;color:#c5ffe0;border-color:#447e65}
 </style>
 <title>AllWallet</title>
 <meta name="theme-color" content="#F6F5F0" media="(prefers-color-scheme: light)">
@@ -729,7 +733,7 @@
       radial-gradient(ellipse 100% 46% at 6% 28%,#ecdfea86,transparent 78%),
       linear-gradient(155deg,#f7fbfb,#e8f4ef);background-attachment:fixed
   }
-  [data-glass] .glass-head{position:relative;isolation:isolate;margin:12px 0 7px}
+  [data-glass] .glass-head{position:relative;isolation:isolate;margin:calc(12px + env(safe-area-inset-top)) 0 7px}
   [data-glass] .glass-head::before{content:'';position:absolute;z-index:-1;width:72%;height:75px;right:0;top:-42px;
     border-radius:0 0 52% 80%;transform:rotate(-9deg);pointer-events:none;
     background:linear-gradient(177deg,transparent,color-mix(in srgb,var(--g1) 71%,transparent));
@@ -1983,7 +1987,12 @@ var I18N = {
   "Boshlanmoqda…":["Запуск…","Starting…"],
   "Tarif nima beradi?":["Что даёт тариф?","What does a plan give?"],
   "bor":["есть","yes"],
-  "yo‘q":["нет","no"]
+  "yo‘q":["нет","no"],
+  "Bepul":["Бесплатно","Free"],
+  "Premium mavzu":["Тема Premium","Premium theme"],
+  "Pulli mavzu":["Платная тема","Paid theme"],
+  "Oldindan ko‘rish":["Предпросмотр","Preview"],
+  "Mavzuni qo‘llash":["Применить тему","Apply theme"]
 };
 
 /* ---------- TIL ---------- */
@@ -2283,7 +2292,7 @@ function nativeBars(bg, dark){
     /* Android 15+ da `setBackgroundColor` e‘tiborsiz qoldiriladi
        (edge-to-edge majburiy), lekin eski versiyalarda ishlaydi. */
     if(SB.setBackgroundColor && bg) SB.setBackgroundColor({ color: bg });
-    if(SB.setOverlaysWebView) SB.setOverlaysWebView({ overlay: true });
+    if(SB.setOverlaysWebView) SB.setOverlaysWebView({ overlay: false });
   }catch(e){}
 }
 var GLASS = [
@@ -2291,7 +2300,8 @@ var GLASS = [
   ['amethyst','Amethyst Crystal'],['titanium','Titanium Silver'],['pearl','Pearl White'],['ocean','Ocean Glass']
 ];
 var GLASS_KEY = 'birga_appearance_v1';
-var appearance = {theme:'',motion:true}, hideBalance = false;
+var appearance = {theme:'emerald',motion:true}, preferredTheme = 'emerald';
+var themeExpiryTimer, hideBalance = false;
 var glassIcons = {
   mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/>',
   wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M16 10h5v5h-5a2.5 2.5 0 0 1 0-5Z"/>',
@@ -2368,24 +2378,45 @@ function glassLabel(icon, label){
 function findGlass(key){ return GLASS.find(function(item){ return item[0] === key; }); }
 function loadAppearance(){
   try{
-    var saved = JSON.parse(ST.get(GLASS_KEY) || '{}');
-    if(saved) appearance = {theme:findGlass(saved.theme) ? saved.theme : '', motion:saved.motion !== false};
+    var saved = JSON.parse(ST.get(GLASS_KEY) || 'null');
+    if(saved){
+      if(saved.theme === '' || findGlass(saved.theme))preferredTheme=saved.theme;
+      appearance.motion=saved.motion !== false;
+    }
   }catch(e){}
+  syncAppearance();
+}
+function canApplyGlass(theme){
+  return theme === '' || theme === 'emerald' || (!!findGlass(theme) && TIERS[ENT.paidTier()].feats.premiumThemes === 1);
+}
+function syncAppearance(){
+  clearTimeout(themeExpiryTimer);
+  var next=canApplyGlass(preferredTheme)?preferredTheme:'emerald';
+  if(next!==appearance.theme){appearance.theme=next;applyTheme();}
+  if(next && next!=='emerald'){
+    themeExpiryTimer=setTimeout(render,Math.min(60000,ENT.paidRemaining()+1));
+  }
+}
+function saveAppearance(theme, motion){
+  var next = {theme:theme,motion:motion};
+  try{ ST.set(GLASS_KEY, JSON.stringify(next)); }catch(e){ return false; }
+  preferredTheme=theme;appearance.motion=motion;syncAppearance();applyTheme();savingSync();render();
+  return true;
 }
 function setAppearance(theme, motion){
-  var next = {theme:theme,motion:motion};
-  try{ ST.set(GLASS_KEY, JSON.stringify(next)); }catch(e){ return; }
-  appearance = next; applyTheme(); savingSync(); render();
+  return canApplyGlass(theme) && saveAppearance(theme,motion);
 }
 function glassTile(theme, preview){
+  var locked=!canApplyGlass(theme[0]);
   return (preview ? '<div class="glass-swatch glass-large"' : '<button class="glass-swatch" data-act="glass-preview" data-v="'+theme[0]+'" aria-pressed="'+(appearance.theme === theme[0])+'"')
-    +' data-glass-swatch="'+theme[0]+'">'+glassWallet()+theme[1]+(preview ? '</div>' : '</button>');
+    +' data-glass-swatch="'+theme[0]+'">'+glassWallet()+theme[1]
+    +(locked?'<span class="glass-premium" aria-label="Premium mavzu">'+glassIcon('lock')+' Premium</span>':theme[0]==='emerald'?'<span class="glass-premium glass-free">Bepul</span>':'')
+    +(preview ? '</div>' : '</button>');
 }
 function glassGallery(){
   return '<section class="card"><div class="card-h"><h2>Dizayn mavzulari</h2></div>'
     +'<div class="glass-gallery">'+GLASS.map(function(theme){ return glassTile(theme,false); }).join('')+'</div>'
-    +'<button class="btn btn-block" style="margin-top:9px" data-act="glass-motion" aria-pressed="'+appearance.motion+'">Animatsiya</button>'
-    +(appearance.theme ? '<button class="btn btn-block" style="margin-top:8px" data-act="glass-apply" data-v="">Standart ko‘rinish</button>' : '')+'</section>';
+    +'<button class="btn btn-block" style="margin-top:9px" data-act="glass-motion" aria-pressed="'+appearance.motion+'">Animatsiya</button></section>';
 }
 function glassHeader(){
   return '<div class="glass-head"><div class="glass-brand"><img src="allwallet-192.png" width="30" height="30" alt="">AllWallet</div>'
@@ -3829,21 +3860,21 @@ var TIERS = {
     limits:{ groups:3, members:8, items:50, entries:1000, receipts:20,
              aiCheck:5, aiVoice:0, aiAsk:0, aiBiz:0 },
     feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
-            exportReports:0, multiDevice:0, audit:0, support:'hujjat' }
+            exportReports:0, multiDevice:0, audit:0, premiumThemes:0, support:'hujjat' }
   },
   premium: {
     name:'AllWallet Premium', ads:false,
     limits:{ groups:25, members:50, items:2000, entries:25000, receipts:300,
              aiCheck:100, aiVoice:100, aiAsk:200, aiBiz:0 },
     feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
-            exportReports:1, multiDevice:1, audit:0, support:'email' }
+            exportReports:1, multiDevice:1, audit:0, premiumThemes:1, support:'email' }
   },
   business: {
     name:'AllWallet Business', ads:false,
     limits:{ groups:100, members:200, items:20000, entries:100000, receipts:2000,
              aiCheck:500, aiVoice:500, aiAsk:1000, aiBiz:100 },
     feats:{ wallet:1, stock:1, groups:1, reports:1, offline:1, backup:1,
-            exportReports:1, multiDevice:1, audit:1, support:'email+' }
+            exportReports:1, multiDevice:1, audit:1, premiumThemes:1, support:'email+' }
   }
 };
 /* NARX KODDA YO‘Q. Tasdiqlanmagan sonni ilovada ko‘rsatish —
@@ -4187,6 +4218,9 @@ var ENT = (function(){
   return {
     tier:tier, conf:conf, limits:limits, limit:limit, can:can, ads:ads,
     usage:usage, used:used, trial:trial, sub:sub, paidTier:paidTier,
+    paidRemaining:function(){
+      return CUR ? Math.max(0, Math.min(CUR.paidUntil - srvNow(), OFF_MAX - elapsed())) : 0;
+    },
     source:function(){ return SRC; }, stale:stale,
     has:function(){ return HAS; }, err:function(){ return LASTERR; },
     enforced:enforced, blocked:blocked, srvNow:srvNow,
@@ -4198,7 +4232,7 @@ var ENT = (function(){
       TIER_ORDER.forEach(function(t){
         if(!cfg[t] || !TIERS[t]) return;
         if(cfg[t].limits) TIERS[t].limits = cfg[t].limits;
-        if(cfg[t].feats)  TIERS[t].feats  = cfg[t].feats;
+        if(cfg[t].feats)  TIERS[t].feats  = Object.assign({},cfg[t].feats,{premiumThemes:TIERS[t].feats.premiumThemes});
         if(typeof cfg[t].ads === 'boolean') TIERS[t].ads = cfg[t].ads;
       });
       return true;
@@ -7066,6 +7100,7 @@ var ADS = (function(){
 })();
 function render(){
   try{
+    syncAppearance();
     var businessScope=modalEl?.querySelector('.business-assistant [name=scope]');
     if(businessScope&&!BUSINESS_ASSISTANT.scope(businessScope.value))closeModal();
     var map={home:'home',day:'home',tx:'tx',ombor:'ombor',items:'ombor',item:'ombor',moves:'ombor',groups:'groups',group:'groups',reports:'reports',profil:'profil',settings:'profil',plans:'profil'};
@@ -14016,14 +14051,22 @@ document.addEventListener('click', function(e){
   }
   if(a==='glass-preview'){
     var preview = findGlass(el.dataset.v);
-    if(preview) openModal(preview[1],glassTile(preview,true)+'<button class="btn btn-primary btn-block" data-act="glass-apply" data-v="'+preview[0]+'">Qo‘llash</button>');
+    if(preview){
+      var locked=!canApplyGlass(preview[0]);
+      openModal(preview[1],'<p class="note">Oldindan ko‘rish</p>'+glassTile(preview,true)
+        +(locked?'<p class="note">Pulli mavzu</p>':'')
+        +'<button class="btn btn-primary btn-block" data-act="glass-apply" data-v="'+preview[0]+'">'
+        +(locked?'Tariflar va obuna':'Mavzuni qo‘llash')+'</button>');
+    }
     return;
   }
   if(a==='glass-apply'){
     if(el.dataset.v && !findGlass(el.dataset.v)) return;
-    closeModal(); setAppearance(el.dataset.v || '',appearance.motion); return;
+    closeModal();
+    if(!canApplyGlass(el.dataset.v || '')){go('plans');return;}
+    setAppearance(el.dataset.v || '',appearance.motion); return;
   }
-  if(a==='glass-motion'){ setAppearance(appearance.theme,!appearance.motion); return; }
+  if(a==='glass-motion'){ saveAppearance(preferredTheme,!appearance.motion); return; }
   if(a==='glass-balance'){ hideBalance = !hideBalance; render(); return; }
   if(a==='glass-cancel'){ handleBack(); return; }
   if(a==='glass-notify'){openToolNotifications();return;}
@@ -14729,12 +14772,13 @@ function nativeInit(){
   /* 4) OCHILISH EKRANI — ilova CHIZILGANDAN KEYIN yopiladi.
      `launchAutoHide: false` bo‘lgani uchun bo‘sh oq ekran
      ko‘rinmaydi. */
-  if(SS && SS.hide){
-    setTimeout(function(){ try{ SS.hide(); }catch(e){} }, 120);
-  }
+  if(SS && SS.hide)requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ SS.hide({fadeOutDuration:160}).catch(function(){}); });
+  });
 }
 /* ---------- go: BIRINCHI CHIZISH (BOOT GATE ichida) ---------- */
 function appStart(){
+if(!BOOT_RAW && !bootIssue && !state.settings.theme)state.settings.theme='dark';
 loadAppearance();
 nativeInit();
 applyTheme();

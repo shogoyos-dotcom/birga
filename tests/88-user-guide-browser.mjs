@@ -17,7 +17,7 @@ try {
   await page.route(/app\.[a-f0-9]+\.js/,async route=>{
     const response=await route.fetch();
     const body=(await response.text()).replace('function openUserGuide(localeOverride){',
-      'window.guideTestSettings=(theme)=>{closeModal();if(theme)setAppearance(theme,false);go("settings");};function openUserGuide(localeOverride){');
+      'window.guideTestSettings=(theme)=>{closeModal();if(theme){ENT.paidTier=()=> "premium";ENT.paidRemaining=()=>86400000;setAppearance(theme,false);}go("settings");};function openUserGuide(localeOverride){');
     await route.fulfill({response,body});
   });
   await page.goto(base.href);

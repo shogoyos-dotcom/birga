@@ -18,6 +18,8 @@ try {
     const source = await response.text();
     assert.ok(source.includes(hook));
     const body = source.replace(hook, `window.rebrandLogin = openSignIn;
+    ENT.paidTier=()=> 'premium';
+    ENT.paidRemaining=()=>86400000;
     window.rebrandPreview = ({language, theme}) => {
       state.settings.lang = language;
       setAppearance(theme, false);

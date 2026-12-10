@@ -1,6 +1,6 @@
 # Guía de uso de AllWallet
 
-Borrador para AllWallet 0.5.4. Las personas, los productos y las cantidades de los ejemplos son ficticios.
+Borrador para AllWallet 0.5.5. Las personas, los productos y las cantidades de los ejemplos son ficticios.
 
 ## 01. Acerca de AllWallet
 Registra ingresos y gastos personales, reparte gastos de grupo y organiza el inventario. Las sugerencias de liquidación y de compra no transfieren dinero ni hacen pedidos.
@@ -100,7 +100,8 @@ Elige frecuencia y fecha. Cuando llegue el vencimiento, pospón el aviso o confi
 Activa los tipos de aviso que necesites. Si alguno no llega, comprueba los permisos de Android y su interruptor en Ajustes.
 
 ## 32. Ocho temas visuales
-En Ajustes, abre los temas. Previsualiza Emerald Glass, Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White u Ocean Glass. Pulsa Aplicar.
+
+Una instalación nueva abre Emerald Glass en modo oscuro. Esta opción permanece gratuita. Puedes previsualizar los ocho temas en los ajustes de diseño. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White y Ocean Glass requieren una suscripción de pago Premium o Business verificada. Los temas bloqueados muestran Planes y suscripción. La prueba gratuita no desbloquea temas de pago. Si pierdes el acceso, la aplicación vuelve a Emerald Glass y conserva el tema anterior para recuperarlo cuando renueves. Los modos claro, oscuro y automático y el control de animaciones son gratuitos.
 
 ## 33. Free, Premium y Business
 Consulta tu plan actual en Ajustes → Planes y suscripción. Las compras y precios dependen de la disponibilidad y de las condiciones aprobadas.

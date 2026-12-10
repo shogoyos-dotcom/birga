@@ -47,6 +47,12 @@ try {
       sessionStorage.setItem('theme-fixture', '1');
     }
   }, fixture);
+  await context.route(/app\.[a-f0-9]+\.js/,async route=>{
+    const response=await route.fetch();
+    const body=(await response.text()).replace('function appStart(){',
+      'ENT.paidTier=()=> "premium"; ENT.paidRemaining=()=>86400000; function appStart(){');
+    await route.fulfill({response,body});
+  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

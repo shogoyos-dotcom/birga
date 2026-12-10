@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1D — v0.5.5** | Android splash yangilandi, Emerald Glass birinchi ochilish mavzusi, qolgan mavzular uchun obuna nazorati va 6 ta qo‘llanmada 32-bob yangilandi. | [Skrinshotlar](../screenshots/phase06.1D/) |
 | **PHASE 06.1C — sifat tahriri** | 20 tilli moliyaviy lug‘at, tekshirilgan xavfsizlik matnlari va 03–08 qoralama paketlari. Yangi tillar faqat namuna sifatida ko‘rinadi. | [Til holati](localization/LOCALIZATION-STATUS.md) |
 | **PHASE 06.1C — davom etmoqda** | Arab va urdu uchun RTL tarjima namunalari, qo‘shimcha lokal SVG belgilar, uz/en/ru A4 PDF loyihalari va 01-tarjima qoralama paketi. | [Lokalizatsiya holati](localization/LOCALIZATION-STATUS.md) |
 | **PHASE 06.1C — davom etmoqda** | 41 bobli o‘zbekcha oflayn qo‘llanma loyihasi, qidiruv va oxirgi bobga qaytish. | [Qo‘llanma](user-guide/uz.md) |

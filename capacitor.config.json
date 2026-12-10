@@ -6,6 +6,8 @@
     "loggingBehavior": "none",
     "allowMixedContent": false,
     "captureInput": true,
+    "backgroundColor": "#03120F",
+    "adjustMarginsForEdgeToEdge": "auto",
     "webContentsDebuggingEnabled": false
   },
   "server": {
@@ -15,7 +17,7 @@
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": false,
-      "backgroundColor": "#062a22",
+      "backgroundColor": "#03120F",
       "androidSplashResourceName": "allwallet_splash",
       "androidScaleType": "CENTER_INSIDE",
       "showSpinner": false

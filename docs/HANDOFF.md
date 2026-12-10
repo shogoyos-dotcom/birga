@@ -1,5 +1,7 @@
 # HANDOFF — Birga Hamyon
 
+PHASE 06.1D da splash uchun repodagi tasdiqlangan AllWallet 3D resursi ishlatildi. AllWallet-Emerald.zip mavjud biriktirmalarda topilmadi. Emerald Glass yangi o‘rnatishda qorong‘i rejimda ochiladi; pulli mavzu tanlovi huquq tugaganda saqlanadi. Test: `node tests/90-premium-themes.mjs`.
+
 PHASE 06.1C da uz/en/ru/ar/ur/es qo‘llanmalari ilovaga build paytida joylanadi. [PDF loyihalari](user-guide/pdf/) alohida. Sakkiz tarjima paketi saqlandi. 406 qiymat yetishmaydi. Qoralamalar sifat tahririni kutmoqda; 15 UI kaliti 17 tilda manba bilan solishtirildi. To‘liq RTL va reliz ochiq. [Til holati](localization/LOCALIZATION-STATUS.md).
 
 PHASE 06.1B uchun PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).

@@ -1,6 +1,6 @@
 # AllWallet foydalanish qo‘llanmasi
 
-Qo‘llanma loyihasi · AllWallet 0.5.4 · Misollardagi odamlar, tovarlar va summalar sun’iy.
+Qo‘llanma loyihasi · AllWallet 0.5.5 · Misollardagi odamlar, tovarlar va summalar sun’iy.
 
 ## 01. AllWallet haqida
 
@@ -132,7 +132,7 @@ Sozlamalarda kerakli bildirishnoma turini yoqing. Xabar kelmasa, Android ruxsati
 
 ## 32. Sakkizta dizayn mavzusi
 
-Sozlamalar → Dizayn mavzularida Emerald Glass, Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White va Ocean Glass’ni ko‘rib, Qo‘llashni bosing.
+Yangi o‘rnatishda Emerald Glass qorong‘i rejimda ochiladi va doim bepul. Sozlamalar → Dizayn mavzularida sakkizta mavzuni oldindan ko‘rish mumkin. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White va Ocean Glass uchun tasdiqlangan Premium yoki Business obunasi kerak. Qulfli mavzuda «Tariflar va obuna» tugmasi ochiladi. Bepul sinov qulfni ochmaydi. Obuna huquqi tugasa, ilova Emerald Glass’ga qaytadi va oldingi tanlovni saqlaydi. Huquq tiklansa, oldingi mavzu qayta qo‘llanadi. Yorug‘, qorong‘i, avtomatik rejim va animatsiya bepul.
 
 ## 33. Free, Premium va Business tariflari
 

@@ -23,6 +23,10 @@
   .settings-icon--shield {--settings-light:#2ba88a;--settings-dark:#1a6050}
   .settings-icon--database {--settings-light:#587786;--settings-dark:#284853}
   .settings-icon--phone {--settings-light:#4b83a9;--settings-dark:#244764}
+  .glass-premium {display:flex;align-items:center;gap:4px;width:max-content;background:#2c210a;color:#ffe2a0;
+    border:1px solid #b68a36;border-radius:9px;padding:2px 5px;font-size:.68rem;margin-top:5px}
+  .glass-premium .glass-icon {width:13px;height:13px}
+  .glass-free {background:#092d24;color:#c5ffe0;border-color:#447e65}
   :root{
     --ground:#F6F5F0;
     --surface:#FFFFFF;
@@ -702,7 +706,7 @@
       radial-gradient(ellipse 100% 46% at 6% 28%,#ecdfea86,transparent 78%),
       linear-gradient(155deg,#f7fbfb,#e8f4ef);background-attachment:fixed
   }
-  [data-glass] .glass-head{position:relative;isolation:isolate;margin:12px 0 7px}
+  [data-glass] .glass-head{position:relative;isolation:isolate;margin:calc(12px + env(safe-area-inset-top)) 0 7px}
   [data-glass] .glass-head::before{content:'';position:absolute;z-index:-1;width:72%;height:75px;right:0;top:-42px;
     border-radius:0 0 52% 80%;transform:rotate(-9deg);pointer-events:none;
     background:linear-gradient(177deg,transparent,color-mix(in srgb,var(--g1) 71%,transparent));

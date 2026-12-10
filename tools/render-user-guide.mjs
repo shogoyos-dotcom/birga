@@ -15,6 +15,8 @@ const escape = text => text.replace(/[&<>"']/g, c => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 }[c]));
 const title = source.match(/^# (.+)$/m)?.[1];
+const androidBuild = await readFile(join(root, 'android/app/build.gradle'), 'utf8');
+const appVersion = androidBuild.match(/^\s*versionName "([^"]+)"\s*$/m)?.[1];
 const chapters = [...source.matchAll(/^## (\d\d)\. (.+)\r?\n([\s\S]*?)(?=^## |$\s*(?![\s\S]))/gm)];
 if (!title || chapters.length !== 41 || chapters.some(([, n], index) => Number(n) !== index + 1)) {
   throw new Error('A title and 41 numbered chapters are required');
@@ -36,7 +38,7 @@ const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta cha
 </style><title>${escape(title)}</title>
 <header class="cover">
   <img alt="AllWallet" src="data:image/webp;base64,${logo.toString('base64')}">
-  <h1>${escape(title)}</h1><p>AllWallet 0.5.4 · ${locale.toUpperCase()} · 0.1</p>
+  <h1>${escape(title)}</h1><p>AllWallet ${escape(appVersion || '')} · ${locale.toUpperCase()} · 0.1</p>
 </header>
 <nav aria-label="Index">${chapters.map(([, n, heading]) => `<a href="#chapter-${n}">${n}. ${escape(heading)}</a>`).join('')}</nav>
 ${chapters.map(([, n, heading, body]) => `<section id="chapter-${n}"><h2>${n}. ${escape(heading)}</h2>${
