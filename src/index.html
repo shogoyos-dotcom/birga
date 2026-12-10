@@ -3970,6 +3970,7 @@ var ENT = (function(){
   }
 
   function nonnegative(n){ return Number.isSafeInteger(n) && n >= 0; }
+  function timestamp(n){ return nonnegative(n) && n<=8640000000000000; }
   function serverDate(value){
     if(typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value))return NaN;
     var date=value.slice(0,10);
@@ -3977,10 +3978,10 @@ var ENT = (function(){
     return Number.isFinite(utc.getTime()) && utc.toISOString().slice(0,10)===date ? Date.parse(value) : NaN;
   }
   function validClock(o){
-    return nonnegative(o.at) && o.at > 0 && nonnegative(o.srvNow) && o.srvNow > 0
-      && nonnegative(o.age) && nonnegative(o.peak) && o.peak >= o.at
+    return timestamp(o.at) && o.at > 0 && timestamp(o.srvNow) && o.srvNow > 0
+      && nonnegative(o.age) && timestamp(o.peak) && o.peak >= o.at
       && o.age >= o.peak - o.at && typeof o.clockBlocked === 'boolean'
-      && nonnegative(o.paidUntil) && nonnegative(o.trialEnds);
+      && timestamp(o.paidUntil) && timestamp(o.trialEnds);
   }
   function read(uid){
     if(!uid) return null;
@@ -4005,13 +4006,13 @@ var ENT = (function(){
   function elapsed(){
     if(!CUR || !CLOCK) return 0;
     var wall=Date.now(), m=mono();
-    if(!nonnegative(wall) || wall <= 0 || !nonnegative(m) || !nonnegative(CLOCK.mono)
+    if(!timestamp(wall) || wall <= 0 || !nonnegative(m) || !nonnegative(CLOCK.mono)
        || m < CLOCK.mono || wall < CUR.peak - CLOCK_ROLLBACK_TOLERANCE){
       NEEDS_TIME_CHECK=true;
     }
     var delta=nonnegative(m) && nonnegative(CLOCK.mono) ? Math.max(0,m-CLOCK.mono) : 0;
     CLOCK.mono=m;
-    var peak=Math.max(CUR.peak, nonnegative(wall)?wall:0);
+    var peak=Math.max(CUR.peak, timestamp(wall)?wall:0);
     var age=Math.max(CUR.age+delta,peak-CUR.at);
     if(age!==CUR.age || peak!==CUR.peak || NEEDS_TIME_CHECK!==CUR.clockBlocked){
       var disk=read(CUR.uid);
@@ -4147,8 +4148,8 @@ var ENT = (function(){
        || (Object.hasOwn(d,'user_id') && d.user_id !== uid))return false;
     var srv = serverDate(d.now || d.server_now);
     var wall = Date.now(), receivedMono=mono();
-    if(!nonnegative(srv) || srv<=0 || !nonnegative(wall) || wall<=0
-       || !nonnegative(sent.wall) || !nonnegative(sent.mono) || !nonnegative(receivedMono)
+    if(!timestamp(srv) || srv<=0 || !timestamp(wall) || wall<=0
+       || !timestamp(sent.wall) || !nonnegative(sent.mono) || !nonnegative(receivedMono)
        || receivedMono<sent.mono || wall<sent.wall-CLOCK_ROLLBACK_TOLERANCE
        || (CUR && CUR.uid===uid && srv<CUR.srvNow))return false;
     /* Javob yo‘lda bo‘lgan vaqtni ham ayiramiz. Kechikkan RPC

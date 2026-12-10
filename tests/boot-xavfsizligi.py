@@ -313,7 +313,7 @@ for frag, msg in [
      'ENT.blocked() endi amalni TO‘SISHI mumkin'),
     ('o.v === EV && o.uid === uid && validClock(o)',
      'huquq keshida EGASI tekshirilmayapti — begona kesh ishlatilishi mumkin'),
-    ('!nonnegative(srv) || srv<=0',
+    ('!timestamp(srv) || srv<=0',
      'server vaqtisiz huquq qabul qilinyapti — telefon soati huquq berardi'),
     ('wall < CUR.peak - CLOCK_ROLLBACK_TOLERANCE',
      'devor-soat orqaga surilganda avvalgi chegara tekshirilmayapti'),

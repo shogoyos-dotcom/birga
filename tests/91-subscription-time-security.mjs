@@ -224,6 +224,15 @@ try{
       assert.equal((await snapshot()).remaining,0);
       assert.equal((await snapshot()).issue,true);
     }
+    await seed();
+    await page.evaluate(()=>{
+      const key='birga_ent_qa-a';
+      const data=JSON.parse(localStorage.getItem(key));
+      data.paidUntil=Number.MAX_SAFE_INTEGER;
+      localStorage.setItem('birga_ent_qa-malformed',JSON.stringify({...data,uid:'qa-malformed'}));
+    });
+    await use('qa-malformed');
+    assert.equal((await snapshot()).remaining,0);
     pass('broken and malformed caches');
     await seed();
     await use('qa-b',true);
