@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync, readdirSync, readFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('../docs/localization/catalog-04-13.json');
@@ -57,6 +57,28 @@ console.log('PASS — 21 listing drafts including both Spanish variants');
 const draftDir = new URL('../docs/localization/drafts/', import.meta.url);
 const seen = new Map();
 const draftLocales = new Set([...locales.map(({code})=>code),'de','ja','ko','zh-CN','it','th','fil']);
+const glossary = JSON.parse(read('../docs/localization/finance-glossary.json'));
+const reviewed = JSON.parse(read('../docs/localization/reviewed-finance.json'));
+assert.deepEqual(Object.keys(glossary.locales),['uz','en','ru',...draftLocales]);
+assert.deepEqual(Object.keys(reviewed.locales),[...draftLocales]);
+assert.equal(new Set(glossary.terms).size,glossary.terms.length);
+for(const row of Object.values(glossary.locales)){
+  assert.equal(row.length,glossary.terms.length);
+  assert.ok(row.every(term=>term.trim()));
+}
+for(const [key,term] of Object.entries(reviewed.terms)){
+  assert.ok(legacyKeys.has(key) && glossary.terms.includes(term));
+}
+for(const key of reviewed.keys)assert.ok(legacyKeys.has(key));
+const deletionIndex=reviewed.keys.indexOf('Tasdiqlash uchun DELETE yozing');
+assert.ok(deletionIndex>=0);
+for(const row of Object.values(reviewed.locales)){
+  assert.equal(row.length,reviewed.keys.length);
+  assert.ok(row.every(value=>value.trim() && !/[<>\uFFFD]/u.test(value)));
+  assert.equal(row[deletionIndex].match(/\bDELETE\b/g)?.length,1);
+}
+assert.equal(glossary.locales.hi[glossary.terms.indexOf('snooze_day')],'एक दिन के लिए टालें');
+assert.equal(reviewed.locales.hi[reviewed.keys.indexOf('Ombor qoldig‘ini tekshiring.')],'स्टॉक में बची मात्रा जाँचें।');
 const english = new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
   .map(([,key,pair])=>[JSON.parse(key),JSON.parse(pair)[1]]));
 for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=>/^\d{2}\.json$/.test(name)) : []) {
@@ -79,3 +101,27 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
   assert.ok(packet.size>=100 && packet.size<=200, `Invalid packet size: ${filename}/${packet.size}`);
   console.log(`PASS — draft packet ${filename}, ${packet.size} source keys; quality review pending`);
 }
+
+const reviewedKeys=new Set([...reviewed.keys,...Object.keys(reviewed.terms)]);
+const total=legacyKeys.size;
+const format=value=>`${value}/${total} (${(100*value/total).toFixed(1)}%)`;
+const summary=[...draftLocales].map(code=>{
+  const baseline=locales.some(locale=>locale.code===code)?keys:[];
+  const unreviewed=new Set([...baseline,...(seen.get(code) || [])].filter(key=>!reviewedKeys.has(key)));
+  const missingCount=total-unreviewed.size-reviewedKeys.size;
+  return {code,unreviewed:unreviewed.size,reviewed:reviewedKeys.size,integrated:0,missing:missingCount};
+});
+if(process.argv.includes('--write-status')){
+  const statusPath=new URL('../docs/localization/LOCALIZATION-STATUS.md',import.meta.url);
+  const table=[
+    '| Til | Qoralama va tekshirilmagan katalog | Mazmuni tekshirilgan | Faol i18n | Yetishmaydi |',
+    '|---|---:|---:|---:|---:|',
+    ...summary.map(({code,unreviewed,reviewed,integrated,missing})=>
+      `| ${code} | ${format(unreviewed)} | ${format(reviewed)} | ${format(integrated)} | ${format(missing)} |`),
+  ].join('\n');
+  const status=read('../docs/localization/LOCALIZATION-STATUS.md');
+  const block=/<!-- localization-coverage -->[\s\S]*?<!-- \/localization-coverage -->/;
+  assert.ok(block.test(status),'Missing status markers');
+  writeFileSync(statusPath,status.replace(block,`<!-- localization-coverage -->\n${table}\n<!-- /localization-coverage -->`));
+}
+console.log(`PASS — ${reviewedKeys.size} reviewed UI keys per new locale; ${summary.reduce((sum,row)=>sum+row.missing,0)} values missing`);

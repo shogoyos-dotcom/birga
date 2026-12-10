@@ -46,6 +46,16 @@ def build():
     js = '\n;\n'.join(s.strip('\n') for s in scripts) + '\n'
     with io.open(os.path.join(ROOT, 'docs/localization/catalog-04-13.json'), encoding='utf-8') as catalog_file:
         catalog = json.load(catalog_file)
+    with io.open(os.path.join(ROOT, 'docs/localization/finance-glossary.json'), encoding='utf-8') as terms_file:
+        glossary = json.load(terms_file)
+    with io.open(os.path.join(ROOT, 'docs/localization/reviewed-finance.json'), encoding='utf-8') as reviewed_file:
+        reviewed = json.load(reviewed_file)
+    catalog['reviewed'] = {}
+    for locale, translations in reviewed['locales'].items():
+        terms = dict(zip(glossary['terms'], glossary['locales'][locale], strict=True))
+        strings = {key: terms[term] for key, term in reviewed['terms'].items()}
+        strings.update(zip(reviewed['keys'], translations, strict=True))
+        catalog['reviewed'][locale] = strings
     js = 'window.ALLWALLET_LOCALE_CATALOG = ' + json.dumps(catalog, ensure_ascii=False) + ';\n' + js
     guides = {}
     for locale in ('uz', 'en', 'ru', 'ar', 'ur', 'es'):

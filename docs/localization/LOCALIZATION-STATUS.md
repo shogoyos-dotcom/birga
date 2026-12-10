@@ -33,29 +33,31 @@
 
 ## Yangi tillarda o‘lchangan qamrov
 
-Foiz mavjud 1 012 ta lug‘at kalitiga nisbatan hisoblanadi. «Katalog» boshqaruvdagi tarjimalarni, «Qoralama bilan» esa hali tahrir qilinmagan lokal model natijalarini ham o‘z ichiga oladi. Qoralamalar ilovaga biriktirilmagan.
+Foiz 1 012 ta mavjud lug‘at kalitiga nisbatan hisoblanadi. Ustunlar takrorlanmaydi: tekshirilgan qiymatlar qoralama sonidan chiqariladi. «Faol i18n» ilova tili sifatida ishlaydigan yangi tarjimalarni bildiradi. Sozlamalardagi namunalar bu songa kirmaydi.
 
-| Til | Katalog | Qoralama bilan |
-|---|---:|---:|
-| hi | 35/1012 (3.5%) | 289/1012 (28.6%) |
-| es | 35/1012 (3.5%) | 276/1012 (27.3%) |
-| pt-BR | 35/1012 (3.5%) | 279/1012 (27.6%) |
-| id | 35/1012 (3.5%) | 277/1012 (27.4%) |
-| ar | 35/1012 (3.5%) | 284/1012 (28.1%) |
-| tr | 35/1012 (3.5%) | 281/1012 (27.8%) |
-| fr | 35/1012 (3.5%) | 275/1012 (27.2%) |
-| ur | 35/1012 (3.5%) | 288/1012 (28.5%) |
-| bn | 35/1012 (3.5%) | 283/1012 (28.0%) |
-| vi | 35/1012 (3.5%) | 283/1012 (28.0%) |
-| de | 0/1012 (0.0%) | 241/1012 (23.8%) |
-| ja | 0/1012 (0.0%) | 243/1012 (24.0%) |
-| ko | 0/1012 (0.0%) | 248/1012 (24.5%) |
-| zh-CN | 0/1012 (0.0%) | 245/1012 (24.2%) |
-| it | 0/1012 (0.0%) | 245/1012 (24.2%) |
-| th | 0/1012 (0.0%) | 253/1012 (25.0%) |
-| fil | 0/1012 (0.0%) | 253/1012 (25.0%) |
+<!-- localization-coverage -->
+| Til | Qoralama va tekshirilmagan katalog | Mazmuni tekshirilgan | Faol i18n | Yetishmaydi |
+|---|---:|---:|---:|---:|
+| hi | 282/1012 (27.9%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 722/1012 (71.3%) |
+| es | 269/1012 (26.6%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 735/1012 (72.6%) |
+| pt-BR | 272/1012 (26.9%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 732/1012 (72.3%) |
+| id | 270/1012 (26.7%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 734/1012 (72.5%) |
+| ar | 277/1012 (27.4%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 727/1012 (71.8%) |
+| tr | 274/1012 (27.1%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 730/1012 (72.1%) |
+| fr | 268/1012 (26.5%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 736/1012 (72.7%) |
+| ur | 281/1012 (27.8%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 723/1012 (71.4%) |
+| bn | 276/1012 (27.3%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 728/1012 (71.9%) |
+| vi | 275/1012 (27.2%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 729/1012 (72.0%) |
+| de | 238/1012 (23.5%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 766/1012 (75.7%) |
+| ja | 240/1012 (23.7%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 764/1012 (75.5%) |
+| ko | 245/1012 (24.2%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 759/1012 (75.0%) |
+| zh-CN | 242/1012 (23.9%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 762/1012 (75.3%) |
+| it | 242/1012 (23.9%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 762/1012 (75.3%) |
+| th | 250/1012 (24.7%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 754/1012 (74.5%) |
+| fil | 250/1012 (24.7%) | 8/1012 (0.8%) | 0/1012 (0.0%) | 754/1012 (74.5%) |
+<!-- /localization-coverage -->
 
-[01-paket](drafts/01.json) va [02-paket](drafts/02.json) har biri 128 ta manba kalitni qamrab oladi. Model natijalaridagi yo‘qolgan tasdiqlash buyrug‘i va manbadan ko‘chgan satrlar chiqarildi. Matnlar moliyaviy va huquqiy atamalar bo‘yicha tahrirga muhtoj. Model faqat statik ilova matnida lokal ishlatildi. [M2M100 modeli](https://huggingface.co/facebook/m2m100_418M) · [CTranslate2 og‘irliklari](https://huggingface.co/gn64/M2M100_418M_CTranslate2/tree/18e406c615ef2991fa74d53734bf66b0a6b10cb4).
+[Moliyaviy lug‘at](finance-glossary.json) 20 tilda 13 ta tushunchani qamrab oladi. [Ko‘rib chiqilgan matnlar](reviewed-finance.json) o‘zbekcha manbaga solishtirildi. Hisobni o‘chirishdagi DELETE buyrug‘i aynan saqlandi. Lokal model paketlari sifat tekshiruvi kutilayotgan qoralamalardir. [M2M100 modeli](https://huggingface.co/facebook/m2m100_418M).
 
 ## Qo‘llanmalar va Play
 

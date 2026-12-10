@@ -2463,11 +2463,16 @@ function openLocalePreview(){
         var locale=options.find(function(item){return item.code===select.value;});
         if(!locale)return;
         var index=catalog.locales.indexOf(locale);
-        content.lang=index<0?'uz':locale.code;
-        content.dir=index<0?'ltr':locale.dir;
+        var reviewed=(catalog.reviewed || {})[locale.code] || {};
+        var entries={};
+        if(index>=0)Object.keys(catalog.messages).forEach(function(key){entries[key]=catalog.messages[key][index];});
+        Object.assign(entries,reviewed);
+        var values=Object.values(entries);
+        content.lang=values.length?locale.code:'uz';
+        content.dir=values.length?locale.dir:'ltr';
         guideButton.hidden=!Object.hasOwn(window.ALLWALLET_GUIDES || {},locale.code);
-        content.innerHTML=index<0?'<p class="note">Tarjima tayyorlanmoqda.</p>':'<ul>'+
-          Object.values(catalog.messages).map(function(row){return '<li>'+esc(row[index])+'</li>';}).join('')+'</ul>';
+        content.innerHTML=values.length?'<ul>'+
+          values.map(function(value){return '<li>'+esc(value)+'</li>';}).join('')+'</ul>':'<p class="note">Tarjima tayyorlanmoqda.</p>';
       }
       select.addEventListener('change',show);
       guideButton.addEventListener('click',function(){openUserGuide(select.value);});

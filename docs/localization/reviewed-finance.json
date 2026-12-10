@@ -1,0 +1,101 @@
+{
+  "terms": {
+    "Bir kun kechiktirish": "snooze_day",
+    "Kirim": "income",
+    "Chiqim": "expense",
+    "Saqlash": "save",
+    "O‘chirish": "delete"
+  },
+  "keys": [
+    "Ombor qoldig‘ini tekshiring.",
+    "Tasdiqlash uchun DELETE yozing",
+    "Tasdiqlash va saqlash"
+  ],
+  "locales": {
+    "hi": [
+      "स्टॉक में बची मात्रा जाँचें।",
+      "पुष्टि के लिए DELETE लिखें",
+      "पुष्टि करें और सहेजें"
+    ],
+    "es": [
+      "Comprueba las existencias disponibles.",
+      "Escribe DELETE para confirmar",
+      "Confirmar y guardar"
+    ],
+    "pt-BR": [
+      "Verifique o saldo em estoque.",
+      "Digite DELETE para confirmar",
+      "Confirmar e salvar"
+    ],
+    "id": [
+      "Periksa jumlah stok yang tersedia.",
+      "Ketik DELETE untuk mengonfirmasi",
+      "Konfirmasi dan simpan"
+    ],
+    "ar": [
+      "تحقّق من الكمية المتاحة في المخزون.",
+      "اكتب DELETE للتأكيد",
+      "تأكيد وحفظ"
+    ],
+    "tr": [
+      "Eldeki stok miktarını kontrol edin.",
+      "Onaylamak için DELETE yazın",
+      "Onayla ve kaydet"
+    ],
+    "fr": [
+      "Vérifiez les quantités en stock.",
+      "Saisissez DELETE pour confirmer",
+      "Confirmer et enregistrer"
+    ],
+    "ur": [
+      "موجودہ اسٹاک کی مقدار چیک کریں۔",
+      "تصدیق کے لیے DELETE لکھیں",
+      "تصدیق کریں اور محفوظ کریں"
+    ],
+    "bn": [
+      "অবশিষ্ট মজুতের পরিমাণ দেখুন।",
+      "নিশ্চিত করতে DELETE লিখুন",
+      "নিশ্চিত করে সংরক্ষণ করুন"
+    ],
+    "vi": [
+      "Kiểm tra số lượng tồn kho hiện có.",
+      "Nhập DELETE để xác nhận",
+      "Xác nhận và lưu"
+    ],
+    "de": [
+      "Prüfen Sie den verfügbaren Lagerbestand.",
+      "Geben Sie zur Bestätigung DELETE ein",
+      "Bestätigen und speichern"
+    ],
+    "ja": [
+      "現在の在庫数を確認してください。",
+      "確認するには DELETE と入力してください",
+      "確認して保存"
+    ],
+    "ko": [
+      "현재 재고 수량을 확인하세요.",
+      "확인하려면 DELETE를 입력하세요",
+      "확인 후 저장"
+    ],
+    "zh-CN": [
+      "请检查当前库存数量。",
+      "请输入 DELETE 进行确认",
+      "确认并保存"
+    ],
+    "it": [
+      "Controlla la quantità di scorte disponibili.",
+      "Digita DELETE per confermare",
+      "Conferma e salva"
+    ],
+    "th": [
+      "ตรวจสอบจำนวนสินค้าคงเหลือ",
+      "พิมพ์ DELETE เพื่อยืนยัน",
+      "ยืนยันและบันทึก"
+    ],
+    "fil": [
+      "Tingnan ang dami ng natitirang stock.",
+      "I-type ang DELETE para kumpirmahin",
+      "Kumpirmahin at i-save"
+    ]
+  }
+}
