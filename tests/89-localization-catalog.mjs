@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync} from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('../docs/localization/catalog-04-13.json');
@@ -39,3 +39,36 @@ if (process.argv.includes('--require-full')) {
   assert.equal(missing.length, 0, `Missing application keys: ${missing.join(', ')}`);
 }
 console.log(`PASS — ${keys.length} complete rows across ${locales.length} locales; ${missing.length} existing keys still missing per locale`);
+
+const store = JSON.parse(read('../docs/localization/play-short-descriptions.json'));
+assert.deepEqual(Object.keys(store), ['uz','en-US','ru-RU','hi-IN','es-ES','es-419','pt-BR','id','ar','tr-TR',
+  'fr-FR','ur','bn-BD','vi','de-DE','ja-JP','ko-KR','zh-CN','it-IT','th','fil']);
+assert.ok(Object.values(store).every(value => value.trim() && [...value].length <= 80));
+assert.equal(new Set(Object.values(store)).size, Object.keys(store).length);
+console.log('PASS — 21 short-description drafts including both Spanish variants');
+
+const draftDir = new URL('../docs/localization/drafts/', import.meta.url);
+const seen = new Map();
+const draftLocales = new Set([...locales.map(({code})=>code),'de','ja','ko','zh-CN','it','th','fil']);
+const english = new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
+  .map(([,key,pair])=>[JSON.parse(key),JSON.parse(pair)[1]]));
+for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=>/^\d{2}\.json$/.test(name)) : []) {
+  const drafts = JSON.parse(read(`../docs/localization/drafts/${filename}`));
+  const packet = new Set();
+  for (const [code, rows] of Object.entries(drafts)) {
+    assert.ok(draftLocales.has(code), `Unknown draft locale: ${code}`);
+    if (!seen.has(code)) seen.set(code,new Set());
+    for (const [key, value] of Object.entries(rows)) {
+      assert.ok(legacyKeys.has(key) && !seen.get(code).has(key), `Unknown or repeated draft: ${code}/${key}`);
+      assert.ok(!locales.some(locale=>locale.code===code) || !Object.hasOwn(messages,key), `Existing core translation overwritten: ${code}/${key}`);
+      assert.ok(value.trim() && ![key,english.get(key)].some(original=>original.toLowerCase()===value.toLowerCase()),
+        `Missing or copied translation: ${code}/${key}`);
+      assert.doesNotMatch(value, /[<>\uFFFD]/u);
+      assert.ok(!/\bDELETE\b/.test(english.get(key)) || /\bDELETE\b/.test(value), 'Account confirmation token changed');
+      seen.get(code).add(key);
+      packet.add(key);
+    }
+  }
+  assert.ok(packet.size>=100 && packet.size<=200, `Invalid packet size: ${filename}/${packet.size}`);
+  console.log(`PASS — draft packet ${filename}, ${packet.size} source keys; quality review pending`);
+}
