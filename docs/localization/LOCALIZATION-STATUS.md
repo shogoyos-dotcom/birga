@@ -37,25 +37,25 @@ Foiz mavjud 1 012 ta lug‘at kalitiga nisbatan hisoblanadi. «Katalog» boshqar
 
 | Til | Katalog | Qoralama bilan |
 |---|---:|---:|
-| hi | 35/1012 (3.5%) | 162/1012 (16.0%) |
-| es | 35/1012 (3.5%) | 160/1012 (15.8%) |
-| pt-BR | 35/1012 (3.5%) | 162/1012 (16.0%) |
-| id | 35/1012 (3.5%) | 161/1012 (15.9%) |
-| ar | 35/1012 (3.5%) | 161/1012 (15.9%) |
-| tr | 35/1012 (3.5%) | 162/1012 (16.0%) |
-| fr | 35/1012 (3.5%) | 160/1012 (15.8%) |
-| ur | 35/1012 (3.5%) | 161/1012 (15.9%) |
-| bn | 35/1012 (3.5%) | 157/1012 (15.5%) |
-| vi | 35/1012 (3.5%) | 162/1012 (16.0%) |
-| de | 0/1012 (0.0%) | 125/1012 (12.4%) |
-| ja | 0/1012 (0.0%) | 120/1012 (11.9%) |
-| ko | 0/1012 (0.0%) | 123/1012 (12.2%) |
-| zh-CN | 0/1012 (0.0%) | 123/1012 (12.2%) |
-| it | 0/1012 (0.0%) | 127/1012 (12.5%) |
-| th | 0/1012 (0.0%) | 127/1012 (12.5%) |
-| fil | 0/1012 (0.0%) | 126/1012 (12.5%) |
+| hi | 35/1012 (3.5%) | 289/1012 (28.6%) |
+| es | 35/1012 (3.5%) | 276/1012 (27.3%) |
+| pt-BR | 35/1012 (3.5%) | 279/1012 (27.6%) |
+| id | 35/1012 (3.5%) | 277/1012 (27.4%) |
+| ar | 35/1012 (3.5%) | 284/1012 (28.1%) |
+| tr | 35/1012 (3.5%) | 281/1012 (27.8%) |
+| fr | 35/1012 (3.5%) | 275/1012 (27.2%) |
+| ur | 35/1012 (3.5%) | 288/1012 (28.5%) |
+| bn | 35/1012 (3.5%) | 283/1012 (28.0%) |
+| vi | 35/1012 (3.5%) | 283/1012 (28.0%) |
+| de | 0/1012 (0.0%) | 241/1012 (23.8%) |
+| ja | 0/1012 (0.0%) | 243/1012 (24.0%) |
+| ko | 0/1012 (0.0%) | 248/1012 (24.5%) |
+| zh-CN | 0/1012 (0.0%) | 245/1012 (24.2%) |
+| it | 0/1012 (0.0%) | 245/1012 (24.2%) |
+| th | 0/1012 (0.0%) | 253/1012 (25.0%) |
+| fil | 0/1012 (0.0%) | 253/1012 (25.0%) |
 
-[01-paket](drafts/01.json) 128 manba kalitdan iborat. Model natijalaridagi yo‘qolgan tasdiqlash buyrug‘i va manbadan ko‘chgan satrlar chiqarildi. Matnlar moliyaviy va huquqiy atamalar bo‘yicha tahrirga muhtoj. Model faqat statik ilova matnida lokal ishlatildi. [M2M100 modeli](https://huggingface.co/facebook/m2m100_418M) · [CTranslate2 og‘irliklari](https://huggingface.co/gn64/M2M100_418M_CTranslate2/tree/18e406c615ef2991fa74d53734bf66b0a6b10cb4).
+[01-paket](drafts/01.json) va [02-paket](drafts/02.json) har biri 128 ta manba kalitni qamrab oladi. Model natijalaridagi yo‘qolgan tasdiqlash buyrug‘i va manbadan ko‘chgan satrlar chiqarildi. Matnlar moliyaviy va huquqiy atamalar bo‘yicha tahrirga muhtoj. Model faqat statik ilova matnida lokal ishlatildi. [M2M100 modeli](https://huggingface.co/facebook/m2m100_418M) · [CTranslate2 og‘irliklari](https://huggingface.co/gn64/M2M100_418M_CTranslate2/tree/18e406c615ef2991fa74d53734bf66b0a6b10cb4).
 
 ## Qo‘llanmalar va Play
 
