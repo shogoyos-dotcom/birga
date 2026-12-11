@@ -9187,7 +9187,7 @@ function calcInsert(inp, ch){
   if(a==null || b==null){ inp.value = v + ch; pos = inp.value.length; }
   else { inp.value = v.slice(0,a) + ch + v.slice(b); pos = a + ch.length; }
   try{ inp.focus(); inp.setSelectionRange(pos,pos); }catch(e){}
-  inp.dispatchEvent(new Event('input', {bubbles:true}));
+  inp.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:ch}));
 }
 /* Hamma raqam maydonini kalkulyatorga aylantiradi: amal tugmalari, yozayotganda
    natija, maydondan chiqqanda esa o‘rniga shu son yoziladi. */
@@ -9221,8 +9221,10 @@ function wireGroup(inp){
   function apply(ev){
     var v = inp.value, before=previous;
     previous=v;
+    var digitEdit=ev?.inputType==='insertText'&&/^\d$/.test(ev.data||'');
+    var deleteEdit=/^deleteContent(?:Backward|Forward)$/.test(ev?.inputType||'');
     if(/\d\s+\d/.test(v)&&calcEval(v)===null&&
-      !(ev?.inputType==='insertText'&&/^\d$/.test(ev.data||'')&&(!/\d\s+\d/.test(before)||calcEval(before)!==null)))return;
+      !((digitEdit||deleteEdit)&&(!/\d\s+\d/.test(before)||calcEval(before)!==null)))return;
     if((ev && ev.isComposing) || !isPlainNum(v)) return;
     var nv = fmtGroups(v, decimal);
     if(nv === v) return;
@@ -9333,7 +9335,7 @@ function wireCalc(root){
       var start=active.selectionStart,end=active.selectionEnd;
       if(start===end && start>0)start--;
       active.setRangeText('',start,end,'end');
-      active.dispatchEvent(new Event('input',{bubbles:true}));
+      active.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward'}));
     }else calcInsert(active,key==='−'?'-':key);
   });
   root.querySelector('form')?.addEventListener('submit',function(ev){
