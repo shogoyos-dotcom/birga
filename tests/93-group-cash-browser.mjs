@@ -13,6 +13,12 @@ try{
       window.openQaCash=function(){
         var group={id:'qa',name:'QA Ombor',currency:'UZS',members:[{user_id:'qa-owner',role:'owner'}],
           items:[{id:'item',name:'15×15',unit:'dona'}],stock:[{id:'qa-move',itemId:'item',qty:2,price:500000,date:'2026-01-01'}]};
+        BE.list=table=>{
+          const query={eq:()=>query,order:()=>query,
+            maybeSingle:async()=>({data:{id:'qa-move',reversed_by:null}}),
+            range:async()=>({data:[{id:'payment',amount:window.qaPaid?1000000:400000}]})};
+          return query;
+        };
         state.groups=[group];SB_UID='qa-owner';onlineNow=()=>true;
         window.tryQaMove=(paid,id)=>cashRequest(group.id,'move',{p_group:group.id,p_paid:paid},'p_move',id);
         BE.rpc=async function(fn,args){

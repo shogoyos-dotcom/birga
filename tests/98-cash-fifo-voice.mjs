@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
 const slice=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
 const context=vm.createContext({document:{addEventListener(){}}});
-vm.runInContext(slice('function fifoMoves(','function monthStock(')+slice('function monthStock(','function itemValue(')+slice('var VOICE_AI_ON','function voiceOption'),context);
+vm.runInContext(slice('function fifoOrder(','function monthStock(')+slice('function monthStock(','function itemValue(')+slice('var VOICE_AI_ON','function voiceOption'),context);
 const move=(id,type,qty,price,extra={})=>({id,type,qty,price,date:'2026-01-'+id,...extra});
 const buys=[move('01','in',1.13,2550),move('02','in',1.13,2550)];
 const sale=move('03','out',2.26,2550);

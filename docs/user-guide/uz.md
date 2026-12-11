@@ -72,7 +72,7 @@ Ombor kirimi yoki chiqimida tovar, miqdor, narx va sanani tekshiring. Misol uchu
 
 ## 18. FIFO tannarxi va foyda
 
-FIFO chiqimni avvalgi kirim partiyalarining tannarxidan hisoblaydi. Qisman sotuvlarda partiyaning yaxlitlangan qiymati taqsimlanadi, oxirgi sotuvda qoldiq yopiladi. Yuqoridagi partiyadan 20 000 dona 8 so‘mdan sotilsa, tushum 160 000, tannarx 100 000 va yalpi foyda 60 000 so‘m. Sof foydani baholashda tegishli biznes operatsion xarajatlarini ham hisobga oling.
+FIFO chiqimni avvalgi kirim partiyalarining tannarxidan hisoblaydi. Qisman sotuvlarda partiyaning yaxlitlangan qiymati taqsimlanadi, oxirgi sotuvda qoldiq yopiladi. Yuqoridagi partiyadan 20 000 dona 8 so‘mdan sotilsa, tushum 160 000, tannarx 100 000 va yalpi foyda 60 000 so‘m. Sof foydani baholashda tegishli biznes operatsion xarajatlarini ham hisobga oling. To‘liq qaytarish sotuv yoki xaridning sof summasini qaytarish sanasida kamaytiradi. Guruh kassasi esa amalda qaytarilgan pulni ko‘rsatadi.
 
 ## 19. Tovar qaytarish
 

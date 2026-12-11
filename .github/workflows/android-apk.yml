@@ -143,3 +143,59 @@ jobs:
           path: apk-out/
           retention-days: 14
           if-no-files-found: error
+
+  smoke-api36-16k:
+    name: Android 16 / 16 KB emulator smoke
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: birga-hamyon-debug-apk
+          path: apk-out
+
+      - name: Boot isolated emulator and launch debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -c /dev/kvm ]]; then
+            echo "::error::NOT VERIFIED — KVM unavailable"
+            exit 1
+          fi
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/allwallet-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          tools="$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -1)")"
+          image='system-images;android-36;google_apis_ps16k;x86_64'
+          (set +o pipefail; yes | "$tools/sdkmanager" --licenses) >/dev/null
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > "$RUNNER_TEMP/sdkmanager-smoke.log"
+          "$tools/avdmanager" create avd -n allwallet_qa_36_16k -k "$image" <<< no
+          "$ANDROID_HOME/emulator/emulator" -avd allwallet_qa_36_16k -port 5554 -no-window -no-audio \
+            -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/allwallet-emulator.log" 2>&1 &
+          emu=$!
+          trap 'kill "$emu" 2>/dev/null || true; tail -30 "$RUNNER_TEMP/allwallet-emulator.log"' EXIT
+          adb_bin="$ANDROID_HOME/platform-tools/adb"
+          adb=("$adb_bin" -s emulator-5554)
+          boot=''
+          for ((i=0;i<90;i++)); do
+            boot="$(timeout 5 "${adb[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            [[ "$boot" == 1 ]] && break
+            kill -0 "$emu"
+            sleep 3
+          done
+          [[ "$boot" == 1 ]]
+          [[ "$("${adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')" == 36 ]]
+          [[ "$("${adb[@]}" shell getconf PAGE_SIZE | tr -d '\r')" == 16384 ]]
+          "${adb[@]}" shell svc wifi disable
+          "${adb[@]}" shell svc data disable
+          (cd apk-out && sha256sum -c birga-hamyon-debug.apk.sha256)
+          "${adb[@]}" install apk-out/birga-hamyon-debug.apk
+          "${adb[@]}" shell am start -W -n uz.birga.hamyon.debug/uz.birga.hamyon.MainActivity
+          sleep 8
+          "${adb[@]}" shell pidof uz.birga.hamyon.debug
+          activity="$("${adb[@]}" shell dumpsys activity activities)"
+          grep -m1 -E '(mResumedActivity|topResumedActivity).*uz\.birga\.hamyon\.debug' <<< "$activity"
+          echo 'PASS — fresh debug APK launch on API 36, runtime page size 16384 bytes' >> "$GITHUB_STEP_SUMMARY"

@@ -73,6 +73,20 @@ begin
   perform group_cash_post_payment('${group}',oldest,gen_random_uuid(),1000);
   if jsonb_array_length(group_cash_page('${group}',0,true)->'moves')<>0 then raise exception 'old debt still open'; end if;
 end $$;
+savepoint partial_refund;
+do $$
+declare original uuid := gen_random_uuid();
+declare undo uuid := gen_random_uuid();
+begin
+  perform group_cash_create_move('${group}',original,'${item}','sale',1,15000,15000,'2026-04-01',null,null);
+  perform group_cash_reverse_move('${group}',original,undo,6000,'2026-05-01');
+  if (select total-initial_paid from group_cash_moves where id=undo) <> 9000 then raise exception 'partial refund outstanding'; end if;
+  if (select reversed_by from group_cash_moves where id=original) <> undo then raise exception 'original sale not linked'; end if;
+  if not exists(select 1 from stock_moves where id=undo and type='in' and cash_reverses=original and price=15000) then raise exception 'stock refund must keep its full nominal value'; end if;
+  if (select sum(amount) from group_cash_payments where move_id=undo) <> 6000 then raise exception 'cash must reflect actual refund'; end if;
+end $$;
+rollback to partial_refund;
+release savepoint partial_refund;
 savepoint fractional_purchase;
 do $$
 declare fractional uuid := gen_random_uuid();
@@ -138,7 +152,7 @@ if(process.env.BIRGA_PGLITE_PATH){
 
 }
 const source=read('../src/index.html');
-const fifoStart=source.indexOf('function fifoMoves(');
+const fifoStart=source.indexOf('function fifoOrder(');
 const engine=vm.createContext({});
 vm.runInContext(source.slice(fifoStart,source.indexOf('function monthStock(',fifoStart)),engine);
 const ledger=[

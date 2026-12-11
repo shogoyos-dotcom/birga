@@ -1,5 +1,7 @@
 # HANDOFF — Birga Hamyon
 
+PHASE 06.1E.4: kassa qoralamasi guruh va harakat ID orqali tekshiriladi. Ombor hisobi sana, yaratilgan vaqt va ID bo‘yicha tartiblanadi. Eski vaqtsiz yozuvlar o‘z tartibida, qaytarishlar sof hisobotda teskari aks etadi. Android CI’ga alohida API 36 / 16 KB ishga tushirish sinovi qo‘shildi.
+
 PHASE 06.1E.3: eski to‘lov UUID bilan tiklanadi. Yangi so‘rov kassadagi to‘langan summani birinchi yuborishdan oldin tekshiradi. FIFO har partiyaning yaxlitlangan qiymatini to‘liq taqsimlaydi. Noaniq to‘lovchi aniqlashtirilmaguncha saqlanmaydi. Qurilma NOT VERIFIED.
 
 PHASE 06.1E.2: ombor summasi mingdan bir miqdor aniqligida hisoblanadi va kassaga PostgreSQL bilan bir xil butun qiymat yoziladi. Qoralamalar eski UUID bilan tiklanadi. Brauzer tablari Web Locks orqali navbatlanadi. Mavjud SQL o‘zgarishsiz. Qurilma NOT VERIFIED.

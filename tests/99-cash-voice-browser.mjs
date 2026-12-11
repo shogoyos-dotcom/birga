@@ -34,6 +34,12 @@ try{
         saveExpenseTo=(_group,_existing,data)=>{window.qaSaved=data;};
         nat=name=>name==='Voice'?{availability:async()=>({local:true}),record:async()=>window.qaWord
           ?{text:window.qaWord.splice(0,1)[0]}:new Promise(()=>{}),cancel:async()=>{}}:null;
+        BE.list=table=>{
+          const query={eq:()=>query,order:()=>query,
+            maybeSingle:async()=>({data:{id:'move',reversed_by:null}}),
+            range:async()=>({data:[{id:'payment',amount:(await BE.rpc('group_cash_page',{p_group:'qa',p_offset:0,p_open_only:false})).data.moves[0].paid}]})};
+          return query;
+        };
         if(view==='cash')openGroupCash('qa');
         else if(view.startsWith('fifo')){
           const item={id:'item',name:'QA tovar',unit:'kg'};

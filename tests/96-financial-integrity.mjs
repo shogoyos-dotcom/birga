@@ -19,7 +19,7 @@ const ctx=vm.createContext({
 });
 vm.runInContext(cut('function isPlainNum','function fmtMoney')+cut('function parseQty','function fmtQty')
   +cut('function splitWeighted(','function exactShares(')+cut('var VOICE_AI_ON','function voiceOption')
-  +cut('function moveSum(type','function isLow')+cut('function moveTxData','function dropMove')+cut('async function cashRequest','async function openGroupCash'),ctx);
+  +cut('function stockFlow(','function isLow')+cut('function moveTxData','function dropMove')+cut('async function cashRequest','async function openGroupCash'),ctx);
 const tests={
   'stock-linked-cash':()=>{
     const move={txId:'tx',qty:10,price:0};
