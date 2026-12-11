@@ -1,6 +1,9 @@
 package uz.birga.hamyon;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.os.Build;
+import android.provider.Settings;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.KeyProperties;
@@ -27,8 +30,25 @@ public class SecureBiometricPlugin extends Plugin {
 
     @PluginMethod
     public void isAvailable(PluginCall call) {
-        call.resolve(new JSObject().put("isAvailable",
-            BiometricManager.from(getContext()).canAuthenticate(STRONG) == BiometricManager.BIOMETRIC_SUCCESS));
+        int status = BiometricManager.from(getContext()).canAuthenticate(STRONG);
+        call.resolve(new JSObject()
+            .put("isAvailable", status == BiometricManager.BIOMETRIC_SUCCESS)
+            .put("needsEnrollment", status == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED));
+    }
+
+    @PluginMethod
+    public void openEnrollmentSettings(PluginCall call) {
+        Intent intent = new Intent(Settings.ACTION_SECURITY_SETTINGS);
+        if (Build.VERSION.SDK_INT >= 30) {
+            intent = new Intent(Settings.ACTION_BIOMETRIC_ENROLL)
+                .putExtra(Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED, STRONG);
+        }
+        try {
+            getActivity().startActivity(intent);
+            call.resolve();
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            call.reject("biometric_settings_unavailable");
+        }
     }
 
     private Cipher unlockCipher(boolean enroll) throws Exception {
