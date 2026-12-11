@@ -19,7 +19,7 @@ const ctx=vm.createContext({
 });
 vm.runInContext(cut('function isPlainNum','function fmtMoney')+cut('function parseQty','function fmtQty')
   +cut('function splitWeighted(','function exactShares(')+cut('var VOICE_AI_ON','function voiceOption')
-  +cut('function moveTxData','function dropMove')+cut('async function cashRequest','async function openGroupCash'),ctx);
+  +cut('function moveSum(type','function isLow')+cut('function moveTxData','function dropMove')+cut('async function cashRequest','async function openGroupCash'),ctx);
 const tests={
   'stock-linked-cash':()=>{
     const move={txId:'tx',qty:10,price:0};
@@ -33,6 +33,10 @@ const tests={
     assert.equal(ctx.stockAmount(1.13,2550),2882);
     assert.equal(ctx.stockAmount(200000,5),1000000);
     assert.equal(ctx.stockUnitPrice(1.1,1100),1000);
+    ctx.curStock=()=>[
+      {type:'in',qty:1.13,price:2550},{type:'in',qty:1.13,price:2550}
+    ];
+    assert.equal(ctx.moveSum('in'),5764);
   },
   'voice-negation-zero-stock':()=>{
     assert.equal(ctx.VOICE.parse('Kirim summa 150 ming emas','wallet').amount,null);

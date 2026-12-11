@@ -7662,7 +7662,7 @@ function cashAll(p){
 function moveSumP(type, p){
   return curStock().reduce(function(a,m){
     if(m.type!==type || !inPeriod(m.date, p)) return a;
-    return a + m.qty*(m.price||0);
+    return a + stockReportAmount(m);
   }, 0);
 }
 function moveCountP(type, p){
@@ -10289,7 +10289,7 @@ var BUSINESS_ASSISTANT = (function(){
           if(inside&&origin.cost.uncovered>1e-9){uncertain=true;itemUnknown=true;}
         }
         if(!inside)return;
-        var value=sign*move.qty*origin.move.price;
+        var value=sign*stockReportAmount({qty:move.qty,price:origin.move.price});
         var cost=sign*move.qty*origin.cost.cost/origin.move.qty;
         row.sale+=value;row.cogs+=cost;
         if(sign>0&&value+1e-9<cost)belowCost=true;
@@ -13290,7 +13290,7 @@ function moveSum(type, itemId){
   return curStock().reduce(function(a,m){
     if(m.type!==type) return a;
     if(itemId && m.itemId!==itemId) return a;
-    return a + m.qty*(m.price||0);
+    return a + stockReportAmount(m);
   }, 0);
 }
 function isLow(i){ return (i.min||0) > 0 && itemQty(i.id) <= i.min; }
@@ -13299,6 +13299,10 @@ function stockAmount(qty,price){
   if(!validCalcValue(qty,1000)||qty<0||!Number.isSafeInteger(price)||price<0)return null;
   var rounded=(BigInt(Math.round(qty*1000))*BigInt(price)+500n)/1000n;
   return rounded<=BigInt(Number.MAX_SAFE_INTEGER)?Number(rounded):null;
+}
+function stockReportAmount(move){
+  // Older imports can have quantities or prices beyond today's input precision.
+  return stockAmount(move.qty,move.price||0)??Math.round(move.qty*(move.price||0));
 }
 function stockUnitPrice(qty,total){
   if(qty<=0||!validCalcValue(qty,1000)||!Number.isSafeInteger(total)||total<=0)return null;
@@ -13739,7 +13743,7 @@ function viewItem(){
        + '<div class="s">'+fmtDateShort(m.date)+(m.price>0?' · '+fmtPrice(m.price)+'/'+esc(i.unit||'dona'):'')
        + (m.txId?' · kassada':'')+'</div></div>'
        + '<div class="end"><div class="a">'+(inn?'+':'−')+fmtQty(m.qty, i.unit)+'</div>'
-       + (m.price>0?'<div class="s">'+fmtMoney(m.qty*m.price)+'</div>':'')
+       + (m.price>0?'<div class="s">'+fmtMoney(stockReportAmount(m))+'</div>':'')
        + (!inn && F.perMove[m.id] && m.price>0
             ? '<div class="s '+(F.perMove[m.id].profit<0?'neg':'pos')+'">foyda '+fmtMoney(F.perMove[m.id].profit,true)+'</div>'
             : '')
@@ -13761,7 +13765,7 @@ function openMoveView(m){
     + kv('Turi', inn?'Prihod (kirim)':'Rasxod (chiqim)')
     + kv('Tovar', i.name)
     + kv((inn?'Kirim narxi':'Sotish narxi')+' (1 '+unit+')', fmtPrice(m.price))
-    + kv('Summa (jami)', fmtMoney(stockAmount(m.qty,m.price||0)))
+    + kv('Summa (jami)', fmtMoney(stockReportAmount(m)))
     + kv('Sana', fmtDateLong(m.date))
     + (m.party ? kv(inn?'Kimdan (ta‘minotchi)':'Kimga (klient)', m.party) : '')
     + (m.note ? kv('Izoh', m.note) : '')
@@ -13844,7 +13848,7 @@ function viewMoves(){
   var fc = {}, fm = function(id){ if(!fc[id]) fc[id]=fifo(id); return fc[id]; };
   var inSum=0, outSum=0, profit=0, hasProfit=false;
   ms.forEach(function(m){
-    var amt = stockAmount(m.qty,m.price||0);
+    var amt = stockReportAmount(m);
     if(m.type==='in'){ inSum += amt; return; }
     outSum += amt;
     var pm = fm(m.itemId).perMove[m.id];
@@ -13875,7 +13879,7 @@ function viewMoves(){
        + '<div class="s">'+(inn?'Prihod':'Rasxod')+(sub?' · '+sub:'')+'</div>'
        + '<div class="s">'+fmtDateShort(m.date)+(m.txId?' · kassada':'')+'</div></div>'
        + '<div class="end"><div class="a">'+(inn?'+':'−')+fmtQty(m.qty, i.unit)+'</div>'
-       + (m.price>0?'<div class="s">'+fmtMoney(m.qty*m.price)+'</div>':'')
+       + (m.price>0?'<div class="s">'+fmtMoney(stockReportAmount(m))+'</div>':'')
        + (pm ? '<div class="s '+(pm.profit<0?'neg':'pos')+'">foyda '+fmtMoney(pm.profit,true)+'</div>' : '')
        + '</div></div>';
   });
@@ -14503,7 +14507,7 @@ function viewDay(){
   if(moves.length){
     var dIn=0, dOut=0, dProfit=0;
     moves.forEach(function(m){
-      var amt=m.qty*(m.price||0);
+      var amt=stockReportAmount(m);
       if(m.type==='in') dIn+=amt;
       else{
         dOut+=amt;
@@ -14525,7 +14529,7 @@ function viewDay(){
         + '<div class="s">'+(inn?'prihod':'rasxod')+(m.note?' · '+esc(m.note):'')
         + (m.price>0?' · '+fmtPrice(m.price):'')+'</div></div>'
         + '<div class="end"><div class="a">'+(inn?'+':'−')+fmtQty(m.qty, it&&it.unit)+'</div>'
-        + (m.price>0?'<div class="s">'+fmtMoney(m.qty*m.price)+'</div>':'')
+        + (m.price>0?'<div class="s">'+fmtMoney(stockReportAmount(m))+'</div>':'')
         + (!inn && pm && m.price>0 ? '<div class="s '+(pm.profit<0?'neg':'pos')+'">foyda '+fmtMoney(pm.profit,true)+'</div>' : '')
         + '</div></div>';
     });
