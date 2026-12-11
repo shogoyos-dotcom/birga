@@ -110,6 +110,10 @@ must(!(await locked()), 'Birma-bir bosib ham ochiladi («Tayyor»)');
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
 await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 must(await pg.locator('[data-act="lock-off"]').count() === 1, 'Qulfni o‘chirish tugmasi bor');
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await pg.locator('[data-act="lock-bio"]').scrollIntoViewIfNeeded();
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/biometrika-sozlamalari.png'});
+}
 pg.once('dialog', d => d.accept());
 await pg.click('[data-act="lock-off"]'); await pg.waitForTimeout(500);
 must((await pg.evaluate(() => localStorage.getItem('birga_lock'))) === null, 'Qulf o‘chdi');

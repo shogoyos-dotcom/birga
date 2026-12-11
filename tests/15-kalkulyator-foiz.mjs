@@ -112,6 +112,7 @@ await pg.locator('.inline-category input').fill('QA Synthetic');
 await pg.locator('.inline-category').getByRole('button',{name:'Saqlash'}).click();
 must(await pg.locator('#tcat option:checked').textContent() === 'QA Synthetic', 'Yangi kategoriya avtomatik tanlandi');
 must(await note.inputValue() === 'QA CATEGORY DRAFT' && await amt.inputValue() === '50 000','Kategoriya qoralamani saqladi');
+if(process.env.BIRGA_SMART_SCREENSHOTS)await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/kategoriya.png'});
 if(process.env.BIRGA_SMART_SCREENSHOTS){
   await amt.click();
   await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/kalkulyator.png'});
@@ -299,6 +300,10 @@ await exact.nth(2).fill('40000');
 must(/Ortiqcha 10 000/.test(await pg.locator('#sstat').textContent()),'Ortiqcha 10 000');
 await exact.nth(2).fill('30000');
 await pg.locator('#modal [data-m=equal]').click();
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await pg.locator('#splitbox').scrollIntoViewIfNeeded();
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/teng-ulush.png'});
+}
 await pg.locator('#modal [data-m=exact]').click();
 must(await exact.nth(0).inputValue()==='80 000' && await exact.nth(2).inputValue()==='30 000','Rejim almashganda qoralama saqlanadi');
 const exactOut=await pg.evaluate(()=>document.querySelector('#modal')._readSplits());

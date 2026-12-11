@@ -9289,7 +9289,10 @@ function wireCalc(root){
     status.textContent=tr('Son yoki ifodani tekshiring.');
   },true);
   root.addEventListener('focusin',function(ev){
-    if(active && ev.target!==active && ev.target.matches('input,textarea,select') && !pad.contains(ev.target))close(false);
+    if(active && ev.target!==active && ev.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select') && !pad.contains(ev.target))close(false);
+  });
+  root.addEventListener('click',function(ev){
+    if(active&&ev.target.matches('input[type=checkbox],input[type=radio]'))close(false);
   });
   root.addEventListener('keydown',function(ev){
     if(active && ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();close(true);}

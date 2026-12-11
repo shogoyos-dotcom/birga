@@ -4,7 +4,7 @@ const BASE = process.env.BIRGA_URL || 'http://127.0.0.1:8099';
 let fails = 0;
 const must = (c, m) => { const l = (c ? '✓ ' : '✗ FAIL ') + m; console.log(l); if (!c) fails++; };
 const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 390, height: 900 } });
+const pg = await b.newPage({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
