@@ -5,7 +5,7 @@
 
 ## Hozirgi bosqich
 
-**PHASE 06.1E — v0.5.7 QA.** Mahalliy OCR, Aniq/Teng, kategoriya, kalkulyator, profil, kassa, biometrik yo‘l, SQL tugmasini olib tashlash, amaliyot ichidagi ovoz va yangilash integratsiya qilindi. Kassa migratsiyasi faqat vaqtinchalik PostgreSQL sinovida ishlatildi. Xiaomi 11T, Xiaomi 14T Pro va Android 16 NOT VERIFIED. [Skrinshotlar](../screenshots/phase06.1E/).
+**PHASE 06.1E — v0.5.7 QA.** Mahalliy OCR, Aniq/Teng, kategoriya, kalkulyator, profil, kassa, biometrik yo‘l, SQL tugmasini olib tashlash, amaliyot ichidagi ovoz va yangilash integratsiya qilindi. Oflayn muhitda 83 regressiya to‘plami va 6 Edge testi o‘tdi. Kassa migratsiyasi, RLS va FIFO vaqtinchalik PostgreSQL sinovida o‘tdi. Xiaomi 11T, Xiaomi 14T Pro, Android 16/16 KB va APK yangilanishi NOT VERIFIED. [Skrinshotlar](../screenshots/phase06.1E/).
 
 **PHASE 06.1D.1 — v0.5.6 debug.** Obuna vaqti server tasdig‘i, qurilma soatlari va UID bo‘yicha saqlangan eng katta yosh bilan hisoblanadi. 7 kunlik oflayn huquqni restart yangilamaydi. Soat orqaga surilganda yangidan server tasdig‘i kerak. Premium mavzu vaqtida yopiladi va qayta tasdiqlanganda tiklanadi.
 

@@ -268,25 +268,20 @@ for (const [name, origin, native] of [
   await pg.click('[data-act="nav"][data-screen="groups"]'); await pg.waitForTimeout(300);
   must(/Boshlangich guruh/.test(await pg.locator('#screen').textContent()), 'Boshlang‘ich holat yuklandi');
 
-  /* PHASE 03.2: so'rovlar BIRLASHTIRILADI, ya'ni ikkita «⟳ Yangilash»
-     bir vaqtda ketmaydi. Ikkinchi bosish uchayotgan so'rovni kutadi va
-     u tugagach AYNAN BIR MARTA qayta so'raydi — shunda hozirgina
-     yozilgan yozuv ham ko'rinadi. Avval bu yerda «tez javob sekinini
-     bosib ketdi» tekshirilardi; endi aynan SERIALIZATSIYA
-     qo'riqlanadi, `GLOAD_SEQ`/`GLOAD_APPLIED` esa ikkinchi qatlam
-     bo'lib qoladi. */
   const c0 = await pg.evaluate(() => window.__SB.calls);
-  await pg.click('[data-act="cloud-refresh"]');      /* sekin so'rov */
-  await pg.waitForTimeout(60);
-  await pg.click('[data-act="cloud-refresh"]');      /* kutadi, keyin qayta so'raydi */
-  await pg.waitForTimeout(500);
+  const refresh=pg.locator('[data-act="cloud-refresh"]');
+  await refresh.click();
+  await pg.waitForFunction(() => document.querySelector('[data-act="cloud-refresh"]').disabled);
+  await refresh.evaluate(el=>el.click());
   must(await pg.evaluate(() => window.__SB.calls) === c0 + 1,
-       'Ikki marta bosilsa ham bir vaqtda BITTA so‘rov ketdi');
+       'Ikkinchi bosish bloklandi va parallel so‘rov ketmadi');
   must(/Boshlangich guruh/.test(await pg.locator('#screen').textContent()),
        'Javob kelmaguncha ekranda eski ISHONCHLI holat turadi');
-  await pg.waitForTimeout(2600);                     /* sekin javob, keyin qayta so'rov */
+  await pg.getByText('ESKI javob guruhi',{exact:true}).waitFor();
+  await refresh.click();
+  await pg.getByText('YANGI javob guruhi',{exact:true}).waitFor();
   must(await pg.evaluate(() => window.__SB.calls) === c0 + 2,
-       'Ikkinchi bosish ortiqcha emas, AYNAN BITTA qayta so‘rov berdi');
+       'Tugaganidan keyingi qo‘lda yangilash bitta yangi so‘rov yubordi');
   const t = await pg.locator('#screen').textContent();
   must(/YANGI javob guruhi/.test(t), 'Oxirida eng YANGI holat turadi');
   must(!/ESKI javob guruhi/.test(t),

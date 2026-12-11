@@ -97,13 +97,17 @@ const STUB = () => {
 };
 
 const br = await chromium.launch();
-const ctx = await br.newContext();
+const ctx = await br.newContext({serviceWorkers:'block'});
 const page = async () => {
   const pg = await ctx.newPage();
   await pg.route('**/supabase*.js', r => r.abort());
   await pg.route('**/cbu.uz/**', r => r.abort());
   await pg.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript',
     body: "window.BIRGA_CONFIG={apiUrl:'https://test.supabase.co',anonKey:'test-key'};" }));
+  await pg.addInitScript(() => {
+    const nativeOnline=Object.getOwnPropertyDescriptor(Navigator.prototype,'onLine').get;
+    Object.defineProperty(navigator,'onLine',{get:()=>localStorage.getItem('__billingnet')!=='off'&&nativeOnline.call(navigator)});
+  });
   await pg.addInitScript(STUB);
   return pg;
 };
@@ -225,7 +229,8 @@ try {
                      tier: 'premium', paid_until: future(60), auto_renew: true });
   await open(pg); await pg.waitForTimeout(600); await planOpen(pg);
   must((await planKv(pg))['Tarif'] === 'AllWallet Premium', 'Onlayn — Premium');
-  await ctx.setOffline(true);
+  // Keep the synthetic page shell reachable while entitlement checks observe no network.
+  await pg.evaluate(() => localStorage.setItem('__billingnet','off'));
   await open(pg); await pg.waitForTimeout(500); await planOpen(pg);
   must((await planKv(pg))['Tarif'] === 'AllWallet Premium', 'Qisqa oflaynda huquq SAQLANADI');
   /* Soatni 10 kun oldinga suramiz — kesh 7 kundan eskiradi */
@@ -243,7 +248,10 @@ try {
   must(/ta‘sir qilmaydi/.test(T), 'Ma‘lumotga ta‘sir qilmasligi aytilgan');
   must(await hash(pg) === H0, 'Ma‘lumot DAXLSIZ (SHA-256 o‘sha)');
   await pg.evaluate(() => { Date.now = window.__realNow; });
-  await ctx.setOffline(false);
+  await pg.evaluate(() => {
+    localStorage.removeItem('__billingnet');
+    window.dispatchEvent(new Event('online'));
+  });
 
   /* ---------- 7. Telefon soati huquq bermaydi ---------- */
   console.log('\n--- 7. Telefon soati ---');

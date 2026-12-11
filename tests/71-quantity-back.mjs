@@ -25,6 +25,10 @@ try {
   await input.press('Backspace');
   assert.equal(await input.inputValue(), '234,500');
   await page.evaluate(() => handleBack());
+  assert.equal(await page.locator('.calc-sheet').isVisible(), false);
+  assert.equal(await exit.isVisible(), false);
+  assert.equal(await input.isVisible(), true);
+  await page.evaluate(() => handleBack());
   assert.equal(await exit.isVisible(), true);
   await page.locator('#exno').click();
   assert.equal(await input.isVisible(), true);

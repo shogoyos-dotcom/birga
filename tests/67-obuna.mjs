@@ -139,7 +139,7 @@ const STUB = () => {
 };
 
 const br = await chromium.launch();
-const ctx = await br.newContext();
+const ctx = await br.newContext({serviceWorkers:'block'});
 const page = async () => {
   const pg = await ctx.newPage();
   /* HAQIQIY supabase-js YUKLANMASIN — aks holda u bizning dublyorimizni
@@ -150,6 +150,10 @@ const page = async () => {
     contentType: 'application/javascript',
     body: "window.BIRGA_CONFIG={apiUrl:'https://test.supabase.co',anonKey:'test-key'};"
   }));
+  await pg.addInitScript(() => {
+    const nativeOnline = Object.getOwnPropertyDescriptor(Navigator.prototype, 'onLine').get;
+    Object.defineProperty(navigator,'onLine',{get:()=>localStorage.getItem('__subnet')!=='off' && nativeOnline.call(navigator)});
+  });
   await pg.addInitScript(STUB);
   return pg;
 };
@@ -374,7 +378,8 @@ try {
 
   /* ---------- 9. Oflayn ishlash ---------- */
   console.log('\n--- 9. Oflayn ishlash ---');
-  await ctx.setOffline(true);
+  // The mock page shell stays reachable on loopback. The app observes no network.
+  await pg.evaluate(() => localStorage.setItem('__subnet','off'));
   await open(pg);
   await pg.waitForTimeout(600);
   await planOpen(pg);
@@ -386,7 +391,10 @@ try {
   const tr0 = await pg.evaluate(() => window.__sub.trials);
   await pg.click('[data-screen="tx"]'); await pg.waitForTimeout(300);
   must(/Bozor/.test(await txt()), 'Oflaynda amaliyotlar ochiladi');
-  await ctx.setOffline(false);
+  await pg.evaluate(() => {
+    localStorage.removeItem('__subnet');
+    window.dispatchEvent(new Event('online'));
+  });
   must(await pg.evaluate(() => window.__sub.trials) === tr0,
        'Oflaynda yangi sinov serverga SO‘RALMADI');
 
@@ -426,8 +434,8 @@ try {
   await planOpen(pg);
   T = await txt();
   must((await planKv(pg))['Tarif'] === 'AllWallet Free', 'Eski serverda tarif — Free (ilova yiqilmaydi)');
-  must(/schema-04-obuna\.sql/.test(T), 'Foydalanuvchiga SQL kerakligi aytildi');
-  must(/usiz ham/.test(T), '«Ilova usiz ham ishlaydi» deb yozilgan');
+  must(/Obuna xizmati hozir mavjud emas.*Keyinroq qayta urinib ko‘ring/.test(T), 'Eski server uchun oddiy qayta urinish xabari');
+  must(!/schema-04-obuna\.sql|SQL Editor/.test(T), 'Obuna oynasi foydalanuvchiga SQL tavsiya qilmaydi');
   must(await hash(pg) === H0, 'Eski serverda ham ma‘lumot daxlsiz');
 
   /* ---------- 12. Tarif pasayganda daxlsizlik ---------- */
