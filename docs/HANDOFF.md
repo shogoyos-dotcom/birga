@@ -1,5 +1,7 @@
 # HANDOFF — Birga Hamyon
 
+PHASE 06.1E.1: kasrli dona narxi kassa bigint sxemasi sabab bloklanadi. Ochiq qarzlar uchun lokal schema-06-1E1-group-cash-page.sql va rollback mavjud. Qurilma va QA backend NOT VERIFIED.
+
 PHASE 06.1E v0.5.7 QA. `schema-06-1E-group-cash.sql` faqat izolyatsiyalangan muhitda sinovdan o‘tdi. Kassa amaliyoti, stock qatori va to‘lov atomar, eski yozuvlar qayta hisoblanmaydi. Tahrir tuzatish harakati orqali amalga oshiriladi; undan keyin harakatlar bo‘lgan xaridni reversal rad etadi. Rollback kassa bo‘sh bo‘lsa bajariladi. Ovoz maket sinovida ishladi. Kamera, mikrofon, biometrika va APK yangilanishi qurilmada NOT VERIFIED.
 
 PHASE 06.1D.1 da ENT v3 keshi har UID uchun server vaqtini, kuzatilgan maksimal yoshni va soat bo‘yicha blokni saqlaydi. Vaqt kuzatuvi bo‘lmagan eski keshlar serverdan qayta tasdiqlanadi. Vaqt zonasi Unix vaqtiga ta’sir qilmaydi. To‘liq oflaynda o‘chiq qurilmadagi kuzatilmagan soat o‘zgarishi mustaqil aniqlanmaydi. Regressiya: `node tests/91-subscription-time-security.mjs`.

@@ -9,7 +9,8 @@ const setup = [
   read('./rls/supabase-stub.sql'),
   read('../schema.sql'),
   read('./rls/grants.sql'),
-  read('../schema-06-1E-group-cash.sql')
+  read('../schema-06-1E-group-cash.sql'),
+  read('../schema-06-1E1-group-cash-page.sql')
 ];
 const owner='00000000-0000-4000-8000-000000000001';
 const viewer='00000000-0000-4000-8000-000000000002';
@@ -57,11 +58,25 @@ begin
   if (group_cash_summary('${group}')->'balances'->>'UZS')::bigint <> -1000000 then raise exception 'reversal balance'; end if;
   if (select count(*) from stock_moves) <> 3 then raise exception 'duplicate reversal'; end if;
 end $$;
+do $$
+declare oldest uuid := '00000000-0000-4000-8000-000000000041';
+declare oldestDebt jsonb;
+begin
+  perform group_cash_create_move('${group}',oldest,'${item}','purchase',1,1000,0,'2026-02-01',null,null);
+  for i in 1..201 loop
+    perform group_cash_create_move('${group}',gen_random_uuid(),'${item}','purchase',1,100,100,'2026-02-02',null,null);
+  end loop;
+  if jsonb_array_length(group_cash_page('${group}',200,false)->'moves') <> 5 then raise exception 'older page missing'; end if;
+  oldestDebt := group_cash_page('${group}',0,true)->'moves';
+  if jsonb_array_length(oldestDebt)<>1 or (oldestDebt->0->>'id')::uuid<>oldest then raise exception 'old debt missing'; end if;
+  perform group_cash_post_payment('${group}',oldest,gen_random_uuid(),1000);
+  if jsonb_array_length(group_cash_page('${group}',0,true)->'moves')<>0 then raise exception 'old debt still open'; end if;
+end $$;
 reset role;
 ${auth(viewer)}
 do $$
 begin
-  if (select count(*) from stock_moves) <> 3 then raise exception 'stock grant lost'; end if;
+  if (select count(*) from stock_moves) <> 205 then raise exception 'stock grant lost'; end if;
   if exists(select 1 from group_cash_moves) or exists(select 1 from group_cash_payments) then raise exception 'stock grant exposed cash'; end if;
   begin perform ${settle}; raise exception 'viewer wrote cash'; exception when insufficient_privilege then null; end;
 end $$;
@@ -80,9 +95,10 @@ if(process.env.BIRGA_PGLITE_PATH){
   try{
     for(const sql of [...setup,scenario])await db.exec(sql);
     const rollback=read('../schema-06-1E-group-cash-rollback.sql');
+    await db.exec(read('../schema-06-1E1-group-cash-page-rollback.sql'));
     await assert.rejects(db.exec(rollback),/Cash records exist/);
     await db.exec('rollback');
-    assert.equal((await db.query('select count(*) from group_cash_moves')).rows[0].count,3);
+    assert.equal((await db.query('select count(*) from group_cash_moves')).rows[0].count,205);
   }finally{await db.close();}
 }else{
   assert.ok(!process.env.PGSERVICE && !process.env.PGHOSTADDR && /^127\.0\.0\.1$|^localhost$|^::1$/.test(process.env.PGHOST||''),'Set PGHOST to the isolated loopback fixture');

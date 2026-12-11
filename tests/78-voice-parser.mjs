@@ -32,6 +32,11 @@ assert.equal(VOICE.parse('купил 15x15 1 000,5 штук по 10','stock',now
 
 assert.equal(VOICE.parse('maybe later','wallet').type,null);
 assert.equal(VOICE.parse('spent 25','group').type,'expense');
+for(const phrase of ['Kirim','Kirim 150 ming','Tushum','Доход 150 тысяч'])assert.equal(VOICE.parse(phrase,'group',now).type,'income',phrase);
+assert.equal(VOICE.parse('150 ming','group',now).type,null);
+assert.equal(VOICE.parse('Расход','group',now).type,'expense');
+const sentence=VOICE.parse('Chiqim summa yuz ellik ming kategoriya transport hisob naqd sana bugun izoh taksi','group',now);
+assert.deepEqual([sentence.type,sentence.amount,sentence.category,sentence.account,sentence.date,sentence.note],['expense',150000,'transport','naqd','2026-12-08','taksi']);
 let complete,cancelled=0;
 const plugin={record:()=>new Promise(resolve=>{complete=resolve;}),cancel:()=>{cancelled++;}};
 let pending=VOICE.record(plugin,{},'a');

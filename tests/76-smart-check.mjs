@@ -92,3 +92,10 @@ assert.equal(exact('80 000','70 000','').valid,false);
 assert.equal(exact('80 000','70 000','0').valid,true);
 
 assert.equal(sc.parse('QA Cafe\nOsh 2 30000 60000 ; chegirma 10000\nJami 50000').lines[0].discount,'10000');
+
+const withoutHeader=sc.parse('Osh 2 dona 45 000 90 000\nChoy\n1 × 12 000 = 12 000\nJami 102 000');
+assert.equal(withoutHeader.merchant,'');
+assert.equal(withoutHeader.lines.length,2);
+assert.equal(withoutHeader.lines[1].name,'Choy');
+assert.equal(withoutHeader.total,'102000');
+assert.equal(sc.parse('Osh 2 × 45 000 = 90 000 UZS').lines[0].name,'Osh');

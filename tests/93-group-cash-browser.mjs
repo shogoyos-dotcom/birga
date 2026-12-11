@@ -15,7 +15,7 @@ try{
           items:[{id:'item',name:'15×15',unit:'dona'}],stock:[{id:'qa-move',itemId:'item',qty:2,price:500000,date:'2026-01-01'}]};
         state.groups=[group];SB_UID='qa-owner';onlineNow=()=>true;
         BE.rpc=async function(fn,args){
-          if(fn==='group_cash_summary'){
+          if((fn==='group_cash_page'||fn==='group_cash_summary')){
             var paid=window.qaPaid?1000000:400000;
             return {data:{balances:{UZS:-paid},count:1,moves:[{id:'qa-move',kind:'purchase',currency:'UZS',paid,total:1000000,created_at:'2026-01-01'}]}};
           }
