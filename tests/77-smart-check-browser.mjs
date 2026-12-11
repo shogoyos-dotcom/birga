@@ -133,6 +133,19 @@ try {
   assert.match(await p.locator('#sc-summary').innerText(),/Ali.*4 000/);
   assert.equal(await p.evaluate(()=>window.batches.length),2);
   if(dir){await p.locator('#sc-summary').scrollIntoViewIfNeeded();await p.screenshot({path:join(dir,'sarlavhasiz-chek.png')});}
+  await p.evaluate(()=>window.smartTest.open(true));
+  await p.locator('#sc-lang').selectOption('en',{force:true});
+  const som=await readFile(new URL('./fixtures/qa-receipt-som.png',import.meta.url));
+  await p.locator('#sc-gallery').setInputFiles({name:'som.png',mimeType:'image/png',buffer:som});
+  await waitForInputValue(p.locator('[data-sc-line="1"][data-sc-key=name]'),'Choy',15000).catch(async error=>{throw new Error((await p.locator('#sc-status').textContent())+' '+(await p.locator('#sc-warnings pre').textContent()),{cause:error});});
+  for (const [index,expected] of [['Osh','2','45000','90000'],['Choy','1','12000','12000']].entries()){
+    for(const [i,key] of ['name','qty','price','amount'].entries()){
+      assert.equal((await p.locator('[data-sc-line="'+index+'"][data-sc-key="'+key+'"]').inputValue()).replace(/\s/g,''),expected[i]);
+    }
+  }
+  assert.equal(await p.locator('[data-sc=currency]').inputValue(),'UZS');
+  assert.equal((await p.locator('[data-sc=total]').inputValue()).replace(/\s/g,''),'102000');
+  if(dir)await p.screenshot({path:join(dir,'som-chek.png')});
   assert.deepEqual(failures,[]);
   console.log('HAMMASI O‘TDI — real local OCR, camera denial, review, offline, one atomic batch and stable retry, original SHA-256');
 }finally{await b.close();}

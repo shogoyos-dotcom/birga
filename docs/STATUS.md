@@ -5,6 +5,8 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1E.2 — v0.5.9 QA.** Kassa yozuvi, qayta yuborish, qat’iy summa, kasr hisobi, ovoz va chek regressiyalari. [Sinovlar](../tests/96-financial-integrity.mjs) · [Brauzer](../tests/97-financial-integrity-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.2/). Qurilma NOT VERIFIED.
+
 **PHASE 06.1E.1 — v0.5.8 QA.** Summa, ombor jami, ovozli kirim, sarlavhasiz chek va kassa qoralamalari tuzatildi. Qurilma sinovlari NOT VERIFIED. [Skrinshot](../screenshots/phase06.1E.1/).
 
 **PHASE 06.1E — v0.5.7 QA.** Mahalliy OCR, Aniq/Teng, kategoriya, kalkulyator, profil, kassa, biometrik yo‘l, SQL tugmasini olib tashlash, amaliyot ichidagi ovoz va yangilash integratsiya qilindi. Oflayn muhitda 83 regressiya to‘plami va 6 Edge testi o‘tdi. Kassa migratsiyasi, RLS va FIFO vaqtinchalik PostgreSQL sinovida o‘tdi. Xiaomi 11T, Xiaomi 14T Pro, Android 16/16 KB va APK yangilanishi NOT VERIFIED. [Skrinshotlar](../screenshots/phase06.1E/).

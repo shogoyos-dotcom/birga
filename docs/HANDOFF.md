@@ -1,5 +1,7 @@
 # HANDOFF — Birga Hamyon
 
+PHASE 06.1E.2: ombor summasi mingdan bir miqdor aniqligida hisoblanadi va kassaga PostgreSQL bilan bir xil butun qiymat yoziladi. Qoralamalar eski UUID bilan tiklanadi. Brauzer tablari Web Locks orqali navbatlanadi. Mavjud SQL o‘zgarishsiz. Qurilma NOT VERIFIED.
+
 PHASE 06.1E.1: kasrli dona narxi kassa bigint sxemasi sabab bloklanadi. Ochiq qarzlar uchun lokal schema-06-1E1-group-cash-page.sql va rollback mavjud. Qurilma va QA backend NOT VERIFIED.
 
 PHASE 06.1E v0.5.7 QA. `schema-06-1E-group-cash.sql` faqat izolyatsiyalangan muhitda sinovdan o‘tdi. Kassa amaliyoti, stock qatori va to‘lov atomar, eski yozuvlar qayta hisoblanmaydi. Tahrir tuzatish harakati orqali amalga oshiriladi; undan keyin harakatlar bo‘lgan xaridni reversal rad etadi. Rollback kassa bo‘sh bo‘lsa bajariladi. Ovoz maket sinovida ishladi. Kamera, mikrofon, biometrika va APK yangilanishi qurilmada NOT VERIFIED.

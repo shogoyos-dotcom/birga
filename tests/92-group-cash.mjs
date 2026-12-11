@@ -24,6 +24,7 @@ const auth=id=>`set role authenticated; set request.jwt.claim.sub='${id}';`;
 const purchase=`group_cash_create_move('${group}','${buy}','${item}','purchase',2,500000,400000,'2026-01-01',null,null)`;
 const settle=`group_cash_post_payment('${group}','${buy}','${payment}',600000)`;
 const scenario=`
+begin;
 insert into auth.users(id) values ('${owner}'),('${viewer}'),('${outside}');
 insert into groups(id,name,created_by) values ('${group}','Synthetic group','${owner}');
 insert into members(group_id,user_id,role,name,can_stock) values
@@ -72,6 +73,15 @@ begin
   perform group_cash_post_payment('${group}',oldest,gen_random_uuid(),1000);
   if jsonb_array_length(group_cash_page('${group}',0,true)->'moves')<>0 then raise exception 'old debt still open'; end if;
 end $$;
+savepoint fractional_purchase;
+do $$
+declare fractional uuid := gen_random_uuid();
+begin
+  perform group_cash_create_move('${group}',fractional,'${item}','purchase',1.13,2550,2882,'2026-02-03',null,null);
+  if (select total-initial_paid from group_cash_moves where id=fractional) <> 0 then raise exception 'fractional purchase left debt'; end if;
+end $$;
+rollback to fractional_purchase;
+release savepoint fractional_purchase;
 reset role;
 ${auth(viewer)}
 do $$
@@ -87,6 +97,7 @@ do $$ begin
   begin perform ${purchase}; raise exception 'outsider wrote cash'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+commit;
 `;
 
 if(process.env.BIRGA_PGLITE_PATH){

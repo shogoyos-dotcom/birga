@@ -7,7 +7,7 @@ const start=source.indexOf('var VOICE_AI_ON');
 const end=source.indexOf('function voiceOption',start);
 const listeners={};
 const context=vm.createContext({setTimeout,clearTimeout,document:{hidden:false,addEventListener:(name,callback)=>{listeners[name]=callback;}},SB_UID:'a'});
-vm.runInContext(source.slice(start,end),context);
+vm.runInContext(source.slice(source.indexOf('function isPlainNum'),source.indexOf('function fmtMoney'))+source.slice(start,end),context);
 const {VOICE}=context;
 for(const [text,value] of [
   ['yuz ellik ming',150000],['ikki million besh yuz ming',2500000],
