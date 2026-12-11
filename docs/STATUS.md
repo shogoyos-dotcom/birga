@@ -5,6 +5,8 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1E.3 — v0.5.10 QA.** Eski kassa qoralamasi, FIFO yaxlitlash qoldig‘i, ovozda qatnashchilar va to‘lovchini aniqlashtirish. [Sinov](../tests/98-cash-fifo-voice.mjs) · [Brauzer](../tests/99-cash-voice-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.3/). Qurilma NOT VERIFIED.
+
 **PHASE 06.1E.2 — v0.5.9 QA.** Kassa yozuvi, qayta yuborish, qat’iy summa, kasr hisobi, ovoz va chek regressiyalari. [Sinovlar](../tests/96-financial-integrity.mjs) · [Brauzer](../tests/97-financial-integrity-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.2/). Qurilma NOT VERIFIED.
 
 **PHASE 06.1E.1 — v0.5.8 QA.** Summa, ombor jami, ovozli kirim, sarlavhasiz chek va kassa qoralamalari tuzatildi. Qurilma sinovlari NOT VERIFIED. [Skrinshot](../screenshots/phase06.1E.1/).

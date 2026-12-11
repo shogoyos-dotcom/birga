@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1E.3 — v0.5.10 QA** | Eski to‘lov qoralamalari, FIFO partiya tannarxi va ovozda a’zolarni aniqlashtirish. | [Regressiya](../tests/98-cash-fifo-voice.mjs) |
 | **PHASE 06.1E.2 — v0.5.9 QA** | Kassa bog‘lanishi va takroriy to‘lov himoyasi, kasr hisobi, qiymat qo‘yish, ovoz va chek valyutasi. | [Regressiya](../tests/96-financial-integrity.mjs) |
 | **PHASE 06.1E.1 — v0.5.8 QA** | Qat’iy summa tahlili, ombor jami nazorati, ovozli kirim, sarlavhasiz chek va kassa sahifalari. | [Regressiya](../tests/95-strict-amount-browser.mjs) |
 | **PHASE 06.1E — v0.5.7 QA** | Avtomatik OCR, aniq ulush, ichki kategoriya, kalkulyator, profil tishli tugmasi, Android biometrika yo‘li, foydalanuvchi SQL tugmasini olib tashlash, amaliyot ichidagi ovoz, guruh kassasi va yangilash tugmalari. | [Sinov skrinshotlari](../screenshots/phase06.1E/) |

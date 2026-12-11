@@ -54,7 +54,7 @@ In Inventory, open the add-product form and enter the name and unit. Search the 
 Select the product, quantity, price, and date. Receiving 100,000 thermal labels at UZS 5 each costs UZS 500,000. Selling 20,000 leaves 80,000 in stock if nothing is returned.
 
 ## 18. FIFO cost and profit
-FIFO assigns the oldest available purchase costs to outgoing stock first. Selling 20,000 of those labels at UZS 8 each gives 160,000 in revenue, 100,000 in cost, and 60,000 in gross profit. Account for relevant operating expenses when estimating net profit.
+FIFO assigns the oldest available purchase costs to outgoing stock first. Partial sales allocate the rounded cost of each lot, and the final sale uses its remaining cost. Selling 20,000 of those labels at UZS 8 each gives 160,000 in revenue, 100,000 in cost, and 60,000 in gross profit. Account for relevant operating expenses when estimating net profit.
 
 ## 19. Product returns
 Check the original stock movement, the return quantity, and the inventory. Afterwards, compare the stock and cost report with the original sale.
@@ -76,7 +76,7 @@ Four people order dishes costing UZS 40,000, 30,000, 20,000, and 10,000 and spli
 With a discount, check if the receipt applies the service fee before or after it. For the equal split without a discount, if the first two people paid 80,000 and 52,000, they should receive 32,000 and 14,000. The other two owe 28,000 and 18,000. Enter the actual payments, tick the review checkbox, then save.
 
 ## 24. AI Voice
-Allow microphone access in the voice draft screen and describe the entry. Recognition availability depends on the device and language. Check the amount, account, and entry type before confirming.
+Allow microphone access in the voice draft screen and describe the entry. Recognition availability depends on the device and language. Check the amount, account, and entry type before confirming. Separate group members with commas or “and”. If the payer is missing or the name is shared by several members, choose the correct payer from the list.
 
 ## 25. AI Finance Assistant
 Open the analysis for the relevant period and currency. Compare the output with the report. If a result is unclear, review the filters and use the standard report.

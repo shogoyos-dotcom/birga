@@ -72,7 +72,7 @@ Ombor kirimi yoki chiqimida tovar, miqdor, narx va sanani tekshiring. Misol uchu
 
 ## 18. FIFO tannarxi va foyda
 
-FIFO chiqimni avvalgi kirim partiyalarining tannarxidan hisoblaydi. Yuqoridagi partiyadan 20 000 dona 8 so‘mdan sotilsa, tushum 160 000, tannarx 100 000 va yalpi foyda 60 000 so‘m. Sof foydani baholashda tegishli biznes operatsion xarajatlarini ham hisobga oling.
+FIFO chiqimni avvalgi kirim partiyalarining tannarxidan hisoblaydi. Qisman sotuvlarda partiyaning yaxlitlangan qiymati taqsimlanadi, oxirgi sotuvda qoldiq yopiladi. Yuqoridagi partiyadan 20 000 dona 8 so‘mdan sotilsa, tushum 160 000, tannarx 100 000 va yalpi foyda 60 000 so‘m. Sof foydani baholashda tegishli biznes operatsion xarajatlarini ham hisobga oling.
 
 ## 19. Tovar qaytarish
 
@@ -100,7 +100,7 @@ Chegirma bo‘lsa, xizmat haqi chegirmadan oldingi yoki keyingi qiymatga asoslan
 
 ## 24. AI Voice
 
-Ovozli qoralama ekranida mikrofon ruxsatini bering va amaliyotni ayting. Tanish mavjudligi qurilma va tilga bog‘liq. Summani, hisobni va amaliyot turini tekshirib, o‘zingiz tasdiqlang.
+Ovozli qoralama ekranida mikrofon ruxsatini bering va amaliyotni ayting. Tanish mavjudligi qurilma va tilga bog‘liq. Summani, hisobni va amaliyot turini tekshirib, o‘zingiz tasdiqlang. Guruh a’zolarini vergul yoki «va» bilan ajrating. To‘lovchi topilmasa yoki ism takrorlansa, kerakli a’zoni ro‘yxatdan tanlang.
 
 ## 25. AI Finance Assistant
 

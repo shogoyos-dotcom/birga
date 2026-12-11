@@ -1,5 +1,7 @@
 # HANDOFF — Birga Hamyon
 
+PHASE 06.1E.3: eski to‘lov UUID bilan tiklanadi. Yangi so‘rov kassadagi to‘langan summani birinchi yuborishdan oldin tekshiradi. FIFO har partiyaning yaxlitlangan qiymatini to‘liq taqsimlaydi. Noaniq to‘lovchi aniqlashtirilmaguncha saqlanmaydi. Qurilma NOT VERIFIED.
+
 PHASE 06.1E.2: ombor summasi mingdan bir miqdor aniqligida hisoblanadi va kassaga PostgreSQL bilan bir xil butun qiymat yoziladi. Qoralamalar eski UUID bilan tiklanadi. Brauzer tablari Web Locks orqali navbatlanadi. Mavjud SQL o‘zgarishsiz. Qurilma NOT VERIFIED.
 
 PHASE 06.1E.1: kasrli dona narxi kassa bigint sxemasi sabab bloklanadi. Ochiq qarzlar uchun lokal schema-06-1E1-group-cash-page.sql va rollback mavjud. Qurilma va QA backend NOT VERIFIED.
