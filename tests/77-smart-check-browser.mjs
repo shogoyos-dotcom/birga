@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium,waitForInputValue} from './browser.mjs';
 const base=process.env.BIRGA_URL||'http://127.0.0.1:8099';
@@ -39,14 +39,8 @@ try {
   });
   await p.goto(base);
   await p.waitForFunction(()=>window.smartTest);
-  const synthetic=await p.evaluate(()=>{
-    const canvas=document.createElement('canvas');canvas.width=1100;canvas.height=480;
-    const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1100,480);ctx.fillStyle='black';ctx.font='bold 55px monospace';
-    ['BIRGA CAFE','2026-12-08 12:15','Soup 2 x 50000 = 100000','Service: 10%','Total: 110000 UZS']
-      .forEach((line,i)=>ctx.fillText(line,50,72+79*i));
-    return canvas.toDataURL('image/png');
-  });
-  const data=Buffer.from(synthetic.split(',')[1],'base64');
+  // A fixed raster avoids differences in the host's monospace font and canvas rendering.
+  const data=await readFile(new URL('./fixtures/qa-receipt-smart-check.png',import.meta.url));
   const dir=media||undefined;
   if(dir)await mkdir(dir,{recursive:true});
   const fingerprint=async()=>createHash('sha256').update(await p.evaluate(()=>localStorage.getItem('birga_v1')||'')).digest('hex');
@@ -54,9 +48,16 @@ try {
   await p.evaluate(()=>window.smartTest.open());
   await p.locator('[data-sc-act=camera]').click();
   await p.locator('#sc-status').filter({hasText:'Ruxsatni tekshiring'}).waitFor();
+  await p.locator('#sc-lang').selectOption('en',{force:true});
   await p.locator('#sc-gallery').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:data});
   await p.locator('#sc-image').waitFor();
-  await waitForInputValue(p.locator('[data-sc-line="0"][data-sc-key=name]'),'Soup',60000);
+  try {
+    await waitForInputValue(p.locator('[data-sc-line="0"][data-sc-key=name]'),'Soup',60000);
+  } catch(error) {
+    const status=await p.locator('#sc-status').textContent();
+    const merchant=await p.locator('[data-sc=merchant]').inputValue();
+    throw new Error(`Synthetic receipt OCR: ${status}; merchant=${JSON.stringify(merchant)}`,{cause:error});
+  }
   for (const [key, expected] of Object.entries({qty:'2', price:'50000', amount:'100000'})) {
     assert.equal((await p.locator('[data-sc-line="0"][data-sc-key='+key+']').inputValue()).replace(/\s/g,''),expected);
   }

@@ -123,6 +123,13 @@ jobs:
           done
           curl -sf -o /dev/null http://127.0.0.1:8099/index.html
 
+      - name: Mahalliy OCR — sintetik chek
+        working-directory: tests
+        env:
+          PLAYWRIGHT_PATH: ${{ github.workspace }}/node_modules/playwright/index.mjs
+          BIRGA_URL: http://127.0.0.1:8099
+        run: node 77-smart-check-browser.mjs
+
       - name: Testlar
         working-directory: tests
         env:
