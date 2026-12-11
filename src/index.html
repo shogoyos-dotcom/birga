@@ -2676,7 +2676,14 @@ function safeImgSrc(v){
    eval() ishlatilmaydi — o‘z tahlilchimiz, faqat raqam va amallarni tushunadi. */
 function isPlainNum(v){ return /^-?[\d.,\s\u00A0]*$/.test(String(v==null?'':v)); }
 function calcEval(src){
-  var s = String(src==null?'':src)
+  var original=String(src==null?'':src).trim();
+  if(/\d\s+\d/.test(original)){
+    var numerals=original.split(/[+−*xX×÷:/()\-]/);
+    if(numerals.some(function(part){
+      return /\d\s+\d/.test(part)&&!/^\d{1,3}(?:[ \u00A0\u202f]\d{3})+(?:[.,]\d+)?$/.test(part.trim());
+    }))return null;
+  }
+  var s = original
     .replace(/[\u00A0\s]/g,'')
     .replace(/[×xX]/g,'*').replace(/[÷:]/g,'/')
     .replace(/,/g,'.');
@@ -9246,7 +9253,8 @@ function wireCalc(root){
     function paint(){
       var result=calcOf(inp.value);
       preview.hidden=result===null;
-      if(result!==null)preview.textContent='= '+(isDecimal?fmtQty(result):fmtMoney(Math.round(result)));
+      if(result!==null)preview.textContent=validCalcValue(result,isDecimal?1000:1)
+        ? '= '+(isDecimal?fmtQty(result):fmtMoney(result)) : tr('Son yoki ifodani tekshiring.');
     }
     inp.addEventListener('input',paint);
     inp.addEventListener('blur',function(){
@@ -9259,6 +9267,7 @@ function wireCalc(root){
     inp.inputMode='none';
     inp._calcScale=isDecimal?1000:1;
     inp.addEventListener('focus',function(){
+      if(inp.readOnly)return;
       active=inp;
       original=inp.value;
       decimal=isDecimal;
@@ -9271,7 +9280,7 @@ function wireCalc(root){
   root.querySelector('.sheet').addEventListener('pointerdown',attachInputs,true);
   root.querySelector('.sheet').addEventListener('focusin',function(ev){
     attachInputs();
-    if(ev.target._calcScale && ev.target!==active){
+    if(ev.target._calcScale&&!ev.target.readOnly && ev.target!==active){
       active=ev.target;original=active.value;decimal=active._calcScale===1000;pad.hidden=false;
     }
   },true);
