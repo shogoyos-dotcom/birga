@@ -93,9 +93,11 @@ if(process.env.BIRGA_SMART_SCREENSHOTS){
 await pg.locator('[data-screen="home"]').first().click();
 await pg.locator('[data-act="cloud-refresh"][data-scope="local"]').click();
 await pg.getByRole('status').filter({hasText:'Oxirgi muvaffaqiyatli yangilash'}).waitFor();
+if(process.env.BIRGA_SMART_SCREENSHOTS)await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/asosiy-yangilash.png'});
 await pg.locator('[data-screen="groups"]').first().click();
 await pg.locator('[data-act="cloud-refresh"][data-scope="groups"]').click();
 await pg.getByRole('status').filter({hasText:'Yangilanmadi'}).waitFor();
+if(process.env.BIRGA_SMART_SCREENSHOTS)await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/guruhlar-yangilash.png'});
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
 await b.close();
 console.log('\n' + (fails ? fails + ' TA YIQILDI' : 'HAMMASI O‘TDI'));

@@ -129,7 +129,10 @@ must(/Sinxron/.test(await txt()), 'Yangi foydalanuvchida ham holat to‘g‘ri: 
 await pg.evaluate(() => { window.__SBAUTH('SIGNED_OUT', null); });
 await pg.waitForTimeout(600);
 must(await txt() === 'Oflayn', 'Chiqilgach «Oflayn»: ' + await txt());
-must(await pg.locator('[data-act="cloud-refresh"]').count() === 0, 'Bulutsiz holatda «Yangilash» tugmasi yo‘q');
+must(await pg.locator('[data-act="cloud-refresh"][data-scope="groups"] svg').count() === 1, 'Bulutsiz holatda ham guruh yangilash belgisi ko‘rinadi');
+await pg.locator('[data-act="cloud-refresh"][data-scope="groups"]').click();
+await pg.getByRole('status').filter({hasText:'Yangilanmadi'}).waitFor();
+must(await pg.getByRole('status').filter({hasText:'Yangilanmadi'}).count() === 1, 'Bulutsiz yangilash muvaffaqiyat deb ko‘rsatilmaydi');
 
 // ================= 6. TARMOQ UZILISHI BULUT BOR PAYTDA =================
 await pg.evaluate(() => { window.__SBAUTH('SIGNED_IN', { user: { id: 'u1', email: null } }); });
