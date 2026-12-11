@@ -2617,14 +2617,26 @@ function openLocalePreview(){
       var select=root.querySelector('[data-locale-preview]');
       var content=root.querySelector('[data-locale-content]');
       var guideButton=root.querySelector('[data-locale-guide]');
-      function show(){
+      var previewRequest=0;
+      async function show(){
         var locale=options.find(function(item){return item.code===select.value;});
         if(!locale)return;
+        var request=++previewRequest;
         var index=catalog.locales.indexOf(locale);
         var reviewed=(catalog.reviewed || {})[locale.code] || {};
         var entries={};
         if(index>=0)Object.keys(catalog.messages).forEach(function(key){entries[key]=catalog.messages[key][index];});
-        Object.assign(entries,(catalog.drafts || {})[locale.code],reviewed);
+        var asset=(catalog.draftAssets || {})[locale.code];
+        var drafts={};
+        if(asset){
+          content.textContent='';
+          try{
+            var response=await fetch('./'+asset);
+            if(response.ok)drafts=await response.json();
+          }catch(error){ /* Embedded samples remain available offline. */ }
+        }
+        if(request!==previewRequest || !content.isConnected)return;
+        Object.assign(entries,drafts,reviewed);
         var values=Object.values(entries);
         content.lang=values.length?locale.code:'uz';
         content.dir=values.length?locale.dir:'ltr';

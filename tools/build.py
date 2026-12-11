@@ -56,14 +56,22 @@ def build():
         strings = {key: terms[term] for key, term in reviewed['terms'].items()}
         strings.update(zip(reviewed['keys'], translations, strict=True))
         catalog['reviewed'][locale] = strings
-    catalog['drafts'] = {}
+    drafts = {}
     draft_dir = os.path.join(ROOT, 'docs', 'localization', 'drafts')
     for filename in sorted(os.listdir(draft_dir)):
         if not re.fullmatch(r'[0-9]{2}\.json', filename):
             continue
         with io.open(os.path.join(draft_dir, filename), encoding='utf-8') as draft_file:
             for locale, rows in json.load(draft_file).items():
-                catalog['drafts'].setdefault(locale, {}).update(rows)
+                drafts.setdefault(locale, {}).update(rows)
+    locale_assets = {}
+    catalog['draftAssets'] = {}
+    for locale, rows in drafts.items():
+        body = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
+        digest = hashlib.sha256(body.encode('utf-8')).hexdigest()[:10]
+        name = f'locale-{locale}.{digest}.json'
+        locale_assets[name] = body
+        catalog['draftAssets'][locale] = name
     js = 'window.ALLWALLET_LOCALE_CATALOG = ' + json.dumps(catalog, ensure_ascii=False) + ';\n' + js
     guides = {}
     guide_dir = os.path.join(ROOT, 'docs', 'user-guide')
@@ -133,13 +141,13 @@ def build():
     sw = ("// Birga Hamyon — yig'ilgan fayl. MANBASI: src/sw.js\n"
           "// Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi.\n") + sw
 
-    return {'index.html': out, js_name: js, css_name: css, 'sw.js': sw}, h, js_name, css_name
+    return {'index.html': out, js_name: js, css_name: css, 'sw.js': sw, **locale_assets}, h, js_name, css_name
 
 
 def current():
     got = {}
     for f in os.listdir(ROOT):
-        if re.match(r'^app\.[0-9a-f]{10}\.(js|css)$', f) or f in ('index.html', 'sw.js'):
+        if re.fullmatch(r'(app\.[0-9a-f]{10}\.(js|css)|locale-[a-zA-Z-]+\.[0-9a-f]{10}\.json)', f) or f in ('index.html', 'sw.js'):
             got[f] = io.open(os.path.join(ROOT, f), encoding='utf-8').read()
     return got
 
@@ -161,7 +169,7 @@ def write_dist(want, js_name, css_name, debug=False):
     if os.path.isdir(dist):
         shutil.rmtree(dist)
     os.makedirs(dist)
-    keep = ['index.html', js_name, css_name]
+    keep = ['index.html', js_name, css_name] + [name for name in want if name.startswith('locale-')]
     for f in keep:
         io.open(os.path.join(dist, f), 'w', encoding='utf-8').write(want[f])
     for f in DIST_EXTRA:

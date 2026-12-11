@@ -20,6 +20,10 @@ try {
       'window.guideTestSettings=(theme)=>{closeModal();if(theme){ENT.paidTier=()=> "premium";ENT.paidRemaining=()=>86400000;setAppearance(theme,false);}go("settings");};function openUserGuide(localeOverride){');
     await route.fulfill({response,body});
   });
+  const draftRequests=[];
+  page.on('request',request=>{
+    if(/\/locale-[a-zA-Z-]+\.[0-9a-f]{10}\.json$/.test(new URL(request.url()).pathname))draftRequests.push(request.url());
+  });
   await page.goto(base.href);
   await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDES?.uz?.length===41);
   assert.equal(await page.evaluate(()=>window.ALLWALLET_GUIDES.en.length),41);
@@ -59,9 +63,13 @@ try {
   assert.equal(await page.locator('.sheet:has([data-guide-content])').getAttribute('lang'),'ru');
   assert.equal(await page.locator('[data-guide-content] li').count(),41);
   if(screenshots)await page.screenshot({path:join(screenshots,'guide-ru.png')});
+  assert.equal(draftRequests.length,0);
+  await context.setOffline(false);
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=locale-preview]').click();
   const initialSample=page.locator('[data-locale-content]');
+  await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).waitFor();
+  assert.ok(draftRequests.some(url=>url.includes('/locale-hi.')));
   assert.equal(await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).count(),1);
   assert.equal(await initialSample.getByText('स्टॉक में बची मात्रा जाँचें।',{exact:true}).count(),1);
   assert.equal(await initialSample.locator('li').filter({hasText:'एक दिन सोना'}).count(),0);
