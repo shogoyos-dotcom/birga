@@ -1,0 +1,43 @@
+✓ schema.sql + grants + schema-02-security.sql qo‘llandi
+✓ Boshlang‘ich moliyaviy hash olindi
+✓ schema-03-indekslar.sql: `begin;` va `commit;` bor
+✓ schema-03-indekslar.sql: buzilgan nusxa XATO berdi (kutilgani)
+✓ schema-03-delta.sql: `begin;` va `commit;` bor
+✓ schema-03-delta.sql: buzilgan nusxa XATO berdi (kutilgani)
+✓ ATOMARLIK: buzilgan migratsiyadan keyin siyosatlar O‘ZGARMADI
+✓ ATOMARLIK: indekslar ham o‘zgarmadi
+✓ ATOMARLIK: delta jadvallari YARATILMADI
+✓ ATOMARLIK: yangi funksiyalar ham qolmadi
+✓ ATOMARLIK: moliyaviy yozuvlar tegilmadi
+✓ Ikkala taklif ham qo‘llandi
+✓ Migratsiyadan keyin moliyaviy hash BIR XIL
+✓ `search_path` qotirilmagan SECURITY DEFINER funksiya yo‘q
+✓ Yangi SECURITY DEFINER funksiyalar ro‘yxatda: add_member,change_log_prune,check_entry_group,check_move_group,check_settlement_group,claim_member,invite_link,invite_preview,is_member,log_change,member_role,members_block_token,my_groups,my_stock_groups,stock_visible
+✓ `log_change()`: PUBLIC, anon va authenticated — HECH BIRI chaqira olmaydi
+✓ `change_log_prune()`: PUBLIC, anon va authenticated — HECH BIRI chaqira olmaydi
+✓ `sync_rev()`: `anon` chaqira OLMAYDI
+✓ `sync_rev()`: `authenticated` chaqira oladi
+✓ `sync_delta()`: `anon` chaqira OLMAYDI
+✓ `sync_delta()`: `authenticated` chaqira oladi
+✓ `claim_member()`: `anon` chaqira OLMAYDI
+✓ `claim_member()`: `authenticated` chaqira oladi
+✓ `invite_link()`: `anon` chaqira OLMAYDI
+✓ `invite_link()`: `authenticated` chaqira oladi
+✓ `add_member()`: `anon` chaqira OLMAYDI
+✓ `add_member()`: `authenticated` chaqira oladi
+✓ `new_invite_token()`: na anon, na authenticated chaqira olmaydi
+✓ `my_groups()`: `authenticated` chaqira oladi (o‘z guruhlari)
+✓ `my_stock_groups()`: `authenticated` chaqira oladi (o‘z guruhlari)
+✓ Kirmagan odamga `my_groups()` BO‘SH massiv qaytaradi
+✓ `change_log` ga qo‘lda yozib bo‘lmaydi
+✓ `group_rev` ni qo‘lda o‘zgartirib bo‘lmaydi
+✓ Jurnal jadvallarida SELECT dan boshqa siyosat YO‘Q
+✓ ROLLBACK: siyosatlar asl holiga qaytdi
+✓ ROLLBACK: moliyaviy yozuvlar tegilmadi
+✓ ROLLBACK: jurnal jadvallari olib tashlandi
+✓ ROLLBACK dan keyin ham `search_path` siz definer yo‘q
+✓ ROLLBACK PHASE 02 himoyasini QAYTARMADI (anon hamon chaqira olmaydi)
+✓ Ikkala fayl ham ikki marta qo‘llanadi (idempotent)
+✓ Takroriy qo‘llashda ham moliyaviy hash bir xil
+
+HAMMASI O‘TDI

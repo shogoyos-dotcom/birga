@@ -1,0 +1,28 @@
+✓ O‘zbekcha menyu: Asosiy Amaliyotlar Ombor Guruhlar Hisobotlar Profil
+✓ O‘zbekcha ekran
+✓ Profilda 3 ta til tugmasi
+✓ Uchala til nomi ko‘rinadi
+✓ Ruscha menyu: Главная Операции Склад Группы Отчёты Профиль
+✓ Profil ruschaga o‘tdi
+✓ Hisob nomi ham tarjima qilindi (Naqd pul → Наличные)
+✓ Asosiy ekran ruscha
+✓ Kirim/Chiqim tarjima qilindi
+✓ Valyuta «сум» bo‘ldi
+✓ Oy nomi ruscha
+✓ Hisobot sarlavhalari ruscha
+✓ Hisobot bo‘limlari ruscha
+✓ Ombor ruscha
+✓ Tannarx tarjima qilindi
+✓ Son bilan qo‘shilgan matn ham to‘g‘ri: Товары (1)
+✓ Inglizcha menyu: Home Transactions Inventory Groups Reports Profile
+✓ Ombor inglizcha
+✓ Tannarx inglizcha
+✓ Modal sarlavhasi tarjima qilindi
+✓ Modal ichidagi yorliqlar ham
+✓ O‘lchov birligi QIYMATI o‘zbekcha qoldi (saqlash uchun): dona
+✓ Til tanlovi saqlanadi
+✓ O‘zbekchaga qaytdi
+✓ Matnlar asl holatda
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

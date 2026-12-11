@@ -1,0 +1,56 @@
+✓ Jonli manzil taqlid qilindi: shogoyos-dotcom.github.io
+✓ Productionда `?demo=1` HECH NARSA yozmadi (birga_v1 yo‘q)
+✓ Ekranda namuna amaliyotlari yo‘q
+✓ Namuna hisoblari ham yaratilmadi
+✓ JS xatosi yo‘q
+✓ Mahalliy (izolyatsiyalangan) muhitda `?demo=1` ishlaydi
+✓ Android (https://localhost): manzil taqlid qilindi
+✓ Android (https://localhost): `?demo=1` HECH NARSA yozmadi
+✓ Android (https://localhost): ekranda namuna yozuvlari yo‘q
+✓ Android (https://localhost): JS xatosi yo‘q
+✓ Android + Capacitor obyekti: manzil taqlid qilindi
+✓ Android + Capacitor obyekti: `?demo=1` HECH NARSA yozmadi
+✓ Android + Capacitor obyekti: ekranda namuna yozuvlari yo‘q
+✓ Android + Capacitor obyekti: JS xatosi yo‘q
+✓ Eski UIDSIZ kesh KO‘RSATILMADI
+✓ Egasi boshqa bo‘lgan kesh KO‘RSATILMADI
+✓ Eski umumiy kesh diskda JOYIDA QOLDI (o‘chirilmadi)
+✓ Begona kesh ham o‘chirilmadi — faqat ko‘rsatilmadi
+✓ Egasi mos keshdan guruhlar ko‘rindi (oflayn ham ishlaydi)
+✓ Egasi noma‘lum guruh birinchi kirishda KO‘RSATILMADI
+✓ Foydalanuvchiga saqlanib turgani aytildi
+✓ Diskda esa O‘CHIRILMADI
+✓ u1 guruhi ko‘rindi
+✓ Hisob almashgan zahoti oldingi hisob guruhi EKRANDAN KETDI (javobni kutmasdan)
+✓ Yangi hisob guruhi keldi
+✓ Oldingi hisob guruhi qaytib kelmadi
+✓ Oldingi hisobning keshi diskda qoldi (o‘chirilmadi)
+✓ Boshlang‘ich holat yuklandi
+✓ Tez javob qo‘llandi
+✓ Eskirgan javob kelgach ham YANGI holat joyida
+✓ Bitta foydalanuvchining ESKIRGAN javobi yangi holat ustiga YOZILMADI
+✓ Keshda ham yangi holat: YANGI javob guruhi
+✓ Buzilgan JSON: ogohlantirish kartasi chiqdi
+✓ Buzilgan JSON: «faqat o‘qish rejimi» aytildi
+✓ Buzilgan JSON: «+» tugmasi yashirilgan
+✓ Buzilgan JSON: yozish oynasi ochilmadi
+✓ Buzilgan JSON: sabab tushuntirildi
+✓ Buzilgan JSON: asl nusxa O‘ZGARMADI
+✓ Buzilgan JSON: buzilgan nusxa `birga_v1_broken` ga olindi
+✓ Noto‘g‘ri tuzilish: ogohlantirish kartasi chiqdi
+✓ Noto‘g‘ri tuzilish: «faqat o‘qish rejimi» aytildi
+✓ Noto‘g‘ri tuzilish: «+» tugmasi yashirilgan
+✓ Noto‘g‘ri tuzilish: yozish oynasi ochilmadi
+✓ Noto‘g‘ri tuzilish: sabab tushuntirildi
+✓ Noto‘g‘ri tuzilish: asl nusxa O‘ZGARMADI
+✓ Noto‘g‘ri tuzilish: buzilgan nusxa `birga_v1_broken` ga olindi
+✓ Tiklash oynasi RO rejimida ham ochiladi
+✓ Zaxiradan tiklangach ma‘lumot saqlandi (RO rejimi yopildi)
+✓ Buzilgan aslning nusxasi baribir saqlanib qoldi
+✓ «+» tugmasi qaytdi
+✓ O‘qish xatosi: ogohlantirish chiqdi
+✓ O‘qish xatosi: faqat o‘qish rejimi
+✓ O‘qish xatosi: «+» tugmasi yashirilgan
+✓ O‘qish xatosida ham asl ma‘lumot joyida (ustiga yozilmadi)
+
+HAMMASI O‘TDI

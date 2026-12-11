@@ -1,0 +1,90 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace "uz.birga.hamyon"
+    compileSdk rootProject.ext.compileSdkVersion
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId "uz.birga.hamyon"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        buildConfigField "boolean", "PLAY_BILLING_ENABLED", "false"
+        versionCode 512
+        versionName "0.5.12"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // ---- IMZOLASH: kalit REPODA EMAS (PHASE 04) ----------------------
+    // `android/keystore.properties` fayli `.gitignore` da. U bo'lmasa
+    // release build imzolanmaydi va bu ATAYLAB: imzolanmagan AAB ni
+    // Play ga yuklab bo'lmaydi, ya'ni tasodifan chiqarib yuborish
+    // xavfi yo'q. Yo'riqnoma: ANDROID-IMZOLASH.md
+    signingConfigs {
+        release {
+            def kp = rootProject.file('keystore.properties')
+            if (kp.exists()) {
+                def props = new Properties()
+                kp.withInputStream { props.load(it) }
+                storeFile file(props['storeFile'])
+                storePassword props['storePassword']
+                keyAlias props['keyAlias']
+                keyPassword props['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        // SINOV build i ALOHIDA ilova bo'lib o'rnatiladi
+        // (`uz.birga.hamyon.debug`), ya'ni telefonda production
+        // nusxasining ustiga tushmaydi va uning ma'lumotiga tegmaydi.
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (rootProject.file('keystore.properties').exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.android.billingclient:billing:9.1.0'
+    implementation 'com.google.android.gms:play-services-ads:24.9.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

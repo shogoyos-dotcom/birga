@@ -1,0 +1,49 @@
+✓ Eski dastur (origin/main) topildi: 335279 bayt
+✓ Eski dasturda avtomatik seed() bor edi — yangilanish shundan boshlanadi
+✓ Eski dastur bo‘sh hisobga namuna yozib qo‘ygan: 7 ta amaliyot
+✓ Yangilanishdan oldin 6 ta amaliyot bor
+✓ Shundan 2 tasi eski groupId li
+✓ Yangi versiya yuklandi (6 bo‘limli menyu)
+✓ Amaliyotlar soni o‘zgarmadi: 6
+✓ Hamma ID joyida
+✓ Eski groupId li yozuvlar O‘CHIRILMADI
+✓ Hash o‘zgarmadi — tx: 23ae5295cb1cd053
+✓ Hash o‘zgarmadi — acc: ce110daf3f5274b6
+✓ Hash o‘zgarmadi — cat: eec08a294c7fd840
+✓ Hash o‘zgarmadi — items: 11dd8a6d4f652b04
+✓ Hash o‘zgarmadi — stock: 7464f8f0fed1c6b1
+✓ Hash o‘zgarmadi — groups: 033fea3d880ba3c2
+✓ Hash o‘zgarmadi — entryTx: 4ccab5517e8083cc
+✓ Hash o‘zgarmadi — settings: ff3b452c69ff6a13
+✓ Hash o‘zgarmadi — budget: 57b76297efdc4ec1
+✓ Boshlang‘ich qoldiqlar o‘zgarmadi
+✓ entryTx bog‘lanishi saqlandi
+✓ Guruh hisob-kitobi va eslatmasi joyida
+✓ Til, mavzu va rang sozlamalari saqlandi
+✓ PIN qulfi tegilmadi
+✓ Boshqa ilovaning kaliti tegilmadi
+✓ Yangi kalit qo‘shilmadi (birga_sync bundan mustasno): 
+✓ Eski groupId li yozuvlar hisobga QO‘SHILMAYDI: 
+✓ Yangi foydalanuvchida boot HECH NARSA yozmaydi (birga_v1 yo‘q)
+✓ «Namuna ma‘lumot» yorlig‘i yo‘q
+✓ Soxta balans, kirim yoki chiqim yo‘q: 0 so'm | 0 so'm | 0 so'm | —
+✓ Soxta guruh ham yo‘q
+✓ ?demo=1 bilan namuna ma‘lumot yuklanadi (faqat test muhiti uchun)
+✓ Buzilgan asl nusxa BAYTMA-BAYT joyida
+✓ Nusxasi alohida kalitga olindi
+✓ Tiklash yo‘li taklif qilinadi
+✓ «Nusxani yuklab olish» tugmasi bor
+✓ Ekranlar bo‘ylab yurilsa ham asl nusxa o‘zgarmadi
+✓ Qayta yuklangandan keyin ham o‘zgarmadi
+✓ version yo‘q bo‘lsa ham yozuv saqlanadi (ustiga yozilmaydi)
+✓ Boshlang‘ich qoldiq ham joyida
+✓ Oflaynda ma‘lumot o‘zgarmadi
+✓ Oflaynda guruh keshi joyida
+✓ Tarmoq qaytgach ham o‘zgarmadi
+✓ Guruh keshi yo‘qolmadi: 1
+✓ Tashqi serverga yozish so‘rovi yo‘q: —
+✓ Supabase ga umuman so‘rov ketmadi: —
+   (tashqi so‘rovlar: fonts.googleapis.com, cdn.jsdelivr.net, fonts.gstatic.com, cbu.uz)
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

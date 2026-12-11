@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from './browser.mjs';
+
+const base=new URL(process.env.BIRGA_URL || 'http://127.0.0.1:8099');
+const browser=await chromium.launch();
+const screenshots=process.env.ALLWALLET_GUIDE_SCREENSHOTS;
+try {
+  const context=await browser.newContext({viewport:{width:320,height:720},serviceWorkers:'block'});
+  await context.route('**/*', route=>{
+    if(new URL(route.request().url()).origin!==base.origin)return route.abort();
+    if(new URL(route.request().url()).pathname==='/config.js')return route.fulfill({body:'',contentType:'application/javascript'});
+    return route.continue();
+  });
+  const page=await context.newPage();
+  await page.route(/app\.[a-f0-9]+\.js/,async route=>{
+    const response=await route.fetch();
+    const body=(await response.text()).replace('function openUserGuide(localeOverride){',
+      'window.guideTestSettings=(theme)=>{closeModal();if(theme){ENT.paidTier=()=> "premium";ENT.paidRemaining=()=>86400000;setAppearance(theme,false);}go("settings");};function openUserGuide(localeOverride){');
+    await route.fulfill({response,body});
+  });
+  const draftRequests=[];
+  page.on('request',request=>{
+    if(/\/locale-[a-zA-Z-]+\.[0-9a-f]{10}\.json$/.test(new URL(request.url()).pathname))draftRequests.push(request.url());
+  });
+  await page.goto(base.href);
+  await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDES?.uz?.length===41);
+  assert.equal(await page.evaluate(()=>window.ALLWALLET_GUIDES.en.length),41);
+  const financial=()=>page.evaluate(()=>localStorage.getItem('birga_v1'));
+  const before=await financial();
+  await context.setOffline(true);
+  await page.evaluate(()=>window.guideTestSettings());
+  if(screenshots){
+    await mkdir(screenshots,{recursive:true});
+    await page.screenshot({path:join(screenshots,'settings-uz.png'),fullPage:true});
+  }
+  await page.locator('[data-act=user-guide]').click();
+  assert.equal(await page.locator('[data-guide-content] li').count(),41);
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-uz.png')});
+  await page.locator('[data-guide-search]').fill('termoetiketka');
+  await page.locator('[data-guide-index="16"]').click();
+  assert.match(await page.locator('[data-guide-content]').innerText(),/500 000/);
+  await page.getByRole('button',{name:'Keyingi',exact:true}).click();
+  assert.match(await page.locator('[data-guide-content] h3').innerText(),/FIFO/);
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-uz-fifo.png')});
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=user-guide]').click();
+  assert.match(await page.locator('[data-guide-content] h3').innerText(),/FIFO/);
+  await page.getByRole('button',{name:'Mundarija'}).click();
+  assert.equal(await page.locator('[data-guide-content] li').count(),41);
+  assert.equal(await financial(),before);
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=set-lang][data-l=en]').click();
+  await page.locator('[data-act=user-guide]').click();
+  assert.equal(await page.locator('.sheet:has([data-guide-content])').getAttribute('lang'),'en');
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-en.png')});
+  await page.locator('[data-guide-search]').fill('thermal labels');
+  assert.ok(await page.locator('[data-guide-index="16"]').isVisible());
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=set-lang][data-l=ru]').click();
+  await page.locator('[data-act=user-guide]').click();
+  assert.equal(await page.locator('.sheet:has([data-guide-content])').getAttribute('lang'),'ru');
+  assert.equal(await page.locator('[data-guide-content] li').count(),41);
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-ru.png')});
+  assert.equal(draftRequests.length,0);
+  await context.setOffline(false);
+  await page.evaluate(()=>window.guideTestSettings());
+  await page.locator('[data-act=locale-preview]').click();
+  const initialSample=page.locator('[data-locale-content]');
+  await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).waitFor();
+  assert.ok(draftRequests.some(url=>url.includes('/locale-hi.')));
+  assert.equal(await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).count(),1);
+  assert.equal(await initialSample.getByText('स्टॉक में बची मात्रा जाँचें।',{exact:true}).count(),1);
+  assert.equal(await initialSample.locator('li').filter({hasText:'एक दिन सोना'}).count(),0);
+  const languageBeforePreview=await financial();
+  for(const [locale, label, direction] of [['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr']]){
+    await page.locator('[data-locale-preview]').selectOption(locale);
+    const sample=page.locator('[data-locale-content]');
+    const expectedCount=Number((await sample.locator('p.note').innerText()).split('/')[1]);
+    assert.equal(await sample.locator('li').count(),expectedCount);
+    assert.equal(await sample.getAttribute('lang'),locale);
+    assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),direction);
+    assert.equal(await sample.locator('li > span').first().innerText(),label);
+    if(screenshots)await page.screenshot({path:join(screenshots,`locale-preview-${locale}.png`)});
+    await page.locator('[data-locale-guide]').click();
+    const guide=page.locator('.sheet:has([data-guide-content])');
+    assert.equal(await guide.getAttribute('lang'),locale);
+    assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),direction);
+    assert.equal(await guide.locator('li').count(),41);
+    if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
+    await page.evaluate(()=>window.guideTestSettings());
+    await page.locator('[data-act=locale-preview]').click();
+  }
+  assert.equal(await page.locator('[data-act=set-lang][data-l=ru]').getAttribute('aria-pressed'),'true');
+  assert.equal(await financial(),languageBeforePreview);
+  assert.deepEqual(await page.locator('[data-act=set-lang]').evaluateAll(buttons=>buttons.map(button=>button.dataset.l)),['uz','ru','en']);
+  for(const theme of ['emerald','mint','gold','royal','amethyst','titanium','pearl','ocean']){
+    await page.evaluate(theme=>window.guideTestSettings(theme),theme);
+    assert.equal(await page.locator('html').getAttribute('data-glass'),theme);
+    for(const width of [320,360,390,412,460]){
+      await page.setViewportSize({width,height:720});
+      assert.ok(await page.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),`${theme}/${width}px settings overflow`);
+    }
+    if(screenshots)await page.screenshot({path:join(screenshots,`settings-${theme}.png`),fullPage:true});
+  }
+  console.log('PASS — 41 chapters, offline search, chapter navigation, resume and unchanged financial storage');
+} finally {
+  await browser.close();
+}

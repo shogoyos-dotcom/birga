@@ -27,6 +27,7 @@ const stock = [
   { id: 's5', itemId: 'i3', type: 'out', qty: 900, price: 5, date: D, txId: null }
 ];
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(d => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
@@ -99,11 +100,13 @@ await pg.fill('#omsearch', ''); await pg.waitForTimeout(400);
 await pg.click('.row[data-act="open-item"]'); await pg.waitForTimeout(400);
 must(/‹ Tovarlar/.test(await pg.locator('.back-btn').textContent()), 'Tovar ekranidan orqaga — Tovarlar ro‘yxatiga');
 
-// ---------- 1 oylik grafik ----------
-await pg.click('[data-screen="home"]'); await pg.waitForTimeout(400);
-must(await pg.locator('[data-act="chmon"][data-n="1"]').count() > 0, 'Asosiyda «1 oy» tugmachasi bor');
-await pg.click('[data-act="chmon"][data-n="1"]'); await pg.waitForTimeout(400);
-must(/— kunlar/.test(await pg.locator('#screen').textContent()), '1 oyga o‘tdi — kunlik grafik chiqdi');
+// ---------- 1 oylik grafik (Hisobotlar ▸ Kassa) ----------
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
+// davr filtri «Oy» bo'lganda davr grafigi KUNLAR bo'yicha chiziladi
+must(await pg.locator('.pchart').count() === 1, 'Davr grafigi kartasi bor');
+must(await pg.locator('.pchart #chscroll').count() === 1, 'Oy tanlansa davr grafigi kunlik bo‘ladi');
+must(await pg.locator('.hchart [data-act="chmon"]').count() === 3, 'Tarix grafigida 3 ta davr tugmasi (3/6/12)');
 
 // ---------- o'rnatish tugmasi ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);

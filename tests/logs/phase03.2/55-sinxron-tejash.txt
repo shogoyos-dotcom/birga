@@ -1,0 +1,25 @@
+✓ Guruh yuklandi
+✓ Guruh summasi ekranda: 480 000
+✓ Boshida to‘liq sinxron bo‘ldi (1 ta so‘rov)
+✓ Nazorat summasi ham so‘raldi (1 ta)
+✓ O‘ZGARMAGAN holatda uch marta tekshirildi, TO‘LIQ SINXRON BO‘LMADI (1 → 1)
+✓ Tekshirgich esa har safar so‘raldi (4)
+✓ Raqam o‘zgarmadi — ma‘lumot joyida
+✓ Holat «Sinxron» deb turadi (tekshirgich javob berdi)
+✓ Summa o‘zgargach AYNAN BIR MARTA to‘liq sinxron bo‘ldi (1 → 2)
+✓ Yangi jami ekranda: 605 000 (480 000 + 125 000)
+✓ Yangi amaliyot keldi
+✓ Keyingi tekshiruvda yana yuklanmadi (summa endi mos)
+✓ O‘CHIRILGAN yozuv tekshirgich orqali sezildi: jami yana 480 000
+✓ O‘chirish ham AYNAN BITTA to‘liq sinxron chaqirdi (2 → 3)
+✓ Tekshirgich xato bersa — jim o‘tilmaydi, TO‘LIQ sinxron qilinadi (3 → 4)
+✓ Internet yo‘q — na tekshirgich, na to‘liq sinxron so‘ralmadi
+✓ Holat «Internet yo‘q» deb turadi
+✓ Eski serverda ham guruh ko‘rinadi
+✓ Funksiya yo‘q — AVVALGIDEK to‘liq sinxron ishlaydi (1 → 3)
+✓ Bir marta aniqlangach tekshirgich qayta so‘ralmaydi (1)
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI
+
+✅ HAMMA TEST O'TDI

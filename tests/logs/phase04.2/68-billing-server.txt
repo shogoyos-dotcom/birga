@@ -1,0 +1,91 @@
+✓ schema-04-2-billing.sql qo‘llandi
+✓ ikkinchi marta ham qo‘llandi (idempotent)
+
+--- 1. Sinov tasdiqlangan hisobni talab qiladi ---
+✓ Emailsiz (anonim) hisobga sinov BERILMAYDI
+✓ Grant yozuvi ham yaratilmadi
+✓ Emailli hisobga sinov berildi
+✓ Email xeshi bo‘yicha grant yozildi
+
+--- 2. Hisobni qayta yaratish ---
+✓ Ikkinchi grant YARATILMADI — email normallashtirildi
+✓ Muddat O‘ZGARMADI: yangi 30 kun berilmadi
+✓ Yangi hisobda ham «sinov ishlatilgan»
+✓ Email OCHIQ saqlanmagan (faqat xesh)
+
+--- 3. Grantlar maxfiy ---
+✓ Mijoz `trial_grants` ni O‘QIY OLMAYDI
+✓ Tuz ham yopiq
+✓ `email_key()` ni chaqira olmaydi
+
+--- 4. Xarid topshirish ---
+✓ Holat — `pending`: pending
+✓ `verified` false — HUQUQ YO‘Q
+✓ To‘langan muddat yo‘q
+✓ Tarif hali Free: free
+✓ Token `pending` holatda yozildi
+✓ Uch marta topshirilsa ham AYNAN BITTA token qatori
+✓ Obuna qatori ham bitta
+
+--- 5. Boshqa hisobning xaridi ---
+✓ A foydalanuvchi B ning tokenini o‘zlashtira olmadi
+✓ Token egasi o‘zgarmadi
+✓ A begona tokenni KO‘RMAYDI ham
+
+--- 6. Soxta token ---
+✓ Juda qisqa token rad etiladi
+✓ Bo‘sh token rad etiladi
+✓ Soxta token ham HUQUQ BERMAYDI (server tekshiruvigacha)
+
+--- 7. Ruxsatsiz o‘zgartirish ---
+✓ Mijoz `verified` ni yoza olmaydi
+✓ `purchase_tokens` ham yopiq
+✓ `apply_sub_event()` ni mijoz CHAQIRA OLMAYDI
+✓ `apply_sub_event_by_token()` ham yopiq
+✓ `rtdn_enqueue()` ham yopiq
+✓ Urinishlardan keyin ham tarif Free
+
+--- 8. Server tasdiqladi ---
+✓ Edge Function holatni qo‘lladi
+✓ Holat — active, verified
+✓ Tarif — Premium: premium
+✓ To‘langan muddat yozildi
+✓ Token «qabul qilindi» deb belgilandi
+
+--- 9. Noto‘g‘ri tartibdagi RTDN ---
+✓ ESKI hodisa (T0 < T1) RAD ETILDI
+✓ Holat o‘zgarmadi — hali active
+✓ YANGI hodisa (T2) qo‘llandi
+✓ Holat — cancelled
+✓ BEKOR QILINDI, lekin to‘langan muddatgacha huquq SAQLANDI
+
+--- 10. Refund va revoke ---
+✓ Refund qo‘llandi
+✓ Holat — refunded
+✓ To‘langan muddat TOZALANDI — huquq yo‘q
+✓ Revoke token bo‘yicha qo‘llandi
+✓ Holat — revoked
+✓ Noma‘lum token — hech narsa o‘zgarmaydi
+
+--- 11. Takroriy RTDN ---
+✓ Birinchi xabar navbatga qo‘yildi
+✓ AYNAN O‘SHA xabar ikkinchi marta QABUL QILINMADI
+✓ Navbatda bitta yozuv
+
+--- 12. Parallel so‘rovlar ---
+✓ Oltita parallel so‘rovdan keyin ham AYNAN BITTA token qatori
+✓ Obuna qatori ham bitta
+✓ Parallel so‘rov ham huquq bermadi
+
+--- 13. Hisob almashishi ---
+✓ A faqat O‘Z obunasini ko‘radi
+✓ Begona tokenlar ko‘rinmaydi
+✓ A ning holati o‘zgarmadi (sinovda)
+
+--- 14. Ma‘lumot daxlsizligi ---
+✓ Narx ustuni YO‘Q (tasdiqlanmagan narx bazaga yozilmaydi)
+✓ `subscriptions` da yozish siyosati yo‘q
+✓ `purchase_tokens` da ham yo‘q
+✓ Maxfiy jadvallarda siyosat umuman yo‘q — hamma narsa rad etiladi
+
+HAMMASI O‘TDI

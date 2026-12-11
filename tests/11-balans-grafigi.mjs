@@ -26,6 +26,7 @@ const grp = {
   settlements: [], items: [], stock: []
 };
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(g => {
   localStorage.setItem('birga_v1', JSON.stringify({

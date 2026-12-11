@@ -1,0 +1,23 @@
+✓ Guruhlar ekranida ogohlantirish bor
+✓ Aynan 7 ta yozuv o‘qilmadi deb yozilgan
+✓ Sabab va «server da joyida qoladi» aytilgan
+✓ Jami xarajat 100 000 (buzuq 60 000 qo‘shilmadi va 0 ham bo‘lmadi)
+✓ Buzuq ulushli amaliyot jamiga kirmadi
+✓ To‘g‘ri amaliyot ko‘rinadi
+✓ Matn summali amaliyot KO‘RSATILMADI
+✓ Buzuq ulushli amaliyot KO‘RSATILMADI
+✓ Bo‘sh summali amaliyot KO‘RSATILMADI
+✓ Ishonchsiz katta summa ham KO‘RSATILMADI
+✓ Guruh ekranida ham ogohlantirish bor
+✓ Hech qayerda «0 so‘m» paydo bo‘lmadi
+✓ Tovar ko‘rinadi (tovarning o‘zi buzilmagan)
+✓ Ombor harakati bittagina qoldi
+✓ Qoldiq qiymati 30 000 (10 × 3 000)
+✓ Jami prihod ham 30 000 — buzuq prihod qo‘shilmadi
+✓ Buzuq narxli rasxod SOTUV ga 0 bo‘lib kirmadi (harakat umuman yo‘q)
+✓ Buzuq miqdorli harakat hisobga kirmadi
+✓ JS xatolari yo‘q
+✓ Toza javobdan keyin ogohlantirish yo‘qoldi
+✓ Toza javobda ham jami 100 000
+
+HAMMASI O‘TDI

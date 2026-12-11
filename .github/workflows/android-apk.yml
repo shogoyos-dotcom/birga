@@ -1,0 +1,223 @@
+# SINOV (debug) APK ni yig'adi va Artifact sifatida yuklaydi.
+#
+# XAVFSIZLIK: APK `config.debug.js` bilan yig'iladi — backend UMUMAN
+# sozlanmagan. Yuklashdan OLDIN APK ichida production manzili yoki
+# anon kaliti yo'qligi tekshiriladi; topilsa job YIQILADI va hech
+# narsa yuklanmaydi. Release AAB izolyatsiyalangan va imzosiz.
+name: android-debug-apk
+
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'src/**'
+      - 'admin/**'
+      - 'android/**'
+      - 'tools/build.py'
+      - 'tools/check-android-artifact.py'
+      - 'capacitor.config.json'
+      - 'config.debug.js'
+      - 'package.json'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Veb qismini yig‘ish (sinov konfiguratsiyasi bilan)
+        run: |
+          python3 tools/build.py --check
+          python3 tools/build.py --dist --debug
+          grep -q 'apiUrl: *""' dist/config.js \
+            || { echo '::error::sinov buildida backend SOZLANGAN'; exit 1; }
+
+      - name: Capacitor sync
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync android
+
+      # `sdkmanager` runner ning PATH ida YO'Q — u
+      # `$ANDROID_HOME/cmdline-tools/<ver>/bin/` da turadi va versiya
+      # papkasi obrazga qarab o'zgaradi (`latest`, `19.0`, ...).
+      # Shuning uchun uni QIDIRAMIZ; topilmasa obrazdagi tayyor
+      # paketlar bilan davom etamiz va Gradle o'zi aytadi.
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/sdk}}"
+          test -d "$SDK" || { echo "::error::Android SDK topilmadi"; exit 1; }
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "sdk.dir=$SDK" > android/local.properties
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true)
+          if [ -z "$SM" ] && [ -x "$SDK/tools/bin/sdkmanager" ]; then SM="$SDK/tools/bin/sdkmanager"; fi
+          if [ -n "$SM" ]; then
+            echo "sdkmanager: $SM"
+            echo "$(dirname "$SM")" >> "$GITHUB_PATH"
+            yes | "$SM" --licenses >/dev/null 2>&1 || true
+            "$SM" "platforms;android-36" "build-tools;36.0.0" "platform-tools" >/dev/null \
+              || echo "::warning::sdkmanager paketlarni o‘rnatolmadi — obrazdagilari ishlatiladi"
+          else
+            echo "::warning::sdkmanager topilmadi — obrazdagi tayyor SDK ishlatiladi"
+          fi
+          echo "--- mavjud platformalar:"; ls "$SDK/platforms" 2>/dev/null || true
+          echo "--- build-tools:";         ls "$SDK/build-tools" 2>/dev/null || true
+
+      - name: Debug APK and isolated unsigned release AAB
+        run: cd android && ./gradlew --no-daemon assembleDebug bundleRelease
+
+      - name: Native ELF, APK ZIP alignment and bundle alignment
+        run: |
+          set -o pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          python3 tools/check-android-artifact.py "$APK" "$AAB" | tee android-audit.txt
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c -P 16 4 "$APK"
+          curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o /tmp/birga-bundletool.jar
+          java -jar /tmp/birga-bundletool.jar validate --bundle="$AAB"
+          java -jar /tmp/birga-bundletool.jar dump config --bundle="$AAB" | grep PAGE_ALIGNMENT_16K
+          sha256sum "$AAB" >> android-audit.txt
+          cat android-audit.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: APK production serverga ULANMASLIGINI tekshirish
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK" || { echo '::error::APK yo‘q'; exit 1; }
+          python3 tools/prod-config.py > /tmp/prod.txt   # topilmasa YIQILADI
+          URL=$(sed -n 1p /tmp/prod.txt)
+          KEY=$(sed -n 2p /tmp/prod.txt)
+          rm -rf /tmp/apkx && mkdir -p /tmp/apkx && unzip -qo "$APK" -d /tmp/apkx
+          if grep -rqF "$URL" /tmp/apkx; then
+            echo "::error::APK ichida production manzili TOPILDI"; exit 1; fi
+          if grep -rqF -- "$KEY" /tmp/apkx; then
+            echo "::error::APK ichida production anon kaliti TOPILDI"; exit 1; fi
+          grep -q 'apiUrl: *""' /tmp/apkx/assets/public/config.js \
+            || { echo '::error::APK ichidagi config.js sozlangan'; exit 1; }
+          echo "✓ APK production serverga ulanmaydi"
+
+      - name: APK OCR modellari
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apk = Path('android/app/build/outputs/apk/debug/app-debug.apk')
+          with ZipFile(apk) as z:
+              for lang in ('eng', 'rus', 'uzb', 'uzb_cyrl'):
+                  name = f'assets/public/ocr/tessdata/{lang}.traineddata'
+                  with z.open(name) as model:
+                      assert model.read(2) == bytes((31, 139)), name
+          PY
+
+      - name: SHA-256
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          mkdir -p apk-out
+          cp android-audit.txt apk-out/
+          cp "$APK" apk-out/birga-hamyon-debug.apk
+          cd apk-out
+          sha256sum birga-hamyon-debug.apk | tee birga-hamyon-debug.apk.sha256
+          echo "### Sinov APK" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -l birga-hamyon-debug.apk | awk '{print "hajm: "$5" bayt"}' >> "$GITHUB_STEP_SUMMARY"
+          cat birga-hamyon-debug.apk.sha256 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: birga-hamyon-debug-apk
+          path: apk-out/
+          retention-days: 14
+          if-no-files-found: error
+
+  smoke-api36-16k:
+    name: Android 16 / 16 KB emulator smoke
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: birga-hamyon-debug-apk
+          path: apk-out
+
+      - name: Boot isolated emulator and launch debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -c /dev/kvm ]]; then
+            echo "::error::NOT VERIFIED — KVM unavailable"
+            exit 1
+          fi
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/allwallet-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          tools="$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -1)")"
+          image='system-images;android-36;google_apis_ps16k;x86_64'
+          (set +o pipefail; yes | "$tools/sdkmanager" --licenses) >/dev/null
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > "$RUNNER_TEMP/sdkmanager-smoke.log"
+          "$tools/avdmanager" create avd -n allwallet_qa_36_16k -k "$image" <<< no
+          "$ANDROID_HOME/emulator/emulator" -avd allwallet_qa_36_16k -port 5554 -no-window -no-audio \
+            -no-boot-anim -no-snapshot -memory 3072 -gpu swiftshader_indirect -feature -Vulkan > "$RUNNER_TEMP/allwallet-emulator.log" 2>&1 &
+          emu=$!
+          adb_bin="$ANDROID_HOME/platform-tools/adb"
+          adb=("$adb_bin" -s emulator-5554)
+          cleanup() {
+            status=$?
+            if ((status!=0)); then
+              timeout 10 "${adb[@]}" shell dumpsys activity exit-info uz.birga.hamyon.debug || true
+              timeout 10 "${adb[@]}" logcat -b crash -d -t 120 || true
+              timeout 10 "${adb[@]}" logcat -d -t 800 |
+                grep -E 'FATAL EXCEPTION|AndroidRuntime|libc.*Fatal|uz\.birga\.hamyon\.debug' | tail -80 || true
+              tail -30 "$RUNNER_TEMP/allwallet-emulator.log" | grep -v 'pubkey' || true
+            fi
+            kill "$emu" 2>/dev/null || true
+            exit "$status"
+          }
+          trap cleanup EXIT
+          boot=''
+          for ((i=0;i<90;i++)); do
+            boot="$(timeout 5 "${adb[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            [[ "$boot" == 1 ]] && break
+            kill -0 "$emu"
+            sleep 3
+          done
+          [[ "$boot" == 1 ]]
+          [[ "$("${adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')" == 36 ]]
+          [[ "$("${adb[@]}" shell getconf PAGE_SIZE | tr -d '\r')" == 16384 ]]
+          "${adb[@]}" shell svc wifi disable
+          "${adb[@]}" shell svc data disable
+          (cd apk-out && sha256sum -c birga-hamyon-debug.apk.sha256)
+          "${adb[@]}" install apk-out/birga-hamyon-debug.apk
+          "${adb[@]}" shell am start -W -n uz.birga.hamyon.debug/uz.birga.hamyon.MainActivity
+          sleep 8
+          "${adb[@]}" shell pidof uz.birga.hamyon.debug
+          activity="$("${adb[@]}" shell dumpsys activity activities)"
+          grep -m1 -E '(mResumedActivity|topResumedActivity).*uz\.birga\.hamyon\.debug' <<< "$activity"
+          echo 'PASS — fresh debug APK launch on API 36, runtime page size 16384 bytes' >> "$GITHUB_STEP_SUMMARY"
+
+          "${adb[@]}" exec-out screencap -p > "$RUNNER_TEMP/android-16-16kb.png"
+          python3 -c 'import sys; data=open(sys.argv[1],"rb").read(); assert data.startswith(bytes.fromhex("89504e470d0a1a0a")) and len(data)>1000' "$RUNNER_TEMP/android-16-16kb.png"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-16-16kb-screenshot
+          path: ${{ runner.temp }}/android-16-16kb.png
+          retention-days: 14
+          if-no-files-found: error

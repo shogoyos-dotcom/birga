@@ -1,0 +1,25 @@
+✓ Oddiy amal saqlandi va ko‘rinadi
+✓ Foydalanuvchiga «saqlanmadi» deb aytildi: Qurilma xotirasi to‘ldi — OXIRGI AMAL SAQLANMADI.
+
+Ba‘zi che
+✓ Saqlanmagan amal EKRANDA ham qolmadi
+✓ Ogohlantirish kartasi chiqdi
+✓ Oldingi (saqlangan) amal joyida
+✓ Diskda faqat saqlangan amal bor: [150000]
+✓ Xotira bo‘shagach amal yana saqlanadi
+✓ Ogohlantirish kartasi yo‘qoldi
+✓ Ikkinchi oyna birinchisining amalini ko‘rdi
+✓ IKKALA oynaning amali ham saqlandi: 2 (100000, 300000)
+✓ Birinchi oyna ham ikkalasini ko‘radi
+✓ Katta summada NaN/Infinity yo‘q
+✓ Katta summa to‘liq ko‘rinadi
+✓ Diskda ham aynan shu son: 999999999999
+✓ Hisobotlarda ham NaN yo‘q
+✓ Tarmoq o‘n ikki marta uzilgach ham ma‘lumot joyida
+✓ Diskdagi nusxa ham joyida
+✓ Oflaynda holat aniq aytiladi
+✓ 200 render dan keyin DOM o‘smadi: 123 → 123
+✓ Ilova hamon ishlayapti
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI

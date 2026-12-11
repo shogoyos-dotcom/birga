@@ -12,13 +12,14 @@ pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to l
 // u esa SB_UID ga qarab ishlaydi. Bulut bloklangani uchun SB_UID normalda null
 // bo'lib qoladi va bu oynalar umuman ochilmaydi. Shuning uchun sahifani yo'lda
 // ushlab, "kirgan foydalanuvchi u1" holatini taqlid qilamiz.
-await pg.route('**/index.html*', async route => {
+await pg.route('**/app.*.js', async route => {
   const res = await route.fetch();
   const body = (await res.text())
     .replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
   await route.fulfill({ response: res, body });
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const ME = '__me__';
 const now = new Date(), ym = now.toISOString().slice(0, 7);
@@ -56,16 +57,12 @@ await pg.click('#fab'); await pg.waitForTimeout(500);
 const amt = pg.locator('#modal input[name="amount"]');
 must(await amt.count() === 1, 'Amaliyot oynasi ochildi');
 
-// Telefon klaviaturasida + va × tugmalari YO'Q — shuning uchun maydon ostida
-// o'z amal tugmalarimiz bo'lishi SHART, aks holda ifoda yozib bo'lmaydi.
-must(await pg.locator('#modal .calcpad:not([hidden])').count() === 0, 'Tugmalar fokusdan oldin yashirin');
-await amt.click(); await pg.waitForTimeout(300);
-const keys = pg.locator('#modal .calcpad:not([hidden]) .ckey');
-must(await keys.count() === 6, 'Fokusda 6 ta amal tugmasi chiqadi');
-must((await keys.allTextContents()).join('') === '+−×÷()', 'Tugmalar: + − × ÷ ( )');
-
-// faqat raqam yozib, amallarni TUGMADAN bosamiz
-const key = t => pg.locator('#modal .calcpad .ckey', { hasText: t }).first();
+must(await pg.locator('#modal .calc-sheet:not([hidden])').count() === 0, 'Klaviatura fokusdan oldin yashirin');
+await amt.click();
+const keys = pg.locator('#modal .calc-sheet:not([hidden]) [data-key]');
+must(await keys.count() === 21, 'Bitta to‘liq kalkulyator ochiladi');
+must((await keys.allTextContents()).join('') === 'C()⌫789÷456×123−0,=+Tayyor', 'Tugmalar kerakli tartibda');
+const key = t => pg.locator('#modal .calc-sheet [data-key="'+t+'"]');
 await amt.type('3');
 await key('×').tap();
 await amt.type('45000');
@@ -79,7 +76,7 @@ must(await pg.evaluate(() => document.activeElement && document.activeElement.na
      'Tugma bosilganda fokus maydonda qoladi (klaviatura yopilmaydi)');
 await pg.locator('#modal input[name="note"]').click(); await pg.waitForTimeout(400);
 must(await amt.inputValue() === '135 500', 'Tugma bilan yozilgani ham songa aylanadi (minglik ajratilgan)');
-must(await pg.locator('#modal .calcpad:not([hidden])').count() === 0, 'Maydondan chiqqanda tugmalar yashirinadi');
+must(await pg.locator('#modal .calc-sheet:not([hidden])').count() === 0, 'Maydondan chiqqanda tugmalar yashirinadi');
 
 await amt.click();
 await amt.fill('3*45000');
@@ -102,6 +99,43 @@ must(await pg.locator('#modal .calcline:not([hidden])').count() === 0, 'Chala if
 await amt.fill('(100000+50000)/3'); await pg.waitForTimeout(250);
 must(/50 000/.test(await pg.locator('#modal .calcline:not([hidden])').first().textContent()),
      'Qavs va bo‘lish ham ishlaydi: (100 000 + 50 000) ÷ 3 = 50 000');
+await amt.fill('1/0');
+await key('=').click();
+must(/Son yoki ifodani/.test(await pg.locator('.calc-sheet [role=status]').textContent()), 'Nolga bo‘lish rad etiladi');
+await amt.fill('(100000+50000)/3');
+await key('done').click();
+must(await amt.inputValue() === '50 000', 'Tayyor natijani maydonga qo‘yadi');
+const note = pg.locator('#modal input[name="note"]');
+await note.fill('QA CATEGORY DRAFT');
+await pg.getByRole('button',{name:'Yangi kategoriya'}).click();
+await pg.locator('.inline-category input').fill('QA Synthetic');
+await pg.locator('.inline-category').getByRole('button',{name:'Saqlash'}).click();
+must(await pg.locator('#tcat option:checked').textContent() === 'QA Synthetic', 'Yangi kategoriya avtomatik tanlandi');
+must(await note.inputValue() === 'QA CATEGORY DRAFT' && await amt.inputValue() === '50 000','Kategoriya qoralamani saqladi');
+if(process.env.BIRGA_SMART_SCREENSHOTS)await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/kategoriya.png'});
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await amt.click();
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/kalkulyator.png'});
+}
+const originalViewport=pg.viewportSize();
+const originalTheme=await pg.locator('html').getAttribute('data-theme');
+await amt.click();
+for(const theme of ['light','dark']){
+  await pg.evaluate(value=>{document.documentElement.dataset.theme=value;document.documentElement.style.fontSize='125%';},theme);
+  for(const width of [320,360,390,412,460]){
+    await pg.setViewportSize({width,height:740});
+    const bounds=await pg.locator('.calc-sheet').boundingBox();
+    const done=await key('done').boundingBox();
+    must(!!bounds&&bounds.x>=0&&bounds.x+bounds.width<=width+1&&done.height>=44,
+      'Kalkulyator sig‘adi va tugma 44 px dan kichik emas: '+theme+' '+width);
+  }
+}
+await pg.evaluate(value=>{
+  if(value===null)document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.dataset.theme=value;
+  document.documentElement.style.fontSize='';
+},originalTheme);
+await pg.setViewportSize(originalViewport);
 // ================= MINGLIK AJRATISH =================
 // Pul maydonida yozayotganda 2500000 → «2 500 000».
 await amt.fill(''); await amt.click();
@@ -121,6 +155,7 @@ await pg.locator('#modal input[name="note"]').click(); await pg.waitForTimeout(3
 must(await amt.inputValue() === '135 000', 'Kalkulyator natijasi ham ajratilgan holda yoziladi');
 // saqlanadigan son toza
 await amt.click(); await amt.fill(''); await amt.type('2500000', { delay: 25 });
+await key('done').click();
 await pg.click('#modal button[type="submit"]'); await pg.waitForTimeout(700);
 must(await pg.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('birga_v1'));
@@ -143,9 +178,35 @@ must(lines.some(x => /8 500/.test(x)), 'Narx maydonida ham: 8 000 + 500 = 8 500'
 await closeModal();
 
 // ================= FOIZ BILAN BO'LISH =================
-await pg.click('[data-screen="groups"]'); await pg.waitForTimeout(400);
-await pg.click('.row.tap'); await pg.waitForTimeout(500);
-await pg.click('#fab'); await pg.waitForTimeout(600);
+/* SOBIT `waitForTimeout` CI da yetmay qolardi: guruh ekrani hali
+   chizilmaganda `#fab` bosilib, BOSHQA oyna ochilardi va
+   «Guruh amaliyoti oynasi ochildi» yiqilardi (bitta commit bir
+   yurgizishda o'tib, boshqasida yiqilgan). Shuning uchun endi
+   HAQIQIY holat kutiladi: guruh ro'yxati, keyin guruh ekrani
+   (`[data-act="gtab"]` faqat o'sha ekranda bor), keyin oyna. */
+await pg.click('[data-screen="groups"]');
+await pg.locator('#screen .row.tap').first().waitFor({ state: 'visible', timeout: 15000 });
+await pg.click('#screen .row.tap');
+await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 15000 });
+/* `pg.click('#fab')` CI da qayta-qayta yiqilardi (uch marta
+   kuzatildi): ilova boot dan keyin bir necha marta qayta
+   chiziladi (CLAUDE.md ▸ 40) va `.fab-wrap` qisqa vaqt
+   `hidden` bo‘lib turadi, Playwright esa ko‘rinishni KUTADI va
+   30 s dan keyin yiqiladi.
+
+   Yechim — `closeModal()` dagidek: bosishni DOM orqali beramiz.
+   Shunda ko‘rinish tekshiruvi chetlab o‘tiladi, lekin bosishning
+   O‘ZI haqiqiy bo‘lib qoladi (ilovaning global `click`
+   tinglovchisi ishlaydi). Tugmaning BORLIGI baribir
+   tekshiriladi — regressiya jim o‘tmaydi. */
+must(await pg.locator('#fab').count() === 1, 'Guruh ekranida «+» tugmasi bor');
+for (var fabTry = 0; fabTry < 4; fabTry++) {
+  await pg.locator('#fab').evaluate(e => e.click()).catch(() => {});
+  await pg.locator('#modal #mseg').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+  if (await pg.locator('#modal #mseg').count() === 1) break;
+  await closeModal().catch(() => {});
+  await pg.locator('#screen [data-act="gtab"]').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+}
 must(await pg.locator('#modal #mseg').count() === 1, 'Guruh amaliyoti oynasi ochildi (ega sifatida)');
 must(await pg.locator('#modal [data-m="pct"]').count() === 1, '«Foiz» tugmasi bor');
 
@@ -225,6 +286,32 @@ must(await pg.evaluate(() => document.getElementById('modal')._readSplits()) ===
 await pin.nth(1).fill('5+5'); await pg.waitForTimeout(400);
 shares = (await pg.locator('#modal .calc').allTextContents()).map(x => x.replace(/\s+/g, ' ').trim());
 must(/145 000/.test(shares[1]), 'Foiz maydonida ham hisoblanadi: 5+5 = 10% → 145 000');
+
+await pg.fill('#modal #eamt','150000');
+await pg.locator('#modal [data-m=exact]').click();
+const exact=pg.locator('#splitbox .split-line input');
+must((await exact.evaluateAll(inputs=>inputs.map(i=>i.value))).every(value=>value===''),'Aniq rejimida ulushlar bo‘sh');
+await exact.nth(0).fill('80000');
+await exact.nth(1).fill('40000');
+await exact.nth(2).fill('20000');
+must(/Qoldi 10 000/.test(await pg.locator('#sstat').textContent()),'Qoldiq 10 000');
+must(await pg.evaluate(()=>document.querySelector('#modal')._readSplits())===null,'Kam ulush saqlanmaydi');
+await exact.nth(2).fill('40000');
+must(/Ortiqcha 10 000/.test(await pg.locator('#sstat').textContent()),'Ortiqcha 10 000');
+await exact.nth(2).fill('30000');
+await pg.locator('#modal [data-m=equal]').click();
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await pg.locator('#splitbox').scrollIntoViewIfNeeded();
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/teng-ulush.png'});
+}
+await pg.locator('#modal [data-m=exact]').click();
+must(await exact.nth(0).inputValue()==='80 000' && await exact.nth(2).inputValue()==='30 000','Rejim almashganda qoralama saqlanadi');
+const exactOut=await pg.evaluate(()=>document.querySelector('#modal')._readSplits());
+must(exactOut?.map(row=>row.share).join(',')==='80000,40000,30000','Aniq summalar qayta masshtablanmaydi');
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await pg.locator('#splitbox').scrollIntoViewIfNeeded();
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/aniq-ulush.png'});
+}
 
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
 await b.close();

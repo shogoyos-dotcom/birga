@@ -6,12 +6,12 @@ let fails = 0;
 const must = (c, m) => { const l = (c ? '✓ ' : '✗ FAIL ') + m; console.log(l); if (!c) fails++; };
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 390, height: 1500 }, hasTouch: true, isMobile: true,
-                             serviceWorkers: 'block' });
+                             serviceWorkers: 'block', timezoneId: 'UTC' });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
 // guruh egasi sifatida ishlaymiz
-await pg.route('**/index.html*', async route => {
+await pg.route('**/app.*.js', async route => {
   const res = await route.fetch();
   await route.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',") });
 });
@@ -51,7 +51,8 @@ must(await pg.locator('[data-act="oscope"][data-s="g1"]').count() === 1, 'Bir bo
 await pg.screenshot({ path: (process.argv[2] || '.') + '/h-ombor-eslatma.png' });
 await pg.click('[data-act="oscope"][data-s="g1"]'); await pg.waitForTimeout(600);
 t = (await pg.locator('#screen').textContent()).replace(/\s+/g, ' ');
-must(/ETIKETKA/.test(t) && !/Guruh ombori/.test(t), 'O‘tgandan keyin eslatma yo‘qoladi: guruh ombori ochiq');
+must(/ETIKETKA/.test(t) && await pg.locator('[data-act="oscope"][data-s="g1"]').count() === 0,
+  'Guruh omborida profil almashtirish eslatmasi yopildi');
 must(await pg.locator('[data-act="nav"][data-screen="moves"]').count() === 1, 'Guruh omborida ham Harakatlar bor');
 
 // ============ ZAMETKA ============
@@ -130,7 +131,7 @@ if (await pg.locator('[data-act="sign-out"]').count()) {
 // endi Ismoilning o'zi bo'lib kiramiz
 const ctx2 = await b.newContext({ viewport: { width: 390, height: 1300 }, serviceWorkers: 'block' });
 const pg2 = await ctx2.newPage();
-await pg2.route('**/index.html*', async r0 => {
+await pg2.route('**/app.*.js', async r0 => {
   const res = await r0.fetch();
   await r0.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u2',") });
 });

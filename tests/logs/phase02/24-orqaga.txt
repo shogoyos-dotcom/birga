@@ -1,0 +1,24 @@
+✓ Asosiy ekranda boshlanadi
+✓ Profilga o‘tdik
+✓ Orqaga — Omborga qaytdi
+✓ Yana orqaga — Amaliyotlar
+✓ Yana orqaga — Asosiy
+✓ Amaliyot oynasi ochildi
+✓ Orqaga bosilsa avval oyna yopiladi
+✓ Ekran o‘zgarmaydi
+✓ Ilova joyida
+✓ Chiqishdan oldin so‘rov oynasi chiqadi
+✓ Matni tushunarli
+✓ Ikkita tugma: «Yo‘q» va «Ha, chiqaman»
+✓ «Yo‘q» bosilsa yopiladi
+✓ Ilova joyida qoladi
+✓ Keyingi safar ham so‘raydi
+✓ So‘rov ochiq turganda orqaga — so‘rov yopiladi
+✓ Ilova baribir joyida
+✓ Tarix o‘smaydi (3 → 3)
+✓ Qulf chiqdi
+✓ Qulfda chiqish so‘ralmaydi
+✓ Qulf joyida qoladi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

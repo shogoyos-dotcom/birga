@@ -1,0 +1,45 @@
+✓ sync_delta() kursorni JSONB (guruh bo‘yicha) oladi
+✓ Eski GLOBAL kursorli imzo qoldirilmadi
+✓ A kichik seq oldi (5), B kattasini (6)
+✓ A ning jurnal yozuvi hali KO‘RINMAYDI (commit qilinmagan)
+✓ G2 ning kursori B gacha surildi: 6
+✓ G1 ning kursori A dan O‘TIB KETMADI: 3 < 5
+✓ A commit qilgach yozuvi YETIB KELDI: A yozuvi
+✓ B ning yozuvi ikkinchi marta yuborilmadi
+✓ Ikkinchi yozuvchi GURUH QULFIDA kutayapti
+✓ Kutayotgan yozuvchi `seq` ni OLMADI: 7 → 7 (qulf seq dan oldin)
+✓ Ikkala yozuv ham jurnalda: entries:7,entries:8
+✓ Hech bir guruhning revisiyasi ORQAGA QAYTMADI
+✓ Ikkala guruhning revisiyasi ham o‘sdi
+✓ Hammasi olindi (more = false)
+✓ Faqat o‘zgargan guruhning qatori keldi: FAQAT-G1
+✓ G2 ning kursori O‘ZGARMADI
+✓ G1 ning kursori surildi
+✓ Jurnal tozalandi: 14 qator
+✓ Jurnal bo‘shadi
+✓ Tozalangan nuqta (watermark) YOZILDI
+✓ Eski kursorga `too_old` qaytdi — to‘liq sinxron talab qilinadi
+✓ Yangi kursorda `too_old` chiqmaydi
+✓ Jurnal BO‘SH bo‘lganda ham eski kursor aniqlandi (03.3 dagi teshik yopildi)
+✓ `sync_rev()` dan olingan urug‘ kursori `too_old` EMAS
+✓ `authenticated` jurnalni tozalay OLMAYDI
+✓ `anon` ham tozalay olmaydi
+✓ Tozalash funksiyasida `search_path` qotirilgan
+✓ Watermark jadvaliga foydalanuvchi YOZA OLMAYDI
+✓ `too_old` chiqmadi (kursor haqiqiy)
+✓ Begona guruhning qatori javobga TUSHMADI
+✓ Begona guruh kursordan CHIQARILDI: {"bb111111-1111-1111-1111-111111111111":14,"bb222222-2222-2222-2222-222222222222":12}
+✓ Begona guruh revisiyasi ham ko‘rinmaydi
+✓ O‘z guruhlarimiz kursorda qoldi
+✓ Tozalash ishladi: 7 qator
+✓ Watermark OCHIQ tranzaksiyaning seq idan OSHMADI: 21 < 22
+✓ Floor dan past JONLI qator qolmadi
+✓ `too_old` chiqmadi (kursor to‘liq)
+✓ Commit qilingach yozuv delta bilan YETIB KELDI: OCHIQ TRANZAKSIYA
+✓ 03.3 da GLOBAL kursorli imzo bor edi
+✓ Yangilangach eski imzo QOLMADI
+✓ Yangi (guruh bo‘yicha) imzo qo‘yildi
+✓ Watermark jadvali qo‘shildi
+✓ Qulf endi `seq` dan OLDIN olinadi
+
+HAMMASI O‘TDI

@@ -1,0 +1,74 @@
+   .. web/1000 amaliyotlar
+   .. web/1000 qidiruv
+   .. web/1000 hisobotlar
+   .. web/1000 ombor
+   .. web/1000 xotira
+   .. web/1000 saqlash
+   .. web/1000 eksport
+web / 1000: boot 422 ms, amaliyotlar 94 ms, hisobot 49 ms, ombor 148 ms, saqlash 284 ms, eksport 317 ms, import 133 ms, heap 9.5 MB, xato 0
+   .. web/10000 amaliyotlar
+   .. web/10000 qidiruv
+   .. web/10000 hisobotlar
+   .. web/10000 ombor
+   .. web/10000 xotira
+   .. web/10000 saqlash
+   .. web/10000 eksport
+web / 10000: boot 397 ms, amaliyotlar 107 ms, hisobot 173 ms, ombor 162 ms, saqlash 481 ms, eksport 2744 ms, import 834 ms, heap 17.4 MB, xato 0
+web / 25000: LocalStorage ga sig‘madi
+web / 50000: LocalStorage ga sig‘madi
+web / 100000: LocalStorage ga sig‘madi
+   .. sqlite/1000 amaliyotlar
+   .. sqlite/1000 qidiruv
+   .. sqlite/1000 hisobotlar
+   .. sqlite/1000 ombor
+   .. sqlite/1000 xotira
+   .. sqlite/1000 saqlash
+   .. sqlite/1000 eksport
+sqlite / 1000: boot 498 ms, amaliyotlar 116 ms, hisobot 62 ms, ombor 69 ms, saqlash 278 ms, eksport 349 ms, import 147 ms, heap 9.5 MB, xato 0
+   .. sqlite/10000 amaliyotlar
+   .. sqlite/10000 qidiruv
+   .. sqlite/10000 hisobotlar
+   .. sqlite/10000 ombor
+   .. sqlite/10000 xotira
+   .. sqlite/10000 saqlash
+   .. sqlite/10000 eksport
+sqlite / 10000: boot 338 ms, amaliyotlar 97 ms, hisobot 120 ms, ombor 167 ms, saqlash 340 ms, eksport 2763 ms, import 714 ms, heap 17.4 MB, xato 0
+   .. sqlite/25000 amaliyotlar
+   .. sqlite/25000 qidiruv
+   .. sqlite/25000 hisobotlar
+   .. sqlite/25000 ombor
+   .. sqlite/25000 xotira
+   .. sqlite/25000 saqlash
+   .. sqlite/25000 eksport
+sqlite / 25000: boot 506 ms, amaliyotlar 94 ms, hisobot 241 ms, ombor 301 ms, saqlash 534 ms, eksport 6606 ms, import 1796 ms, heap 28.0 MB, xato 0
+   .. sqlite/50000 amaliyotlar
+   .. sqlite/50000 qidiruv
+   .. sqlite/50000 hisobotlar
+   .. sqlite/50000 ombor
+   .. sqlite/50000 xotira
+   .. sqlite/50000 saqlash
+   .. sqlite/50000 eksport
+   !! eksport/import: TimeoutError: page.waitForFunction: Timeout 120000ms exceeded.
+sqlite / 50000: boot 825 ms, amaliyotlar 135 ms, hisobot 171 ms, ombor 297 ms, saqlash 546 ms, eksport 9131 ms, import — ms, heap 57.5 MB, xato 0
+   .. sqlite/100000 amaliyotlar
+   .. sqlite/100000 qidiruv
+   .. sqlite/100000 hisobotlar
+   .. sqlite/100000 ombor
+   .. sqlite/100000 xotira
+   .. sqlite/100000 saqlash
+   .. sqlite/100000 eksport
+   !! eksport/import: TimeoutError: page.waitForFunction: Timeout 120000ms exceeded.
+sqlite / 100000: boot 1045 ms, amaliyotlar 147 ms, hisobot 134 ms, ombor 240 ms, saqlash 612 ms, eksport 18733 ms, import — ms, heap 104.0 MB, xato 0
+
+| Rejim | Amaliyot | Hujjat | Ochilish | Amaliyotlar | Qidiruv | Hisobotlar | Ombor (FIFO) | Saqlash | Eksport | Import | JS heap | Xato |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| web | 1 000 | 242 KB | 422 ms | 94 ms | 17 ms | 49 ms | 148 ms | 284 ms | 317 ms | 133 ms | 9.5 MB | 0 |
+| web | 10 000 | 2.4 MB | 397 ms | 107 ms | 25 ms | 173 ms | 162 ms | 481 ms | 2744 ms | 834 ms | 17.4 MB | 0 |
+| web | 25 000 | 5.4 MB | LocalStorage ga sig‘madi | | | | | | | | | |
+| web | 50 000 | 8.5 MB | LocalStorage ga sig‘madi | | | | | | | | | |
+| web | 100 000 | 14.7 MB | LocalStorage ga sig‘madi | | | | | | | | | |
+| sqlite | 1 000 | 242 KB | 498 ms | 116 ms | 18 ms | 62 ms | 69 ms | 278 ms | 349 ms | 147 ms | 9.5 MB | 0 |
+| sqlite | 10 000 | 2.4 MB | 338 ms | 97 ms | 22 ms | 120 ms | 167 ms | 340 ms | 2763 ms | 714 ms | 17.4 MB | 0 |
+| sqlite | 25 000 | 5.4 MB | 506 ms | 94 ms | 32 ms | 241 ms | 301 ms | 534 ms | 6606 ms | 1796 ms | 28.0 MB | 0 |
+| sqlite | 50 000 | 8.5 MB | 825 ms | 135 ms | 32 ms | 171 ms | 297 ms | 546 ms | 9131 ms | — ms | 57.5 MB | 0 |
+| sqlite | 100 000 | 14.7 MB | 1045 ms | 147 ms | 86 ms | 134 ms | 240 ms | 612 ms | 18733 ms | — ms | 104.0 MB | 0 |

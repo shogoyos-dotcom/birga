@@ -1,0 +1,30 @@
+✓ Guruhlarda grafik bor
+✓ «Hammasini bir martaga hisoblash» olib tashlandi
+✓ Hisobotlarda «Oxirgi 6 oy» tarix grafigi bor
+✓ Grafikda ustunlar chizilgan: 3 ta
+✓ Grafikda izoh (legend) bor
+✓ Ikki xil rang ishlatilgan: rgb(7, 137, 122) / rgb(184, 75, 48)
+✓ Davr grafigi alohida kartada
+✓ Tarix grafigi mustaqil davrga egaligi yozilgan
+✓ Amaliyotlarda kategoriya grafigi bor
+✓ Kategoriya ustunlari chizilgan
+✓ Eng katta kategoriya to‘liq ustun (100%)
+✓ Filtr «Kirim» ga o‘tsa grafik ham o‘zgaradi
+✓ Bo‘sh omborda + bosilsa avval tovar oynasi ochiladi
+✓ Tovar saqlangach prihod oynasi o‘zi ochiladi
+✓ Oxirgi kirim narxi = 8 so‘m (eng keyin kiritilgani)
+✓ O‘rtacha kirim narxi = 7.09 so‘m (780 000 / 110 000)
+✓ Qoldiq qiymati FIFO bo‘yicha: 185 000 so‘m (15 000×7 + 10 000×8)
+✓ Harakatlar ro‘yxatida eng yangisi tepada: Prihod7-dek · 8 so'm/dona+10 000 dona80 
+✓ Tovar tanlashda «+ Yangi tovar…» bor
+✓ «Yangi tovar» tanlansa tovar oynasi ochiladi
+✓ Yangi tovar saqlangach, prihod oynasi o‘sha tovar bilan ochiladi
+✓ Belgilanmagan holatda izoh: Faqat ombor hisobi: qoldiq ko‘payadi, pul harakati
+✓ Belgilangach aniq summa: Amaliyotlar bo‘limiga 50 000 so'm CHIQIM yoziladi — tovar uc
+✓ Profilda «Hisobni noldan boshlash» tugmasi bor
+✓ Amaliyotlar va ombor tozalandi
+✓ Hisoblar qoldig‘i va byudjet 0
+✓ Guruhlar soni o‘zgarmadi (oldin 1, keyin 1)
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI (28 ta)

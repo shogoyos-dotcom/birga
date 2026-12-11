@@ -1,0 +1,83 @@
+--- 1. Billing hozircha o‘chiq ---
+✓ Sabab ochiq yozilgan
+✓ Narx yo‘qligi aytilgan
+✓ Xarid tugmasi KO‘RSATILMAYDI
+✓ «Xaridni tiklash» tugmasi bor
+✓ U ham o‘chiq turibdi
+✓ Ekranda narx YO‘Q
+
+--- 2. Obuna holatlari ---
+✓ free → tarif Free (kutilgan Free)
+✓ trial → tarif Free (kutilgan Free)
+✓ active → tarif Premium (kutilgan Premium)
+✓ pending → tarif Free (kutilgan Free)
+✓ grace → tarif Premium (kutilgan Premium)
+✓ hold → tarif Free (kutilgan Free)
+✓ paused → tarif Free (kutilgan Free)
+✓ cancelled → tarif Premium (kutilgan Premium)
+✓ expired → tarif Free (kutilgan Free)
+✓ refunded → tarif Free (kutilgan Free)
+✓ revoked → tarif Free (kutilgan Free)
+
+--- 3. Tekshirilmagan xarid ---
+✓ `verified` false → HUQUQ YO‘Q, tarif Free
+✓ Server tasdiqlagach — Business
+✓ Holat ko‘rsatildi: Faol
+✓ Avtomatik yangilanish aytildi
+✓ Keyingi to‘lov sanasi bor
+
+--- 4. Muddat tugadi ---
+✓ Muddat o‘tgan → Free
+
+--- 5. Bekor qilingan obuna ---
+✓ Bekor qilingan, lekin tarif hali Premium
+✓ Holat — «Bekor qilingan»
+✓ Avtomatik yangilanish o‘chiq
+✓ Muddatgacha ishlashi yozilgan
+✓ Sana yorlig‘i to‘g‘ri
+
+--- 6. Oflayn huquq chegarasi ---
+✓ Onlayn — Premium
+✓ Qisqa oflaynda huquq SAQLANADI
+✓ Kesh eskirgach pullik tarif BERILMAYDI: Free
+✓ Sababi ekranda yozilgan
+✓ Ma‘lumotga ta‘sir qilmasligi aytilgan
+✓ Ma‘lumot DAXLSIZ (SHA-256 o‘sha)
+
+--- 7. Telefon soati ---
+✓ Boshida Premium
+✓ Soat orqaga surilsa ham tarif oshmaydi: Premium
+✓ Soat oldinga surilsa muddat TUGAYDI (xavfsiz tomon)
+
+--- 8. Keshni qo‘lda o‘zgartirish ---
+✓ Server «free» degach qo‘lda yozilgan «business» BEKOR bo‘ldi
+
+--- 9. Sinov uchun email kerak ---
+✓ Anonim hisobga sabab yozilgan
+✓ Anonim hisobda sinov tugmasi KO‘RSATILMAYDI
+✓ «Email qo‘shish» tugmasi bor
+✓ Qurilma kuzatilmasligi ochiq yozilgan
+✓ Serverga sinov so‘ralmadi
+✓ Email bog‘langach sinov tugmalari chiqdi
+
+--- 10. Eski javob ---
+✓ Sekin ESKI javob tez YANGI javobni bosib ketmadi: Free
+
+--- 11. Ma‘lumot daxlsizligi ---
+✓ Obuna bekor qilindi — SHA-256 O‘ZGARMADI
+✓ Yozuvlar soni o‘sha: {"tx":1,"items":1,"stock":1}
+✓ Amaliyot ko‘rinadi
+✓ Qo‘shish tugmasi joyida — hech narsa to‘silmadi
+✓ Ombor tovari ko‘rinadi
+
+--- 12. Maxfiy ma‘lumot ---
+✓ Yig‘ilgan JS o‘qildi
+✓ Service account va service_role kaliti ILOVADA YO‘Q
+✓ Play Developer API ga ilovadan chaqiruv yo‘q
+✓ Billing bayrog‘i yig‘ilgan faylda bor
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI
+
+✅ HAMMA TEST O'TDI
+EXIT=0

@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 // Qulf: PIN kod, grafik kalit (chizib ham, bosib ham), fonda turgach qayta so'rash
 import { chromium } from './browser.mjs';
 
@@ -10,6 +12,7 @@ const pg = await b.newPage({ viewport: { width: 390, height: 1200 }, hasTouch: t
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const locked = async () => (await pg.locator('#lockscreen').getAttribute('hidden')) === null;
 const sub = async () => (await pg.locator('#lockscreen #lksub').textContent()).replace(/\s+/g, ' ');
@@ -107,6 +110,10 @@ must(!(await locked()), 'Birma-bir bosib ham ochiladi («Tayyor»)');
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
 await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
 must(await pg.locator('[data-act="lock-off"]').count() === 1, 'Qulfni o‘chirish tugmasi bor');
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await pg.locator('[data-act="lock-bio"]').scrollIntoViewIfNeeded();
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/biometrika-sozlamalari.png'});
+}
 pg.once('dialog', d => d.accept());
 await pg.click('[data-act="lock-off"]'); await pg.waitForTimeout(500);
 must((await pg.evaluate(() => localStorage.getItem('birga_lock'))) === null, 'Qulf o‘chdi');
@@ -114,6 +121,11 @@ await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700)
 must(!(await locked()), 'Endi so‘ramaydi');
 
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
+const source=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
+const nativeCheck=source.slice(source.indexOf('function bioMaybe('),source.indexOf('function b64('));
+const ctx=vm.createContext({isNative:()=>true,bioNative:()=>({isAvailable:async()=>({isAvailable:true})}),window:{}});
+vm.runInContext(nativeCheck,ctx);
+must(await new Promise(resolve=>ctx.bioMaybe(resolve)), 'WebAuthn bo‘lmasa ham Android biometrik plagini ishlatiladi');
 await b.close();
 console.log('\n' + (fails ? fails + ' TA YIQILDI' : 'HAMMASI O‘TDI'));
 process.exit(fails ? 1 : 0);

@@ -1,0 +1,99 @@
+--- 1. Yangi foydalanuvchi ---
+✓ Tarif — Free: Free
+✓ Sinov faol emas
+✓ Sinov AVTOMATIK berilmadi
+✓ `trial_start` UMUMAN chaqirilmadi (avtomatik faollashtirish yo‘q)
+✓ Keshda ham free: {"t":"free","u":false}
+
+--- 2. Chegaralar majburlanmaydi ---
+✓ «Tariflar va obuna» ekrani ochildi
+✓ Uchta tarif solishtiriladi: |Free|Premium|Business
+✓ Guruh chegaralari: Guruh soni|3|25|100
+✓ Narx TASDIQLANMAGANI ochiq yozilgan
+✓ Ekranda haqiqiy sotuv narxi KO‘RSATILMAYDI
+✓ Chegaralar hozir majburiy emasligi yozilgan
+✓ Haqiqiy xarid yo‘qligi yozilgan
+✓ Boshlang‘ich SHA-256: b707911afc4e59dd…
+
+--- 3. Sinovni boshlash ---
+✓ Premium va Business uchun sinov tugmasi bor
+✓ Karta so‘ralmasligi yozilgan
+✓ Avtomatik pul olinmasligi yozilgan
+✓ Sinov bir marta berilishi yozilgan
+✓ Joriy tarif — Premium: Premium
+✓ Qolgan kun — 30: 30
+✓ Tugash sanasi ko‘rsatildi: 5-yan 2027
+✓ Serverga AYNAN BIR marta so‘raldi
+✓ Jadvalda Premium ustuni belgilandi: 25
+
+--- 4. Tarif o‘zgarganda ma‘lumot ---
+✓ Tarif o‘zgardi, SHA-256 O‘ZGARMADI
+✓ Yozuvlar soni o‘sha: {"transactions":2,"groups":1,"items":1,"stock":1,"accounts":1}
+
+--- 5. Telefon vaqtini o‘zgartirish ---
+✓ Soat 60 kun ORQAGA surilganda ham qolgan kun 30 dan oshmadi: 30
+✓ Soat 40 kun oldinga surilsa sinov TUGAGAN hisoblanadi
+✓ Tarif Free ga qaytdi (xavfsiz tomon): Free
+✓ Soat tiklangach sinov yana 30 kun: 30
+
+--- 5b. Tarif pasayganda yozuvlar ---
+✓ Free ga tushganda ham guruh KO‘RINADI
+✓ Amaliyot ko‘rinadi
+✓ Ombor tovari ko‘rinadi
+✓ Qo‘shish tugmasi joyida — amal to‘silmagan
+✓ SHA-256 o‘zgarmadi
+
+--- 6. Ilovani qayta o‘rnatish ---
+✓ Serverda «sinov ishlatilgan» belgisi qoldi: {"Tarif":"Premium","Sinov":"Premium — bepul","Qolgan kun":"30","Tugash sanasi":"5-yan 2027"}
+✓ Qayta o‘rnatishdan keyin YANGI `trial_start` chaqirilmadi
+✓ Sinov bir martaligini ekran aytadi
+
+--- 7. Sinov ichida tarif almashtirish ---
+✓ Almashtirish tugmalari bor
+✓ Tarif Business ga almashdi: Business
+✓ Tugash sanasi O‘ZGARMADI: 5-yan 2027 = 5-yan 2027
+✓ Buni ekran ham aytadi
+
+--- 8. Hisob almashishi ---
+✓ Yangi hisob — Free: Free
+✓ Oldingi hisobning sinovi O‘TMADI
+✓ Egasiga qaytganda huquq ham qaytdi
+
+--- 9. Oflayn ishlash ---
+✓ Oflaynda oxirgi TASDIQLANGAN huquq ishlaydi: Premium
+✓ Holat kesh ekani ochiq yozilgan
+✓ Oflaynda ham ma‘lumot daxlsiz (SHA-256 o‘sha)
+✓ Oflaynda amaliyotlar ochiladi
+✓ Oflaynda yangi sinov serverga SO‘RALMADI
+
+--- 10. Ruxsatsiz tarif almashtirish ---
+✓ Server «free» degach telefondagi «business» BEKOR bo‘ldi: Free
+✓ Kesh ham serverning javobi bilan almashdi
+✓ Egasi boshqa bo‘lgan kesh ISHLATILMADI
+
+--- 11. Eski versiya bilan moslik ---
+✓ Eski serverda tarif — Free (ilova yiqilmaydi)
+✓ Foydalanuvchiga SQL kerakligi aytildi
+✓ «Ilova usiz ham ishlaydi» deb yozilgan
+✓ Eski serverda ham ma‘lumot daxlsiz
+
+--- 12. Tarif pasayganda daxlsizlik ---
+✓ Sinov tugagach Free: Free
+✓ Sinov faol emas
+✓ Tarif PASAYDI, SHA-256 baribir O‘ZGARMADI
+✓ Hamma yozuv joyida: {"transactions":2,"groups":1,"items":1,"stock":1,"accounts":1}
+✓ Shaxsiy amaliyotlar ko‘rinadi
+✓ Qo‘shish tugmasi joyida — amal to‘silmagan
+✓ Ombor tovari ko‘rinadi
+
+--- 13. Zaxira va JS xatolari ---
+✓ Free ga qaytgandan keyin ham zaxira olinadi: 1406 bayt
+✓ Zaxira konverti to‘g‘ri
+✓ Zaxirada ikkala amaliyot ham bor
+✓ JS xatolari yo‘q
+✓ Yakunda ham SHA-256 o‘zgarmagan
+
+HAMMASI O‘TDI
+
+✅ HAMMA TEST O'TDI
+EXIT=0
