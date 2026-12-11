@@ -20,9 +20,11 @@ try {
     const body=(await response.text()).replace('function nativeInit(){',`
       window.smartTest = {
         scan: SMART_CHECK.scan,
-        open(){
+        open(headerless=false){
           var fixture = {id:'smart-group',name:'Sinov guruhi',currency:'UZS',
             members:[{id:'a',name:'Aziza',role:'owner'},{id:'b',name:'Bahrom',role:'editor'}],expenses:[]};
+          if(headerless)fixture.members=[
+            {id:'a',name:'Sardor',role:'owner'},{id:'b',name:'Izzat',role:'editor'},{id:'c',name:'Ali',role:'editor'}];
           SB_UID='fixture-user'; grp = () => fixture; canEdit=()=>true; onlineNow=()=>!window.testOffline;
           nat=name=>name==='Camera'?{getPhoto:async()=>{throw Error('denied');}}:null;
           BE.add=async (table,rows)=>{
@@ -109,6 +111,28 @@ try {
   assert.equal(batches[0].reduce((sum,row)=>sum+row.amount,0),110000);
   assert.ok(batches[0].every(row=>row.receipt===null));
   assert.equal(await fingerprint(),before);
+  await p.evaluate(()=>window.smartTest.open(true));
+  await p.locator('#sc-lang').selectOption('en',{force:true});
+  const headerless=await readFile(new URL('./fixtures/qa-receipt-without-merchant.png',import.meta.url));
+  await p.locator('#sc-gallery').setInputFiles({name:'headerless.png',mimeType:'image/png',buffer:headerless});
+  await waitForInputValue(p.locator('[data-sc-line="1"][data-sc-key=name]'),'Choy',60000);
+  assert.equal(await p.locator('[data-sc=merchant]').inputValue(),'');
+  for (const [index,expected] of [['Osh','2','45000','90000'],['Choy','1','12000','12000']].entries()){
+    for(const [i,key] of ['name','qty','price','amount'].entries()){
+      assert.equal((await p.locator('[data-sc-line="'+index+'"][data-sc-key="'+key+'"]').inputValue()).replace(/\s/g,''),expected[i]);
+    }
+  }
+  assert.equal((await p.locator('[data-sc=total]').inputValue()).replace(/\s/g,''),'102000');
+  await p.locator('[data-sc-act=person][data-line="0"][data-member=a]').click();
+  await p.locator('[data-sc-act=person][data-line="0"][data-member=b]').click();
+  await p.locator('[data-sc-act=all][data-line="1"]').click();
+  await p.locator('[data-sc=currency]').fill('UZS');
+  await p.locator('[data-paid=a]').fill('102000');
+  assert.match(await p.locator('#sc-summary').innerText(),/Sardor.*49 000/);
+  assert.match(await p.locator('#sc-summary').innerText(),/Izzat.*49 000/);
+  assert.match(await p.locator('#sc-summary').innerText(),/Ali.*4 000/);
+  assert.equal(await p.evaluate(()=>window.batches.length),2);
+  if(dir){await p.locator('#sc-summary').scrollIntoViewIfNeeded();await p.screenshot({path:join(dir,'sarlavhasiz-chek.png')});}
   assert.deepEqual(failures,[]);
   console.log('HAMMASI O‘TDI — real local OCR, camera denial, review, offline, one atomic batch and stable retry, original SHA-256');
 }finally{await b.close();}
