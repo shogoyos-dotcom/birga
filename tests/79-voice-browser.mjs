@@ -18,7 +18,14 @@ try {
         open(){
           nat=name=>name==='Voice'?{
             availability:async()=>({local:true,system:true}),
-            record:async()=>{if(window.voiceError)throw Error(window.voiceError);return {text:'Bugun savdodan ikki million besh yuz ming tushdi'};},
+            record:async()=>{
+              if(window.voiceError)throw Error(window.voiceError);
+              if(window.testPhrases){
+                if(!window.testPhrases.length)return new Promise(()=>{});
+                return {text:window.testPhrases.shift()};
+              }
+              return {text:'Bugun savdodan ikki million besh yuz ming tushdi'};
+            },
             cancel:async()=>{},stop:async()=>{}
           }:null;
           openTxModal();
@@ -53,6 +60,21 @@ try {
   await page.locator('#tseg [data-t=income][aria-pressed=true]').waitFor();
   assert.equal(await page.locator('input[name=amount]').inputValue(),'2 500 000');
   assert.equal(await page.locator('select[name=accountId]').inputValue(),'');
+  assert.equal(await hash(),before);
+  await page.evaluate(()=>{
+    window.testPhrases=['Chiqim','Summa bir yuz ellik ming','Izoh taksi','Summani 160 mingga tuzat'];
+    window.voiceTest.open();
+  });
+  await page.locator('.inline-voice [data-vfield=start]').click();
+  await page.waitForFunction(()=>document.querySelector('#modal input[name=amount]')?.value==='160 000');
+  assert.equal(await page.locator('input[name=note]').inputValue(),'taksi');
+  assert.equal(await page.locator('#tseg [data-t=expense]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-vfield=pause]').click();
+  await page.locator('[data-vfield=resume]').waitFor();
+  if(process.env.BIRGA_VOICE_SCREENSHOTS)await page.screenshot({path:join(process.env.BIRGA_VOICE_SCREENSHOTS,'ovoz-amaliyotda.png')});
+  await page.locator('[data-vfield=undo]').click();
+  assert.equal(await page.locator('input[name=amount]').inputValue(),'150 000');
+  assert.equal(await page.locator('input[name=note]').inputValue(),'taksi');
   assert.equal(await hash(),before);
   console.log('PASS — mock microphone denial, explicit consent, network failure, and draft integrity');
 } finally {await browser.close();}

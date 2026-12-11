@@ -476,6 +476,9 @@
   .refresh-btn[aria-busy=true] svg{animation:refresh-spin 1s linear infinite}
   @keyframes refresh-spin{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){.refresh-btn[aria-busy=true] svg{animation:none}}
+  .inline-voice{display:flex;flex-wrap:wrap;gap:6px}
+  .inline-voice [role=status]{flex-basis:100%}
+  .inline-voice [role=status]:empty{display:none}
   .inline-category button{min-width:44px;min-height:44px}
   .calc-sheet{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:var(--ground);border-top:1px solid var(--line)}
   .calc-sheet[hidden]{display:none}

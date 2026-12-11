@@ -90,3 +90,5 @@ assert.equal(exact('80 000','40 000','20 000').remainder,10000);
 assert.equal(exact('80 000','40 000','40 000').remainder,-10000);
 assert.equal(exact('80 000','70 000','').valid,false);
 assert.equal(exact('80 000','70 000','0').valid,true);
+
+assert.equal(sc.parse('QA Cafe\nOsh 2 30000 60000 ; chegirma 10000\nJami 50000').lines[0].discount,'10000');
