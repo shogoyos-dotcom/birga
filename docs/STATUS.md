@@ -5,6 +5,8 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1E — v0.5.7 QA.** Mahalliy OCR, Aniq/Teng, kategoriya, kalkulyator, profil, kassa, biometrik yo‘l, SQL tugmasini olib tashlash, amaliyot ichidagi ovoz va yangilash integratsiya qilindi. Kassa migratsiyasi faqat vaqtinchalik PostgreSQL sinovida ishlatildi. Xiaomi 11T, Xiaomi 14T Pro va Android 16 NOT VERIFIED. [Skrinshotlar](../screenshots/phase06.1E/).
+
 **PHASE 06.1D.1 — v0.5.6 debug.** Obuna vaqti server tasdig‘i, qurilma soatlari va UID bo‘yicha saqlangan eng katta yosh bilan hisoblanadi. 7 kunlik oflayn huquqni restart yangilamaydi. Soat orqaga surilganda yangidan server tasdig‘i kerak. Premium mavzu vaqtida yopiladi va qayta tasdiqlanganda tiklanadi.
 
 **PHASE 06.1D — v0.5.5 debug.** AllWallet splash resursi API 31+ ga ulandi, fon #03120F va Android 15+ tizim insetlari qo‘llandi. Yangi o‘rnatishda qorong‘i Emerald Glass. Qolgan 7 mavzu uchun tasdiqlangan pulli Premium yoki Business talab qilinadi. Xiaomi 11T Android 14 da v0.5.4 → v0.5.5 yangilanishi, splash va bosh ekran tekshirildi. Xiaomi 14T Pro va Android 16 runtime NOT VERIFIED. [Dalillar](DEVICE-TEST-RESULTS.md).

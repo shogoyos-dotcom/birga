@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1E — v0.5.7 QA** | Avtomatik OCR, aniq ulush, ichki kategoriya, kalkulyator, profil tishli tugmasi, Android biometrika yo‘li, foydalanuvchi SQL tugmasini olib tashlash, amaliyot ichidagi ovoz, guruh kassasi va yangilash tugmalari. | [Sinov skrinshotlari](../screenshots/phase06.1E/) |
 | **PHASE 06.1D.1 — v0.5.6** | Obuna vaqtining UID bo‘yicha tiklanishi, soat blokirovkasi, aniq 7 kunlik oflayn chegara va ochiq Premium mavzu oynasining qayta tekshiruvi. | [91-regressiya](../tests/91-subscription-time-security.mjs) |
 | **PHASE 06.1D — v0.5.5** | Android splash yangilandi, Emerald Glass birinchi ochilish mavzusi, qolgan mavzular uchun obuna nazorati va 6 ta qo‘llanmada 32-bob yangilandi. | [Skrinshotlar](../screenshots/phase06.1D/) |
 | **PHASE 06.1C — sifat tahriri** | 20 tilli moliyaviy lug‘at, tekshirilgan xavfsizlik matnlari va 03–08 qoralama paketlari. Yangi tillar faqat namuna sifatida ko‘rinadi. | [Til holati](localization/LOCALIZATION-STATUS.md) |

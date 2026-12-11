@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFile,execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import vm from 'node:vm';
@@ -77,13 +77,38 @@ reset role;
 if(process.env.BIRGA_PGLITE_PATH){
   const {PGlite}=await import(pathToFileURL(process.env.BIRGA_PGLITE_PATH));
   const db=new PGlite();
-  try{ for(const sql of [...setup,scenario])await db.exec(sql); } finally{await db.close();}
+  try{
+    for(const sql of [...setup,scenario])await db.exec(sql);
+    const rollback=read('../schema-06-1E-group-cash-rollback.sql');
+    await assert.rejects(db.exec(rollback),/Cash records exist/);
+    await db.exec('rollback');
+    assert.equal((await db.query('select count(*) from group_cash_moves')).rows[0].count,3);
+  }finally{await db.close();}
 }else{
   assert.ok(!process.env.PGSERVICE && !process.env.PGHOSTADDR && /^127\.0\.0\.1$|^localhost$|^::1$/.test(process.env.PGHOST||''),'Set PGHOST to the isolated loopback fixture');
   const db='allwallet_cash_test_'+process.pid;
   const run=(name,input)=>execFileSync('psql',['-X','-v','ON_ERROR_STOP=1','-q','-d',name],{input,encoding:'utf8',stdio:['pipe','pipe','pipe']});
   run('postgres','create database '+db);
-  try{for(const sql of [...setup,scenario])run(db,sql);}finally{run('postgres','drop database '+db);}
+  try{
+    for(const sql of [...setup,scenario])run(db,sql);
+    const move='00000000-0000-4000-8000-000000000030';
+    const independent=['00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000032'];
+    run(db,`${auth(owner)}select group_cash_create_move('${group}','${move}','${item}','purchase',1,1000000,0,'2026-01-03',null,null);`);
+    const post=(id,amount)=>new Promise((resolve,reject)=>{
+      const sql=`${auth(owner)}select group_cash_post_payment('${group}','${move}','${id}',${amount});`;
+      execFile('psql',['-X','-v','ON_ERROR_STOP=1','-q','-d',db,'-c',sql],
+        (error,stdout,stderr)=>error?reject(new Error(stderr)):resolve(stdout));
+    });
+    const outcomes=await Promise.allSettled(independent.map(id=>post(id,700000)));
+    assert.equal(outcomes.filter(result=>result.status==='fulfilled').length,1);
+    assert.match(outcomes.find(result=>result.status==='rejected').reason.message,/payment_exceeds_balance/);
+    const shared='00000000-0000-4000-8000-000000000033';
+    await Promise.all([post(shared,300000),post(shared,300000)]);
+    const result=execFileSync('psql',['-X','-v','ON_ERROR_STOP=1','-At','-d',db,'-c',
+      `select count(*),sum(amount) from group_cash_payments where move_id='${move}'`],{encoding:'utf8'}).trim();
+    assert.equal(result,'2|1000000');
+  }finally{run('postgres','drop database '+db);}
+
 }
 const source=read('../src/index.html');
 const fifoStart=source.indexOf('function fifoMoves(');
