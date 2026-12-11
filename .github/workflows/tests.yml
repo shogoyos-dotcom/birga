@@ -82,22 +82,8 @@ jobs:
             || { echo 'sinov buildida backend SOZLANGAN — production ga ulanishi mumkin'; exit 1; }
           rm -rf dist
 
-      - name: Lug‘atda takroriy kalit yo‘qligini tekshirish
-        run: |
-          python3 - <<'PY'
-          import io, re, sys
-          from collections import Counter
-          s = io.open('src/index.html', encoding='utf-8').read()
-          a = s.index('var I18N = {')
-          b = a + re.search(r'\n\s*\};', s[a:]).start()
-          keys = re.findall(r'^\s*"((?:[^"\\]|\\.)*)":\s*\[', s[a:b], re.M)
-          dup = sorted(k for k, c in Counter(keys).items() if c > 1)
-          known = {'ombor yopiq', 'Tovar', 'Oziq-ovqat'}      # eskidan qolgan, zararsiz
-          new = [k for k in dup if k not in known]
-          print('kalitlar:', len(keys), '| takroriy:', dup)
-          if new:
-              print('YANGI TAKRORIY KALIT:', new); sys.exit(1)
-          PY
+      - name: Lokalizatsiya katalogi va qamrov hujjati
+        run: node tests/89-localization-catalog.mjs --require-full --check-status
 
       - name: Billing Edge Functions (izolyatsiyalangan testlar)
         run: |

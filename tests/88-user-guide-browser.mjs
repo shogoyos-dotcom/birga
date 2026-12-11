@@ -39,6 +39,7 @@ try {
   assert.match(await page.locator('[data-guide-content]').innerText(),/500 000/);
   await page.getByRole('button',{name:'Keyingi',exact:true}).click();
   assert.match(await page.locator('[data-guide-content] h3').innerText(),/FIFO/);
+  if(screenshots)await page.screenshot({path:join(screenshots,'guide-uz-fifo.png')});
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=user-guide]').click();
   assert.match(await page.locator('[data-guide-content] h3').innerText(),/FIFO/);
@@ -61,16 +62,18 @@ try {
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=locale-preview]').click();
   const initialSample=page.locator('[data-locale-content]');
-  assert.equal(await initialSample.locator('li').filter({hasText:'एक दिन के लिए टालें'}).count(),1);
-  assert.equal(await initialSample.locator('li').filter({hasText:'स्टॉक में बची मात्रा जाँचें।'}).count(),1);
+  assert.equal(await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).count(),1);
+  assert.equal(await initialSample.getByText('स्टॉक में बची मात्रा जाँचें।',{exact:true}).count(),1);
   assert.equal(await initialSample.locator('li').filter({hasText:'एक दिन सोना'}).count(),0);
   const languageBeforePreview=await financial();
   for(const [locale, label, direction] of [['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr']]){
     await page.locator('[data-locale-preview]').selectOption(locale);
     const sample=page.locator('[data-locale-content]');
+    const expectedCount=Number((await sample.locator('p.note').innerText()).split('/')[1]);
+    assert.equal(await sample.locator('li').count(),expectedCount);
     assert.equal(await sample.getAttribute('lang'),locale);
     assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),direction);
-    assert.equal(await sample.locator('li').first().innerText(),label);
+    assert.equal(await sample.locator('li > span').first().innerText(),label);
     if(screenshots)await page.screenshot({path:join(screenshots,`locale-preview-${locale}.png`)});
     await page.locator('[data-locale-guide]').click();
     const guide=page.locator('.sheet:has([data-guide-content])');

@@ -56,10 +56,24 @@ def build():
         strings = {key: terms[term] for key, term in reviewed['terms'].items()}
         strings.update(zip(reviewed['keys'], translations, strict=True))
         catalog['reviewed'][locale] = strings
+    catalog['drafts'] = {}
+    draft_dir = os.path.join(ROOT, 'docs', 'localization', 'drafts')
+    for filename in sorted(os.listdir(draft_dir)):
+        if not re.fullmatch(r'[0-9]{2}\.json', filename):
+            continue
+        with io.open(os.path.join(draft_dir, filename), encoding='utf-8') as draft_file:
+            for locale, rows in json.load(draft_file).items():
+                catalog['drafts'].setdefault(locale, {}).update(rows)
     js = 'window.ALLWALLET_LOCALE_CATALOG = ' + json.dumps(catalog, ensure_ascii=False) + ';\n' + js
     guides = {}
-    for locale in ('uz', 'en', 'ru', 'ar', 'ur', 'es'):
-        with io.open(os.path.join(ROOT, 'docs', 'user-guide', locale + '.md'), encoding='utf-8') as guide_file:
+    guide_dir = os.path.join(ROOT, 'docs', 'user-guide')
+    with io.open(os.path.join(guide_dir, 'locales.json'), encoding='utf-8') as guide_manifest:
+        supported_guides = json.load(guide_manifest)
+    for locale in supported_guides:
+        path = os.path.join(guide_dir, locale + '.md')
+        if not os.path.exists(path):
+            continue
+        with io.open(path, encoding='utf-8') as guide_file:
             chapters = re.findall(r'^## (.+)\n([\s\S]*?)(?=^## |\Z)', guide_file.read(), re.M)
         if [title.split('.')[0] for title, _ in chapters] != [f'{n:02d}' for n in range(1, 42)]:
             raise SystemExit(f'The {locale} AllWallet guide must have 41 consecutive chapters.')

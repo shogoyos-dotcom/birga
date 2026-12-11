@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -10,8 +11,10 @@ assert.ok(locales.every(({name, dir}) => name.trim() && ['ltr','rtl'].includes(d
 
 const source = read('../src/index.html');
 const dictionary = source.match(/var I18N = \{([\s\S]*?)\r?\n\};/)[1];
-const legacyKeys = new Set([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*\[/gm)]
-  .map(([, key]) => JSON.parse(key)));
+const declaredKeys=[...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*\[/gm)].map(([,key])=>JSON.parse(key));
+const legacyKeys=new Set(declaredKeys);
+const duplicateKeys=declaredKeys.filter((key,index)=>declaredKeys.indexOf(key)!==index);
+assert.deepEqual(duplicateKeys,[],'Duplicate runtime i18n keys');
 const required = [
   'Sozlamalar','Profil','Asosiy','Guruhlar','A‘zolar','Hisobotlar','Hisoblar','Kirim','Chiqim','Valyuta',
   'Naqd pul','Ombor','Tovarlar','Tovar nomi','Miqdor','Prihod','Rasxod','Foyda','Summa','Jami','Sana','Izoh',
@@ -33,12 +36,6 @@ for (const [key, values] of Object.entries(messages)) {
     assert.doesNotMatch(value, /[<>\uFFFD]/u, `Invalid translation: ${key} / ${code}`);
   }
 }
-
-const missing = [...legacyKeys].filter(key => !Object.hasOwn(messages, key));
-if (process.argv.includes('--require-full')) {
-  assert.equal(missing.length, 0, `Missing application keys: ${missing.join(', ')}`);
-}
-console.log(`PASS — ${keys.length} complete rows across ${locales.length} locales; ${missing.length} existing keys still missing per locale`);
 
 const store = JSON.parse(read('../docs/localization/play-short-descriptions.json'));
 assert.deepEqual(Object.keys(store), ['uz','en-US','ru-RU','hi-IN','es-ES','es-419','pt-BR','id','ar','tr-TR',
@@ -81,6 +78,7 @@ assert.equal(glossary.locales.hi[glossary.terms.indexOf('snooze_day')],'एक �
 assert.equal(reviewed.locales.hi[reviewed.keys.indexOf('Ombor qoldig‘ini tekshiring.')],'स्टॉक में बची मात्रा जाँचें।');
 const english = new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
   .map(([,key,pair])=>[JSON.parse(key),JSON.parse(pair)[1]]));
+const preservedTokens=/AllWallet|SQLite|Supabase|Google Play|AI Smart Check|AI Voice|Android|Chrome|(?<![A-Za-z0-9])(?:SQL|UZS|USD|EUR|RUB|KZT|SHA-256|XLSX|CSV|PDF|FIFO|OCR|PIN|DELETE)(?![A-Za-z0-9])|[←→›+]|\{[^{}]+\}|%[sd]|[0-9]+(?:[.,][0-9]+)*/gu;
 for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=>/^\d{2}\.json$/.test(name)) : []) {
   const drafts = JSON.parse(read(`../docs/localization/drafts/${filename}`));
   const packet = new Set();
@@ -94,6 +92,14 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
         `Missing or copied translation: ${code}/${key}`);
       assert.doesNotMatch(value, /[<>\uFFFD]/u);
       assert.ok(!/\bDELETE\b/.test(english.get(key)) || /\bDELETE\b/.test(value), 'Account confirmation token changed');
+      if(['09.json','10.json'].includes(filename)){
+        const requiredTokens=english.get(key).match(preservedTokens)||[];
+        const actual=value.match(preservedTokens)||[];
+        for(const token of new Set(requiredTokens)){
+          assert.ok(actual.filter(item=>item===token).length>=requiredTokens.filter(item=>item===token).length,
+            `Changed protected token ${token}: ${code}/${key}`);
+        }
+      }
       seen.get(code).add(key);
       packet.add(key);
     }
@@ -104,24 +110,49 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
 
 const reviewedKeys=new Set([...reviewed.keys,...Object.keys(reviewed.terms)]);
 const total=legacyKeys.size;
-const format=value=>`${value}/${total} (${(100*value/total).toFixed(1)}%)`;
-const summary=[...draftLocales].map(code=>{
+const app=vm.createContext({state:{settings:{lang:'uz'}}});
+vm.runInContext(source.slice(source.indexOf('var LANGS ='),source.indexOf('/* harf hisoblanadigan')),app);
+const guideManifest=JSON.parse(read('../docs/user-guide/locales.json'));
+assert.deepEqual(guideManifest,['uz','ru','en',...draftLocales]);
+const coverage=[...draftLocales].map(code=>{
   const baseline=locales.some(locale=>locale.code===code)?keys:[];
-  const unreviewed=new Set([...baseline,...(seen.get(code) || [])].filter(key=>!reviewedKeys.has(key)));
-  const missingCount=total-unreviewed.size-reviewedKeys.size;
-  return {code,unreviewed:unreviewed.size,reviewed:reviewedKeys.size,integrated:0,missing:missingCount};
+  const draft=new Set([...baseline,...(seen.get(code)||[])].filter(key=>!reviewedKeys.has(key)));
+  const missing=[...legacyKeys].filter(key=>!draft.has(key)&&!reviewedKeys.has(key));
+  app.state.settings.lang=code;
+  const active=app.LANGS.some(([locale])=>locale===code)&&app.lang()===code;
+  return {code,draft:draft.size,reviewed:reviewedKeys.size,missing,integrated:active?draft.size+reviewedKeys.size:0};
 });
-if(process.argv.includes('--write-status')){
-  const statusPath=new URL('../docs/localization/LOCALIZATION-STATUS.md',import.meta.url);
-  const table=[
-    '| Til | Qoralama va tekshirilmagan katalog | Mazmuni tekshirilgan | Faol i18n | Yetishmaydi |',
-    '|---|---:|---:|---:|---:|',
-    ...summary.map(({code,unreviewed,reviewed,integrated,missing})=>
-      `| ${code} | ${format(unreviewed)} | ${format(reviewed)} | ${format(integrated)} | ${format(missing)} |`),
-  ].join('\n');
-  const status=read('../docs/localization/LOCALIZATION-STATUS.md');
-  const block=/<!-- localization-coverage -->[\s\S]*?<!-- \/localization-coverage -->/;
-  assert.ok(block.test(status),'Missing status markers');
-  writeFileSync(statusPath,status.replace(block,`<!-- localization-coverage -->\n${table}\n<!-- /localization-coverage -->`));
+const missingTotal=coverage.reduce((sum,row)=>sum+row.missing.length,0);
+const missingKeys=new Set(coverage.flatMap(row=>row.missing));
+if(process.argv.includes('--require-full')){
+  assert.equal(missingTotal,0,coverage.filter(row=>row.missing.length).map(row=>row.code+': '+row.missing.join(', ')).join('\n'));
 }
-console.log(`PASS — ${reviewedKeys.size} reviewed UI keys per new locale; ${summary.reduce((sum,row)=>sum+row.missing,0)} values missing`);
+function guideColumns(code){
+  const guide=existsSync(new URL('../docs/user-guide/'+code+'.md',import.meta.url));
+  const pdf=existsSync(new URL('../docs/user-guide/pdf/AllWallet-User-Guide-'+code.toUpperCase()+'.pdf',import.meta.url));
+  if(guide){
+    const chapters=[...read('../docs/user-guide/'+code+'.md').matchAll(/^## (\d\d)\. /gm)].map(([,n])=>Number(n));
+    assert.deepEqual(chapters,Array.from({length:41},(_,i)=>i+1),code+' guide chapter sequence');
+  }
+  return (guide?'41 bob':'Ochiq')+' | '+(pdf?'Mavjud':'Ochiq');
+}
+const totals=coverage.reduce((all,row)=>({draft:all.draft+row.draft,reviewed:all.reviewed+row.reviewed}),{draft:0,reviewed:0});
+const table=[
+  total+' noyob UI kalit · '+coverage.length+' yangi til · '+total*coverage.length+' zarur qiymat · '+totals.draft+
+    ' qoralama · '+totals.reviewed+' tekshirilgan · '+missingTotal+' yetishmaydi · '+missingKeys.size+' ochiq kalit.',
+  '',
+  '| Til | Qoralama | Tekshirilgan | Yetishmaydi | Faol i18n | Qo‘llanma | PDF |',
+  '|---|---:|---:|---:|---:|---|---|',
+  ...guideManifest.slice(0,3).map(code=>'| '+code+' | — | — | 0 | '+total+' | '+guideColumns(code)+' |'),
+  ...coverage.map(row=>'| '+row.code+' | '+row.draft+' | '+row.reviewed+' | '+row.missing.length+' | '+row.integrated+' | '+guideColumns(row.code)+' |'),
+].join('\n');
+const statusFile=new URL('../docs/localization/LOCALIZATION-STATUS.md',import.meta.url);
+const status=read('../docs/localization/LOCALIZATION-STATUS.md').replace(/\r\n/g,'\n');
+const block=/<!-- localization-coverage -->[\s\S]*?<!-- \/localization-coverage -->/;
+assert.ok(block.test(status),'Missing status markers');
+const updated=status.replace(block,()=>`<!-- localization-coverage -->
+${table}
+<!-- /localization-coverage -->`);
+if(process.argv.includes('--write-status'))writeFileSync(statusFile,updated);
+if(process.argv.includes('--check-status'))assert.equal(status,updated,'Regenerate LOCALIZATION-STATUS.md with --write-status');
+console.log(`PASS — ${total} keys, ${totals.draft} drafts, ${totals.reviewed} reviewed values, ${missingTotal} gaps over ${missingKeys.size} keys`);

@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1F.1 — v0.5.12 QA** | Qaytarish filtrlari, xarid narxi, 20 til auditi va qo‘llanmalar. | [Til auditi](localization/LOCALIZATION-STATUS.md) |
 | **PHASE 06.1E.4 — v0.5.11 QA** | Oflayn kassa qoralamasi, tartibli FIFO, qaytarish hisobi va ovozli apostroflar. | [Regressiya](../tests/100-financial-consistency.mjs) |
 | **PHASE 06.1E.3 — v0.5.10 QA** | Eski to‘lov qoralamalari, FIFO partiya tannarxi va ovozda a’zolarni aniqlashtirish. | [Regressiya](../tests/98-cash-fifo-voice.mjs) |
 | **PHASE 06.1E.2 — v0.5.9 QA** | Kassa bog‘lanishi va takroriy to‘lov himoyasi, kasr hisobi, qiymat qo‘yish, ovoz va chek valyutasi. | [Regressiya](../tests/96-financial-integrity.mjs) |

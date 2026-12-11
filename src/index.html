@@ -1362,7 +1362,6 @@ var I18N = {
   "Guruhdan chiqarish":["Удалить из группы","Remove from the group"],
   "Bu guruhning yagona egasi — egalikni olib bo‘lmaydi. Avval boshqa a‘zoni ega qiling.":["Это единственный владелец — снять владение нельзя. Сначала сделайте владельцем кого-то ещё.","This is the only owner — ownership cannot be removed. Make someone else an owner first."],
   "Yagona egadan egalikni olib bo‘lmaydi.":["Нельзя снять владение с единственного владельца.","Ownership cannot be removed from the only owner."],
-  "ombor yopiq":["склад закрыт","inventory hidden"],
   "guruhida ombor bor, lekin sizga ko‘rsatilmagan.":["в этой группе есть склад, но вам его не показали.","that group has an inventory, but it has not been shared with you."],
   "Guruh egasidan so‘rang:":["Попросите владельца группы:","Ask the group owner:"],
   "da sizning ismingiz yonidagi":["рядом с вашим именем нажать","to press, next to your name,"],
@@ -1680,8 +1679,6 @@ var I18N = {
   "Turkumsiz":["Без категории","No category"],
   "Hamma turkum":["Все категории","All categories"],
   "Jami (hammasi birga)":["Итого (всё вместе)","Total (everything)"],
-  "Tovar":["Товар","Goods"],
-  "Oziq-ovqat":["Продукты","Food"],
   "masalan: Oziq-ovqat":["например: Продукты","e.g. Food"],
   "«Turkum» — tovarlarni guruhlash uchun (masalan Tovar, Oziq-ovqat). Omborda har turkumning alohida summasi va hammasining jami chiqadi.":["«Категория» — чтобы группировать товары (например Товар, Продукты). На складе показывается сумма каждой категории и общий итог.","“Category” groups your items (for example Goods, Food). The inventory then shows each category's total and the grand total."],
   "Turkum serverda saqlanmadi — «Profil ▸ Serverni yangilash (SQL)» ni bir marta bajaring. Tovarning o‘zi saqlandi.":["Категория не сохранилась на сервере — выполните «Профиль ▸ Обновить сервер (SQL)» один раз. Сам товар сохранён.","The category was not saved on the server — run “Profile ▸ Update server (SQL)” once. The item itself was saved."],
@@ -2627,13 +2624,15 @@ function openLocalePreview(){
         var reviewed=(catalog.reviewed || {})[locale.code] || {};
         var entries={};
         if(index>=0)Object.keys(catalog.messages).forEach(function(key){entries[key]=catalog.messages[key][index];});
-        Object.assign(entries,reviewed);
+        Object.assign(entries,(catalog.drafts || {})[locale.code],reviewed);
         var values=Object.values(entries);
         content.lang=values.length?locale.code:'uz';
         content.dir=values.length?locale.dir:'ltr';
         guideButton.hidden=!Object.hasOwn(window.ALLWALLET_GUIDES || {},locale.code);
-        content.innerHTML=values.length?'<ul>'+
-          values.map(function(value){return '<li>'+esc(value)+'</li>';}).join('')+'</ul>':'<p class="note">Tarjima tayyorlanmoqda.</p>';
+        content.innerHTML=values.length?'<p class="note" dir="ltr">'+values.length+' / '+Object.keys(I18N).length+'</p><ul>'+
+          Object.entries(entries).map(function(row){
+            return '<li><span>'+esc(row[1])+'</span><br><small lang="uz" dir="ltr">'+esc(row[0])+'</small></li>';
+          }).join('')+'</ul>':'<p class="note">Tarjima tayyorlanmoqda.</p>';
       }
       select.addEventListener('change',show);
       guideButton.addEventListener('click',function(){openUserGuide(select.value);});
@@ -13245,13 +13244,15 @@ function itemQty(id){
 }
 /* oxirgi narx — eng kech sana; sana teng bo‘lsa keyin kiritilgani.
    Prihod va rasxod narxi alohida eslab qolinadi. */
-function lastPriceOf(id, type){
-  var best=null, bi=-1;
-  curStock().forEach(function(m,ix){
-    if(m.itemId!==id || m.type!==type || !(m.price>0)) return;
-    if(!best || m.date>best.date || (m.date===best.date && ix>bi)){ best=m; bi=ix; }
+function priceMoves(id,type){
+  var stock=curStock();
+  var reversed=new Set(stock.map(function(move){return move.cashReverses;}).filter(Boolean));
+  return stock.filter(function(move){
+    return move.itemId===id&&move.type===type&&move.price>0&&!move.cashReverses&&!reversed.has(move.id);
   });
-  return best ? best.price : 0;
+}
+function lastPriceOf(id,type){
+  return fifoOrder(priceMoves(id,type)).at(-1)?.price||0;
 }
 function lastInPrice(id){ return lastPriceOf(id, 'in'); }
 /* oldin yozilgan izohlar — yangisidan eskisiga, takrorsiz */
@@ -13267,12 +13268,13 @@ function noteHints(){
 /* Kimdan / kimga — shu ombordagi oldingilari, yangisidan eskisiga.
    Alohida ro‘yxat: prihodda ta‘minotchi, rasxodda klient. */
 function partyHints(type){
-  var seen={}, out=[];
-  curStock().slice().reverse().forEach(function(m){
-    if(type && m.type!==type) return;
-    var t=(m.party||'').trim();
-    if(!t || seen[t.toLowerCase()]) return;
-    seen[t.toLowerCase()]=1; out.push(t);
+  var seen=new Set(), out=[], stock=curStock();
+  var byId=new Map(stock.map(function(move){return [move.id,move];}));
+  stock.slice().reverse().forEach(function(m){
+    if(type && stockFlow(m).type!==type)return;
+    var t=commercialParty(m,byId);
+    if(!t||seen.has(t.toLowerCase()))return;
+    seen.add(t.toLowerCase());out.push(t);
   });
   return out;
 }
@@ -13280,9 +13282,8 @@ function partyLabel(type){ return type==='in' ? 'Kimdan (ta‘minotchi)' : 'Kimg
 /* o‘rtacha kirim narxi — jami prihod puli / jami prihod miqdori */
 function avgInPrice(id){
   var q=0, sm=0;
-  curStock().forEach(function(m){
-    if(m.itemId!==id || m.type!=='in' || !(m.price>0)) return;
-    q += m.qty; sm += m.qty*m.price;
+  priceMoves(id,'in').forEach(function(m){
+    q+=m.qty;sm+=m.qty*m.price;
   });
   return q>0 ? sm/q : 0;
 }
@@ -13433,6 +13434,10 @@ function stockFlow(move){
   var direction=move.type;
   if(move.cashReverses)direction=direction==='in'?'out':'in';
   return {type:direction,amount:(move.cashReverses?-1:1)*stockReportAmount(move)};
+}
+function commercialParty(move,byId){
+  var original=move.cashReverses?byId.get(move.cashReverses):null;
+  return ((original||move).party||'').trim();
 }
 function stockMoveLabel(move){
   if(move.cashReverses)return cashKindLabels()[move.type==='in'?'sale_return':'purchase_return'];
@@ -13939,16 +13944,17 @@ function openMoveView(m){
 /* Filtr `route` da turadi — boshqa ekranga o‘tib qaytsa tozalanadi. */
 function mvFilter(){ return {item:route.mi||'', sup:route.ms||'', cli:route.mc||''}; }
 function mvMoves(p){
-  var f = mvFilter();
-  return curStock().map(function(m,ix){ return {m:m, ix:ix}; })
+  var f = mvFilter(), stock=curStock();
+  var byId=new Map(stock.map(function(move){return [move.id,move];}));
+  return stock.map(function(m,ix){ return {m:m, ix:ix}; })
     .filter(function(x){
       var m = x.m;
       if(!inPeriod(m.date, p)) return false;
       if(f.item && m.itemId!==f.item) return false;
       /* '__none' — ta‘minotchi/klient yozilmagan harakatlar */
       var okParty = function(want, type){
-        if(m.type!==type) return false;
-        var pv = (m.party||'').trim();
+        if(stockFlow(m).type!==type)return false;
+        var pv=commercialParty(m,byId);
         return want==='__none' ? pv==='' : pv===want;
       };
       if(f.sup && !okParty(f.sup, 'in'))  return false;
@@ -13978,8 +13984,9 @@ function viewMoves(){
 
   var sups = partyHints('in'), clis = partyHints('out');
   /* nomi yozilmagan harakat bo‘lsa — uni ham topsa bo‘lsin */
-  var bare = function(type){
-    return curStock().filter(function(m){ return m.type===type && !(m.party||'').trim(); }).length > 0;
+  var stock=curStock(), byId=new Map(stock.map(function(move){return [move.id,move];}));
+  var bare=function(type){
+    return stock.some(function(move){return stockFlow(move).type===type&&!commercialParty(move,byId);});
   };
   var opts = function(list, cur, type){
     return (bare(type) ? '<option value="__none"'+(cur==='__none'?' selected':'')+'>Tanlanmagan</option>' : '')

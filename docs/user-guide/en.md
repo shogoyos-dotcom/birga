@@ -1,6 +1,6 @@
 # AllWallet user guide
 
-Draft for AllWallet 0.5.6. All examples use fictional people, products, and amounts.
+Draft for AllWallet 0.5.12. All examples use fictional people, products, and amounts.
 
 ## 01. About AllWallet
 Use AllWallet to record personal income and expenses, split group costs, and manage inventory. A settlement or purchase suggestion does not move money or place an order.
@@ -26,8 +26,12 @@ In the new entry form, check the type, amount, date, and account before selectin
 ## 08. Categories and currencies
 Manage income and expense categories in Profile → Categories. Changing the currency label in Settings does not convert existing amounts. Keep currencies separate when reviewing reports.
 
+Use the plus button beside the category field to add a category without closing the entry. A matching category can be reused.
+
 ## 09. Calculator
 Enter an expression in a field that supports calculations and check the result. For example, 100,000 × 5 = 500,000. Verify the value is in the right field before saving.
+
+Tap an amount, quantity or price field to open the numeric keypad. Use = to calculate and Done to insert the result. Save the entry separately.
 
 ## 10. Create a group
 Open Groups, create a group, and give it a name. Check whether it is a cloud group if other people need access. Check the screen title before recording an expense.
@@ -44,6 +48,8 @@ Add an entry in the group and select who paid and who shared the expense. Check 
 ## 14. Smart Debt and settlements
 Check the payer, recipient, and currency on every recommendation. If Ali is owed UZS 60,000, Dilnoza is owed 40,000, Bek and Lola each owe 30,000, and Otabek owes 40,000, Bek and Lola can pay Ali and Otabek can pay Dilnoza. Confirm only after the payments actually happen.
 
+In Group Cash, enter the amount actually paid. A partial payment leaves the balance outstanding. If you are offline, reopen the saved draft and retry it after reconnecting.
+
 ## 15. Personal and group inventory
 Check the active profile when opening Inventory. Products with the same name can have separate stock balances in different inventories.
 
@@ -58,6 +64,8 @@ FIFO assigns the oldest available purchase costs to outgoing stock first. Partia
 
 ## 19. Product returns
 Check the original stock movement, the return quantity, and the inventory. Afterwards, compare the stock and cost report with the original sale.
+
+A full reversal cancels the stock and sales effect of the original movement. For cash, enter the amount actually refunded. A partial refund may leave a balance payable.
 
 ## 20. Barcode scanner
 Frame the entire barcode in the Inventory scanner. Improve lighting if the code is unreadable, or search for the existing product. Preserve leading zeros.
@@ -75,8 +83,12 @@ Four people order dishes costing UZS 40,000, 30,000, 20,000, and 10,000 and spli
 
 With a discount, check if the receipt applies the service fee before or after it. For the equal split without a discount, if the first two people paid 80,000 and 52,000, they should receive 32,000 and 14,000. The other two owe 28,000 and 18,000. Enter the actual payments, tick the review checkbox, then save.
 
+The local scan starts when the image is ready. Verify item names, amounts and participants before saving.
+
 ## 24. AI Voice
 Allow microphone access in the voice draft screen and describe the entry. Recognition availability depends on the device and language. Check the amount, account, and entry type before confirming. Separate group members with commas or “and”. If the payer is missing or the name is shared by several members, choose the correct payer from the list.
+
+Use the microphone directly in an entry form. If the payer is unresolved, select the correct member before saving.
 
 ## 25. AI Finance Assistant
 Open the analysis for the relevant period and currency. Compare the output with the report. If a result is unclear, review the filters and use the standard report.

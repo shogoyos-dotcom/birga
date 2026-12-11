@@ -211,3 +211,13 @@ jobs:
           activity="$("${adb[@]}" shell dumpsys activity activities)"
           grep -m1 -E '(mResumedActivity|topResumedActivity).*uz\.birga\.hamyon\.debug' <<< "$activity"
           echo 'PASS — fresh debug APK launch on API 36, runtime page size 16384 bytes' >> "$GITHUB_STEP_SUMMARY"
+
+          "${adb[@]}" exec-out screencap -p > "$RUNNER_TEMP/android-16-16kb.png"
+          python3 -c 'import sys; data=open(sys.argv[1],"rb").read(); assert data.startswith(bytes.fromhex("89504e470d0a1a0a")) and len(data)>1000' "$RUNNER_TEMP/android-16-16kb.png"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-16-16kb-screenshot
+          path: ${{ runner.temp }}/android-16-16kb.png
+          retention-days: 14
+          if-no-files-found: error

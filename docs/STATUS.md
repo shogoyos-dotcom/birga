@@ -5,6 +5,8 @@
 
 ## Hozirgi bosqich
 
+**PHASE 06.1F.1 — v0.5.12 QA.** Qaytarish filtrlari va xarid narxi tuzatildi. 17 yangi tilda 18 292 qiymat mavjud, 255 tasi tekshirilgan. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](user-guide/) · [Skrinshotlar](../screenshots/phase06.1F.1/).
+
 **PHASE 06.1E.4 — v0.5.11 QA.** Sahifadan mustaqil kassa qoralamasi, FIFO sinxron tartibi, sof qaytarish hisobi va ovozli apostroflar. [Regressiya](../tests/100-financial-consistency.mjs) · [Brauzer](../tests/101-consistency-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.4/).
 
 **PHASE 06.1E.3 — v0.5.10 QA.** Eski kassa qoralamasi, FIFO yaxlitlash qoldig‘i, ovozda qatnashchilar va to‘lovchini aniqlashtirish. [Sinov](../tests/98-cash-fifo-voice.mjs) · [Brauzer](../tests/99-cash-voice-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.3/). Qurilma NOT VERIFIED.

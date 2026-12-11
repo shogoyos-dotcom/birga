@@ -1,5 +1,7 @@
 # HANDOFF — Birga Hamyon
 
+PHASE 06.1F.1: qaytarish asl tijoriy yo‘nalish bilan filtrlanadi. Narx taklifi faol xaridlardan olinadi. Lokalizatsiya 09–10 paketlari 1 494 bo‘sh qiymatni yopdi. 17 yangi til QA namunasida, faol i18n uz/ru/en. Oltita 41 bobli qo‘llanma va PDF yangilandi.
+
 PHASE 06.1E.4: kassa qoralamasi guruh va harakat ID orqali tekshiriladi. Ombor hisobi sana, yaratilgan vaqt va ID bo‘yicha tartiblanadi. Eski vaqtsiz yozuvlar o‘z tartibida, qaytarishlar sof hisobotda teskari aks etadi. Android CI’ga alohida API 36 / 16 KB ishga tushirish sinovi qo‘shildi.
 
 PHASE 06.1E.3: eski to‘lov UUID bilan tiklanadi. Yangi so‘rov kassadagi to‘langan summani birinchi yuborishdan oldin tekshiradi. FIFO har partiyaning yaxlitlangan qiymatini to‘liq taqsimlaydi. Noaniq to‘lovchi aniqlashtirilmaguncha saqlanmaydi. Qurilma NOT VERIFIED.

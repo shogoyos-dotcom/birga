@@ -1,6 +1,6 @@
 # AllWallet foydalanish qo‘llanmasi
 
-Qo‘llanma loyihasi · AllWallet 0.5.6 · Misollardagi odamlar, tovarlar va summalar sun’iy.
+Qo‘llanma loyihasi · AllWallet 0.5.12 · Misollardagi odamlar, tovarlar va summalar sun’iy.
 
 ## 01. AllWallet haqida
 
@@ -34,9 +34,13 @@ Yangi amaliyotda turni, summani, sanani va hisobni tekshirib, Saqlashni bosing. 
 
 Profil → Kategoriyalarda kirim va chiqim toifalarini boshqaring. Sozlamalardagi valyuta belgisi mavjud summalarni kurs bo‘yicha o‘girmaydi. Hisobotda valyutalarni alohida tekshiring.
 
+Amaliyot shaklini yopmasdan kategoriya yonidagi «+» orqali yangi kategoriya qo‘shing. Mos mavjud kategoriyani ham tanlash mumkin.
+
 ## 09. Kalkulyator
 
 Kalkulyator mavjud bo‘lgan maydonda ifodani kiriting va natijani ko‘ring. Masalan, 100 000 × 5 = 500 000. Saqlashdan oldin kerakli maydonga natija tushganini tekshiring.
+
+Summa, miqdor yoki narxga bosing. «=» hisoblaydi, «Tayyor» natijani maydonga qo‘yadi. Amaliyotni alohida saqlang.
 
 ## 10. Guruh yaratish
 
@@ -58,6 +62,8 @@ Guruhdagi yangi amaliyotda to‘lagan odam va xarajatga qatnashgan a’zolarni b
 
 Guruhdagi qarz tavsiyasida oluvchi, to‘lovchi va valyutani tekshiring. Masalan, Ali +60 000, Dilnoza +40 000, Bek −30 000, Lola −30 000 va Otabek −40 000 bo‘lsa, Bek va Lola Aliga, Otabek Dilnozaga to‘lab, uchta o‘tkazma bilan hisobni tenglashtirishi mumkin. Tavsiyani faqat haqiqiy hisob-kitobdan keyin tasdiqlang.
 
+Guruh kassasiga haqiqiy to‘lovni kiriting. Qisman to‘lovdan keyin qarz qoldig‘i ko‘rinadi. Oflaynda qoralamani saqlab, internet qaytgach shu qoralamani qayta yuboring.
+
 ## 15. Shaxsiy va guruh ombori
 
 Omborga kirganda qaysi profil tanlanganini tekshiring. Bir xil nomli tovar turli omborlarda alohida qoldiqqa ega bo‘lishi mumkin.
@@ -77,6 +83,8 @@ FIFO chiqimni avvalgi kirim partiyalarining tannarxidan hisoblaydi. Qisman sotuv
 ## 19. Tovar qaytarish
 
 Qaytarishdan oldin asl tovar harakatini, qaytariladigan miqdor va omborni tekshiring. Yakunda qoldiq va tannarx hisobotini asl savdo bilan solishtiring.
+
+To‘liq qaytarish ombor va sotuv ta’sirini bekor qiladi. Kassada amalda qaytarilgan pulni kiriting. Qisman qaytarsa, to‘lanadigan qoldiq qolishi mumkin.
 
 ## 20. Shtrix-kod skaneri
 
@@ -98,9 +106,13 @@ Misol. To‘rt kishi uchun alohida taomlar 40 000, 30 000, 20 000 va 10 000 so�
 
 Chegirma bo‘lsa, xizmat haqi chegirmadan oldingi yoki keyingi qiymatga asoslanishini chekdagi qoida bilan solishtiring. Teng taqsimli, chegirmasiz misolda birinchi kishi 80 000 va ikkinchisi 52 000 so‘m to‘lasa, birinchi kishiga 32 000, ikkinchisiga 14 000 so‘m qaytishi kerak. Qolganlar mos ravishda 28 000 va 18 000 so‘m qarzdor. Haqiqiy to‘lovlarni kiriting, tekshirish katagini belgilang va faqat shundan keyin saqlang.
 
+Tasvir tayyor bo‘lgach mahalliy tanish boshlanadi. Saqlashdan oldin taomlar, summalar va qatnashchilarni tekshiring.
+
 ## 24. AI Voice
 
 Ovozli qoralama ekranida mikrofon ruxsatini bering va amaliyotni ayting. Tanish mavjudligi qurilma va tilga bog‘liq. Summani, hisobni va amaliyot turini tekshirib, o‘zingiz tasdiqlang. Guruh a’zolarini vergul yoki «va» bilan ajrating. To‘lovchi topilmasa yoki ism takrorlansa, kerakli a’zoni ro‘yxatdan tanlang.
+
+Mikrofonni amaliyot shaklidan ham ishlatish mumkin. To‘lovchi aniqlanmasa, saqlashdan oldin kerakli a’zoni tanlang.
 
 ## 25. AI Finance Assistant
 

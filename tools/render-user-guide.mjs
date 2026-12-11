@@ -8,7 +8,7 @@ const locale = process.argv[2] || 'uz';
 if (!/^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(locale)) throw new Error('Invalid guide locale');
 const source = await readFile(join(root, 'docs/user-guide', locale + '.md'), 'utf8');
 const logo = await readFile(join(root, 'docs/branding/allwallet/final-logo.webp'));
-const capture = await readFile(join(root, 'screenshots/phase06.1C', `guide-${locale}.png`))
+const capture = await readFile(join(process.env.ALLWALLET_GUIDE_CAPTURE_DIR || join(root, 'screenshots/phase06.1F.1'), `guide-${locale}.png`))
   .catch(error => { if(error.code !== 'ENOENT') throw error; return null; });
 const output = process.argv[3] || join(root, 'docs/user-guide/pdf');
 const escape = text => text.replace(/[&<>"']/g, c => ({

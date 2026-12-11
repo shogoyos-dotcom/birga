@@ -1,6 +1,6 @@
 # Guía de uso de AllWallet
 
-Borrador para AllWallet 0.5.6. Las personas, los productos y las cantidades de los ejemplos son ficticios.
+Borrador para AllWallet 0.5.12. Las personas, los productos y las cantidades de los ejemplos son ficticios.
 
 ## 01. Acerca de AllWallet
 Registra ingresos y gastos personales, reparte gastos de grupo y organiza el inventario. Las sugerencias de liquidación y de compra no transfieren dinero ni hacen pedidos.
@@ -26,8 +26,12 @@ Revisa tipo, importe, fecha y cuenta, y pulsa Guardar. Con saldo inicial cero, 5
 ## 08. Categorías y monedas
 Gestiona las categorías en Perfil. Cambiar el símbolo de moneda en Ajustes no convierte los importes. Revisa cada moneda por separado al consultar un informe.
 
+Usa el botón «+» junto a la categoría para crear una sin cerrar el movimiento. También puedes elegir una categoría existente que coincida.
+
 ## 09. Calculadora
 Escribe la operación en un campo que admita cálculos. Por ejemplo, 100 000 × 5 = 500 000. Comprueba que el resultado se haya introducido en el campo correcto.
+
+Toca un importe, una cantidad o un precio para abrir el teclado numérico. «=» calcula el resultado y «Listo» lo inserta. Guarda el movimiento por separado.
 
 ## 10. Crear un grupo
 Abre Grupos y crea uno con un nombre claro. Comprueba que sea un grupo en la nube si vas a compartirlo.
@@ -44,6 +48,8 @@ Crea un movimiento en el grupo. Elige quién pagó y quién participa en el gast
 ## 14. Smart Debt y liquidación de deudas
 Comprueba quién paga, quién recibe y en qué moneda. Si Ali debe recibir 60 000 UZS y Dilnoza 40 000, Bek y Lola deben 30 000 cada uno y Otabek debe 40 000, Bek y Lola pueden pagar a Ali y Otabek a Dilnoza. Confirma después de que se efectúe el pago.
 
+En la caja del grupo, introduce el importe pagado. El pago parcial deja un saldo pendiente. Sin conexión, vuelve a enviar el mismo borrador cuando se restablezca la red.
+
 ## 15. Inventario personal y de grupo
 Comprueba el perfil activo al abrir Inventario. Un producto con el mismo nombre puede tener existencias distintas en cada almacén.
 
@@ -56,8 +62,12 @@ Comprueba producto, cantidad, precio y fecha. Una entrada de 100 000 etiquetas t
 ## 18. Coste FIFO y beneficio
 FIFO emplea primero el coste de los lotes disponibles más antiguos. Vender 20 000 etiquetas a 8 UZS genera ingresos de 160 000, un coste de 100 000 y un beneficio bruto de 60 000 UZS. Ten en cuenta los gastos operativos al estimar el beneficio neto.
 
+El coste redondeado de cada lote se reparte entre sus salidas parciales. La última salida consume el coste restante. Una anulación completa reduce la venta o compra neta en la fecha de devolución. La caja de grupo registra el efectivo realmente devuelto.
+
 ## 19. Devoluciones
 Comprueba el movimiento original, la cantidad devuelta y el almacén. Al terminar, compara las existencias y el coste con los de la venta original.
+
+Al anular por completo, se revierte el efecto sobre las existencias y la venta. En caja registra el reembolso real. Un reembolso parcial puede dejar un saldo pendiente.
 
 ## 20. Lector de códigos de barras
 Coloca el código completo dentro del encuadre. Si no se lee, mejora la iluminación o busca el producto en la lista. Conserva los ceros iniciales.
@@ -75,8 +85,12 @@ Cuatro personas piden platos de 40 000, 30 000, 20 000 y 10 000 UZS y comparten 
 
 Si hay descuento, comprueba si el servicio se calcula antes o después. En el ejemplo de reparto igual sin descuento, si las dos primeras personas pagaron 80 000 y 52 000, deben recuperar 32 000 y 14 000. Las otras dos deben 28 000 y 18 000. Introduce los pagos reales, marca la casilla de revisión y guarda.
 
+El escaneo local empieza cuando la imagen está lista. Revisa los artículos, importes y participantes antes de guardar.
+
 ## 24. AI Voice
 Autoriza el micrófono en el borrador de voz y describe el movimiento. La disponibilidad depende del equipo y del idioma. Comprueba importe, cuenta y tipo antes de confirmar.
+
+El micrófono también está disponible en el formulario del movimiento. Separa los nombres con comas o «y». Si no se reconoce quién pagó, selecciona a la persona antes de guardar.
 
 ## 25. AI Finance Assistant
 Abre el análisis para el periodo y la moneda correctos. Contrasta el resultado con el informe. Ante una discrepancia, revisa los filtros y consulta el informe normal.
