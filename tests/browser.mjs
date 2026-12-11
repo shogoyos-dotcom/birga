@@ -15,3 +15,14 @@ try {
   mod = await import(alt);
 }
 export const chromium = mod.chromium;
+
+export async function waitForInputValue(input, expected, timeout = 10000) {
+  const deadline = Date.now() + timeout;
+  let value;
+  do {
+    value = await input.inputValue({timeout: Math.max(1, deadline - Date.now())});
+    if (value === expected) return;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  } while (Date.now() < deadline);
+  throw new Error(`Expected input value ${JSON.stringify(expected)}, got ${JSON.stringify(value)}`);
+}

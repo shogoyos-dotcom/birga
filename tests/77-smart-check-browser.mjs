@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
-import {chromium} from './browser.mjs';
+import {chromium,waitForInputValue} from './browser.mjs';
 const base=process.env.BIRGA_URL||'http://127.0.0.1:8099';
 const media=process.env.BIRGA_SMART_SCREENSHOTS;
 const b=await chromium.launch();
@@ -56,7 +56,7 @@ try {
   await p.locator('#sc-status').filter({hasText:'Ruxsatni tekshiring'}).waitFor();
   await p.locator('#sc-gallery').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:data});
   await p.locator('#sc-image').waitFor();
-  await p.waitForFunction(() => document.querySelector('[data-sc-line="0"][data-sc-key=name]')?.value === 'Soup', {timeout:60000});
+  await waitForInputValue(p.locator('[data-sc-line="0"][data-sc-key=name]'),'Soup',60000);
   for (const [key, expected] of Object.entries({qty:'2', price:'50000', amount:'100000'})) {
     assert.equal((await p.locator('[data-sc-line="0"][data-sc-key='+key+']').inputValue()).replace(/\s/g,''),expected);
   }

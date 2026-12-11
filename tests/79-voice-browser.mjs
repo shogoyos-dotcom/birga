@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
-import {chromium} from './browser.mjs';
+import {chromium,waitForInputValue} from './browser.mjs';
 
 const base=process.env.BIRGA_URL||'http://127.0.0.1:8099';
 const browser=await chromium.launch();
@@ -66,7 +66,7 @@ try {
     window.voiceTest.open();
   });
   await page.locator('.inline-voice [data-vfield=start]').click();
-  await page.waitForFunction(()=>document.querySelector('#modal input[name=amount]')?.value==='160 000');
+  await waitForInputValue(page.locator('#modal input[name=amount]'),'160 000');
   assert.equal(await page.locator('input[name=note]').inputValue(),'taksi');
   assert.equal(await page.locator('#tseg [data-t=expense]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-vfield=pause]').click();
