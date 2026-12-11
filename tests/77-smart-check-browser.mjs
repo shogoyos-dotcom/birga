@@ -56,12 +56,11 @@ try {
   await p.locator('#sc-status').filter({hasText:'Ruxsatni tekshiring'}).waitFor();
   await p.locator('#sc-gallery').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:data});
   await p.locator('#sc-image').waitFor();
-  await p.locator('[data-sc-act=rotate]').click();
-  for(let i=0;i<3;i++)await p.locator('[data-sc-act=rotate]').click();
-  if(dir)await p.screenshot({path:join(dir,'rasm-tahriri.png')});
-  await p.locator('[data-sc-act=scan]').click();
-  await p.locator('[data-sc-act=scan]:enabled').waitFor({timeout:60000});
-  assert.match(await p.locator('[data-sc=merchant]').inputValue(),/BIRGA CAFE/i,await p.locator('#sc-status').innerText());
+  await p.waitForFunction(() => document.querySelector('[data-sc-line="0"][data-sc-key=name]')?.value === 'Soup', {timeout:60000});
+  for (const [key, expected] of Object.entries({qty:'2', price:'50000', amount:'100000'})) {
+    assert.equal((await p.locator('[data-sc-line="0"][data-sc-key='+key+']').inputValue()).replace(/\s/g,''),expected);
+  }
+  if(dir)await p.screenshot({path:join(dir,'avtomatik-ocr.png')});
   await p.locator('[data-sc=merchant]').fill('Birga Cafe');
   await p.locator('[data-sc=currency]').fill('UZS');
   await p.locator('[data-sc=total]').fill('110000');

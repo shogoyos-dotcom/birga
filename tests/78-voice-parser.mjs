@@ -53,4 +53,13 @@ const timed=clock.VOICE.record({record:()=>new Promise(()=>{}),cancel:()=>{stopp
 timeout();
 await assert.rejects(timed,/timeout/);
 assert.equal(stopped,true);
+const sequential=VOICE.parse('Chiqim\nSumma bir yuz ellik ming\nKategoriya transport\nHisob naqd\nSana bugun\nIzoh taksi\nSummani 160 mingga tuzat','wallet',now,'uz-UZ');
+assert.deepEqual([sequential.type,sequential.amount,sequential.category,sequential.account,sequential.date,sequential.note],
+  ['expense',160000,'transport','naqd','2026-12-08','taksi']);
+const note=VOICE.parse('Chiqim\nKategoriya ovqat, izoh kirim tushgandan keyin','wallet',now,'uz-UZ');
+assert.equal(note.type,'expense');
+assert.equal(note.note,'kirim tushgandan keyin');
+const inventory=VOICE.parse('Kirim\nTovar 15 ga 15\nMiqdor 200 ming\nDona narxi 5 so‘m','stock',now,'uz-UZ');
+assert.deepEqual([inventory.item,inventory.qty,inventory.price,inventory.amount,inventory.currency],['15×15',200000,5,1000000,'UZS']);
+assert.equal(VOICE.parse('Chiqim\nSumma -5','wallet').amount,null);
 console.log('PASS — voice numbers, draft parsing and cancelled or stale results');

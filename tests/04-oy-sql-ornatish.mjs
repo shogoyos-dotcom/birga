@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import { chromium } from './browser.mjs';
 
 const BASE = process.env.BIRGA_URL || 'http://127.0.0.1:8099';
@@ -78,20 +79,23 @@ await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTi
 t = await pg.locator('#screen').textContent();
 must(/Ilovani o‘rnatish/.test(t), 'Profilda «Ilovani o‘rnatish» kartasi bor');
 must(/Ilovani o‘rnatish|Bosh ekranga qo‘shish/.test(t), 'Ko‘rsatma matni bor');
-must(/Serverni yangilash \(SQL\)/.test(t), '«Serverni yangilash (SQL)» tugmasi bor');
-await pg.click('[data-act="perm-sql"]'); await pg.waitForTimeout(350);
-const sql = await pg.locator('#permsql').inputValue();
-must(/g_delete/.test(sql) && /m_editor_del/.test(sql) && /m_self_del/.test(sql), 'SQL matnida uchala siyosat bor');
-must(/create table if not exists stock_items/.test(sql) && /create table if not exists stock_moves/.test(sql), 'SQL matnida ombor jadvallari ham bor');
-must(/si_write/.test(sql) && /sm_write/.test(sql), 'Ombor ruxsatlari bor');
-must(/alter table members alter column role set default 'viewer'/.test(sql), 'A‘zo roli sukut bo‘yicha viewer qilinadi');
-must(/exception when duplicate_object/.test(sql), 'Realtime qismi qayta ishga tushirilsa xato bermaydi');
-must(/create policy g_delete on groups for delete/.test(sql), 'Guruh o‘chirish siyosati to‘g‘ri yozilgan');
-await pg.screenshot({ path: (process.argv[2] || '.') + '/x-sql.png' });
-await pg.click('[data-act="copy-sql"]'); await pg.waitForTimeout(300);
-must(/Nusxa olindi/.test(await pg.locator('[data-act="copy-sql"]').textContent()), 'Nusxa olish tugmasi javob beradi');
-await pg.click('.close-x'); await pg.waitForTimeout(300);
+must(!/Serverni yangilash/.test(t), 'Sozlamalarda SQL tugmasi yo‘q');
+must(await pg.locator('[data-act="perm-sql"],[data-act="copy-sql"],#permsql').count() === 0, 'SQL boshqaruvlari DOMda yo‘q');
+const sql = await readFile(new URL('../schema.sql', import.meta.url), 'utf8');
+must(/create policy g_delete on groups for delete/i.test(sql) && /m_editor_del/.test(sql) && /m_self_del/.test(sql), 'Guruh siyosatlari migratsiyada qolgan');
+const stock = await readFile(new URL('../schema-03-indekslar.sql', import.meta.url), 'utf8');
+must(/si_write/.test(stock) && /sm_write/.test(stock), 'Ombor siyosatlari migratsiyada qolgan');
+await pg.screenshot({ path: (process.argv[2] || '.') + '/x-settings.png' });
 
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/sozlamalar.png'});
+}
+await pg.locator('[data-screen="home"]').first().click();
+await pg.locator('[data-act="cloud-refresh"][data-scope="local"]').click();
+await pg.getByRole('status').filter({hasText:'Oxirgi muvaffaqiyatli yangilash'}).waitFor();
+await pg.locator('[data-screen="groups"]').first().click();
+await pg.locator('[data-act="cloud-refresh"][data-scope="groups"]').click();
+await pg.getByRole('status').filter({hasText:'Yangilanmadi'}).waitFor();
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
 await b.close();
 console.log('\n' + (fails ? fails + ' TA YIQILDI' : 'HAMMASI O‘TDI'));

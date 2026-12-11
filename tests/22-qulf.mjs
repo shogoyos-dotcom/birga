@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 // Qulf: PIN kod, grafik kalit (chizib ham, bosib ham), fonda turgach qayta so'rash
 import { chromium } from './browser.mjs';
 
@@ -115,6 +117,11 @@ await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(700)
 must(!(await locked()), 'Endi so‘ramaydi');
 
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
+const source=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
+const nativeCheck=source.slice(source.indexOf('function bioMaybe('),source.indexOf('function b64('));
+const ctx=vm.createContext({isNative:()=>true,bioNative:()=>({isAvailable:async()=>({isAvailable:true})}),window:{}});
+vm.runInContext(nativeCheck,ctx);
+must(await new Promise(resolve=>ctx.bioMaybe(resolve)), 'WebAuthn bo‘lmasa ham Android biometrik plagini ishlatiladi');
 await b.close();
 console.log('\n' + (fails ? fails + ' TA YIQILDI' : 'HAMMASI O‘TDI'));
 process.exit(fails ? 1 : 0);

@@ -65,3 +65,28 @@ assert.equal(sc.calculate({...draft,total:'575000.5'},ids).error,'fractional');
 const basis={...draft,discount:'100000',service:'10',serviceType:'percent',tax:'',total:'450000',paid:{a:'450000'}};
 assert.equal(sc.calculate({...basis,serviceBasis:'before'},ids).total,450000);
 assert.equal(sc.calculate({...basis,serviceBasis:'after',total:'440000',paid:{a:'440000'}},ids).total,440000);
+
+const groupReceipt=sc.parse('QA Cafe\nOsh 2 dona 45 000 90 000\nChoy\n1 × 12 000 = 12 000\nJami 102 000');
+assert.deepEqual(normal(groupReceipt.lines).map(({name,qty,price,amount})=>[name,qty.replace(',','.'),price.replace(/ /g,''),amount.replace(/ /g,'')]),
+  [['Osh','2','45000','90000'],['Choy','1','12000','12000']]);
+for(const text of ['Osh 2 30000 60000','Osh 2 × 30 000 60 000']){
+  const row=sc.parse('QA Cafe\n'+text+'\nJami 60 000').lines[0];
+  assert.equal(row.price.replace(/ /g,''),'30000');
+  assert.equal(row.amount.replace(/ /g,''),'60000');
+}
+const sharesFor=weights=>sc.calculate({lines:[
+  {...groupReceipt.lines[0],weights},
+  {...groupReceipt.lines[1],weights:{a:'1',b:'1',c:'1'}}
+],discount:'',service:'',tax:'',currency:'UZS',total:'102000',paid:{a:'102000'}},['a','b','c']).shares.map(x=>x.share);
+assert.deepEqual(normal(sharesFor({a:'1',b:'1'})),[49000,49000,4000]);
+assert.deepEqual(normal(sharesFor({a:'1',b:'1',c:'1'})),[34000,34000,34000]);
+
+const start=app.indexOf('function calcEval(');
+vm.runInContext(app.slice(start,app.indexOf('function calcOf(',start)),context);
+vm.runInContext(app.slice(app.indexOf('function exactShares('),app.indexOf('/* ---------- group balances')),context);
+const exact=(a,b,c)=>context.exactShares(150000,{a,b,c},['a','b','c']);
+assert.equal(exact('80 000','40 000','30 000').valid,true);
+assert.equal(exact('80 000','40 000','20 000').remainder,10000);
+assert.equal(exact('80 000','40 000','40 000').remainder,-10000);
+assert.equal(exact('80 000','70 000','').valid,false);
+assert.equal(exact('80 000','70 000','0').valid,true);

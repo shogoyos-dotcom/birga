@@ -1,6 +1,6 @@
 /* Birga Hamyon — yig'ilgan fayl. MANBASI: src/index.html
    Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi. */
-window.BIRGA_BUILD = '9d84d5c03c';
+window.BIRGA_BUILD = 'ce8749e60f';
 window.ALLWALLET_GUIDES = {"uz": [["01. AllWallet haqida", "\nAllWallet shaxsiy kirim-chiqim, guruh hisobi va omborni yuritishga yordam beradi. Guruh qarzi yoki xarid tavsiyasi pulni bank orqali o‘tkazmaydi.\n\n"], ["02. Dasturni o‘rnatish", "\nAndroidda rasmiy relizdan APK va uning SHA-256 faylini oling. Yangilanishda Android imzo mos emas desa, avval eski ilovada zaxira oling va uning ochilishini tekshiring. Brauzerda PWA o‘rnatish taklifi chiqsa, uni bosh ekranga qo‘shishingiz mumkin.\n\n"], ["03. Ro‘yxatdan o‘tish va hisobga kirish", "\nProfil orqali ilovada ko‘rsatilgan kirish usulidan foydalaning. Email tasdiqlash xati kelsa, manzilni tekshirib, xatdagi havolani oching. Boshqa qurilmadan kirishdan oldin mahalliy ma’lumotlar uchun zaxira oling.\n\n"], ["04. Dashboard va navigatsiya", "\nBosh sahifada balans, kirim, chiqim va so‘nggi amaliyotlarni ko‘ring. Davr filtrini tekshiring. Pastki navigatsiyadan Ombor, Guruhlar yoki Hisobotlarga o‘ting, markazdagi yangi amaliyot tugmasidan yozuv boshlang.\n\n"], ["05. Shaxsiy hamyon", "\nAmaliyot qo‘shishdan oldin shaxsiy hamyon ochiq ekanini tekshiring. Guruh va shaxsiy hisobotlar turli amaliyotlarni ko‘rsatishi mumkin.\n\n"], ["06. Naqd pul va bank karta hisoblari", "\nProfil → Hisoblar → Qo‘shish orqali har bir hisobga tushunarli nom bering. Amaliyotda haqiqiy pul chiqqan yoki tushgan hisobni tanlang.\n\n"], ["07. Kirim va chiqim", "\nYangi amaliyotda turni, summani, sanani va hisobni tekshirib, Saqlashni bosing. Nol balansga 5 000 000 so‘m kirim va 1 500 000 so‘m chiqim yozilsa, shu hisobda 3 500 000 so‘m qoladi.\n\n"], ["08. Kategoriyalar va valyutalar", "\nProfil → Kategoriyalarda kirim va chiqim toifalarini boshqaring. Sozlamalardagi valyuta belgisi mavjud summalarni kurs bo‘yicha o‘girmaydi. Hisobotda valyutalarni alohida tekshiring.\n\n"], ["09. Kalkulyator", "\nKalkulyator mavjud bo‘lgan maydonda ifodani kiriting va natijani ko‘ring. Masalan, 100 000 × 5 = 500 000. Saqlashdan oldin kerakli maydonga natija tushganini tekshiring.\n\n"], ["10. Guruh yaratish", "\nGuruhlar bo‘limida yangi guruh oching, nom bering va ulashish kerak bo‘lsa, bulutli guruh holatini tekshiring. Shaxsiy xarajatni guruhga tasodifan yozib yubormaslik uchun ekran sarlavhasiga qarang.\n\n"], ["11. Guruhga a’zolarni taklif qilish", "\nBulutli guruhning a’zolar bo‘limidan mavjud taklif funksiyasini ishlating. Taklifni kerakli odamga yuboring va u ro‘yxatda paydo bo‘lganini tekshiring.\n\n"], ["12. A’zolar huquqlari", "\nGuruhdagi a’zolar ro‘yxatida kim egasi va kim a’zo ekanini tekshiring. Huquq bilan bog‘liq tugma chiqmasa, guruh egasiga murojaat qiling.\n\n"], ["13. Guruh xarajatlarini taqsimlash", "\nGuruhdagi yangi amaliyotda to‘lagan odam va xarajatga qatnashgan a’zolarni belgilang. Saqlashdan oldin ulushlar jami xarajatga mosligini tekshiring.\n\n"], ["14. Smart Debt va qarzlarni yopish", "\nGuruhdagi qarz tavsiyasida oluvchi, to‘lovchi va valyutani tekshiring. Masalan, Ali +60 000, Dilnoza +40 000, Bek −30 000, Lola −30 000 va Otabek −40 000 bo‘lsa, Bek va Lola Aliga, Otabek Dilnozaga to‘lab, uchta o‘tkazma bilan hisobni tenglashtirishi mumkin. Tavsiyani faqat haqiqiy hisob-kitobdan keyin tasdiqlang.\n\n"], ["15. Shaxsiy va guruh ombori", "\nOmborga kirganda qaysi profil tanlanganini tekshiring. Bir xil nomli tovar turli omborlarda alohida qoldiqqa ega bo‘lishi mumkin.\n\n"], ["16. Tovar yaratish", "\nOmbordagi tovar qo‘shish shaklida nom va o‘lchov birligini to‘ldiring. Takroriy tovar yaratmaslik uchun ro‘yxatdan nomini qidiring.\n\n"], ["17. Prihod/Rasxod", "\nOmbor kirimi yoki chiqimida tovar, miqdor, narx va sanani tekshiring. Misol uchun, 100 000 dona termoetiketkani 5 so‘mdan qabul qilish tannarxi 500 000 so‘m. Keyin 20 000 donadan sotilsa, qaytarish bo‘lmaganda 80 000 dona qoladi.\n\n"], ["18. FIFO tannarxi va foyda", "\nFIFO chiqimni avvalgi kirim partiyalarining tannarxidan hisoblaydi. Yuqoridagi partiyadan 20 000 dona 8 so‘mdan sotilsa, tushum 160 000, tannarx 100 000 va yalpi foyda 60 000 so‘m. Sof foydani baholashda tegishli biznes operatsion xarajatlarini ham hisobga oling.\n\n"], ["19. Tovar qaytarish", "\nQaytarishdan oldin asl tovar harakatini, qaytariladigan miqdor va omborni tekshiring. Yakunda qoldiq va tannarx hisobotini asl savdo bilan solishtiring.\n\n"], ["20. Shtrix-kod skaneri", "\nOmbordagi skaner bilan kodni kadrga to‘liq oling. Kod tanilmasa, yorug‘likni yaxshilang yoki mavjud tovarni qidiring. Kod boshidagi nollarni saqlang.\n\n"], ["21. Hisobotlar va grafiklar", "\nHisobotda davr, valyuta va mavjud ombor yoki kategoriya filtrlarini tanlang. Grafik bilan jadvalni taqqoslashda ikkisi uchun bir xil filtr ishlatilganini tekshiring.\n\n"], ["22. CSV, XLSX va PDF eksport", "\nHisobotni filtrlab, kerakli formatni tanlang. PDF 2 500 qator bilan cheklanganda XLSX yoki CSV tanlang yoki davrni qisqartiring. Ulashishdan avval eksportdagi summani ekran bilan solishtiring.\n\n"], ["23. AI Smart Check", "\nGuruhdagi yangi amaliyotdan AI Smart Check’ni oching. Kamera yoki Galereyadan chekni tanlang, fonni kesib, Qurilmada skanerlashni bosing. Qoralamadagi taom nomlari, valyuta va jami summani asl chek bilan solishtiring. Bo‘sh yoki xato maydonlarni tekshirib to‘ldiring.\n\nMisol. To‘rt kishi uchun alohida taomlar 40 000, 30 000, 20 000 va 10 000 so‘m. 20 000 so‘mlik umumiy taomni to‘rtga bo‘lganda ulushlar 45 000, 35 000, 25 000 va 15 000 bo‘ladi. Chegirmasiz 10% xizmat haqi 12 000 so‘m. Teng taqsimda har biriga 3 000 so‘m qo‘shiladi. Mutanosib taqsimda mos ravishda 4 500, 3 500, 2 500 va 1 500 so‘m qo‘shiladi.\n\nChegirma bo‘lsa, xizmat haqi chegirmadan oldingi yoki keyingi qiymatga asoslanishini chekdagi qoida bilan solishtiring. Teng taqsimli, chegirmasiz misolda birinchi kishi 80 000 va ikkinchisi 52 000 so‘m to‘lasa, birinchi kishiga 32 000, ikkinchisiga 14 000 so‘m qaytishi kerak. Qolganlar mos ravishda 28 000 va 18 000 so‘m qarzdor. Haqiqiy to‘lovlarni kiriting, tekshirish katagini belgilang va faqat shundan keyin saqlang.\n\n"], ["24. AI Voice", "\nOvozli qoralama ekranida mikrofon ruxsatini bering va amaliyotni ayting. Tanish mavjudligi qurilma va tilga bog‘liq. Summani, hisobni va amaliyot turini tekshirib, o‘zingiz tasdiqlang.\n\n"], ["25. AI Finance Assistant", "\nMoliyaviy tahlilni tegishli davr va valyutada oching. Natijani hisobot bilan solishtiring. Tushunarsiz natijada filtrlarni tekshirib, oddiy hisobotdan foydalaning.\n\n"], ["26. AI Business", "\nSavdo, tannarx va operatsion xarajatlar tahlilida ombor va davrni tekshiring. Shaxsiy sarfni avtomatik biznes xarajati sifatida hisoblamang. Kesh to‘liqsiz bo‘lsa, sinxronlanishini kuting.\n\n"], ["27. Smart Budget", "\nOylik byudjet va kategoriyalar bo‘yicha limit belgilang. 1 000 000 so‘mlik limitda 500 000, 800 000 va 1 000 000 so‘m mos ravishda 50%, 80% va 100%. Limitdan oshish haqida bildirishnoma hisobotni tahlil qilish uchun xizmat qiladi.\n\n"], ["28. Jamg‘arma maqsadlari", "\nJamg‘arma maqsadiga summa va mavjud bo‘lsa muddatni kiriting. Masalan, 3 000 000 so‘m uchun har oy 500 000 jamg‘arsangiz, noldan taxminan olti oy kerak. Prognozni haqiqiy jamg‘arma bilan tekshiring.\n\n"], ["29. Smart Purchase", "\nSavdo tezligi, joriy qoldiq, minimal zaxira va 7/14/30 kunlik talabni birga ko‘ring. Masalan, kuniga 20 dona sotilsa, taxmin 140/280/600 dona. Joriy qoldiq 100 dona va saqlanadigan zaxira 30 dona bo‘lsa, yetti kun uchun rejalashtirish hisobida 70 dona qo‘shimcha kerak bo‘ladi. Buyurtmani o‘zingiz hal qiling.\n\n"], ["30. Takroriy to‘lov eslatmalari", "\nTo‘lov uchun davr va sanani belgilang. Vaqti kelganda eslatmani kechiktiring yoki bajarilgan to‘lovni o‘zingiz tasdiqlang. Ilova yopilib qolsa, qayta tasdiqlashdan oldin amaliyotlar ro‘yxatini tekshiring.\n\n"], ["31. Bildirishnomalar", "\nSozlamalarda kerakli bildirishnoma turini yoqing. Xabar kelmasa, Android ruxsati va ilovadagi alohida sozlamani tekshiring.\n\n"], ["32. Sakkizta dizayn mavzusi", "\nYangi o‘rnatishda Emerald Glass qorong‘i rejimda ochiladi va doim bepul. Sozlamalar → Dizayn mavzularida sakkizta mavzuni oldindan ko‘rish mumkin. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White va Ocean Glass uchun tasdiqlangan Premium yoki Business obunasi kerak. Qulfli mavzuda «Tariflar va obuna» tugmasi ochiladi. Bepul sinov qulfni ochmaydi. Obuna huquqi tugasa, ilova Emerald Glass’ga qaytadi va oldingi tanlovni saqlaydi. Huquq tiklansa, oldingi mavzu qayta qo‘llanadi. Yorug‘, qorong‘i, avtomatik rejim va animatsiya bepul.\n\n"], ["33. Free, Premium va Business tariflari", "\nSozlamalar → Tariflar va obuna orqali joriy holatni ko‘ring. Narx yoki xarid yoqilmagan bo‘lsa, tasdiqlangan ma’lumot e’lon qilinishini kuting.\n\nQurilma soati sezilarli orqaga surilsa yoki obuna vaqti saqlangan kesh tekshiruvdan o‘tmasa, internetga ulaning. Pulli huquq serverning yangi tasdig‘idan keyin tiklanadi. Oflayn tasdiq oxirgi server tekshiruvidan ko‘pi bilan yetti kun amal qiladi.\n\n"], ["34. PIN va biometrika", "\nSozlamalardan ilova qulfini boshqaring. Biometrika uchun avval telefon sozlamalarida barmoq izi yoki boshqa mos usul ro‘yxatdan o‘tganini tekshiring.\n\n"], ["35. Internet bo‘lmaganda ishlash", "\nOflayn shaxsiy yozuvlar qurilmada ko‘rinadi. Bulutli guruhda eski kesh ko‘rinishi mumkin. Aloqa tiklangach guruh holatini tekshiring.\n\n"], ["36. Qurilmalararo sinxronizatsiya", "\nBulut belgili guruhlar uchun internet va hisob holatini tekshiring. Shaxsiy hamyonni boshqa qurilmaga o‘tkazishda zaxira eksporti va tiklash tartibidan foydalaning.\n\n"], ["37. Zaxira olish va tiklash", "\nSozlamalar → Ma’lumotni ko‘chirish / joylash orqali eksport qiling. Faylni xavfsiz joyda saqlang. Tiklashdan oldin joriy ma’lumotdan ham zaxira oling va import tasdig‘ini o‘qing.\n\n"], ["38. Eski Birga Hamyondan AllWalletga o‘tish", "\nAvval eski ilovadan zaxira oling. Yangilanish imzosi mos bo‘lsa, Android orqali yangilang. Import kerak bo‘lsa, eski zaxirani AllWallet’da tanlang. Balans va yozuvlar sonini solishtirgandan keyin ko‘chirish yakunlanganini hisoblang.\n\n"], ["39. Maxfiylik va hisobni o‘chirish", "\nMaxfiylik siyosatida qaysi ma’lumot qurilmada qolishi va qaysi holatda server ishlatilishini tekshiring. Sozlamalar → Hisobni o‘chirish so‘rovidan oldin kerakli zaxirani oling va guruh a’zoligiga ta’sirini ko‘rib chiqing.\n\n"], ["40. Ko‘p beriladigan savollar", "\n**Nega balans boshqacha?** Davr, profil, hisob va valyutani tekshiring. **Nega chek summasi bo‘sh?** Chek atrofidagi fonni kesing, qayta skanerlang va asl chek bilan solishtiring. **Til o‘zgarsa summa o‘zgaradimi?** Til ko‘rinishga ta’sir qiladi, qiymatni konvertatsiya qilmaydi.\n\n"], ["41. Muammolar va ularning yechimlari", "\nKamera ochilmasa Android ruxsatini tekshiring. Eksport ochilmasa fayl formatiga mos ilova ishlating. Guruh yangilanmasa hisob va internet holatini tekshiring. Muammo qaytarilsa, ilova versiyasi, ekran, amal va xato matnini qayd eting. Hisob tafsilotlari va maxfiy zaxiralarni ommaviy joyga yubormang.\n"]], "en": [["01. About AllWallet", "Use AllWallet to record personal income and expenses, split group costs, and manage inventory. A settlement or purchase suggestion does not move money or place an order.\n\n"], ["02. Install the app", "Get the Android APK and its SHA-256 file from the official release. If Android reports a signing mismatch, create and verify a backup in the old app before proceeding. In a compatible browser, use the PWA install prompt to add the app to the home screen.\n\n"], ["03. Sign in or create an account", "Open Profile and choose an available sign-in option. If you receive a verification email, check the address and follow the link. Back up local records before moving to another device.\n\n"], ["04. Dashboard and navigation", "The dashboard shows the balance, income, expenses, and recent entries. Check the selected period. Use the navigation bar for Inventory, Groups, and Reports, or the center button for a new entry.\n\n"], ["05. Personal wallet", "Check that the personal wallet is active before adding a personal entry. Group and personal reports can show different records.\n\n"], ["06. Cash and bank card accounts", "Go to Profile → Accounts → Add. Give each account a name you will recognize later. When adding an entry, choose the account where the money actually arrived or left.\n\n"], ["07. Income and expenses", "In the new entry form, check the type, amount, date, and account before selecting Save. Starting at zero, income of UZS 5,000,000 and expenses of UZS 1,500,000 leave UZS 3,500,000.\n\n"], ["08. Categories and currencies", "Manage income and expense categories in Profile → Categories. Changing the currency label in Settings does not convert existing amounts. Keep currencies separate when reviewing reports.\n\n"], ["09. Calculator", "Enter an expression in a field that supports calculations and check the result. For example, 100,000 × 5 = 500,000. Verify the value is in the right field before saving.\n\n"], ["10. Create a group", "Open Groups, create a group, and give it a name. Check whether it is a cloud group if other people need access. Check the screen title before recording an expense.\n\n"], ["11. Invite group members", "Open the cloud group’s member list and use the available invitation action. Send the invitation to the intended person and verify that they appear in the list.\n\n"], ["12. Member permissions", "Check the group member list to see who owns the group. Ask the owner about any action your role cannot access.\n\n"], ["13. Split group expenses", "Add an entry in the group and select who paid and who shared the expense. Check that the shares add up to the total before saving.\n\n"], ["14. Smart Debt and settlements", "Check the payer, recipient, and currency on every recommendation. If Ali is owed UZS 60,000, Dilnoza is owed 40,000, Bek and Lola each owe 30,000, and Otabek owes 40,000, Bek and Lola can pay Ali and Otabek can pay Dilnoza. Confirm only after the payments actually happen.\n\n"], ["15. Personal and group inventory", "Check the active profile when opening Inventory. Products with the same name can have separate stock balances in different inventories.\n\n"], ["16. Create a product", "In Inventory, open the add-product form and enter the name and unit. Search the list first to avoid a duplicate product.\n\n"], ["17. Stock in and stock out", "Select the product, quantity, price, and date. Receiving 100,000 thermal labels at UZS 5 each costs UZS 500,000. Selling 20,000 leaves 80,000 in stock if nothing is returned.\n\n"], ["18. FIFO cost and profit", "FIFO assigns the oldest available purchase costs to outgoing stock first. Selling 20,000 of those labels at UZS 8 each gives 160,000 in revenue, 100,000 in cost, and 60,000 in gross profit. Account for relevant operating expenses when estimating net profit.\n\n"], ["19. Product returns", "Check the original stock movement, the return quantity, and the inventory. Afterwards, compare the stock and cost report with the original sale.\n\n"], ["20. Barcode scanner", "Frame the entire barcode in the Inventory scanner. Improve lighting if the code is unreadable, or search for the existing product. Preserve leading zeros.\n\n"], ["21. Reports and charts", "Select the reporting period, currency, and available inventory or category filters. Use the same filters when comparing the chart and the table.\n\n"], ["22. Export CSV, XLSX, or PDF", "Filter the report and choose a format. For reports above the 2,500-row PDF limit, use XLSX or CSV, or shorten the date range. Compare the exported totals with the report before sharing.\n\n"], ["23. AI Smart Check", "From a new group entry, open AI Smart Check. Take a photo or select a receipt from the gallery, crop out the background, and scan on the device. Compare the draft with the receipt and correct any missing or misread values.\n\nFour people order dishes costing UZS 40,000, 30,000, 20,000, and 10,000 and split a shared UZS 20,000 dish. Their shares before the service fee are 45,000, 35,000, 25,000, and 15,000. A 10% fee without discounts comes to 12,000. Split it equally to add 3,000 each, or proportionally to add 4,500, 3,500, 2,500, and 1,500.\n\nWith a discount, check if the receipt applies the service fee before or after it. For the equal split without a discount, if the first two people paid 80,000 and 52,000, they should receive 32,000 and 14,000. The other two owe 28,000 and 18,000. Enter the actual payments, tick the review checkbox, then save.\n\n"], ["24. AI Voice", "Allow microphone access in the voice draft screen and describe the entry. Recognition availability depends on the device and language. Check the amount, account, and entry type before confirming.\n\n"], ["25. AI Finance Assistant", "Open the analysis for the relevant period and currency. Compare the output with the report. If a result is unclear, review the filters and use the standard report.\n\n"], ["26. AI Business", "Check the inventory and period when reviewing sales, cost of goods, and operating expenses. Keep personal expenses separate. If the cache is incomplete, wait for synchronization.\n\n"], ["27. Smart Budget", "Set a monthly budget and limits by category. For a UZS 1,000,000 limit, 500,000, 800,000, and 1,000,000 represent the 50%, 80%, and 100% thresholds. An alert helps you review spending.\n\n"], ["28. Savings goals", "Enter a goal amount and a target date when available. Saving UZS 500,000 each month would reach UZS 3,000,000 in about six months from zero. Compare the estimate with actual savings.\n\n"], ["29. Smart Purchase", "Review the sales rate, current stock, minimum stock, and estimated demand over 7, 14, and 30 days. At 20 units per day, estimated demands are 140, 280, and 600 units. With 100 units on hand and 30 to keep in reserve, the seven-day planning estimate is 70 more. Decide whether to order yourself.\n\n"], ["30. Recurring payment reminders", "Choose a schedule and date. When due, snooze the reminder or confirm a payment you made. After an interruption, check the entry list before confirming again.\n\n"], ["31. Notifications", "Enable the notification types you want in Settings. If a notification fails to arrive, check the Android permission and the switch for that type.\n\n"], ["32. Eight design themes", "\nA new installation opens in dark Emerald Glass, which stays free. Preview all eight themes in Settings → Design themes. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White, and Ocean Glass require a verified paid Premium or Business subscription. A locked theme offers Plans and subscription. A free trial does not unlock paid themes. If access ends, the display returns to Emerald Glass and keeps your previous selection. Renewed access restores it. Light, dark, automatic mode, and animation controls are free.\n\n"], ["33. Free, Premium, and Business", "Review your current plan under Settings → Plans and subscription. Pricing and purchases depend on availability and approved release details.\n\nIf the device clock moves significantly backwards or the cached subscription time is invalid, reconnect to the internet. Paid access returns after the server verifies the subscription again. Offline verification lasts up to seven days after the last server check.\n\n"], ["34. PIN and biometrics", "Manage the app lock in Settings. Set up a fingerprint or other supported biometric method in the phone’s settings first.\n\n"], ["35. Offline use", "Personal records remain available locally offline. Cloud groups may show cached data. Check for group updates once the connection returns.\n\n"], ["36. Cross-device synchronization", "Cloud groups require a working internet connection and account session. To move a personal wallet to another device, export a backup and restore it there.\n\n"], ["37. Back up and restore", "Use the data transfer option in Settings to export and store a backup safely. Before importing, back up your current records and read the restore confirmation.\n\n"], ["38. Move from Birga Hamyon to AllWallet", "Export a backup from the old app. If the signatures match, Android can update the existing app. When an import is needed, select the old backup in AllWallet. Compare the balance and entry counts afterwards.\n\n"], ["39. Privacy and account deletion", "Read the Privacy Policy to see what stays on the device and when the server is used. Back up any records you need and review the effect on group membership before using the account deletion request in Settings.\n\n"], ["40. Frequently asked questions", "**Why is the balance different?** Check the period, profile, account, and currency. **Why is the receipt total empty?** Crop out the background, scan again, and check the original. **Does a language change convert amounts?** Language changes how values are displayed. Conversion is a separate operation.\n\n"], ["41. Troubleshooting", "Check Android permissions if the camera fails, use an app that supports the exported file type, and check your connection and account when group data stops updating. If the issue repeats, note the version, screen, action, and error. Keep account details and backups private.\n"]], "ru": [["01. О приложении AllWallet", "В AllWallet можно учитывать личные доходы и расходы, распределять групповые траты и вести складской учёт. Рекомендации по расчётам и закупкам не переводят деньги и не размещают заказы.\n\n"], ["02. Установка приложения", "Загрузите APK и файл с контрольной суммой SHA-256 из официального релиза. Если Android сообщает о несовпадении подписей, сначала сделайте и проверьте резервную копию в старом приложении. В совместимом браузере можно установить PWA на главный экран.\n\n"], ["03. Регистрация и вход", "Откройте профиль и выберите доступный способ входа. Если пришло письмо подтверждения, проверьте адрес и перейдите по ссылке. Перед переносом на другой телефон сохраните локальные данные в резервной копии.\n\n"], ["04. Главная и навигация", "На главной отображаются баланс, доходы, расходы и последние операции. Проверьте выбранный период. Нижнее меню ведёт на склад, в группы и отчёты, а центральная кнопка открывает форму новой операции.\n\n"], ["05. Личный кошелёк", "Перед добавлением личной операции проверьте, что открыт личный кошелёк. Личные и групповые отчёты могут показывать разные записи.\n\n"], ["06. Наличные и банковские карты", "Откройте Профиль → Счета → Добавить. Назовите счёт так, чтобы его было легко найти. При записи операции выберите счёт, с которого ушли или на который поступили деньги.\n\n"], ["07. Доходы и расходы", "Проверьте тип, сумму, дату и счёт, затем нажмите Сохранить. При начальном остатке 0, доходе 5 000 000 и расходе 1 500 000 сум остаток составит 3 500 000 сум.\n\n"], ["08. Категории и валюты", "Категории доходов и расходов находятся в профиле. Смена обозначения валюты в настройках не пересчитывает суммы. В отчётах проверяйте каждую валюту отдельно.\n\n"], ["09. Калькулятор", "Введите выражение в поле с поддержкой вычислений. Например, 100 000 × 5 = 500 000. Перед сохранением проверьте, что результат попал в нужное поле.\n\n"], ["10. Создание группы", "Откройте раздел групп и создайте группу с понятным названием. Если нужен совместный доступ, проверьте, что группа облачная.\n\n"], ["11. Приглашение участников", "Откройте список участников облачной группы и воспользуйтесь доступным действием приглашения. Отправьте приглашение нужному человеку и проверьте, появился ли он в списке.\n\n"], ["12. Роли участников", "В списке участников проверьте, кто владелец группы. Если нужное действие недоступно для вашей роли, обратитесь к владельцу.\n\n"], ["13. Распределение групповых расходов", "В форме новой операции укажите плательщика и участников расхода. Перед сохранением убедитесь, что доли в сумме равны расходу.\n\n"], ["14. Smart Debt и погашение долгов", "Проверьте плательщика, получателя и валюту. Если Али должны 60 000, Дильнозе 40 000, Бек и Лола должны по 30 000, а Отабек 40 000 сум, Бек и Лола могут заплатить Али, Отабек — Дильнозе. Подтверждайте только состоявшиеся расчёты.\n\n"], ["15. Личный и групповой склад", "При открытии склада проверьте активный профиль. Товары с одним названием могут иметь отдельные остатки на разных складах.\n\n"], ["16. Создание товара", "В форме добавления товара укажите название и единицу измерения. Сначала проверьте поиск по списку, чтобы избежать дубликата.\n\n"], ["17. Приход и расход", "Проверьте товар, количество, цену и дату. Приход 100 000 термоэтикеток по 5 сум стоит 500 000 сум. Если продать 20 000 штук без возвратов, останется 80 000.\n\n"], ["18. Себестоимость FIFO и прибыль", "FIFO сначала списывает стоимость самых ранних доступных партий. Продажа 20 000 этих этикеток по 8 сум даёт выручку 160 000, себестоимость 100 000 и валовую прибыль 60 000 сум. Для оценки чистой прибыли учтите соответствующие операционные расходы.\n\n"], ["19. Возврат товара", "Проверьте исходное движение, количество возврата и склад. После возврата сравните остаток и себестоимость с исходной продажей.\n\n"], ["20. Сканер штрихкодов", "Поместите код целиком в кадр сканера склада. Если код не читается, улучшите освещение или найдите товар вручную. Сохраняйте начальные нули кода.\n\n"], ["21. Отчёты и графики", "Выберите период, валюту и доступные фильтры склада или категории. Сравнивайте график с таблицей при одинаковых фильтрах.\n\n"], ["22. Экспорт CSV, XLSX и PDF", "Отфильтруйте отчёт и выберите формат. Для отчётов свыше 2 500 строк используйте XLSX, CSV или сократите период. Перед отправкой сравните итоговые суммы с экраном.\n\n"], ["23. AI Smart Check", "В новой групповой операции откройте AI Smart Check. Снимите чек или выберите его из галереи, обрежьте фон и запустите сканирование на устройстве. Сверьте распознанный текст и суммы с оригиналом.\n\nЧетверо заказали блюда за 40 000, 30 000, 20 000 и 10 000 сум и разделили общее блюдо за 20 000 сум. Их доли составят 45 000, 35 000, 25 000 и 15 000. Без скидки 10% за обслуживание — 12 000. При равном делении каждый добавляет 3 000, при пропорциональном — 4 500, 3 500, 2 500 и 1 500.\n\nПри скидке проверьте, берётся ли плата за обслуживание до скидки или после неё. При равном делении без скидки, если первые двое заплатили 80 000 и 52 000, им должны вернуть 32 000 и 14 000. Двое остальных должны 28 000 и 18 000. Укажите фактические платежи и отметьте сверку перед сохранением.\n\n"], ["24. AI Voice", "Разрешите доступ к микрофону в форме голосового черновика и продиктуйте операцию. Доступность распознавания зависит от устройства и языка. Подтвердите сумму, счёт и тип операции после сверки.\n\n"], ["25. AI Finance Assistant", "Откройте анализ за нужный период и в нужной валюте. Сравните результат с отчётом и проверьте фильтры при расхождениях.\n\n"], ["26. AI Business", "Проверьте выбранный склад и период для анализа продаж, себестоимости и операционных расходов. Отделяйте личные траты. При неполном кэше дождитесь синхронизации.\n\n"], ["27. Smart Budget", "Установите месячный бюджет и лимиты категорий. Для лимита 1 000 000 сум пороги 50%, 80% и 100% соответствуют 500 000, 800 000 и 1 000 000 сум.\n\n"], ["28. Цели накоплений", "Укажите цель и желаемую дату, если она доступна. При накоплении 500 000 в месяц цель 3 000 000 сум с нуля займёт около шести месяцев. Сверяйте прогноз с фактическими суммами.\n\n"], ["29. Smart Purchase", "Проверьте скорость продаж, остаток, минимальный запас и спрос на 7, 14 и 30 дней. При 20 единицах в день это 140, 280 и 600 единиц. Если в наличии 100, а резерв 30, для семи дней потребуется ещё около 70 единиц. Решение о заказе остаётся за вами.\n\n"], ["30. Напоминания о регулярных платежах", "Укажите периодичность и дату. В срок отложите уведомление или подтвердите выполненный платёж. После прерывания сначала проверьте список операций.\n\n"], ["31. Уведомления", "Включите нужные типы уведомлений в настройках. Если уведомление не пришло, проверьте системное разрешение Android и переключатель нужного типа.\n\n"], ["32. Восемь тем оформления", "\nПри первом запуске новой установки включается бесплатная тёмная тема Emerald Glass. В настройках оформления доступны для просмотра все восемь тем. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White и Ocean Glass требуют подтверждённой платной подписки Premium или Business. Для закрытой темы доступна кнопка тарифов и подписки. Пробный период не открывает платные темы. Когда доступ заканчивается, приложение возвращается к Emerald Glass и сохраняет прежний выбор. После возобновления доступа тема восстанавливается. Светлый, тёмный и автоматический режимы и анимация бесплатны.\n\n"], ["33. Free, Premium и Business", "Текущий план отображается в настройках тарифов и подписки. Покупка и цена зависят от доступности и утверждённых условий релиза.\n\nЕсли часы устройства значительно переведены назад или в кэше содержится недействительное время подписки, подключитесь к интернету. Платный доступ восстановится после проверки сервером. Подтверждение без интернета действует не более семи дней с последней серверной проверки.\n\n"], ["34. PIN и биометрия", "Настройте блокировку приложения. Для биометрии сначала зарегистрируйте отпечаток или другой доступный способ в настройках телефона.\n\n"], ["35. Работа без интернета", "Личные записи доступны локально. В облачной группе может отображаться кэш. После подключения проверьте, обновилась ли группа.\n\n"], ["36. Синхронизация устройств", "Для облачных групп нужны интернет и действующий сеанс. Для переноса личного кошелька экспортируйте резервную копию и восстановите на другом устройстве.\n\n"], ["37. Резервная копия и восстановление", "Откройте перенос данных в настройках и сохраните копию в безопасном месте. Перед импортом сохраните текущие данные и прочтите подтверждение восстановления.\n\n"], ["38. Переход с Birga Hamyon на AllWallet", "Экспортируйте резервную копию старого приложения. Если подписи совпадают, обновите приложение штатным способом. При необходимости выберите старую копию для импорта в AllWallet и сравните баланс и количество записей.\n\n"], ["39. Конфиденциальность и удаление аккаунта", "Уточните в политике конфиденциальности, что остаётся на устройстве и когда используется сервер. Перед запросом на удаление в настройках сохраните нужную резервную копию и оцените последствия для групп.\n\n"], ["40. Частые вопросы", "**Почему отличается баланс?** Проверьте период, профиль, счёт и валюту. **Почему не заполнен итог чека?** Обрежьте фон, повторите сканирование и сверьте оригинал. **Смена языка изменит сумму?** Язык меняет отображение. Конвертация — отдельное действие.\n\n"], ["41. Устранение неполадок", "Проверьте разрешения, если не открывается камера, совместимое приложение для просмотра экспорта и интернет и сеанс, если не обновляется группа. При повторении проблемы запишите версию, экран, действие и ошибку. Не публикуйте данные аккаунта и резервные копии.\n"]], "ar": [["01. نبذة عن AllWallet", "سجّل الدخل والمصروفات الشخصية، ووزّع تكاليف المجموعة، وتابع حركة المخزون. توصيات التسوية والشراء لا تحوّل الأموال ولا تنشئ طلبات شراء.\n\n"], ["02. تثبيت التطبيق", "نزّل ملف APK وملف SHA-256 من الإصدار الرسمي. إذا أبلغ Android عن اختلاف التوقيع، أنشئ نسخة احتياطية من التطبيق القديم وتحقق منها قبل المتابعة. يمكنك إضافة تطبيق الويب إلى الشاشة الرئيسية إذا أتاح المتصفح خيار التثبيت.\n\n"], ["03. تسجيل الدخول وإنشاء الحساب", "افتح الملف الشخصي واختر طريقة الدخول المتاحة. إذا تلقيت رسالة تأكيد، فتحقق من عنوان البريد وافتح رابط التأكيد. انسخ السجلات المحلية احتياطيًا قبل الانتقال إلى جهاز آخر.\n\n"], ["04. الرئيسية والتنقل", "تظهر في الرئيسية الأرصدة والدخل والمصروفات وأحدث العمليات. تحقق من الفترة المحددة، ثم استخدم الشريط السفلي لفتح المخزون أو المجموعات أو التقارير. يفتح الزر الأوسط نموذج عملية جديدة.\n\n"], ["05. المحفظة الشخصية", "تأكد من أن المحفظة الشخصية هي النشطة قبل تسجيل عملية شخصية. قد تعرض تقارير المجموعة سجلات تختلف عن تقاريرك الشخصية.\n\n"], ["06. حسابات النقد والبطاقات", "افتح الملف الشخصي، ثم الحسابات، ثم إضافة. اختر اسمًا يميز كل حساب. عند تسجيل العملية، حدد الحساب الذي دخل إليه المال أو خرج منه فعليًا.\n\n"], ["07. الدخل والمصروفات", "تحقق من نوع العملية والمبلغ والتاريخ والحساب قبل الحفظ. إذا بدأ الحساب من الصفر وأضفت 5,000,000 سوم دخلًا و1,500,000 سوم مصروفًا، فالرصيد المتبقي 3,500,000 سوم.\n\n"], ["08. الفئات والعملات", "أدر فئات الدخل والمصروفات من الملف الشخصي. تغيير رمز العملة في الإعدادات لا يحوّل القيم المسجلة. راجع كل عملة على حدة في التقارير.\n\n"], ["09. الحاسبة", "أدخل العملية الحسابية في الحقل الذي يدعم الحساب. مثلًا، 100,000 × 5 = 500,000. تحقق من إدراج الناتج في الحقل الصحيح قبل الحفظ.\n\n"], ["10. إنشاء مجموعة", "افتح المجموعات وأنشئ مجموعة باسم واضح. إذا احتجت إلى المشاركة، تحقق من أن المجموعة سحابية.\n\n"], ["11. دعوة الأعضاء", "افتح قائمة أعضاء المجموعة السحابية واستخدم خيار الدعوة المتاح. أرسل الدعوة إلى الشخص المقصود وتحقق من ظهوره في القائمة.\n\n"], ["12. صلاحيات الأعضاء", "تحقق من اسم مالك المجموعة في قائمة الأعضاء. إذا لم يظهر الإجراء المطلوب لحسابك، فاطلب مساعدة المالك.\n\n"], ["13. توزيع مصروفات المجموعة", "في نموذج العملية الجديدة، اختر من دفع ومن شارك في المصروف. قبل الحفظ، تحقق من أن مجموع الحصص يساوي قيمة المصروف.\n\n"], ["14. Smart Debt وتسوية الديون", "راجع الدافع والمستلم والعملة في كل توصية. إذا كان لعلي 60,000 ولديلنوزا 40,000، وكان على بيك ولولا 30,000 لكل منهما وعلى أوتابيك 40,000، فيمكن لبيك ولولا الدفع لعلي ولأوتابيك الدفع لديلنوزا. أكّد التسوية بعد الدفع الفعلي.\n\n"], ["15. المخزون الشخصي ومخزون المجموعة", "تحقق من الملف النشط عند فتح المخزون. قد يظهر المنتج نفسه بأرصدة مختلفة في المخزون الشخصي ومخزون المجموعة.\n\n"], ["16. إضافة منتج", "افتح نموذج إضافة المنتج في المخزون واكتب اسمه ووحدة قياسه. ابحث في القائمة أولًا لتجنب إنشاء سجل مكرر.\n\n"], ["17. إدخال المخزون وإخراجه", "تحقق من المنتج والكمية والسعر والتاريخ. إدخال 100,000 ملصق حراري بتكلفة 5 سوم للقطعة يكلّف 500,000 سوم. بيع 20,000 قطعة يترك 80,000 في المخزون إذا لم توجد مرتجعات.\n\n"], ["18. تكلفة FIFO والربح", "تحسب FIFO تكلفة البضاعة الخارجة من أقدم الدفعات المتاحة أولًا. بيع 20,000 ملصق بسعر 8 سوم يحقق 160,000 إيرادًا، و100,000 تكلفة، و60,000 ربحًا إجماليًا. راعِ مصروفات التشغيل عند تقدير صافي الربح.\n\n"], ["19. إرجاع البضائع", "تحقق من الحركة الأصلية، وكمية المرتجعات، والمخزون المعني. قارن تقرير الرصيد والتكلفة بالبيع الأصلي بعد الإرجاع.\n\n"], ["20. قارئ الرموز الشريطية", "ضع الرمز بأكمله داخل إطار الكاميرا. إذا لم يقرأه الماسح، حسّن الإضاءة أو ابحث عن المنتج يدويًا. احتفظ بالأصفار في بداية الرمز.\n\n"], ["21. التقارير والرسوم البيانية", "اختر الفترة والعملة ومرشحات المخزون أو الفئة المتاحة. استخدم المرشحات نفسها عند مقارنة الرسم والجدول.\n\n"], ["22. تصدير CSV وXLSX وPDF", "رشّح التقرير واختر الصيغة. إذا تجاوز التقرير حد PDF البالغ 2,500 صف، استخدم XLSX أو CSV أو اختر فترة أقصر. قارن المجاميع قبل مشاركة الملف.\n\n"], ["23. AI Smart Check", "من عملية جديدة في المجموعة، افتح AI Smart Check. التقط صورة للإيصال أو اخترها من المعرض، واقتص الخلفية ثم شغّل المسح على الجهاز. طابق أسماء الأصناف والمبالغ والعملة مع الأصل وصحح ما لم يُقرأ بدقة.\n\nطلب أربعة أشخاص أطباقًا بقيم 40,000 و30,000 و20,000 و10,000 سوم، وتقاسموا طبقًا بقيمة 20,000 سوم. تصبح حصصهم 45,000 و35,000 و25,000 و15,000. رسم خدمة 10% دون خصم يساوي 12,000. يضيف التقسيم بالتساوي 3,000 لكل شخص، أما التوزيع النسبي فيضيف 4,500 و3,500 و2,500 و1,500.\n\nعند وجود خصم، تحقق هل تُحسب الخدمة قبل الخصم أم بعده. في مثال التقسيم بالتساوي دون خصم، إذا دفع الأول 80,000 والثاني 52,000، فيستردان 32,000 و14,000، ويدفع الشخصان الآخران 28,000 و18,000. أدخل المدفوعات الفعلية وضع علامة المراجعة ثم احفظ.\n\n"], ["24. AI Voice", "اسمح باستخدام الميكروفون في شاشة المسودة الصوتية وصف العملية. يعتمد توفر التعرف على الجهاز واللغة. راجع المبلغ والحساب ونوع العملية قبل التأكيد.\n\n"], ["25. AI Finance Assistant", "افتح التحليل للفترة والعملة المقصودتين وقارنه بالتقرير. إذا بدا الناتج غير واضح، فتحقق من المرشحات واستخدم التقرير المعتاد.\n\n"], ["26. AI Business", "راجع المخزون والفترة عند تحليل المبيعات والتكلفة ومصروفات التشغيل. افصل المصروفات الشخصية عن مصروفات العمل. انتظر اكتمال المزامنة إذا كانت البيانات المؤقتة ناقصة.\n\n"], ["27. Smart Budget", "حدد ميزانية شهرية وحدًا لكل فئة. إذا كان الحد 1,000,000 سوم، فعتبات 50% و80% و100% تساوي 500,000 و800,000 و1,000,000 سوم.\n\n"], ["28. أهداف الادخار", "حدد المبلغ والموعد المستهدف إن كان متاحًا. ادخار 500,000 سوم شهريًا من رصيد صفري يحقق هدف 3,000,000 سوم في نحو ستة أشهر. قارن التوقع بالادخار الفعلي.\n\n"], ["29. Smart Purchase", "راجع وتيرة البيع والمخزون الحالي والحد الأدنى والطلب المتوقع خلال 7 و14 و30 يومًا. عند بيع 20 وحدة يوميًا، تكون التوقعات 140 و280 و600 وحدة. مع توفر 100 وحدة واحتياطي 30، قد تحتاج إلى 70 وحدة إضافية في سبعة أيام. قرار الطلب لك.\n\n"], ["30. تذكيرات الدفعات المتكررة", "حدد الموعد والتكرار. عند حلول الموعد، أجّل التذكير أو أكّد الدفعة التي نفذتها. إذا انقطع التنفيذ، فتحقق من قائمة العمليات قبل إعادة التأكيد.\n\n"], ["31. الإشعارات", "شغّل أنواع الإشعارات المطلوبة في الإعدادات. إذا لم يصل إشعار، فتحقق من إذن Android ومفتاح ذلك النوع داخل التطبيق.\n\n"], ["32. سمات التصميم الثماني", "\nيبدأ التثبيت الجديد بالسمة الداكنة Emerald Glass، وهي مجانية دائمًا. يمكنك معاينة السمات الثماني في إعدادات التصميم. تتطلب سمات Neon Mint وLuxury Gold وRoyal Blue وAmethyst Crystal وTitanium Silver وPearl White وOcean Glass اشتراك Premium أو Business مدفوعًا ومؤكّدًا. تفتح السمة المقفلة شاشة الخطط والاشتراك. الفترة المجانية التجريبية لا تفتح السمات المدفوعة. عند انتهاء الاستحقاق، يعود العرض إلى Emerald Glass مع الاحتفاظ بالاختيار السابق. يعود اختيارك عند تجديد الاستحقاق. الوضع الفاتح والداكن والتلقائي والتحكم في الحركة متاحة مجانًا.\n\n"], ["33. خطط Free وPremium وBusiness", "اعرض الخطة الحالية في إعدادات الاشتراك. تخضع الأسعار والشراء لتوفر الخدمة وتفاصيل الإصدار المعتمدة.\n\nإذا تأخرت ساعة الجهاز كثيرًا أو تعذّر التحقق من وقت الاشتراك المخزّن، فاتصل بالإنترنت. يعود الوصول المدفوع بعد أن يؤكد الخادم الاشتراك مجددًا. يستمر التحقق دون اتصال سبعة أيام على الأكثر من آخر تحقق أجراه الخادم.\n\n"], ["34. رمز PIN والقياسات الحيوية", "أدر قفل التطبيق في الإعدادات. فعّل بصمة الإصبع أو الوسيلة المتوافقة في إعدادات الهاتف أولًا.\n\n"], ["35. الاستخدام دون إنترنت", "تظل السجلات الشخصية متاحة محليًا. قد تعرض المجموعة السحابية بيانات مخزنة مؤقتًا. تحقق من تحديث المجموعة بعد عودة الاتصال.\n\n"], ["36. المزامنة بين الأجهزة", "تحتاج المجموعات السحابية إلى اتصال وحساب مسجل الدخول. لنقل المحفظة الشخصية، صدّر نسخة احتياطية واستعدها على الجهاز الآخر.\n\n"], ["37. النسخ الاحتياطي والاستعادة", "افتح خيار نقل البيانات في الإعدادات وصدّر نسخة احتياطية إلى مكان آمن. قبل الاستيراد، انسخ البيانات الحالية احتياطيًا واقرأ رسالة تأكيد الاستعادة.\n\n"], ["38. الانتقال من Birga Hamyon إلى AllWallet", "صدّر نسخة احتياطية من التطبيق القديم. إذا تطابقت التوقيعات، يسمح Android بتحديث التطبيق. عند الحاجة إلى الاستيراد، اختر النسخة القديمة وقارن الأرصدة وعدد السجلات بعد الاستعادة.\n\n"], ["39. الخصوصية وحذف الحساب", "اقرأ سياسة الخصوصية لمعرفة البيانات التي تبقى على الجهاز ومتى يستخدم التطبيق الخادم. احتفظ بنسخة من السجلات المطلوبة وراجع أثر الطلب على عضوية المجموعة قبل طلب حذف الحساب.\n\n"], ["40. الأسئلة الشائعة", "**لماذا يختلف الرصيد؟** تحقق من الفترة والملف والحساب والعملة. **لماذا لا يظهر إجمالي الإيصال؟** اقتص الخلفية وأعد المسح وقارن بالأصل. **هل تغيير اللغة يحوّل المبلغ؟** تتغير صيغة العرض، أما التحويل فعملية منفصلة.\n\n"], ["41. استكشاف الأخطاء", "تحقق من الأذونات إذا لم تفتح الكاميرا، واستخدم تطبيقًا يدعم صيغة الملف إذا تعذر فتحه. إذا لم تُحدّث المجموعة، تحقق من الاتصال والحساب. عند تكرار الخطأ، سجّل الإصدار والشاشة والإجراء ورسالة الخطأ. لا تنشر بيانات الحساب أو النسخ الاحتياطية.\n"]], "ur": [["01. AllWallet کے بارے میں", "ذاتی آمدنی اور اخراجات درج کریں، گروپ کے خرچ بانٹیں اور اسٹاک کی نقل و حرکت دیکھیں۔ قرض یا خریداری کی سفارش سے رقم منتقل نہیں ہوتی اور آرڈر جاری نہیں ہوتا۔\n\n"], ["02. ایپ انسٹال کریں", "آفیشل ریلیز سے APK اور اس کی SHA-256 فائل حاصل کریں۔ اگر Android دستخط مختلف بتائے تو پرانی ایپ سے پہلے بیک اپ بنائیں اور اسے جانچیں۔ موزوں براؤزر میں ویب ایپ ہوم اسکرین پر شامل کی جا سکتی ہے۔\n\n"], ["03. رجسٹریشن اور سائن ان", "پروفائل کھولیں اور دستیاب طریقے سے سائن ان کریں۔ تصدیقی ای میل آنے پر پتہ چیک کریں اور لنک کھولیں۔ دوسرا فون استعمال کرنے سے پہلے مقامی ریکارڈ کا بیک اپ لیں۔\n\n"], ["04. ہوم اور نیویگیشن", "ہوم پر بیلنس، آمدنی، خرچ اور حالیہ اندراجات دیکھیں۔ منتخب مدت چیک کریں۔ نیچے کے مینو سے اسٹاک، گروپ یا رپورٹ کھولیں، یا نیا اندراج شروع کرنے کے لیے درمیانی بٹن دبائیں۔\n\n"], ["05. ذاتی والیٹ", "ذاتی اندراج سے پہلے تصدیق کریں کہ ذاتی والیٹ کھلا ہے۔ گروپ اور ذاتی رپورٹ میں مختلف ریکارڈ ہو سکتے ہیں۔\n\n"], ["06. نقد اور بینک کارڈ کے اکاؤنٹس", "پروفائل میں اکاؤنٹس کھولیں اور نیا اکاؤنٹ شامل کریں۔ پہچاننے کے لیے واضح نام رکھیں۔ اندراج کرتے وقت وہ اکاؤنٹ منتخب کریں جس سے رقم نکلی یا جس میں آئی۔\n\n"], ["07. آمدنی اور اخراجات", "محفوظ کرنے سے پہلے قسم، رقم، تاریخ اور اکاؤنٹ چیک کریں۔ صفر سے شروع کریں تو 5,000,000 سوم آمدنی اور 1,500,000 سوم خرچ کے بعد 3,500,000 سوم باقی رہیں گے۔\n\n"], ["08. زمرے اور کرنسیاں", "پروفائل میں آمدنی اور خرچ کے زمرے ترتیب دیں۔ ترتیبات میں کرنسی کی علامت بدلنے سے موجودہ رقم تبدیل نہیں ہوتی۔ رپورٹ میں ہر کرنسی الگ دیکھیں۔\n\n"], ["09. کیلکولیٹر", "حساب کی سہولت والے خانے میں اظہار لکھیں۔ مثلاً 100,000 × 5 = 500,000۔ محفوظ کرنے سے پہلے نتیجہ درست خانے میں دیکھیں۔\n\n"], ["10. گروپ بنائیں", "گروپس سے نیا گروپ بنائیں اور نام رکھیں۔ دوسرے لوگوں کو شامل کرنا ہو تو دیکھیں کہ گروپ کلاؤڈ میں ہے۔\n\n"], ["11. اراکین کو مدعو کریں", "کلاؤڈ گروپ کی رکن فہرست کھولیں، دعوت کا دستیاب اختیار استعمال کریں اور وصول کنندہ چیک کریں۔ پھر دیکھیں کہ رکن فہرست میں شامل ہو گیا۔\n\n"], ["12. اراکین کے اختیارات", "گروپ کی رکن فہرست میں مالک دیکھیں۔ اگر آپ کی رکنیت میں مطلوبہ اختیار نظر نہیں آتا تو مالک سے رابطہ کریں۔\n\n"], ["13. گروپ کا خرچ تقسیم کریں", "نئے گروپ اندراج میں ادائیگی کرنے والا اور خرچ میں شریک اراکین منتخب کریں۔ محفوظ کرنے سے پہلے دیکھیں کہ تمام حصوں کا مجموعہ خرچ کے برابر ہے۔\n\n"], ["14. Smart Debt اور قرض چکانا", "سفارش میں دینے والا، لینے والا اور کرنسی چیک کریں۔ اگر علی کو 60,000 اور دلنوزہ کو 40,000 سوم ملنے ہیں، جبکہ بیک اور لولا پر 30,000 فی فرد اور اوتابیک پر 40,000 سوم واجب ہیں، تو بیک اور لولا علی کو اور اوتابیک دلنوزہ کو دے سکتے ہیں۔ حقیقی ادائیگی کے بعد تصدیق کریں۔\n\n"], ["15. ذاتی اور گروپ اسٹاک", "اسٹاک کھولتے وقت فعال پروفائل دیکھیں۔ ایک ہی نام کی شے کا موجودہ اسٹاک ذاتی اور گروپ گودام میں الگ ہو سکتا ہے۔\n\n"], ["16. نئی شے درج کریں", "اسٹاک میں نیا سامان شامل کرنے والا فارم کھولیں، نام اور پیمائش کی اکائی لکھیں۔ پہلے فہرست میں تلاش کریں تاکہ نقل نہ بنے۔\n\n"], ["17. اسٹاک میں آمد اور اخراج", "شے، مقدار، قیمت اور تاریخ چیک کریں۔ 100,000 تھرمل لیبل 5 سوم فی عدد کے حساب سے 500,000 سوم کے ہیں۔ اگر 20,000 فروخت ہوں اور کوئی واپسی نہ ہو تو 80,000 باقی ہیں۔\n\n"], ["18. FIFO لاگت اور منافع", "FIFO پہلے پرانی قابل استعمال کھیپ کی لاگت لگاتا ہے۔ مثال کی کھیپ سے 20,000 لیبل 8 سوم فی عدد پر بیچنے سے 160,000 آمدنی، 100,000 لاگت اور 60,000 سوم مجموعی منافع ہے۔ خالص منافع کے لیے کاروبار کے متعلقہ آپریٹنگ اخراجات بھی دیکھیں۔\n\n"], ["19. سامان کی واپسی", "اصل اسٹاک حرکت، واپسی کی مقدار اور گودام چیک کریں۔ واپسی کے بعد لاگت اور باقی اسٹاک اصل فروخت سے ملائیں۔\n\n"], ["20. بار کوڈ اسکینر", "پورا بار کوڈ کیمرے کے فریم میں لائیں۔ پڑھا نہ جائے تو روشنی بہتر کریں یا سامان فہرست میں تلاش کریں۔ شروع کے صفر برقرار رکھیں۔\n\n"], ["21. رپورٹس اور چارٹس", "مدت، کرنسی اور دستیاب اسٹاک یا زمرے کے فلٹر منتخب کریں۔ چارٹ اور جدول کا موازنہ کرتے وقت ایک ہی فلٹر استعمال کریں۔\n\n"], ["22. CSV، XLSX اور PDF ایکسپورٹ", "رپورٹ فلٹر کریں اور فارمیٹ منتخب کریں۔ PDF کی 2,500 قطاروں کی حد سے زیادہ پر XLSX یا CSV استعمال کریں یا مدت کم کریں۔ شیئر کرنے سے پہلے ٹوٹل ملائیں۔\n\n"], ["23. AI Smart Check", "نئے گروپ اندراج میں AI Smart Check کھولیں۔ رسید کی تصویر لیں یا گیلری سے منتخب کریں، پس منظر کاٹیں اور فون پر اسکین کریں۔ نام، رقم اور کرنسی کو اصل رسید سے ملائیں۔\n\nچار افراد کے الگ کھانے 40,000، 30,000، 20,000 اور 10,000 سوم کے ہیں اور ایک مشترکہ کھانا 20,000 کا ہے۔ ان کے حصے 45,000، 35,000، 25,000 اور 15,000 ہیں۔ بغیر رعایت 10% سروس فیس 12,000 ہے۔ برابر تقسیم میں ہر فرد 3,000 زیادہ دیتا ہے۔ متناسب تقسیم میں اضافے 4,500، 3,500، 2,500 اور 1,500 ہیں۔\n\nرعایت کی صورت میں چیک کریں کہ سروس فیس پہلے کی رقم پر ہے یا رعایت کے بعد۔ برابر تقسیم اور بغیر رعایت کی مثال میں اگر پہلے دو افراد نے 80,000 اور 52,000 ادا کیے، تو انہیں 32,000 اور 14,000 واپس ملنے ہیں۔ باقی دونوں 28,000 اور 18,000 کے مقروض ہیں۔ حقیقی ادائیگیاں درج کرکے تصدیق کا خانہ منتخب کریں اور محفوظ کریں۔\n\n"], ["24. AI Voice", "آواز والے مسودے میں مائیکروفون کی اجازت دیں اور اندراج بولیں۔ آواز پہچاننے کی سہولت فون اور زبان پر منحصر ہے۔ تصدیق سے پہلے رقم، اکاؤنٹ اور قسم دیکھیں۔\n\n"], ["25. AI Finance Assistant", "متعلقہ مدت اور کرنسی کا تجزیہ دیکھیں اور رپورٹ سے موازنہ کریں۔ نتیجہ غیر واضح ہو تو فلٹر چیک کرکے عام رپورٹ سے رجوع کریں۔\n\n"], ["26. AI Business", "فروخت، سامان کی لاگت اور آپریٹنگ اخراجات کے لیے گودام اور مدت چیک کریں۔ ذاتی اور کاروباری خرچ الگ رکھیں۔ کیش نامکمل ہو تو مطابقت مکمل ہونے کا انتظار کریں۔\n\n"], ["27. Smart Budget", "ماہانہ بجٹ اور زمرے کی حد مقرر کریں۔ 1,000,000 سوم کی حد کے لیے 50%، 80% اور 100% بالترتیب 500,000، 800,000 اور 1,000,000 ہیں۔\n\n"], ["28. بچت کے اہداف", "ہدف کی رقم اور دستیاب ہو تو تاریخ لکھیں۔ صفر سے ہر ماہ 500,000 سوم بچانے پر 3,000,000 کا ہدف تقریباً چھ ماہ لیتا ہے۔ اندازے کو حقیقی بچت سے ملائیں۔\n\n"], ["29. Smart Purchase", "فروخت کی رفتار، موجودہ اور کم از کم اسٹاک اور 7، 14 یا 30 دن کی طلب دیکھیں۔ 20 یومیہ کی رفتار پر اندازہ 140، 280 اور 600 ہے۔ اگر 100 موجود ہوں اور 30 محفوظ رکھنے ہوں تو سات دن کے لیے مزید تقریباً 70 درکار ہوں گے۔ آرڈر کا فیصلہ آپ کرتے ہیں۔\n\n"], ["30. بار بار ادائیگی کی یاد دہانیاں", "تاریخ اور تکرار منتخب کریں۔ مقررہ وقت پر یاد دہانی ملتوی کریں یا واقعی کی ہوئی ادائیگی کی تصدیق کریں۔ رکاوٹ کے بعد دوبارہ تصدیق سے پہلے اندراجات چیک کریں۔\n\n"], ["31. اطلاعات", "ترتیبات میں مطلوبہ قسم کی اطلاع فعال کریں۔ اطلاع نہ ملے تو Android کی اجازت اور متعلقہ قسم کا سوئچ دیکھیں۔\n\n"], ["32. ڈیزائن کی آٹھ تھیمز", "\nنئی تنصیب میں مفت Emerald Glass تھیم ڈارک موڈ میں کھلتی ہے۔ ترتیبات میں آٹھوں تھیمز کا پیشگی منظر دیکھ سکتے ہیں۔ Neon Mint، Luxury Gold، Royal Blue، Amethyst Crystal، Titanium Silver، Pearl White اور Ocean Glass کے لیے تصدیق شدہ ادا شدہ Premium یا Business سبسکرپشن چاہیے۔ مقفل تھیم پلان اور سبسکرپشن دکھاتی ہے۔ مفت آزمائش سے ادا شدہ تھیمز نہیں کھلتیں۔ حق ختم ہو تو ایپ Emerald Glass پر واپس آتی ہے اور پہلے کی پسند محفوظ رکھتی ہے۔ حق بحال ہونے پر وہ تھیم واپس آ جاتی ہے۔ لائٹ، ڈارک، خودکار موڈ اور اینیمیشن کے اختیارات مفت ہیں۔\n\n"], ["33. Free، Premium اور Business پلان", "ترتیبات میں پلان اور سبسکرپشن کھولیں۔ قیمت اور خریداری دستیابی اور منظور شدہ ریلیز کی تفصیل پر منحصر ہیں۔\n\nاگر آلے کی گھڑی نمایاں طور پر پیچھے ہو جائے یا محفوظ سبسکرپشن وقت درست نہ ہو تو انٹرنیٹ سے جڑیں۔ ادا شدہ رسائی سرور کی دوبارہ تصدیق کے بعد بحال ہوتی ہے۔ آف لائن تصدیق آخری سرور چیک کے بعد زیادہ سے زیادہ سات دن تک چلتی ہے۔\n\n"], ["34. PIN اور بایومیٹرکس", "ایپ کا لاک ترتیبات سے چلائیں۔ بایومیٹرکس استعمال کرنے سے پہلے فون میں فنگر پرنٹ یا دوسرا موزوں طریقہ درج کریں۔\n\n"], ["35. انٹرنیٹ کے بغیر استعمال", "ذاتی ریکارڈ فون پر دستیاب رہتے ہیں۔ کلاؤڈ گروپ میں کیش کی معلومات دکھ سکتی ہیں۔ رابطہ بحال ہونے پر نئی معلومات چیک کریں۔\n\n"], ["36. آلات کے درمیان مطابقت", "کلاؤڈ گروپ کے لیے انٹرنیٹ اور فعال اکاؤنٹ سیشن چاہیے۔ ذاتی والیٹ منتقل کرنے کے لیے بیک اپ ایکسپورٹ کریں اور دوسرے آلے پر بحال کریں۔\n\n"], ["37. بیک اپ اور بحالی", "ترتیبات کے ڈیٹا منتقلی والے اختیار سے بیک اپ ایکسپورٹ کرکے محفوظ مقام پر رکھیں۔ امپورٹ سے پہلے موجودہ ڈیٹا کا بھی بیک اپ بنائیں اور تصدیقی پیغام پڑھیں۔\n\n"], ["38. Birga Hamyon سے AllWallet پر منتقلی", "پہلے پرانی ایپ سے بیک اپ لیں۔ دستخط ملیں تو Android اپ ڈیٹ کی اجازت دیتا ہے۔ اگر امپورٹ درکار ہو تو پرانی فائل منتخب کریں اور بعد میں بیلنس اور اندراجات کی تعداد ملائیں۔\n\n"], ["39. رازداری اور اکاؤنٹ حذف کرنا", "رازداری پالیسی سے معلوم کریں کہ فون میں کیا رہتا ہے اور سرور کب استعمال ہوتا ہے۔ حذف کرنے کی درخواست سے پہلے ضروری بیک اپ لیں اور گروپ رکنیت پر اثر پڑھیں۔\n\n"], ["40. عام سوالات", "**بیلنس مختلف کیوں ہے؟** مدت، پروفائل، اکاؤنٹ اور کرنسی دیکھیں۔ **رسید کا ٹوٹل خالی کیوں ہے؟** پس منظر ہٹا کر دوبارہ اسکین کریں اور اصل دیکھیں۔ **زبان بدلنے سے رقم بدلے گی؟** زبان دکھانے کا انداز بدلتی ہے۔ کرنسی تبدیل کرنا الگ عمل ہے۔\n\n"], ["41. خرابی دور کریں", "کیمرہ نہ کھلے تو اجازت، ایکسپورٹ نہ کھلے تو موزوں فائل ایپ اور گروپ نہ اپ ڈیٹ ہو تو انٹرنیٹ اور اکاؤنٹ چیک کریں۔ مسئلہ دہرایا جائے تو ورژن، اسکرین، اقدام اور خرابی کا پیغام نوٹ کریں۔ اکاؤنٹ کی معلومات اور بیک اپ عوامی جگہ شیئر نہ کریں۔\n"]], "es": [["01. Acerca de AllWallet", "Registra ingresos y gastos personales, reparte gastos de grupo y organiza el inventario. Las sugerencias de liquidación y de compra no transfieren dinero ni hacen pedidos.\n\n"], ["02. Instalar la aplicación", "Descarga el APK y el archivo SHA-256 de la versión oficial. Si Android avisa de que las firmas difieren, crea y verifica antes una copia en la aplicación anterior. En un navegador compatible, puedes añadir la aplicación web a la pantalla de inicio.\n\n"], ["03. Crear una cuenta e iniciar sesión", "Abre Perfil y selecciona una opción disponible. Si recibes un correo de verificación, comprueba la dirección y abre el enlace. Antes de cambiar de dispositivo, haz una copia de los registros locales.\n\n"], ["04. Inicio y navegación", "La pantalla de inicio muestra saldo, ingresos, gastos y actividad reciente. Comprueba el periodo seleccionado. Usa la barra inferior para ir a Inventario, Grupos o Informes. El botón central abre un nuevo movimiento.\n\n"], ["05. Cartera personal", "Comprueba que está abierta la cartera personal antes de apuntar un movimiento propio. Las cuentas personales y de grupo pueden tener registros distintos.\n\n"], ["06. Cuentas de efectivo y tarjeta", "En Perfil → Cuentas → Añadir, pon un nombre reconocible a cada cuenta. Al registrar el movimiento, selecciona la cuenta en la que realmente entró o salió el dinero.\n\n"], ["07. Ingresos y gastos", "Revisa tipo, importe, fecha y cuenta, y pulsa Guardar. Con saldo inicial cero, 5 000 000 UZS de ingresos y 1 500 000 UZS de gastos dejan 3 500 000 UZS.\n\n"], ["08. Categorías y monedas", "Gestiona las categorías en Perfil. Cambiar el símbolo de moneda en Ajustes no convierte los importes. Revisa cada moneda por separado al consultar un informe.\n\n"], ["09. Calculadora", "Escribe la operación en un campo que admita cálculos. Por ejemplo, 100 000 × 5 = 500 000. Comprueba que el resultado se haya introducido en el campo correcto.\n\n"], ["10. Crear un grupo", "Abre Grupos y crea uno con un nombre claro. Comprueba que sea un grupo en la nube si vas a compartirlo.\n\n"], ["11. Invitar a miembros", "Abre la lista de miembros del grupo en la nube y usa la opción de invitación disponible. Envía la invitación a la persona correcta y comprueba que figure en la lista.\n\n"], ["12. Permisos de miembros", "Identifica al propietario en la lista de miembros. Si una acción no está disponible para tu rol, consulta al propietario.\n\n"], ["13. Repartir gastos de grupo", "Crea un movimiento en el grupo. Elige quién pagó y quién participa en el gasto. Revisa que la suma de las partes coincida con el importe.\n\n"], ["14. Smart Debt y liquidación de deudas", "Comprueba quién paga, quién recibe y en qué moneda. Si Ali debe recibir 60 000 UZS y Dilnoza 40 000, Bek y Lola deben 30 000 cada uno y Otabek debe 40 000, Bek y Lola pueden pagar a Ali y Otabek a Dilnoza. Confirma después de que se efectúe el pago.\n\n"], ["15. Inventario personal y de grupo", "Comprueba el perfil activo al abrir Inventario. Un producto con el mismo nombre puede tener existencias distintas en cada almacén.\n\n"], ["16. Crear un producto", "Abre el formulario de nuevo producto y completa nombre y unidad. Busca primero en la lista para evitar duplicados.\n\n"], ["17. Entradas y salidas de inventario", "Comprueba producto, cantidad, precio y fecha. Una entrada de 100 000 etiquetas térmicas a 5 UZS cuesta 500 000 UZS. Si vendes 20 000 sin devoluciones, quedan 80 000.\n\n"], ["18. Coste FIFO y beneficio", "FIFO emplea primero el coste de los lotes disponibles más antiguos. Vender 20 000 etiquetas a 8 UZS genera ingresos de 160 000, un coste de 100 000 y un beneficio bruto de 60 000 UZS. Ten en cuenta los gastos operativos al estimar el beneficio neto.\n\n"], ["19. Devoluciones", "Comprueba el movimiento original, la cantidad devuelta y el almacén. Al terminar, compara las existencias y el coste con los de la venta original.\n\n"], ["20. Lector de códigos de barras", "Coloca el código completo dentro del encuadre. Si no se lee, mejora la iluminación o busca el producto en la lista. Conserva los ceros iniciales.\n\n"], ["21. Informes y gráficos", "Elige periodo, moneda y los filtros disponibles de almacén o categoría. Usa los mismos filtros al comparar los gráficos y las tablas.\n\n"], ["22. Exportar CSV, XLSX o PDF", "Filtra el informe y elige el formato. Si supera las 2 500 filas admitidas en PDF, usa XLSX o CSV o reduce el periodo. Comprueba el total antes de compartir el archivo.\n\n"], ["23. AI Smart Check", "En un nuevo movimiento de grupo, abre AI Smart Check. Haz una foto o elige un recibo de la galería, recorta el fondo y escanea en el dispositivo. Revisa los nombres, la moneda y los importes con el recibo original.\n\nCuatro personas piden platos de 40 000, 30 000, 20 000 y 10 000 UZS y comparten un plato de 20 000 UZS. Sus partes son 45 000, 35 000, 25 000 y 15 000. Un servicio del 10% sin descuento cuesta 12 000. Si se reparte en partes iguales, se añaden 3 000 a cada persona. Si es proporcional, se añaden 4 500, 3 500, 2 500 y 1 500.\n\nSi hay descuento, comprueba si el servicio se calcula antes o después. En el ejemplo de reparto igual sin descuento, si las dos primeras personas pagaron 80 000 y 52 000, deben recuperar 32 000 y 14 000. Las otras dos deben 28 000 y 18 000. Introduce los pagos reales, marca la casilla de revisión y guarda.\n\n"], ["24. AI Voice", "Autoriza el micrófono en el borrador de voz y describe el movimiento. La disponibilidad depende del equipo y del idioma. Comprueba importe, cuenta y tipo antes de confirmar.\n\n"], ["25. AI Finance Assistant", "Abre el análisis para el periodo y la moneda correctos. Contrasta el resultado con el informe. Ante una discrepancia, revisa los filtros y consulta el informe normal.\n\n"], ["26. AI Business", "Selecciona almacén y periodo para revisar ventas, costes y gastos operativos. Separa los gastos personales. Si faltan datos en caché, espera a que finalice la sincronización.\n\n"], ["27. Smart Budget", "Establece un presupuesto mensual y límites por categoría. En un límite de 1 000 000 UZS, 500 000, 800 000 y 1 000 000 corresponden al 50%, 80% y 100%.\n\n"], ["28. Objetivos de ahorro", "Indica el importe objetivo y una fecha si está disponible. Si partes de cero y ahorras 500 000 UZS al mes, llegarás a 3 000 000 UZS en unos seis meses. Compara la estimación con el ahorro real.\n\n"], ["29. Smart Purchase", "Revisa velocidad de venta, existencias, reserva y demanda de 7, 14 y 30 días. Con ventas de 20 unidades diarias, se estiman 140, 280 y 600 unidades. Con 100 disponibles y una reserva de 30, harían falta unas 70 más para siete días. Tú decides si haces un pedido.\n\n"], ["30. Recordatorios de pagos recurrentes", "Elige frecuencia y fecha. Cuando llegue el vencimiento, pospón el aviso o confirma el pago realizado. Si hubo una interrupción, revisa los movimientos antes de confirmar otra vez.\n\n"], ["31. Notificaciones", "Activa los tipos de aviso que necesites. Si alguno no llega, comprueba los permisos de Android y su interruptor en Ajustes.\n\n"], ["32. Ocho temas visuales", "\nUna instalación nueva abre Emerald Glass en modo oscuro. Esta opción permanece gratuita. Puedes previsualizar los ocho temas en los ajustes de diseño. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White y Ocean Glass requieren una suscripción de pago Premium o Business verificada. Los temas bloqueados muestran Planes y suscripción. La prueba gratuita no desbloquea temas de pago. Si pierdes el acceso, la aplicación vuelve a Emerald Glass y conserva el tema anterior para recuperarlo cuando renueves. Los modos claro, oscuro y automático y el control de animaciones son gratuitos.\n\n"], ["33. Free, Premium y Business", "Consulta tu plan actual en Ajustes → Planes y suscripción. Las compras y precios dependen de la disponibilidad y de las condiciones aprobadas.\n\nSi el reloj del dispositivo retrocede considerablemente o el tiempo de suscripción en caché no es válido, conéctate a internet. El acceso de pago se recupera cuando el servidor verifica la suscripción. La confirmación sin conexión dura hasta siete días desde la última comprobación con el servidor.\n\n"], ["34. PIN y biometría", "Configura el bloqueo de la aplicación en Ajustes. Para usar la biometría, registra primero una huella u otro método compatible en el teléfono.\n\n"], ["35. Uso sin conexión", "Los registros personales están disponibles en el dispositivo. Los grupos en la nube pueden mostrar datos guardados en caché. Comprueba las actualizaciones al recuperar la conexión.\n\n"], ["36. Sincronización entre dispositivos", "Los grupos en la nube necesitan conexión y una sesión activa. Para mover la cartera personal, exporta una copia y restáurala en el otro dispositivo.\n\n"], ["37. Copia de seguridad y restauración", "Abre la opción de transferencia en Ajustes y exporta una copia a un lugar seguro. Antes de importar, crea una copia de tus datos actuales y lee la confirmación.\n\n"], ["38. Pasar de Birga Hamyon a AllWallet", "Exporta una copia desde la aplicación anterior. Si las firmas coinciden, Android puede actualizar la instalación. Si debes importar, elige la copia antigua y compara el saldo y el número de registros.\n\n"], ["39. Privacidad y eliminación de cuenta", "Consulta qué datos permanecen en el dispositivo y cuándo se usa el servidor en la política de privacidad. Antes de solicitar la eliminación, guarda una copia de lo que necesites y revisa el efecto en tus grupos.\n\n"], ["40. Preguntas frecuentes", "**¿Por qué cambia el saldo?** Comprueba periodo, perfil, cuenta y moneda. **¿Por qué no aparece el total del recibo?** Recorta el fondo, escanea de nuevo y compara con el original. **¿Cambiar de idioma convierte importes?** Solo cambia la presentación. La conversión es independiente.\n\n"], ["41. Solución de problemas", "Comprueba los permisos si falla la cámara, usa un visor compatible para los archivos y comprueba la conexión y la cuenta si un grupo no se actualiza. Si se repite el problema, anota versión, pantalla, acción y error. Mantén privados los datos de cuenta y las copias.\n"]]};
 window.ALLWALLET_LOCALE_CATALOG = {"locales": [{"code": "hi", "name": "हिन्दी", "dir": "ltr"}, {"code": "es", "name": "Español", "dir": "ltr"}, {"code": "pt-BR", "name": "Português (Brasil)", "dir": "ltr"}, {"code": "id", "name": "Bahasa Indonesia", "dir": "ltr"}, {"code": "ar", "name": "العربية", "dir": "rtl"}, {"code": "tr", "name": "Türkçe", "dir": "ltr"}, {"code": "fr", "name": "Français", "dir": "ltr"}, {"code": "ur", "name": "اردو", "dir": "rtl"}, {"code": "bn", "name": "বাংলা", "dir": "ltr"}, {"code": "vi", "name": "Tiếng Việt", "dir": "ltr"}], "messages": {"Sozlamalar": ["सेटिंग्स", "Ajustes", "Configurações", "Pengaturan", "الإعدادات", "Ayarlar", "Paramètres", "ترتیبات", "সেটিংস", "Cài đặt"], "Profil": ["प्रोफ़ाइल", "Perfil", "Perfil", "Profil", "الملف الشخصي", "Profil", "Profil", "پروفائل", "প্রোফাইল", "Hồ sơ"], "Asosiy": ["होम", "Inicio", "Início", "Beranda", "الرئيسية", "Ana sayfa", "Accueil", "ہوم", "হোম", "Trang chủ"], "Guruhlar": ["समूह", "Grupos", "Grupos", "Grup", "المجموعات", "Gruplar", "Groupes", "گروپس", "গ্রুপ", "Nhóm"], "A‘zolar": ["सदस्य", "Miembros", "Membros", "Anggota", "الأعضاء", "Üyeler", "Membres", "اراکین", "সদস্য", "Thành viên"], "Hisobotlar": ["रिपोर्टें", "Informes", "Relatórios", "Laporan", "التقارير", "Raporlar", "Rapports", "رپورٹس", "প্রতিবেদন", "Báo cáo"], "Hisoblar": ["खाते", "Cuentas", "Contas", "Rekening", "الحسابات", "Hesaplar", "Comptes", "اکاؤنٹس", "অ্যাকাউন্ট", "Tài khoản"], "Kirim": ["आय", "Ingreso", "Receita", "Pemasukan", "الدخل", "Gelir", "Revenu", "آمدنی", "আয়", "Thu nhập"], "Chiqim": ["खर्च", "Gasto", "Despesa", "Pengeluaran", "المصروفات", "Gider", "Dépense", "اخراجات", "ব্যয়", "Chi tiêu"], "Valyuta": ["मुद्रा", "Moneda", "Moeda", "Mata uang", "العملة", "Para birimi", "Devise", "کرنسی", "মুদ্রা", "Tiền tệ"], "Naqd pul": ["नकद", "Efectivo", "Dinheiro em espécie", "Uang tunai", "النقد", "Nakit", "Espèces", "نقد رقم", "নগদ", "Tiền mặt"], "Ombor": ["गोदाम", "Almacén", "Estoque", "Gudang", "المخزون", "Depo", "Stock", "گودام", "গুদাম", "Kho hàng"], "Tovarlar": ["उत्पाद", "Productos", "Produtos", "Produk", "المنتجات", "Ürünler", "Produits", "مصنوعات", "পণ্য", "Sản phẩm"], "Tovar nomi": ["उत्पाद का नाम", "Nombre del producto", "Nome do produto", "Nama produk", "اسم المنتج", "Ürün adı", "Nom du produit", "مصنوع کا نام", "পণ্যের নাম", "Tên sản phẩm"], "Miqdor": ["मात्रा", "Cantidad", "Quantidade", "Jumlah", "الكمية", "Miktar", "Quantité", "مقدار", "পরিমাণ", "Số lượng"], "Prihod": ["स्टॉक में आवक", "Entrada de existencias", "Entrada de estoque", "Barang masuk", "إدخال إلى المخزون", "Stok girişi", "Entrée en stock", "اسٹاک میں آمد", "মজুতে প্রবেশ", "Nhập kho"], "Rasxod": ["स्टॉक से जावक", "Salida de existencias", "Saída de estoque", "Barang keluar", "إخراج من المخزون", "Stok çıkışı", "Sortie de stock", "اسٹاک سے اخراج", "মজুত থেকে বহির্গমন", "Xuất kho"], "Foyda": ["लाभ", "Beneficio", "Lucro", "Laba", "الربح", "Kâr", "Bénéfice", "منافع", "লাভ", "Lợi nhuận"], "Summa": ["राशि", "Importe", "Valor", "Nominal", "المبلغ", "Tutar", "Montant", "رقم", "টাকার পরিমাণ", "Số tiền"], "Jami": ["कुल", "Total", "Total", "Total", "الإجمالي", "Toplam", "Total", "کل", "মোট", "Tổng cộng"], "Sana": ["तारीख", "Fecha", "Data", "Tanggal", "التاريخ", "Tarih", "Date", "تاریخ", "তারিখ", "Ngày"], "Izoh": ["नोट", "Nota", "Observação", "Catatan", "ملاحظة", "Not", "Note", "نوٹ", "নোট", "Ghi chú"], "Qidirish…": ["खोजें…", "Buscar…", "Pesquisar…", "Cari…", "بحث…", "Ara…", "Rechercher…", "تلاش کریں…", "খুঁজুন…", "Tìm kiếm…"], "Saqlash": ["सहेजें", "Guardar", "Salvar", "Simpan", "حفظ", "Kaydet", "Enregistrer", "محفوظ کریں", "সংরক্ষণ করুন", "Lưu"], "Bekor qilish": ["रद्द करें", "Cancelar", "Cancelar", "Batal", "إلغاء", "İptal", "Annuler", "منسوخ کریں", "বাতিল করুন", "Hủy"], "Tahrirlash": ["संपादित करें", "Editar", "Editar", "Edit", "تعديل", "Düzenle", "Modifier", "ترمیم کریں", "সম্পাদনা করুন", "Chỉnh sửa"], "O‘chirish": ["हटाएँ", "Eliminar", "Excluir", "Hapus", "حذف", "Sil", "Supprimer", "حذف کریں", "মুছুন", "Xóa"], "Qo‘shish": ["जोड़ें", "Añadir", "Adicionar", "Tambah", "إضافة", "Ekle", "Ajouter", "شامل کریں", "যোগ করুন", "Thêm"], "Yaratish": ["बनाएँ", "Crear", "Criar", "Buat", "إنشاء", "Oluştur", "Créer", "بنائیں", "তৈরি করুন", "Tạo"], "Yopish": ["बंद करें", "Cerrar", "Fechar", "Tutup", "إغلاق", "Kapat", "Fermer", "بند کریں", "বন্ধ করুন", "Đóng"], "Ulashish": ["साझा करें", "Compartir", "Compartilhar", "Bagikan", "مشاركة", "Paylaş", "Partager", "شیئر کریں", "শেয়ার করুন", "Chia sẻ"], "Kirish": ["साइन इन करें", "Iniciar sesión", "Entrar", "Masuk", "تسجيل الدخول", "Oturum aç", "Se connecter", "سائن ان کریں", "সাইন ইন করুন", "Đăng nhập"], "Chiqish": ["साइन आउट करें", "Cerrar sesión", "Sair da conta", "Keluar dari akun", "تسجيل الخروج", "Oturumu kapat", "Se déconnecter", "سائن آؤٹ کریں", "সাইন আউট করুন", "Đăng xuất"], "Parol": ["पासवर्ड", "Contraseña", "Senha", "Kata sandi", "كلمة المرور", "Parola", "Mot de passe", "پاس ورڈ", "পাসওয়ার্ড", "Mật khẩu"], "Oflayn": ["ऑफ़लाइन", "Sin conexión", "Off-line", "Luring", "غير متصل", "Çevrimdışı", "Hors connexion", "آف لائن", "অফলাইন", "Ngoại tuyến"]}, "reviewed": {"hi": {"Bir kun kechiktirish": "एक दिन के लिए टालें", "Kirim": "आय", "Chiqim": "खर्च", "Saqlash": "सहेजें", "O‘chirish": "हटाएँ", "Ombor qoldig‘ini tekshiring.": "स्टॉक में बची मात्रा जाँचें।", "Tasdiqlash uchun DELETE yozing": "पुष्टि के लिए DELETE लिखें", "Tasdiqlash va saqlash": "पुष्टि करें और सहेजें", "Hisobni o‘chirish so‘rovi": "खाता हटाने का अनुरोध", "Qarz eslatmalari": "ऋण के अनुस्मारक", "Tannarxdan arzon": "माल की लागत से कम पर बेचा गया", "Tasdiqlangan email hisobiga kiring.": "सत्यापित ईमेल वाले खाते में साइन इन करें।", "AllWalletdan chiqasizmi?": "क्या आप AllWallet से बाहर निकलना चाहते हैं?", "AllWallet — taklif": "AllWallet — आमंत्रण", "PIN kod": "पिन कोड"}, "es": {"Bir kun kechiktirish": "Posponer un día", "Kirim": "Ingreso", "Chiqim": "Gasto", "Saqlash": "Guardar", "O‘chirish": "Eliminar", "Ombor qoldig‘ini tekshiring.": "Comprueba las existencias disponibles.", "Tasdiqlash uchun DELETE yozing": "Escribe DELETE para confirmar", "Tasdiqlash va saqlash": "Confirmar y guardar", "Hisobni o‘chirish so‘rovi": "Solicitud de eliminación de la cuenta", "Qarz eslatmalari": "Recordatorios de deudas", "Tannarxdan arzon": "Vendido por debajo del coste", "Tasdiqlangan email hisobiga kiring.": "Inicia sesión en una cuenta con correo verificado.", "AllWalletdan chiqasizmi?": "¿Quieres salir de AllWallet?", "AllWallet — taklif": "AllWallet — invitación", "PIN kod": "Código PIN"}, "pt-BR": {"Bir kun kechiktirish": "Adiar por um dia", "Kirim": "Receita", "Chiqim": "Despesa", "Saqlash": "Salvar", "O‘chirish": "Excluir", "Ombor qoldig‘ini tekshiring.": "Verifique o saldo em estoque.", "Tasdiqlash uchun DELETE yozing": "Digite DELETE para confirmar", "Tasdiqlash va saqlash": "Confirmar e salvar", "Hisobni o‘chirish so‘rovi": "Solicitação de exclusão da conta", "Qarz eslatmalari": "Lembretes de dívidas", "Tannarxdan arzon": "Vendido abaixo do custo", "Tasdiqlangan email hisobiga kiring.": "Entre em uma conta com e-mail verificado.", "AllWalletdan chiqasizmi?": "Deseja sair do AllWallet?", "AllWallet — taklif": "AllWallet — convite", "PIN kod": "Código PIN"}, "id": {"Bir kun kechiktirish": "Tunda satu hari", "Kirim": "Pemasukan", "Chiqim": "Pengeluaran", "Saqlash": "Simpan", "O‘chirish": "Hapus", "Ombor qoldig‘ini tekshiring.": "Periksa jumlah stok yang tersedia.", "Tasdiqlash uchun DELETE yozing": "Ketik DELETE untuk mengonfirmasi", "Tasdiqlash va saqlash": "Konfirmasi dan simpan", "Hisobni o‘chirish so‘rovi": "Permintaan penghapusan akun", "Qarz eslatmalari": "Pengingat utang", "Tannarxdan arzon": "Dijual di bawah harga pokok", "Tasdiqlangan email hisobiga kiring.": "Masuk ke akun dengan alamat email terverifikasi.", "AllWalletdan chiqasizmi?": "Keluar dari AllWallet?", "AllWallet — taklif": "AllWallet — undangan", "PIN kod": "Kode PIN"}, "ar": {"Bir kun kechiktirish": "تأجيل ليوم واحد", "Kirim": "الدخل", "Chiqim": "المصروفات", "Saqlash": "حفظ", "O‘chirish": "حذف", "Ombor qoldig‘ini tekshiring.": "تحقّق من الكمية المتاحة في المخزون.", "Tasdiqlash uchun DELETE yozing": "اكتب DELETE للتأكيد", "Tasdiqlash va saqlash": "تأكيد وحفظ", "Hisobni o‘chirish so‘rovi": "طلب حذف الحساب", "Qarz eslatmalari": "تذكيرات الديون", "Tannarxdan arzon": "بيع بأقل من التكلفة", "Tasdiqlangan email hisobiga kiring.": "سجّل الدخول إلى حساب ذي بريد إلكتروني موثّق.", "AllWalletdan chiqasizmi?": "هل تريد إغلاق AllWallet؟", "AllWallet — taklif": "AllWallet — دعوة", "PIN kod": "رمز PIN"}, "tr": {"Bir kun kechiktirish": "Bir gün ertele", "Kirim": "Gelir", "Chiqim": "Gider", "Saqlash": "Kaydet", "O‘chirish": "Sil", "Ombor qoldig‘ini tekshiring.": "Eldeki stok miktarını kontrol edin.", "Tasdiqlash uchun DELETE yozing": "Onaylamak için DELETE yazın", "Tasdiqlash va saqlash": "Onayla ve kaydet", "Hisobni o‘chirish so‘rovi": "Hesap silme isteği", "Qarz eslatmalari": "Borç hatırlatıcıları", "Tannarxdan arzon": "Maliyetinin altında satıldı", "Tasdiqlangan email hisobiga kiring.": "E-posta adresi doğrulanmış bir hesapta oturum açın.", "AllWalletdan chiqasizmi?": "AllWallet uygulamasından çıkmak istiyor musunuz?", "AllWallet — taklif": "AllWallet — davet", "PIN kod": "PIN kodu"}, "fr": {"Bir kun kechiktirish": "Reporter d’un jour", "Kirim": "Revenu", "Chiqim": "Dépense", "Saqlash": "Enregistrer", "O‘chirish": "Supprimer", "Ombor qoldig‘ini tekshiring.": "Vérifiez les quantités en stock.", "Tasdiqlash uchun DELETE yozing": "Saisissez DELETE pour confirmer", "Tasdiqlash va saqlash": "Confirmer et enregistrer", "Hisobni o‘chirish so‘rovi": "Demande de suppression du compte", "Qarz eslatmalari": "Rappels de dettes", "Tannarxdan arzon": "Vendu à un prix inférieur au coût", "Tasdiqlangan email hisobiga kiring.": "Connectez-vous à un compte dont l’adresse e-mail est vérifiée.", "AllWalletdan chiqasizmi?": "Voulez-vous quitter AllWallet ?", "AllWallet — taklif": "AllWallet — invitation", "PIN kod": "Code PIN"}, "ur": {"Bir kun kechiktirish": "ایک دن کے لیے ملتوی کریں", "Kirim": "آمدنی", "Chiqim": "اخراجات", "Saqlash": "محفوظ کریں", "O‘chirish": "حذف کریں", "Ombor qoldig‘ini tekshiring.": "موجودہ اسٹاک کی مقدار چیک کریں۔", "Tasdiqlash uchun DELETE yozing": "تصدیق کے لیے DELETE لکھیں", "Tasdiqlash va saqlash": "تصدیق کریں اور محفوظ کریں", "Hisobni o‘chirish so‘rovi": "اکاؤنٹ حذف کرنے کی درخواست", "Qarz eslatmalari": "قرض کی یاد دہانیاں", "Tannarxdan arzon": "لاگت سے کم قیمت پر فروخت ہوا", "Tasdiqlangan email hisobiga kiring.": "تصدیق شدہ ای میل والے اکاؤنٹ میں سائن ان کریں۔", "AllWalletdan chiqasizmi?": "کیا آپ AllWallet بند کرنا چاہتے ہیں؟", "AllWallet — taklif": "AllWallet — دعوت نامہ", "PIN kod": "پن کوڈ"}, "bn": {"Bir kun kechiktirish": "এক দিন পিছিয়ে দিন", "Kirim": "আয়", "Chiqim": "ব্যয়", "Saqlash": "সংরক্ষণ করুন", "O‘chirish": "মুছুন", "Ombor qoldig‘ini tekshiring.": "অবশিষ্ট মজুতের পরিমাণ দেখুন।", "Tasdiqlash uchun DELETE yozing": "নিশ্চিত করতে DELETE লিখুন", "Tasdiqlash va saqlash": "নিশ্চিত করে সংরক্ষণ করুন", "Hisobni o‘chirish so‘rovi": "অ্যাকাউন্ট মুছে ফেলার অনুরোধ", "Qarz eslatmalari": "ঋণের অনুস্মারক", "Tannarxdan arzon": "পণ্যের খরচের চেয়ে কম দামে বিক্রি হয়েছে", "Tasdiqlangan email hisobiga kiring.": "যাচাইকৃত ইমেইলসহ অ্যাকাউন্টে সাইন ইন করুন।", "AllWalletdan chiqasizmi?": "আপনি কি AllWallet থেকে বের হতে চান?", "AllWallet — taklif": "AllWallet — আমন্ত্রণ", "PIN kod": "পিন কোড"}, "vi": {"Bir kun kechiktirish": "Hoãn một ngày", "Kirim": "Thu nhập", "Chiqim": "Chi tiêu", "Saqlash": "Lưu", "O‘chirish": "Xóa", "Ombor qoldig‘ini tekshiring.": "Kiểm tra số lượng tồn kho hiện có.", "Tasdiqlash uchun DELETE yozing": "Nhập DELETE để xác nhận", "Tasdiqlash va saqlash": "Xác nhận và lưu", "Hisobni o‘chirish so‘rovi": "Yêu cầu xóa tài khoản", "Qarz eslatmalari": "Nhắc nợ", "Tannarxdan arzon": "Đã bán dưới giá vốn", "Tasdiqlangan email hisobiga kiring.": "Đăng nhập vào tài khoản có email đã xác minh.", "AllWalletdan chiqasizmi?": "Bạn có muốn thoát AllWallet không?", "AllWallet — taklif": "AllWallet — lời mời", "PIN kod": "Mã PIN"}, "de": {"Bir kun kechiktirish": "Um einen Tag verschieben", "Kirim": "Einnahme", "Chiqim": "Ausgabe", "Saqlash": "Speichern", "O‘chirish": "Löschen", "Ombor qoldig‘ini tekshiring.": "Prüfen Sie den verfügbaren Lagerbestand.", "Tasdiqlash uchun DELETE yozing": "Geben Sie zur Bestätigung DELETE ein", "Tasdiqlash va saqlash": "Bestätigen und speichern", "Hisobni o‘chirish so‘rovi": "Antrag auf Kontolöschung", "Qarz eslatmalari": "Schuldenerinnerungen", "Tannarxdan arzon": "Unter Einstandskosten verkauft", "Tasdiqlangan email hisobiga kiring.": "Melden Sie sich bei einem Konto mit bestätigter E-Mail-Adresse an.", "AllWalletdan chiqasizmi?": "Möchten Sie AllWallet schließen?", "AllWallet — taklif": "AllWallet — Einladung", "PIN kod": "PIN-Code"}, "ja": {"Bir kun kechiktirish": "1日延期する", "Kirim": "収入", "Chiqim": "支出", "Saqlash": "保存", "O‘chirish": "削除", "Ombor qoldig‘ini tekshiring.": "現在の在庫数を確認してください。", "Tasdiqlash uchun DELETE yozing": "確認するには DELETE と入力してください", "Tasdiqlash va saqlash": "確認して保存", "Hisobni o‘chirish so‘rovi": "アカウント削除の申請", "Qarz eslatmalari": "債務のリマインダー", "Tannarxdan arzon": "原価を下回る価格で販売済み", "Tasdiqlangan email hisobiga kiring.": "確認済みのメールアドレスを持つアカウントにログインしてください。", "AllWalletdan chiqasizmi?": "AllWalletを終了しますか？", "AllWallet — taklif": "AllWallet — 招待", "PIN kod": "暗証番号"}, "ko": {"Bir kun kechiktirish": "하루 미루기", "Kirim": "수입", "Chiqim": "지출", "Saqlash": "저장", "O‘chirish": "삭제", "Ombor qoldig‘ini tekshiring.": "현재 재고 수량을 확인하세요.", "Tasdiqlash uchun DELETE yozing": "확인하려면 DELETE를 입력하세요", "Tasdiqlash va saqlash": "확인 후 저장", "Hisobni o‘chirish so‘rovi": "계정 삭제 요청", "Qarz eslatmalari": "채무 알림", "Tannarxdan arzon": "원가보다 낮은 가격에 판매됨", "Tasdiqlangan email hisobiga kiring.": "인증된 이메일 주소가 있는 계정에 로그인하세요.", "AllWalletdan chiqasizmi?": "AllWallet을 종료하시겠습니까?", "AllWallet — taklif": "AllWallet — 초대", "PIN kod": "PIN 코드"}, "zh-CN": {"Bir kun kechiktirish": "推迟一天", "Kirim": "收入", "Chiqim": "支出", "Saqlash": "保存", "O‘chirish": "删除", "Ombor qoldig‘ini tekshiring.": "请检查当前库存数量。", "Tasdiqlash uchun DELETE yozing": "请输入 DELETE 进行确认", "Tasdiqlash va saqlash": "确认并保存", "Hisobni o‘chirish so‘rovi": "账号删除申请", "Qarz eslatmalari": "债务提醒", "Tannarxdan arzon": "以低于成本的价格售出", "Tasdiqlangan email hisobiga kiring.": "请登录使用已验证邮箱的账号。", "AllWalletdan chiqasizmi?": "要退出 AllWallet 吗？", "AllWallet — taklif": "AllWallet — 邀请", "PIN kod": "PIN 码"}, "it": {"Bir kun kechiktirish": "Rimanda di un giorno", "Kirim": "Entrata", "Chiqim": "Uscita", "Saqlash": "Salva", "O‘chirish": "Elimina", "Ombor qoldig‘ini tekshiring.": "Controlla la quantità di scorte disponibili.", "Tasdiqlash uchun DELETE yozing": "Digita DELETE per confermare", "Tasdiqlash va saqlash": "Conferma e salva", "Hisobni o‘chirish so‘rovi": "Richiesta di eliminazione dell’account", "Qarz eslatmalari": "Promemoria dei debiti", "Tannarxdan arzon": "Venduto a un prezzo inferiore al costo", "Tasdiqlangan email hisobiga kiring.": "Accedi a un account con indirizzo e-mail verificato.", "AllWalletdan chiqasizmi?": "Vuoi uscire da AllWallet?", "AllWallet — taklif": "AllWallet — invito", "PIN kod": "Codice PIN"}, "th": {"Bir kun kechiktirish": "เลื่อนออกไปหนึ่งวัน", "Kirim": "รายรับ", "Chiqim": "รายจ่าย", "Saqlash": "บันทึก", "O‘chirish": "ลบ", "Ombor qoldig‘ini tekshiring.": "ตรวจสอบจำนวนสินค้าคงเหลือ", "Tasdiqlash uchun DELETE yozing": "พิมพ์ DELETE เพื่อยืนยัน", "Tasdiqlash va saqlash": "ยืนยันและบันทึก", "Hisobni o‘chirish so‘rovi": "คำขอลบบัญชี", "Qarz eslatmalari": "การเตือนหนี้", "Tannarxdan arzon": "ขายต่ำกว่าต้นทุน", "Tasdiqlangan email hisobiga kiring.": "ลงชื่อเข้าใช้บัญชีที่ยืนยันอีเมลแล้ว", "AllWalletdan chiqasizmi?": "ต้องการออกจาก AllWallet หรือไม่", "AllWallet — taklif": "AllWallet — คำเชิญ", "PIN kod": "รหัส PIN"}, "fil": {"Bir kun kechiktirish": "Ipagpaliban nang isang araw", "Kirim": "Kita", "Chiqim": "Gastos", "Saqlash": "I-save", "O‘chirish": "Burahin", "Ombor qoldig‘ini tekshiring.": "Tingnan ang dami ng natitirang stock.", "Tasdiqlash uchun DELETE yozing": "I-type ang DELETE para kumpirmahin", "Tasdiqlash va saqlash": "Kumpirmahin at i-save", "Hisobni o‘chirish so‘rovi": "Kahilingang burahin ang account", "Qarz eslatmalari": "Mga paalala sa utang", "Tannarxdan arzon": "Naibenta nang mas mababa sa puhunan", "Tasdiqlangan email hisobiga kiring.": "Mag-sign in sa account na may beripikadong email.", "AllWalletdan chiqasizmi?": "Gusto mo bang isara ang AllWallet?", "AllWallet — taklif": "AllWallet — imbitasyon", "PIN kod": "PIN code"}}};
 (function(){
@@ -473,6 +473,10 @@ var I18N = {
   "Yozilgan narsalar saqlanib qoladi.":["Всё записанное сохранится.","Everything you entered stays saved."],
   "Ha, chiqaman":["Да, выйти","Yes, leave"],
   "Valyuta kursi":["Курс валют","Exchange rate"],
+  "Yangilanmadi. Qayta urinib ko‘ring.":["Не удалось обновить. Повторите попытку.","Could not refresh. Try again."],
+  "Oxirgi muvaffaqiyatli yangilash":["Последнее успешное обновление","Last successful refresh"],
+  "Shaxsiy ombor — shu qurilmadagi shaxsiy ma’lumot. Guruh a’zolariga ulashilmaydi.":["Личный склад хранится на этом устройстве и недоступен участникам группы.","Personal inventory stays on this device and is not shared with group members."],
+  "Guruh ombori — shu guruhda ruxsat berilgan a’zolarga ko‘rinadi.":["Склад группы доступен участникам этой группы с разрешением.","Group inventory is visible to authorized members of the group."],
   "Yangilash":["Обновить","Refresh"],
   "Yangilanmoqda…":["Обновляется…","Refreshing…"],
   "Markaziy bank":["Центральный банк","Central Bank"],
@@ -505,6 +509,11 @@ var I18N = {
   "Barmoq izi / Face ID ni o‘chirish":["Выключить отпечаток / Face ID","Turn off fingerprint / Face ID"],
   "Tanilmadi — qaytadan urinib ko‘ring":["Не распознано — попробуйте ещё раз","Not recognised — try again"],
   "Kutilmoqda…":["Ожидание…","Waiting…"],
+  "Son yoki ifodani tekshiring.":["Проверьте число или выражение.","Check the number or expression."],
+  "Saqlanmadi. Qayta urinib ko‘ring.":["Не сохранено. Повторите попытку.","Could not save. Try again."],
+  "Bu kategoriya mavjud.":["Эта категория уже существует.","This category already exists."],
+  "Nom kiriting.":["Введите название.","Enter a name."],
+  "Matn chegarasiga yetildi. Matnni qo‘lda tahrirlang.":["Достигнут предел длины. Отредактируйте текст вручную.","Text limit reached. Edit the text manually."],
   "Tayyor":["Готово","Done"],
   "yoqiq":["включён","on"],
   "Ilova ochilganda kod so‘ralsin — telefonni qo‘lga olgan odam ochib ko‘rolmaydi.":["Пусть при открытии спрашивает код — тот, кто возьмёт телефон, не откроет.","Ask for a code when the app opens, so whoever picks up the phone can\u2019t open it."],
@@ -1085,6 +1094,14 @@ var I18N = {
   "Pulli mavzu":["Платная тема","Paid theme"],
   "Oldindan ko‘rish":["Предпросмотр","Preview"],
   "Mavzuni qo‘llash":["Применить тему","Apply theme"],
+  "Har bir a’zoga summa yoki 0 kiriting.":["Введите сумму или 0 для каждого участника.","Enter an amount or zero for each member."],
+  "Ortiqcha":["Излишек","Over"],
+  "Server ruxsati yetarli emas. Keyinroq qayta urinib ko‘ring.":["Недостаточно прав на сервере. Повторите попытку позже.","Server access is insufficient. Try again later."],
+  "Barmoq izi yoki yuz bilan ochish":["Разблокировка отпечатком или лицом","Unlock with fingerprint or face"],
+  "Biometrik ochishni o‘chirish":["Отключить биометрическую разблокировку","Disable biometric unlock"],
+  ", biometrik ochish ham yoqilgan":[", биометрическая разблокировка включена",", biometric unlock is enabled"],
+  "Qurilma sozlamalarida kuchli biometrik usulni yoqing va qayta urinib ko‘ring.":["Включите надёжную биометрию в настройках устройства и повторите попытку.","Set up strong biometrics in device settings and try again."],
+  "Bu brauzerda biometrik tekshiruv mavjud emas.":["Биометрическая проверка недоступна в этом браузере.","Biometric verification is unavailable in this browser."],
   "Obunani tekshirish uchun internetga ulaning.":["Подключитесь к интернету, чтобы повторно проверить подписку.","Connect to the internet to verify your subscription again."]
 };
 
@@ -1247,13 +1264,13 @@ function lockCard(){
     + '<div class="note" data-sv="margin-bottom:10px">'
     + (on
         ? ('Ilova ochilganda '+kindName.toLowerCase()+' so‘raydi'
-           + ((c.bio && c.credId) ? ', barmoq izi / Face ID ham yoqilgan' : '') + '.')
+           + ((c.bio && c.credId) ? ', biometrik ochish ham yoqilgan' : '') + '.')
         : 'Ilova ochilganda kod so‘ralsin — telefonni qo‘lga olgan odam ochib ko‘rolmaydi.')
     + '</div>'
     + (on
         ? ('<button class="btn btn-block" data-act="lock-set">Kodni o‘zgartirish</button>'
            + '<button class="btn btn-block" data-act="lock-bio">'
-           + ((c.bio && c.credId) ? 'Barmoq izi / Face ID ni o‘chirish' : 'Barmoq izi / Face ID ni yoqish') + '</button>'
+           + ((c.bio && c.credId) ? 'Biometrik ochishni o‘chirish' : 'Barmoq izi yoki yuz bilan ochish') + '</button>'
            + '<button class="btn btn-danger btn-block" data-act="lock-off">Qulfni o‘chirish</button>')
         : '<button class="btn btn-primary btn-block" data-act="lock-set">Qulf qo‘yish</button>')
     + '</div>';
@@ -1330,15 +1347,21 @@ function openLockEnter(kind){
 }
 function toggleLockBio(){
   var c = lockCfg();
-  if(!c || !c.kind){ alert('Avval PIN kod yoki grafik kalit qo‘ying.'); return; }
+  if(!c || !c.kind){ openLockSet(); return; }
   if(c.bio && c.credId){
     c.bio = false; c.credId = null; lockSave(c); render();
     alert('Barmoq izi o‘chirildi. Endi faqat kod so‘raladi.');
     return;
   }
-  bioMaybe(function(ok){
+  bioMaybe(function(ok,nativeStatus){
     if(!ok){
-      alert('Bu telefon yoki brauzer barmoq izi / Face ID ni bermayapti.\n\nAndroidda Chrome, iPhone‘da Safari orqali oching va telefonda barmoq izi yoqilgan bo‘lsin.');
+      var message=tr('Qurilma sozlamalarida kuchli biometrik usulni yoqing va qayta urinib ko‘ring.');
+      var native=isNative()&&bioNative();
+      if(nativeStatus?.needsEnrollment && native?.openEnrollmentSettings && confirm(message)){
+        native.openEnrollmentSettings().catch(function(){alert(message);});
+      }else if(!nativeStatus?.needsEnrollment){
+        alert(isNative()?message:tr('Bu brauzerda biometrik tekshiruv mavjud emas.'));
+      }
       return;
     }
     bioEnroll(function(id){
@@ -1408,6 +1431,7 @@ var glassIcons = {
   save:'<path d="M4 4h13l3 3v13H4Zm3 0v6h10V4m0 16v-6H7v6"/>',
   cloud:'<path d="M7 18a4 4 0 1 1 .6-8A5 5 0 0 1 17 9a4.5 4.5 0 0 1 .5 9H7Z"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.6 2 .9 2.3-1.3 2 3.5-1.8 1.9v2.8l1.8 1.9-2 3.5-2.3-1.3-2 .9-.6 2.6h-4l-.6-2.6-2-.9-2.3 1.3-2-3.5L5 13.4v-2.8L3.2 8.7l2-3.5 2.3 1.3 2-.9Z"/>',
   settings:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="10" cy="17" r="2" fill="var(--surface)"/>',
   camera:'<path d="M3 7h5l2-3h4l2 3h5v13H3Z"/><circle cx="12" cy="13" r="3"/>',
   cash:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.2"/><path d="M6 12h1m10 0h1"/>',
@@ -1527,9 +1551,44 @@ function glassGallery(){
     +'<div class="glass-gallery">'+GLASS.map(function(theme){ return glassTile(theme,false); }).join('')+'</div>'
     +'<button class="btn btn-block" data-sv="margin-top:9px" data-act="glass-motion" aria-pressed="'+appearance.motion+'">Animatsiya</button></section>';
 }
+var manualRefresh={busy:false,message:'',last:0,owner:null};
+function refreshButton(scope){
+  return '<button class="icon-btn large-icon refresh-btn" data-act="cloud-refresh" data-scope="'+scope
+    +'" aria-label="Yangilash"'+(manualRefresh.busy?' disabled aria-busy="true"':'')+'>'
+    +'<svg class="glass-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+    +'<path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 14-2l1 5M19 15a8 8 0 0 1-14 2l-1-5"/></svg></button>';
+}
+function refreshStatus(){
+  if(manualRefresh.owner!==SB_UID)return '';
+  var last=manualRefresh.last;
+  return '<div class="sub" role="status">'+esc(tr(manualRefresh.message))
+    +(last?' · '+esc(tr('Oxirgi muvaffaqiyatli yangilash'))+' '+esc(new Date(last).toLocaleTimeString(lang())):'')+'</div>';
+}
+async function refreshScreen(scope){
+  if(manualRefresh.busy)return;
+  var owner=SB_UID, session=SB_GEN;
+  if(manualRefresh.owner!==owner)manualRefresh.last=0;
+  manualRefresh.owner=owner;
+  manualRefresh.busy=true;
+  manualRefresh.message='Yangilanmoqda…';
+  render();
+  try{
+    var ok=false;
+    if(scope==='local'){adoptDisk();ok=!bootIssue;}
+    else if(cloudOn() && onlineNow())ok=await loadGroups();
+    if(!sameSess(owner,session))return;
+    manualRefresh.message=ok?'Yangilandi':'Yangilanmadi. Qayta urinib ko‘ring.';
+    if(ok)manualRefresh.last=Date.now();
+  }catch(e){
+    if(sameSess(owner,session))manualRefresh.message='Yangilanmadi. Qayta urinib ko‘ring.';
+  }finally{
+    manualRefresh.busy=false;
+    render();
+  }
+}
 function glassHeader(){
   return '<div class="glass-head"><div class="glass-brand"><img src="allwallet-192.png" width="30" height="30" alt="">AllWallet</div>'
-    +'<div class="glass-head-actions"><button class="glass-icon-btn" data-act="glass-notify" aria-label="Bildirishnomalar">'+glassIcon('bell')+'</button>'
+    +'<div class="glass-head-actions">'+refreshButton('local')+'<button class="glass-icon-btn" data-act="glass-notify" aria-label="Bildirishnomalar">'+glassIcon('bell')+'</button>'
     +'<button class="glass-icon-btn" data-act="nav" data-screen="profil" aria-label="Profil">'+glassIcon('profile')+'</button></div></div>';
 }
 function glassQuick(inc, exp, goods){
@@ -1660,7 +1719,7 @@ function calcEval(src){
     .replace(/[\u00A0\s]/g,'')
     .replace(/[×xX]/g,'*').replace(/[÷:]/g,'/')
     .replace(/,/g,'.');
-  if(s==='' || !/^[0-9.+\-*/()]+$/.test(s)) return null;
+  if(s==='' || s.length>200 || !/^[0-9.+\-*/()]+$/.test(s)) return null;
   var i=0;
   var peek=function(){ return s.charAt(i); };
   var num=function(){
@@ -1700,7 +1759,7 @@ function calcEval(src){
     return v;
   };
   var out=expr();
-  if(i!==s.length || isNaN(out) || !isFinite(out)) return null;
+  if(i!==s.length || !Number.isFinite(out) || Math.abs(out)>Number.MAX_SAFE_INTEGER) return null;
   return out;
 }
 /* ifoda bo‘lsa hisoblangan sonni, aks holda null */
@@ -1931,11 +1990,19 @@ var SMART_CHECK = (function(){
         draft[key]=String(n);
         return;
       }
+      if(/^(?:chek|чек|receipt|subtotal|подытог|sana|дата|date|subtotal|cash|naqd|наличные)(?=$|[\s#:№])/i.test(line)){
+        pendingName='';
+        return;
+      }
       var digit='(\\d+(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d+)?)';
       var columns='(?:[ ]{2,}|[ ]*[\\t|]+[ ]*)';
-      var equation='^(.+?)\\s+'+digit+'\\s*[x×х*]\\s*'+digit+'\\s*(?:=|\\|)\\s*'+digit+'$';
+      var quantity='(\\d+(?:[.,]\\d+)?)';
+      var unit='(?:dona|дона|шт\\.?|pcs\\.?|kg|кг|g|гр)';
+      var equation='^(.+?)\\s+'+digit+'\\s*[x×х*]\\s*'+digit+'\\s*(?:=|\\||\\s)\\s*'+digit+'$';
       var row=line.match(new RegExp(equation,'i'))||
-        line.match(new RegExp('^(.+?)'+columns+digit+columns+digit+columns+digit+'$'));
+        line.match(new RegExp('^(.+?)'+columns+digit+columns+digit+columns+digit+'$'))||
+        line.match(new RegExp('^(.+?)\\s+'+digit+'\\s*'+unit+'\\s+'+digit+'\\s+'+digit+'$','i'))||
+        line.match(new RegExp('^(.+?)\\s+'+quantity+'\\s+'+digit+'\\s+'+digit+'$'));
       if(pendingName){
         var continuation=line.match(new RegExp('^'+digit+'\\s*[x×х*]\\s*'+digit+'\\s*=\\s*'+digit+'$','i'));
         if(continuation){
@@ -1951,6 +2018,8 @@ var SMART_CHECK = (function(){
         }
       }
       if(row && /\p{L}/u.test(row[1]) && draft.lines.length<40){
+        if((row[2] && Math.abs(parseNumber(row[2])*parseNumber(row[3])-parseNumber(row[4]))>1e-7)||!row[2])
+          draft.warnings.push(line);
         draft.lines.push({name:row[1].trim().slice(0,100),qty:row[2],price:row[3],amount:row[4],discount:'',weights:{}});
       }else if(!draft.merchant && !dateMatch && !time && !/\d/.test(line)){
         draft.merchant=line.slice(0,100);
@@ -2061,8 +2130,9 @@ var SMART_CHECK = (function(){
     });
     return {today:records[day]||{requests:0,success:0,errors:0},month:totals};
   }
-  async function scan(canvas, locale){
+  async function scan(canvas, locale, signal){
     var api=await load();
+    if(signal?.aborted)throw new Error('ocr-cancelled');
     var base=new URL('./ocr/',document.baseURI);
     var langs=locale==='uz'?['uzb','uzb_cyrl','eng']:locale==='ru'?['rus','eng']:['eng'];
     var worker, finished=false, timer;
@@ -2071,6 +2141,8 @@ var SMART_CHECK = (function(){
     });
     var workerError;
     var errors=new Promise(function(_,reject){workerError=reject;});
+    var abort=function(){workerError(new Error('ocr-cancelled'));};
+    if(signal)signal.addEventListener('abort',abort,{once:true});
     try {
       var bootstrap=api.createWorker(langs,1,{
         workerBlobURL:false, workerPath:new URL('worker.min.js',base).href,
@@ -2086,6 +2158,7 @@ var SMART_CHECK = (function(){
       return {draft:parse(result.data.text), confidence:Number(result.data.confidence)||0};
     }finally{
       finished=true;clearTimeout(timer);
+      if(signal)signal.removeEventListener('abort',abort);
       if(worker)await worker.terminate();
     }
   }
@@ -2093,19 +2166,15 @@ var SMART_CHECK = (function(){
 })();
 
 function exactShares(total, raw, ids){
-  var fixed={}, fixedSum=0, autoIds=[];
+  var shares=Object.create(null), fixedSum=0, missing=false, invalid=false;
   ids.forEach(function(id){
-    var s=(raw[id]==null?'':String(raw[id])).trim();
-    if(s===''){ autoIds.push(id); }
-    else { var v=parseAmount(s); fixed[id]=v; fixedSum+=v; }
+    var value=String(raw[id]??'').trim();
+    if(!value){missing=true;return;}
+    var n=calcEval(value);
+    if(n===null || !Number.isSafeInteger(n) || n<0){invalid=true;return;}
+    fixedSum+=n; shares[id]=n;
   });
-  var shares={};
-  ids.forEach(function(id){ shares[id]=fixed[id]||0; });
-  var remainder=total-fixedSum;
-  if(autoIds.length){
-    splitEqual(remainder>0?remainder:0, autoIds).forEach(function(s){ shares[s.memberId]=s.share; });
-  }
-  return {shares:shares, fixedSum:fixedSum, autoIds:autoIds, remainder:remainder};
+  return {shares:shares,fixedSum:fixedSum,remainder:total-fixedSum,valid:!missing&&!invalid&&fixedSum===total,missing:missing,invalid:invalid};
 }
 
 /* ---------- group balances ---------- */
@@ -3902,12 +3971,7 @@ function canSeeStock2(g, m){
   return m.role==='owner' || m.role==='editor' || m.can_stock===true;
 }
 function canSeeStock(g){
-  if(!g) return true;
-  if(canEdit(g)) return true;
-  /* bulut uzilgan bo‘lsa SB_UID yo‘q — o‘sha paytda guruhdagi o‘z qatorimizga qaraymiz.
-     Kim ekanimiz umuman aniq bo‘lmasa keshni to‘smaymiz: asl himoya baribir RLS da */
-  var m = myMember(g) || (g.members||[]).filter(function(x){ return x.id===g.meMemberId; })[0];
-  return !m || m.can_stock===true;
+  return !g || canSeeStock2(g,myMember(g));
 }
 function roleLabel(r){ return r==='owner'?'Egasi':r==='viewer'?'Faqat ko‘radi':'Tahrirlaydi'; }
 /* ================= TAKLIF TOKENI (PHASE 02) =================
@@ -5337,7 +5401,7 @@ function deleteGroupCloud(g, done){
   }).catch(sbFail);
 }
 function sqlNeeded(what){
-  return what+' — serverdagi ruxsat yetmayapti.\n\nProfil ▸ «Serverni yangilash (SQL)» ni oching, matnni nusxalab Supabase ▸ SQL Editor da bir marta Run qiling. Keyin qayta urinib ko‘ring.';
+  return tr(what)+' — '+tr('Server ruxsati yetarli emas. Keyinroq qayta urinib ko‘ring.');
 }
 function saveExpenseTo(g, existing, data, done){
   if(!canEdit(g)){ alert('Sizda tahrirlash huquqi yo‘q — guruh egasidan so‘rang.'); return; }
@@ -6125,7 +6189,7 @@ function meNetForGroup(g){ return computeBalances(g)[meId(g)]||0; }
 var RO_OK = {
   'nav':1,'info':1,'close-modal':1,'app-exit':1,
   'broken-copy':1,'broken-retry':1,'broken-fresh':1,
-  'data-io':1,'copy-io':1,'save-io':1,'io-file':1,'copy-sql':1,'perm-sql':1, /* zaxira / nusxa */
+  'data-io':1,'copy-io':1,'save-io':1,'io-file':1, /* zaxira / nusxa */
   'month':1,'pick-ym':1,'pick-month':1,'filter':1,'sfilter':1,'icat':1,
   'tx-more':1,'mv-more':1,                               /* faqat ko‘rsatish */
   'gtab':1,'reptab':1,'repper':1,'schart':1,'chmon':1,
@@ -6497,7 +6561,7 @@ function viewHome(){
     + profileChip() + syncChip()
     + (state.isSample?'<span class="sample-tag">Namuna ma‘lumot</span>':'')
     +'</div></div>'
-    +'<div class="monthnav">'
+    +'<div class="monthnav">'+(appearance.theme?'':refreshButton('local'))
     +'<button class="icon-btn" data-act="month" data-d="-1" aria-label="Oldingi oy">‹</button>'
     +'<button class="month-label" data-act="pick-ym" data-sv="background:0;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px 4px">'+monthLabel(ym)+' ▾</button>'
     +'<button class="icon-btn" data-act="month" data-d="1" aria-label="Keyingi oy">›</button>'
@@ -6505,6 +6569,7 @@ function viewHome(){
 
   h+='<div class="stack">';
 
+  h+=refreshStatus();
   h+=pulimCard();
   if(appearance.theme && !bootIssue) h+=glassQuick(inc,exp,goods);
 
@@ -7260,8 +7325,9 @@ function viewGroups(){
      faqat bulutdan ma‘lumotni oladi. */
   var h='<div class="topbar"><div><h1>Guruhlar</h1>'
        +'<div class="sub" data-sv="margin-top:3px">'+syncChip()+'</div></div>'
-       +(cloudOn() ? '<button class="link" data-act="cloud-refresh">⟳ Yangilash</button>' : '')
+       +refreshButton('groups')
        +'</div><div class="stack">';
+  h+=refreshStatus();
   if(cloudErr==='config'){
     h+='<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2)">Bulut sozlanmagan — guruhlar ishlashi uchun <b>config.js</b> ni Supabase ma‘lumoti bilan to‘ldiring (SETUP.md). Shaxsiy hamyon baribir ishlayveradi.</div>';
   }else if(cloudErr==='auth'||cloudErr==='load'){
@@ -7573,9 +7639,7 @@ function planHeadCard(){
        + '<b>oxirgi tasdiqlangan</b> nusxadan ko‘rsatilmoqda. Tarmoq '
        + 'qaytganda qayta tekshiriladi.</div>';
   }else if(N.has === false){
-    h += '<div class="note" data-sv="margin-top:8px">Serverda obuna jadvali yo‘q — '
-       + '<b>Sozlamalar ▸ Serverni yangilash (SQL)</b> da <code>schema-04-obuna.sql</code> ni '
-       + 'ishga tushiring. Ilova usiz ham to‘liq ishlaydi.</div>';
+    h += '<div class="note" data-sv="margin-top:8px">Obuna xizmati hozir mavjud emas. Keyinroq qayta urinib ko‘ring.</div>';
   }
   h += '</div>';
   return h;
@@ -7814,8 +7878,7 @@ function trialAsk(t){
               return;
             }
             alert('Sinov boshlanmadi: ' + (why || 'xato') + '\n\n'
-                + 'Serverda obuna jadvali bo‘lmasa, Sozlamalar ▸ «Serverni yangilash (SQL)» '
-                + 'da schema-04-2-billing.sql ni ishga tushiring.');
+                + 'Keyinroq qayta urinib ko‘ring.');
             return;
           }
           render();
@@ -7941,7 +8004,6 @@ function viewSettings(){
     +'<div data-sv="height:12px"></div>'
     +'<button class="btn btn-block" data-act="data-io">Ma‘lumotni ko‘chirish / joylash</button>'
     +'<div data-sv="height:8px"></div>'
-    +'<button class="btn btn-block" data-act="perm-sql">Serverni yangilash (SQL)</button>'
     +'<div data-sv="height:8px"></div>'
     +'<button class="btn btn-block btn-danger" data-act="zero-data">Hisobni noldan boshlash</button>'
     + legacyNote()
@@ -8021,15 +8083,18 @@ function openUserGuide(localeOverride){
       if(chapters[last])show(last);else list();
     }});
 }
+function inventoryPrivacy(){
+  return '<p class="note">Shaxsiy ombor — shu qurilmadagi shaxsiy ma’lumot. Guruh a’zolariga ulashilmaydi.<br>Guruh ombori — shu guruhda ruxsat berilgan a’zolarga ko‘rinadi.</p>';
+}
 function viewProfil(){
   var h='<div class="topbar"><h1>Profil</h1>'
-       +'<button class="link" data-act="nav" data-screen="settings">Sozlamalar ›</button></div><div class="stack">';
+       +'<button class="icon-btn large-icon" data-act="nav" data-screen="settings" aria-label="Sozlamalar">'+glassIcon('gear')+'</button></div><div class="stack">';
 
   h+='<div class="card"><div class="card-h"><h2>Foydalanuvchi</h2><button class="link" data-act="edit-me">Tahrirlash</button></div>'
     +'<div class="row" data-sv="border:0;padding:4px 0"><div class="avatar" data-sv="background:'+colorFor('me')+'">'+esc(initials(state.me.name))+'</div>'
     +'<div class="main"><div class="t">'+esc(state.me.name)+'</div><div class="s">Guruhlarda shu nom ko‘rinadi</div></div></div></div>';
 
-  h+=profileCard();
+  h+=profileCard()+inventoryPrivacy();
 
   h+='<div class="card"><div class="card-h"><h2>Hisoblar</h2><button class="link" data-act="add-account">Qo‘shish</button></div><div class="list">';
   state.accounts.forEach(function(a){
@@ -8048,7 +8113,6 @@ function viewProfil(){
   incc.forEach(function(c){ h+=catRow(c); });
   h+='</div></div>';
 
-  h+='<button class="btn btn-block" data-act="nav" data-screen="settings"">'+glassIcon('settings')+' Sozlamalar</button>';
   h+='<button class="btn btn-block" data-act="app-exit">Ilovadan chiqish</button>';
 
   h+='</div>';
@@ -8097,6 +8161,8 @@ function modalValues(){
   }));
 }
 function openModal(title, body, opts){
+  if(modalEl._cancelSmartCheck){modalEl._cancelSmartCheck();modalEl._cancelSmartCheck=null;}
+  modalEl._closeCalc=null;
   VOICE.cancel();
   opts=opts||{};
   modalEl.innerHTML=tr('<div class="scrim" data-act="close-modal"></div>'
@@ -8111,9 +8177,6 @@ function openModal(title, body, opts){
   if(opts.onMount) opts.onMount(modalEl);
   modalOriginal = modalValues();
 }
-/* Telefon klaviaturasida + va × tugmalari yo‘q — shuning uchun maydon
-   ostida o‘z amal tugmalarimiz turadi. */
-var CALC_KEYS = [['+','+'], ['−','-'], ['×','×'], ['÷','÷'], ['(','('], [')',')']];
 function calcInsert(inp, ch){
   var v=inp.value, a=inp.selectionStart, b=inp.selectionEnd, pos;
   if(a==null || b==null){ inp.value = v + ch; pos = inp.value.length; }
@@ -8172,56 +8235,106 @@ function wireGroup(inp){
   apply();
 }
 function wireCalc(root){
-  var qty = function(inp){ return (inp.getAttribute('inputmode')==='decimal'); };
-  [].slice.call(root.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]')).forEach(function(inp){
-    if(inp.closest && inp.closest('.split-line')){ wireGroup(inp); return; }
-
-    var line=document.createElement('div');
-    line.className='calcline'; line.hidden=true;
-
-    var pad=document.createElement('div');
-    pad.className='calcpad'; pad.hidden=true;
-    CALC_KEYS.forEach(function(k){
-      var btn=document.createElement('button');
-      btn.type='button'; btn.className='ckey'; btn.textContent=k[0];
-      btn.setAttribute('aria-label', k[0]);
-      var last=0;
-      var fire=function(ev){
-        if(ev.type==='click' && (Date.now()-last)<500) return;   /* pointerdown allaqachon ishladi */
-        if(ev.type==='pointerdown'){ last=Date.now(); ev.preventDefault(); }  /* fokus maydonda qolsin */
-        calcInsert(inp, k[1]);
-      };
-      btn.addEventListener('pointerdown', fire);
-      btn.addEventListener('click', fire);
-      pad.appendChild(btn);
-    });
-
-    if(inp.parentNode){
-      inp.parentNode.insertBefore(line, inp.nextSibling);
-      inp.parentNode.insertBefore(pad, line.nextSibling);
-    }
-
-    var paint=function(){
-      var c=calcOf(inp.value);
-      if(c===null){ line.hidden=true; return; }
-      line.textContent='= ' + (qty(inp) ? fmtQty(Math.round(c*1000)/1000) : fmtMoney(Math.round(c)));
-      line.hidden=false;
-    };
+  var inputs=Array.from(root.querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"]'));
+  if(!inputs.length)return;
+  var pad=document.createElement('div'), active=null, original='', decimal=false;
+  pad.className='calc-sheet';
+  pad.hidden=true;
+  pad.setAttribute('role','group');
+  pad.setAttribute('aria-label',tr('Kalkulyator'));
+  pad.innerHTML='C ( ) ⌫ 7 8 9 ÷ 4 5 6 × 1 2 3 − 0 , = +'.split(' ').map(function(key){
+    return '<button type="button" data-key="'+key+'">'+key+'</button>';
+  }).join('')+'<button class="calc-done" type="button" data-key="done">'+tr('Tayyor')+'</button><span role="status"></span>';
+  var status=pad.querySelector('[role=status]');
+  root.querySelector('.sheet').appendChild(pad);
+  function apply(value){
+    active.value=value;
+    active.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function close(restore){
+    if(!active)return false;
+    if(restore)apply(original);
+    active.blur();
+    active=null;
+    pad.hidden=true;
+    return true;
+  }
+  root._closeCalc=close;
+  inputs.forEach(function(inp){
+    var isDecimal=inp.inputMode==='decimal';
     wireGroup(inp);
-    inp.addEventListener('input', paint);
-    inp.addEventListener('focus', function(){ pad.hidden=false; });
-    inp.addEventListener('blur', function(){
-      setTimeout(function(){ if(document.activeElement!==inp) pad.hidden=true; }, 150);
-      var c=calcOf(inp.value);
-      if(c===null) return;
-      inp.value = String(qty(inp) ? Math.round(c*1000)/1000 : Math.round(c));
-      line.hidden=true;
-      inp.dispatchEvent(new Event('input', {bubbles:true}));   /* bog‘liq hisoblar yangilansin */
+    if(inp.closest('.split-line') || inp.type!=='text')return;
+    var preview=document.createElement('output');
+    preview.className='calcline';
+    preview.hidden=true;
+    inp.after(preview);
+    function paint(){
+      var result=calcOf(inp.value);
+      preview.hidden=result===null;
+      if(result!==null)preview.textContent='= '+(isDecimal?fmtQty(result):fmtMoney(Math.round(result)));
+    }
+    inp.addEventListener('input',paint);
+    inp.addEventListener('blur',function(){
+      var result=calcOf(inp.value), scale=isDecimal?1000:1;
+      if(result!==null&&Number.isSafeInteger(Math.round(result*scale))){
+        inp.value=String(Math.round(result*scale)/scale);
+        inp.dispatchEvent(new Event('input',{bubbles:true}));
+      }
     });
-    paint();
+    inp.inputMode='none';
+    inp._calcScale=isDecimal?1000:1;
+    inp.addEventListener('focus',function(){
+      active=inp;
+      original=inp.value;
+      decimal=isDecimal;
+      status.textContent='';
+      pad.hidden=false;
+    });
+  });
+  pad.addEventListener('pointerdown',function(ev){if(ev.target.closest('button'))ev.preventDefault();});
+  pad.addEventListener('click',function(ev){
+    var button=ev.target.closest('[data-key]');
+    if(!button||!active)return;
+    var key=button.dataset.key;
+    status.textContent='';
+    if(key==='='||key==='done'){
+      var n=calcEval(active.value);
+      var scale=decimal?1000:1;
+      if(n===null || !Number.isSafeInteger(Math.round(n*scale))){
+        status.textContent=tr('Son yoki ifodani tekshiring.');
+        return;
+      }
+      apply(String(Math.round(n*scale)/scale));
+      if(key==='done')close(false);
+    }else if(key==='C'){
+      apply('');
+    }else if(key==='⌫'){
+      var start=active.selectionStart,end=active.selectionEnd;
+      if(start===end && start>0)start--;
+      active.setRangeText('',start,end,'end');
+      active.dispatchEvent(new Event('input',{bubbles:true}));
+    }else calcInsert(active,key==='−'?'-':key);
+  });
+  root.querySelector('form')?.addEventListener('submit',function(ev){
+    var invalid=inputs.find(function(inp){
+      if(inp.inputMode!=='none'||!inp.value.trim())return false;
+      var value=calcEval(inp.value);
+      return value===null||!Number.isSafeInteger(Math.round(value*(inp._calcScale||1)));
+    });
+    if(!invalid)return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    invalid.focus();
+    status.textContent=tr('Son yoki ifodani tekshiring.');
+  },true);
+  root.addEventListener('focusin',function(ev){
+    if(active && ev.target!==active && ev.target.matches('input,textarea,select') && !pad.contains(ev.target))close(false);
+  });
+  root.addEventListener('keydown',function(ev){
+    if(active && ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();close(true);}
   });
 }
-function closeModal(){ if(smartCheckPending) return; VOICE.cancel(); modalEl.hidden=true; modalEl.innerHTML=''; ADS.sync(); }
+function closeModal(){ if(smartCheckPending) return; if(modalEl._cancelSmartCheck){modalEl._cancelSmartCheck();modalEl._cancelSmartCheck=null;} VOICE.cancel(); modalEl.hidden=true; modalEl.innerHTML=''; ADS.sync(); }
 
 function catOptions(sel, kind){
   return state.categories.filter(function(c){return !kind||c.kind===kind;}).map(function(c){
@@ -8239,7 +8352,9 @@ function openTxModal(existing, presetDate, voice, planned){
   var t=existing||{type:'expense',date:presetDate||today(),accountId:firstAccountId(),categoryId:fallbackCat('expense'),amount:'',note:''};
   if(planned)Object.assign(t,planned.data);
   if(voice)Object.assign(t,{type:voice.type||'',amount:voice.amount||'',date:voice.date||'',
-    accountId:'',categoryId:voice.category?catIdByName(voice.category,voice.type):''});
+    accountId:voice.account&&state.accounts.filter(function(a){return a.name.toLowerCase()===voice.account.toLowerCase();}).length===1
+      ?state.accounts.find(function(a){return a.name.toLowerCase()===voice.account.toLowerCase();}).id:'',
+    note:voice.note||'',categoryId:voice.category?catIdByName(voice.category,voice.type):''});
   var isEdit=!!existing;
   var body=(planned?'<form data-smart-tools>':'<form>')+(!isEdit&&!voice&&!planned?voiceButton('wallet'):'')
     +'<div class="seg" id="tseg">'
@@ -8259,10 +8374,12 @@ function openTxModal(existing, presetDate, voice, planned){
   openModal(isEdit?'Amaliyotni tahrirlash':'Yangi amaliyot', body, {
     onMount:function(root){
       var type=t.type;
+      var closeCategory=wireInlineCategory(root.querySelector('#tcat'),function(){return type;},function(){return true;});
       root.querySelectorAll('#tseg button').forEach(function(b){
         b.addEventListener('click', function(){
           type=b.dataset.t;
           root.querySelectorAll('#tseg button').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.t===type); });
+          closeCategory();
           document.getElementById('tcat').innerHTML=catOptions(null,type);
         });
       });
@@ -8338,6 +8455,58 @@ function openAccountModal(existing){
     }
   });
 }
+function matchingCategory(name,kind,except){
+  var key=name.trim().normalize('NFC').toLowerCase();
+  return state.categories.find(function(c){
+    return c!==except && c.kind===kind && c.name.trim().normalize('NFC').toLowerCase()===key;
+  });
+}
+function storeCategory(name,kind,existing){
+  name=name.trim();
+  if(!name || matchingCategory(name,kind,existing))return null;
+  var old=existing&&Object.assign({},existing);
+  var category=existing||{id:uid()};
+  Object.assign(category,{name:name,kind:kind});
+  if(!existing)state.categories.push(category);
+  if(save()===false){
+    if(existing)Object.assign(existing,old);
+    else state.categories=state.categories.filter(function(c){return c.id!==category.id;});
+    return null;
+  }
+  return category;
+}
+function wireInlineCategory(select,getKind,allowed){
+  var controls=document.createElement('div');
+  controls.className='inline-category';
+  controls.innerHTML=tr('<button class="btn" type="button" aria-label="Yangi kategoriya" aria-expanded="false">+</button>'
+    +'<div hidden><label>Nomi<input type="text" maxlength="80"></label>'
+    +'<button class="btn" type="button">Saqlash</button><button class="btn" type="button">Bekor qilish</button><div role="status"></div></div>');
+  select.after(controls);
+  var buttons=controls.querySelectorAll('button'), panel=controls.querySelector('div');
+  var name=panel.querySelector('input'), status=panel.querySelector('[role=status]');
+  function toggle(open){
+    panel.hidden=!open;
+    buttons[0].setAttribute('aria-expanded',String(open));
+    if(open)name.focus();
+    else {name.value='';status.textContent='';}
+  }
+  function apply(){
+    if(!allowed())return;
+    if(!name.value.trim()){status.textContent=tr('Nom kiriting.');return;}
+    var kind=getKind();
+    var category=matchingCategory(name.value,kind)||storeCategory(name.value,kind);
+    if(!category){status.textContent=tr('Saqlanmadi. Qayta urinib ko‘ring.');return;}
+    select.innerHTML=catOptions(category.id,kind);
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+    toggle(false);
+    select.focus();
+  }
+  buttons[0].addEventListener('click',function(){if(allowed())toggle(panel.hidden);});
+  buttons[1].addEventListener('click',apply);
+  buttons[2].addEventListener('click',function(){toggle(false);buttons[0].focus();});
+  name.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();apply();}});
+  return function(){toggle(false);};
+}
 function openCategoryModal(existing){
   var c=existing||{name:'',kind:'expense'};
   openModal(existing?'Kategoriyani tahrirlash':'Yangi kategoriya','<form>'
@@ -8360,9 +8529,8 @@ function openCategoryModal(existing){
     onSubmit:function(f){
       var name=f.name.value.trim(); if(!name) return;
       var kind=modalEl._getKind();
-      if(existing){ existing.name=name; existing.kind=kind; }
-      else state.categories.push({id:uid(),name:name,kind:kind});
-      closeModal(); commit();
+      if(matchingCategory(name,kind,existing)){alert(tr('Bu kategoriya mavjud.'));return;}
+      if(storeCategory(name,kind,existing)){closeModal();render();}
     }
   });
 }
@@ -8463,7 +8631,7 @@ function buildSplitBody(mode, g, amount, prev){
     g.members.forEach(function(m){
       var val = (hasPrev && prev[m.id]!=null) ? prev[m.id] : '';
       rows+='<div class="split-line"><span class="nm">'+esc(m.name)+'</span>'
-        +'<input class="sinput" data-id="'+m.id+'" inputmode="numeric" placeholder="avto" value="'+val+'">'
+        +'<input class="sinput" data-id="'+m.id+'" inputmode="numeric" value="'+val+'">'
         +'<span class="calc" data-id="'+m.id+'"></span></div>';
     });
   }else if(mode==='pct'){
@@ -8654,11 +8822,46 @@ var VOICE = (function(){
     var pad=function(x){return String(x).padStart(2,'0');};
     return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   }
+  function commands(original, language){
+    var fields={};
+    var patterns=[
+      ['note',/^(?:izoh|примечание|note)\s+(.+)$/iu],
+      ['category',/^(?:kategoriya|категория|category)\s+(.+)$/iu],
+      ['account',/^(?:hisob|счет|account)\s+(.+)$/iu],
+      ['amount',/^(?:summa(?:ni)?|сумм[ау]|amount)\s+(.+)$/iu],
+      ['qty',/^(?:miqdor|количество|quantity)\s+(.+)$/iu],
+      ['price',/^(?:dona narxi|цена за штуку|unit price)\s+(.+)$/iu],
+      ['item',/^(?:tovar|товар|item)\s+(.+)$/iu],
+      ['date',/^(?:sana|дата|date)\s+(.+)$/iu]
+    ];
+    var phrases=original.split(/\n|,(?=\s*[\p{L}])/u);
+    var unmatched=[];
+    phrases.forEach(function(phrase){
+      phrase=phrase.trim();
+      var match;
+      for(var pair of patterns){
+        match=normalize(phrase).match(pair[1]);
+        if(!match)continue;
+        var value=phrase.slice(phrase.length-match[1].length);
+        if(['amount','qty','price'].includes(pair[0])){
+          var numeric=normalize(value).replace(/(ming|so‘m)ga\b/g,'$1');
+          var nums=/(?:^|\s)[−-]\s*\d|(?:minus|минус|manfiy)/i.test(numeric)?[]:extract(numeric,language);
+          value=nums.length===1?nums[0]:null;
+        }
+        if(pair[0]==='item')value=value.replace(/^(\d+)\s*(?:ga|на|by)\s*(\d+)$/i,'$1×$2');
+        fields[pair[0]]=value;
+        return;
+      }
+      unmatched.push(phrase);
+    });
+    return {fields:fields,free:unmatched.join(' '),moneyText:phrases.filter(function(p){return /^(?:summa|сумм|amount|dona narxi|цена за штуку|unit price)/i.test(p.trim());}).join(' ')};
+  }
   function parse(text, mode, now, language){
-    var original=String(text||'').slice(0,400), clean=normalize(original);
-    var date=dateOf(original,now);
+    var original=String(text||'').slice(0,400), parsed=commands(original,language), fields=parsed.fields;
+    var clean=normalize(parsed.free);
+    var date=dateOf(fields.date||parsed.free,now);
     var currencies=[['UZS',/so‘m|сўм|\buzs\b/],['USD',/\$|dollar|доллар|\busd\b/],
-      ['EUR',/€|euro|евро|\beur\b/],['RUB',/₽|rouble|ruble|рубл|\brub\b/]].filter(function(pair){return pair[1].test(clean);});
+      ['EUR',/€|euro|евро|\beur\b/],['RUB',/₽|rouble|ruble|рубл|\brub\b/]].filter(function(pair){return pair[1].test(clean+' '+normalize(parsed.moneyText));});
     var currency=currencies.length===1?currencies[0][0]:'';
 
     clean=clean.replace(/\b\d{4}[-/.]\d{2}[-/.]\d{2}\b|\b\d{2}[./]\d{2}[./]\d{4}\b/g,' ');
@@ -8668,23 +8871,23 @@ var VOICE = (function(){
     var expense=/sarfladim|chiqim|to‘ladim|сарфладим|чиқим|потрат|оплат|spent|paid|expense/.test(clean);
     var categories=[['Benzin',/benzin|бензин|fuel|gasoline/],['Savdo',/savdo|савдо|торгов|sales/],
       ['Ovqat',/ovqat|овқат|еда|обед|food|lunch/]].filter(function(pair){return pair[1].test(clean);});
-    var category=categories.length===1?categories[0][0]:'';
+    var category=fields.category||(categories.length===1?categories[0][0]:'');
 
     if(mode==='stock'){
-      var item=(clean.match(/\b\d+\s*[xх×]\s*\d+\b/i)||[])[0]||'';
+      var item=fields.item||(clean.match(/\b\d+\s*[xх×]\s*\d+\b/i)||[])[0]||'';
       var body=clean.replace(/\b\d+\s*[xх×]\s*\d+\b/gi,' ');
       var leaving=/sotdim|сотдим|продал|sold|chiqim|чиқим|stock out/.test(body);
       var entering=/oldim|олдим|купил|bought|kirim|кирим|stock in/.test(body);
       var movement=leaving===entering?null:leaving?'out':'in';
       var parts=body.split(/(?:\bdona\b|дона|штук[аи]?|\bunits?\b|\bpieces?\b)/i);
       var quantities=parts.length===2?extract(parts[0],language):[], prices=parts.length===2?extract(parts[1],language):[];
-      var qty=quantities.length===1?quantities[0]:null;
-      var price=prices.length===1&&Number.isSafeInteger(prices[0])?prices[0]:null;
+      var qty=fields.qty??(quantities.length===1?quantities[0]:null);
+      var price=fields.price??(prices.length===1&&Number.isSafeInteger(prices[0])?prices[0]:null);
       return {type:movement,item:item,qty:qty,price:price,amount:qty&&price&&Number.isSafeInteger(qty*price)?qty*price:null,date:date,currency:currency,currencyConflict:currencies.length>1};
     }
-    var numbers=extract(clean,language);
+    var numbers=fields.amount===undefined?extract(clean,language):[fields.amount];
     return {type:mode==='group'?'expense':income!==expense?(income?'income':'expense'):null,
-      amount:numbers.length===1&&Number.isSafeInteger(numbers[0])?numbers[0]:null,category:category,date:date,currency:currency,currencyConflict:currencies.length>1};
+      amount:numbers.length===1&&Number.isSafeInteger(numbers[0])?numbers[0]:null,category:category,date:date,currency:currency,currencyConflict:currencies.length>1,note:fields.note||'',account:fields.account||''};
   }
   var job=0, active=null, cancelWait=null;
   function cancel(){
@@ -10177,7 +10380,7 @@ function openVoiceDraft(mode,groupId){
     }
     function preview(){
       var draft=VOICE.parse(text.value,mode,null,form.elements.language.value), unknown=tr('Aniqlanmadi');
-      var rows=mode==='stock'?[['Tovar',draft.item],['Miqdor',draft.qty],['Bir dona narxi',draft.price]]:[['Kategoriya',draft.category],['Hisob',null]];
+      var rows=mode==='stock'?[['Tovar',draft.item],['Miqdor',draft.qty],['Bir dona narxi',draft.price]]:[['Kategoriya',draft.category],['Hisob',draft.account]];
       var types={income:'Kirim',expense:'Chiqim',in:'Kirim',out:'Chiqim'};
       rows.unshift(['Amaliyot',tr(types[draft.type]||'')]);
       rows.push(['Summa',draft.amount?fmtNum(draft.amount)+(draft.currency?' '+draft.currency:''):null],['Sana',draft.date]);
@@ -10196,7 +10399,11 @@ function openVoiceDraft(mode,groupId){
       var started=performance.now(), kind='errors';
       try{
         var transcript=await VOICE.record(plugin,{mode:action,language:form.elements.language.value,remoteConsent:action==='system'&&consent.checked},owner);
-        if(form.isConnected&&sameSess(owner,session)&&transcript){text.value=transcript;kind='success';say('');}
+        if(form.isConnected&&sameSess(owner,session)&&transcript){
+          var merged=[text.value.trim(),transcript.trim()].filter(Boolean).join('\n');
+          if(merged.length<=text.maxLength){text.value=merged;kind='success';say('');}
+          else say('Matn chegarasiga yetildi. Matnni qo‘lda tahrirlang.');
+        }
       }catch(error){
         if(form.isConnected)say(error?.message==='permission_denied'?'Mikrofonga ruxsat berilmadi.':error?.message==='network'?'Internet aloqasi uzildi.':'Ovozni tanib bo‘lmadi. Matnni qo‘lda kiriting.');
       }finally{
@@ -10255,7 +10462,7 @@ function openSmartCheck(groupId){
   var blankLine=function(){return {name:'',qty:'',price:'',amount:'',discount:'',weights:{}};};
   var draft={merchant:'',date:today(),time:'',currency:g.currency||state.currency||'UZS',total:'',
     service:'',serviceType:'percent',serviceBasis:'after',serviceMode:'proportional',discount:'',tax:'',taxMode:'included',lines:[blankLine()],warnings:[],paid:{}};
-  var image=null, rotation=0, revision=0, locked=null, cropped;
+  var image=null, rotation=0, revision=0, locked=null, cropped, operation, dirty=false;
   var signature=smartGroupSignature(g), owner=SB_UID;
   var key=owner?'birga_smart_pending_v1:'+owner+':'+groupId:null;
   var restored=false, session=SB_GEN;
@@ -10284,7 +10491,7 @@ function openSmartCheck(groupId){
     +'<input id="sc-camera" type="file" accept="image/*" capture="environment" hidden><input id="sc-gallery" type="file" accept="image/*" hidden>'
     +'<section id="sc-image" hidden><canvas id="sc-preview" aria-label="Chek rasmi"></canvas>'
     +'<div class="smart-tools"><button type="button" class="btn" data-sc-act="rotate">90° aylantirish</button>'
-    +'<button type="button" class="btn btn-primary" data-sc-act="scan">Qurilmada skanerlash</button></div>'
+    +'<button type="button" class="btn btn-primary" data-sc-act="scan">Qayta o‘qish</button><button type="button" class="btn" data-sc-act="cancel-scan" hidden>Bekor qilish</button></div>'
     +'<label class="field">Chek tili<select id="sc-lang"><option value="uz">O‘zbek · Latin / Кирилл</option><option value="ru">Русский</option><option value="en">English</option></select></label>'
     +'<details><summary>Rasmni kesish</summary><div class="smart-grid">'
     +[['Yuqori','top'],['Past','bottom'],['Chap','left'],['O‘ng','right']].map(function(edge){
@@ -10332,8 +10539,15 @@ function openSmartCheck(groupId){
             +'<div class="smart-grid">'+[['name','Taom nomi'],['qty','Miqdor'],['price','Bir dona narxi'],['amount','Qator summasi'],['discount','Taom chegirmasi']].map(function(f){
               return '<label class="field">'+f[1]+'<input data-sc-line="'+i+'" data-sc-key="'+f[0]+'" maxlength="100" value="'+esc(line[f[0]])+'"></label>';
             }).join('')+'</div><div class="smart-grid">'
-            +g.members.map(function(m){return '<label class="field">'+esc(m.name)+'<input aria-label="'+esc(m.name)+'" data-sc-line="'+i+'" data-weight="'+esc(m.id)+'" inputmode="decimal" placeholder="0" value="'+esc(line.weights[m.id]||'')+'"></label>';}).join('')
-            +'</div><div class="smart-tools"><button class="btn" type="button" data-sc-act="all" data-line="'+i+'">Barcha qatnashchilar</button>'
+            +g.members.map(function(m){
+              var selected=Number(line.weights[m.id])>0;
+              return '<button type="button" class="btn sc-member" aria-pressed="'+selected+'" data-sc-act="person" data-line="'+i+'" data-member="'+esc(m.id)+'">'
+                +esc(m.name)+(selected?' ✓':'')+'</button>';
+            }).join('')
+            +'</div><details><summary>Ulushni sozlash</summary><div class="smart-grid">'
+            +g.members.filter(function(m){return Number(line.weights[m.id])>0;}).map(function(m){
+              return '<label class="field">'+esc(m.name)+'<input data-sc-line="'+i+'" data-weight="'+esc(m.id)+'" inputmode="decimal" value="'+esc(line.weights[m.id])+'"></label>';
+            }).join('')+'</div></details><div class="smart-tools"><button class="btn" type="button" data-sc-act="all" data-line="'+i+'">Hammasi</button>'
             +'<button class="btn" type="button" data-sc-act="delete" data-line="'+i+'">O‘chirish</button></div></fieldset>';
         }).join(''));
         update();
@@ -10361,15 +10575,22 @@ function openSmartCheck(groupId){
         summary.textContent=shown.join('\n');
         return view;
       }
-      function decode(source){
-        var current=++revision;
-        scanButton.disabled=false;
+      var cancelButton=app.querySelector('[data-sc-act="cancel-scan"]');
+      function cancelScan(){
+        revision++;
+        if(operation)operation.abort();
+        operation=null;
+        scanButton.disabled=false;cancelButton.hidden=true;
+      }
+      root._cancelSmartCheck=cancelScan;
+      function decode(source, current){
+        if(current!==revision || !app.isConnected)return;
         var next=new Image();
         next.onload=function(){
           if(!app.isConnected||current!==revision)return;
           image=next;rotation=0;imageSection.hidden=false;
           app.querySelectorAll('[data-crop]').forEach(function(el){el.value='0';});
-          draw();say('');
+          draw();runScan();
         };
         next.onerror=function(){if(current===revision)say('Rasmni ochib bo‘lmadi.');};
         next.src=source;
@@ -10391,17 +10612,20 @@ function openSmartCheck(groupId){
         return '<label class="field">'+esc(m.name)+'<input data-paid="'+esc(m.id)+'" inputmode="numeric" placeholder="0"></label>';
       }).join('');
       app.addEventListener('input',function(ev){
-        if(ev.target.dataset.crop){revision++;scanButton.disabled=false;draw();return;}
+        if(ev.target.dataset.crop){cancelScan();draw();say('Qayta o‘qish');return;}
         if(ev.target===confirm||ev.target.type==='file'||locked)return;
-        read();confirm.checked=false;update();
+        if(ev.target===language){cancelScan();return;}
+        if(operation)cancelScan();dirty=true;read();confirm.checked=false;update();
       });
       app.querySelectorAll('input[type=file]').forEach(function(input){
         input.addEventListener('change',function(){
           var file=input.files[0];
           if(!file)return;
           if(file.size>20*1024*1024||!/^image\//.test(file.type)){say('20 MB gacha rasm tanlang.');return;}
-          var reader=new FileReader();
-          reader.onload=function(){decode(String(reader.result));};reader.onerror=function(){say('Rasmni ochib bo‘lmadi.');};
+          cancelScan();
+          var current=revision, reader=new FileReader();
+          reader.onload=function(){decode(String(reader.result),current);};
+          reader.onerror=function(){if(current===revision&&app.isConnected)say('Rasmni ochib bo‘lmadi.');};
           reader.readAsDataURL(file);input.value='';
         });
       });
@@ -10409,45 +10633,57 @@ function openSmartCheck(groupId){
         var button=ev.target.closest('[data-sc-act]');if(!button||locked)return;
         var action=button.dataset.scAct;
         if(action==='camera'||action==='gallery'){
+          cancelScan();var current=revision;
           var camera=nat('Camera');
           if(camera&&camera.getPhoto){
             try{
               var response=await camera.getPhoto({quality:87,resultType:'base64',source:action==='camera'?'CAMERA':'PHOTOS',correctOrientation:true});
-              if(response?.base64String && app.isConnected)decode('data:image/jpeg;base64,'+response.base64String);
+              if(response?.base64String && app.isConnected)decode('data:image/jpeg;base64,'+response.base64String,current);
             }catch(error){if(app.isConnected)say('Kamera yoki galereya ochilmadi. Ruxsatni tekshiring yoki rasmni qo‘lda tanlang.');}
           }else app.querySelector('#sc-'+action).click();
         }else if(action==='rotate'){
-          rotation=(rotation+90)%360;revision++;scanButton.disabled=false;draw();
+          rotation=(rotation+90)%360;cancelScan();draw();say('Qayta o‘qish');
         }else if(action==='scan'){
-          if(!cropped)return;
+          runScan();
+        }else if(action==='cancel-scan'){
+          cancelScan();say('O‘qish bekor qilindi.');
+        }else{
+          if(operation)cancelScan();dirty=true;read();confirm.checked=false;
+          if(action==='add'&&draft.lines.length<40)draft.lines.push(blankLine());
+          var index=Number(button.dataset.line);
+          if(action==='delete'&&draft.lines.length>1)draft.lines.splice(index,1);
+          if(action==='all')memberIds.forEach(function(id){draft.lines[index].weights[id]='1';});
+          if(action==='person'){
+            var weights=draft.lines[index].weights, member=button.dataset.member;
+            if(Number(weights[member])>0)delete weights[member];else weights[member]='1';
+          }
+          renderLines();
+        }
+      });
+      function confirmReplaceSmartCheck(){return window.confirm(tr('Qayta o‘qish tahrirlangan chek qiymatlarini almashtirsinmi?'));}
+      async function runScan(){
+          if(!cropped||locked||!app.isConnected)return;
+          if(dirty&&!confirmReplaceSmartCheck())return;
           var pixels=preview.getContext('2d').getImageData(0,0,preview.width,preview.height).data;
           var low=255,high=0;
           for(var i=0;i<pixels.length;i+=64){
             var light=(pixels[i]+pixels[i+1]+pixels[i+2])/3;low=Math.min(low,light);high=Math.max(high,light);
           }
           var weak=cropped.width<280||cropped.height<180||high-low<44;
-          var job=++revision;button.disabled=true;usage('requests');say(weak?'Rasm sifati past. Skanerlash davom etadi…':'Skanerlanmoqda…');
+          cancelScan();var job=revision;operation=new AbortController();scanButton.disabled=true;cancelButton.hidden=false;usage('requests');say(weak?'Rasm sifati past. Skanerlash davom etadi…':'Skanerlanmoqda…');
           try{
-            var result=await SMART_CHECK.scan(preview,language.value);
+            var result=await SMART_CHECK.scan(preview,language.value,operation.signal);
+            if(!app.isConnected||job!==revision||!sameSess(owner,session))return;
             usage('success');
-            if(!app.isConnected||job!==revision)return;
             var previous=draft;draft=result.draft;
             draft.paid=previous.paid;draft.serviceMode=previous.serviceMode;draft.serviceBasis=previous.serviceBasis;draft.taxMode=previous.taxMode;
             if(!draft.date)draft.date=previous.date;
             if(!draft.lines.length)draft.lines=[blankLine()];
-            confirm.checked=false;attach();
+            dirty=false;confirm.checked=false;attach();
             say(weak||result.confidence<75||draft.warnings.length?'Tanish ishonchi past. Raqamlarni chek bilan solishtiring.':'Chek o‘qildi. Natija va a’zolarni tasdiqlang.');
-          }catch(error){usage('errors');if(app.isConnected&&job===revision)say('OCR ishlamadi. Chek qiymatlarini qo‘lda kiriting.');}
-          finally{if(app.isConnected&&job===revision)button.disabled=false;}
-        }else{
-          read();confirm.checked=false;
-          if(action==='add'&&draft.lines.length<40)draft.lines.push(blankLine());
-          var index=Number(button.dataset.line);
-          if(action==='delete'&&draft.lines.length>1)draft.lines.splice(index,1);
-          if(action==='all')memberIds.forEach(function(id){draft.lines[index].weights[id]='1';});
-          renderLines();
-        }
-      });
+          }catch(error){if(app.isConnected&&job===revision){usage('errors');say('OCR ishlamadi. Chek qiymatlarini qo‘lda kiriting.');}}
+          finally{if(app.isConnected&&job===revision){operation=null;scanButton.disabled=false;cancelButton.hidden=true;}}
+      }
       function lockDraft(){
         app.querySelectorAll('input,select,button[type=button]').forEach(function(el){if(el!==confirm)el.disabled=true;});
       }
@@ -10567,12 +10803,14 @@ function openExpenseModal(groupId, existing, voice){
       var amtTouched = !!(e && e.amount > 0);
       function setAmt(v){ amtInput.value = v > 0 ? fmtGroups(String(v)) : ''; }
 
+      var closeCategory=wireInlineCategory(root.querySelector('#ecat'),function(){return etype;},function(){return canEdit(grp(groupId));});
       root.querySelectorAll('#etseg button').forEach(function(b){
         b.addEventListener('click',function(){
           etype=b.dataset.et;
           root.querySelectorAll('#etseg button').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.et===etype); });
           root.querySelector('#paidlbl').textContent = etype==='income'?'Kim qabul qildi':'Kim to‘ladi';
           root.querySelector('#splitlbl').textContent = etype==='income'?'Kimlarga tegishli':'Qanday bo‘linadi';
+          closeCategory();
           root.querySelector('#ecat').innerHTML = catOptions(null,etype);
           root.querySelector('#rcfield').hidden = (etype==='income');
         });
@@ -10719,7 +10957,7 @@ function openExpenseModal(groupId, existing, voice){
       var splitPrev = prevSplitMap(e.splits);
       var hadSplits = !!(e.splits && e.splits.length);
       var memberIds = g.members.map(function(m){return m.id;});
-      var exactTouched = {};
+      var modeDrafts = Object.create(null);
       function checkedIds(){ return [].slice.call(box.querySelectorAll('.pcheck:checked')).map(function(c){return c.dataset.id;}); }
       function inputRaw(){ var o={}; [].slice.call(box.querySelectorAll('.sinput')).forEach(function(i){ o[i.dataset.id]=i.value; }); return o; }
       /* "Teng" rejimidagi shaxsiy qo‘shimchalar — bular pul, yaxlitlanadi */
@@ -10760,26 +10998,12 @@ function openExpenseModal(groupId, existing, voice){
             stat.className='split-status';
           }
         }else if(mode==='exact'){
-          var touched=Object.keys(exactTouched);
-          if(!touched.length && hadSplits){
-            setCalc(splitPrev);
-            stat.textContent='Hozirgi bo‘linish. O‘zgartirish uchun biror a‘zoning summasini yozing — qolgani boshqalarga teng bo‘linadi.';
-            stat.className='split-status';
-          }else{
-            var r=exactShares(amt, inputRaw(), memberIds);
-            setCalc(r.shares);
-            if(r.autoIds.length){
-              stat.textContent = r.fixedSum>amt
-                ? ('Kiritilganlar ('+fmtMoney(r.fixedSum)+') summadan oshib ketdi')
-                : ('Qo‘lda: '+fmtMoney(r.fixedSum)+' · qolgan '+fmtMoney(r.remainder)+' — '+r.autoIds.length+' kishiga teng');
-              stat.className='split-status'+(r.fixedSum>amt?' bad':'');
-            }else{
-              var diff=amt-r.fixedSum;
-              stat.textContent = diff===0 ? ('Aniq: jami '+fmtMoney(r.fixedSum)+' ✓')
-                : ('Jami '+fmtMoney(r.fixedSum)+' ≠ '+fmtMoney(amt)+' — nisbat bo‘yicha bo‘linadi');
-              stat.className='split-status'+(diff===0?'':' warn');
-            }
-          }
+          var r=exactShares(amt,inputRaw(),memberIds);
+          setCalc(r.shares);
+          stat.textContent=(r.remainder>0?tr('Qoldi')+' '+fmtMoney(r.remainder)
+            :r.remainder<0?tr('Ortiqcha')+' '+fmtMoney(-r.remainder):fmtMoney(r.fixedSum))
+            +(r.missing?' · '+tr('Har bir a’zoga summa yoki 0 kiriting.'):r.invalid?' · '+tr('Summani tekshiring.'):'');
+          stat.className='split-status'+(r.valid?'':' bad');
         }else if(mode==='bill'){
           var br=splitBill(billLines, parseQty(billSvc), memberIds);
           /* summani odam yozmagan bo‘lsa — chek jamisi o‘zi tushadi */
@@ -10844,20 +11068,17 @@ function openExpenseModal(groupId, existing, voice){
           recalc();
           return;
         }
-        box.innerHTML=buildSplitBody(mode,g,amount(),splitPrev);
+        box.innerHTML=tr(buildSplitBody(mode,g,amount(),splitPrev));
+        if(modeDrafts[mode])box.querySelectorAll('.pcheck,.sinput,.xinput').forEach(function(input,index){
+          if(input.type==='checkbox')input.checked=modeDrafts[mode][index];
+          else input.value=modeDrafts[mode][index];
+        });
         /* pul maydonlarida minglik ajratiladi; foiz va ulushda — yo‘q */
         box.querySelectorAll('.sinput').forEach(wireGroup);
         box.querySelectorAll('.xinput').forEach(wireGroup);
         box.querySelectorAll('.pcheck,.sinput,.xinput').forEach(function(el){
           var mark=function(){
             splitTouched=true;
-            if(mode==='exact' && el.classList.contains('sinput')){
-              if(!Object.keys(exactTouched).length){
-                // birinchi qo‘l bilan o‘zgartirish — qolganlarini "avto" qilamiz
-                box.querySelectorAll('.sinput').forEach(function(o){ if(o!==el) o.value=''; });
-              }
-              exactTouched[el.dataset.id]=true;
-            }
             recalc();
           };
           el.addEventListener('input',mark); el.addEventListener('change',mark);
@@ -10867,7 +11088,10 @@ function openExpenseModal(groupId, existing, voice){
       root.querySelectorAll('#mseg button').forEach(function(b){
         b.addEventListener('click',function(){
           if(mode===b.dataset.m) return;
-          mode=b.dataset.m; exactTouched={};
+          if(mode!=='bill')modeDrafts[mode]=Array.from(box.querySelectorAll('.pcheck,.sinput,.xinput')).map(function(input){
+            return input.type==='checkbox'?input.checked:input.value;
+          });
+          mode=b.dataset.m;
           splitTouched = (mode==='bill' && billLines && billLines.some(function(l){ return l.amt>0; }));
           root.querySelectorAll('#mseg button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.m===mode);});
           rebuild();
@@ -10875,7 +11099,7 @@ function openExpenseModal(groupId, existing, voice){
       });
       amtInput.addEventListener('input',function(){
         amtTouched = true;                 /* setAmt 'input' yubormaydi — bu faqat odam yozgani */
-        if(mode==='shares'||splitTouched) recalc(); else rebuild();
+        recalc();
       });
       rebuild();
       root._readSplits=function(){
@@ -10897,21 +11121,9 @@ function openExpenseModal(groupId, existing, voice){
           return br.rows.filter(function(x){ return x.share>0; });
         }
         if(mode==='exact'){
-          var touched=Object.keys(exactTouched);
-          if(!touched.length && hadSplits){
-            // o‘zgartirilmadi — hozirgi bo‘linishni saqlaymiz (summa o‘zgargan bo‘lsa moslashtiramiz)
-            var pw=memberIds.filter(function(id){return splitPrev[id]>0;}).map(function(id){return {id:id,w:splitPrev[id]};});
-            return pw.length ? splitWeighted(amt, pw) : null;
-          }
-          var r=exactShares(amt, inputRaw(), memberIds);
-          if(r.autoIds.length){
-            var arr=memberIds.map(function(id){return {memberId:id, share:r.shares[id]};}).filter(function(x){return x.share>0;});
-            return arr.length ? arr : null;
-          }
-          var fp=memberIds.filter(function(id){return r.shares[id]>0;}).map(function(id){return {id:id,w:r.shares[id]};});
-          if(!fp.length) return null;
-          if(r.fixedSum===amt) return fp.map(function(p){return {memberId:p.id,share:p.w};});
-          return splitWeighted(amt, fp);
+          var r=exactShares(amt,inputRaw(),memberIds);
+          return r.valid ? memberIds.filter(function(id){return r.shares[id]>0;})
+            .map(function(id){return {memberId:id,share:r.shares[id]};}) : null;
         }
         if(mode==='pct'){
           var pv=inputNums();
@@ -11373,8 +11585,8 @@ function omborScope(){
   return sc;
 }
 function omborGroup(){ var sc=omborScope(); return sc==='local' ? null : grp(sc); }
-function curItems(){ var g=omborGroup(); return g ? (g.items||[]) : state.items; }
-function curStock(){ var g=omborGroup(); return g ? (g.stock||[]) : state.stock; }
+function curItems(){ var g=omborGroup(); return g ? (canSeeStock(g)?g.items||[]:[]) : state.items; }
+function curStock(){ var g=omborGroup(); return g ? (canSeeStock(g)?g.stock||[]:[]) : state.stock; }
 /* guruh omborida faqat 'egasi' va 'tahrirlaydi' yozadi, qolganlar ko‘radi */
 function omborCanEdit(){ var g=omborGroup(); return g ? canEdit(g) : true; }
 function omborCanSee(){ var g=omborGroup(); return g ? canSeeStock(g) : true; }
@@ -11394,7 +11606,7 @@ function isMissingAudit(e){
 function auditSqlHint(){
   if(auditSqlWarned) return;
   auditSqlWarned = true;
-  alert('Kim o‘zgartirgani serverda saqlanmadi — «Profil ▸ Serverni yangilash (SQL)» ni yana bir marta bajaring.\n\nAmaliyotning o‘zi saqlandi.');
+  alert('Amaliyot saqlandi. Tahrir qilgan a’zo serverda qayd etilmadi.');
 }
 /* yangi qator — kim qo‘shgani; tahrir — kim o‘zgartirgani */
 function stampRow(row, existing){
@@ -11414,7 +11626,7 @@ function isMissingParty(e){
 function partySqlHint(){
   if(partySqlWarned) return;
   partySqlWarned = true;
-  alert('Serveringizda «kimdan / kimga» uchun joy yo‘q — «Profil ▸ Serverni yangilash (SQL)» ni yana bir marta bajaring.\n\nHarakatning o‘zi saqlandi; faqat ta‘minotchi/klient yozilmadi.');
+  alert('Harakat saqlandi. Ta’minotchi yoki xaridor serverda qayd etilmadi.');
 }
 function moveRow(g, data, existing){
   var row = {group_id:g.id, item_id:data.itemId, type:data.type, qty:data.qty,
@@ -11447,7 +11659,7 @@ function isMissingCat(e){
 function catSqlHint(){
   if(catSqlWarned) return;
   catSqlWarned = true;
-  alert('Serveringizda turkum uchun joy yo‘q — «Profil ▸ Serverni yangilash (SQL)» ni yana bir marta bajaring.\n\nTovarlar va boshqa hamma narsa saqlandi; faqat turkum guruh omborida yozilmadi.');
+  alert('Tovar saqlandi. Turkum serverda qayd etilmadi.');
 }
 function saveItemCloud(g, existing, data, done){
   if(!canEdit(g)){ stockDenied(); return; }
@@ -11726,13 +11938,11 @@ function roleNote(){
   if(!g) return '';
   if(!sbHasStock){
     return '<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
-         + 'Serverda ombor jadvallari yo‘q. <b>Profil ▸ «Serverni yangilash (SQL)»</b> ni bajaring — '
-         + 'shundan keyin guruh ombori ishlaydi.</div>';
+         + 'Guruh ombori hozir mavjud emas. Keyinroq qayta urinib ko‘ring.</div>';
   }
   if(canEdit(g) && !sbHasItemCat){
     return '<div class="note" data-sv="color:var(--neg);border:1px solid var(--neg);background:var(--surface-2);margin-bottom:12px">'
-         + 'Turkumlar serverda saqlanmayapti. <b>Profil ▸ «Serverni yangilash (SQL)»</b> ni yana bir marta '
-         + 'bajaring — shundan keyin turkum guruh a‘zolariga ham ko‘rinadi.</div>';
+         + 'Turkumlar serverda saqlanmayapti. Keyinroq qayta urinib ko‘ring.</div>';
   }
   if(canEdit(g)) return '';
   return '<div class="note" data-sv="margin-bottom:12px">👁 Siz bu omborni <b>faqat ko‘rasiz</b>. '
@@ -11780,7 +11990,7 @@ function viewOmbor(){
   }
 
   h += roleNote();
-  h += groupOmborHint();
+  h += groupOmborHint()+inventoryPrivacy();
 
   if(!curItems().length){
     h += '<div class="empty">'+(g?('«'+esc(g.name)+'» ombori bo‘sh.'):'Ombor bo‘sh.')
@@ -12919,130 +13129,6 @@ function copyText(txt, btn, okText, area){
 }
 
 /* ---------- SERVER RUXSATLARI (SQL) ---------- */
-var PERM_SQL = [
-  "-- AllWallet — serverni yangilash.",
-  "-- Supabase ▸ SQL Editor ▸ New query ▸ shu matnni joylab Run bosing.",
-  "-- Qayta-qayta ishga tushirsa ham xavfsiz.",
-  "",
-  "-- 1) Ombor jadvallari (guruhga tegishli)",
-  "create table if not exists stock_items (",
-  "  id uuid primary key default gen_random_uuid(),",
-  "  group_id uuid not null references groups(id) on delete cascade,",
-  "  name text not null,",
-  "  unit text not null default 'dona',",
-  "  min_qty numeric not null default 0,",
-  "  created_at timestamptz not null default now()",
-  ");",
-  "create index if not exists stock_items_group_idx on stock_items(group_id);",
-  "",
-  "create table if not exists stock_moves (",
-  "  id uuid primary key default gen_random_uuid(),",
-  "  group_id uuid not null references groups(id) on delete cascade,",
-  "  item_id uuid not null references stock_items(id) on delete cascade,",
-  "  type text not null default 'in',",
-  "  qty numeric not null,",
-  "  price numeric not null default 0,",
-  "  occurred_on date not null default current_date,",
-  "  note text,",
-  "  created_by uuid references auth.users(id),",
-  "  created_at timestamptz not null default now()",
-  ");",
-  "create index if not exists stock_moves_group_idx on stock_moves(group_id);",
-  "create index if not exists stock_moves_item_idx on stock_moves(item_id);",
-  "",
-  "alter table stock_items add column if not exists cat text;",
-  "",
-  "-- Kim va qachon o'zgartirgani ko'rinishi uchun",
-  "alter table entries     add column if not exists updated_by uuid references auth.users(id);",
-  "alter table entries     add column if not exists updated_at timestamptz;",
-  "alter table stock_moves add column if not exists updated_by uuid references auth.users(id);",
-  "alter table stock_moves add column if not exists updated_at timestamptz;",
-  "alter table stock_moves add column if not exists party text;",
-  "",
-  "-- 2) Yangi a'zo sukut bo'yicha faqat ko'radi va omborni ko'rmaydi",
-  "alter table members alter column role set default 'viewer';",
-  "alter table members add column if not exists can_stock boolean not null default false;",
-  "",
-  "create or replace function stock_visible(gid uuid) returns boolean",
-  "  language sql security definer stable set search_path = public as $$",
-  "  select exists (select 1 from members where group_id = gid and user_id = auth.uid()",
-  "    and (role in ('owner','editor') or can_stock));",
-  "$$;",
-  "",
-  "-- 3) Ombor ruxsatlari: egasi/tahrirlovchi yozadi,",
-  "--    «faqat ko'radi» roli esa guruh egasi ruxsat bersagina ko'radi",
-  "alter table stock_items enable row level security;",
-  "alter table stock_moves enable row level security;",
-  "",
-  "drop policy if exists si_select on stock_items;",
-  "drop policy if exists si_write  on stock_items;",
-  "create policy si_select on stock_items for select using (stock_visible(group_id));",
-  "create policy si_write  on stock_items for all",
-  "  using (member_role(group_id) in ('owner','editor'))",
-  "  with check (member_role(group_id) in ('owner','editor'));",
-  "",
-  "drop policy if exists sm_select on stock_moves;",
-  "drop policy if exists sm_write  on stock_moves;",
-  "create policy sm_select on stock_moves for select using (stock_visible(group_id));",
-  "create policy sm_write  on stock_moves for all",
-  "  using (member_role(group_id) in ('owner','editor'))",
-  "  with check (member_role(group_id) in ('owner','editor'));",
-  "",
-  "-- 4) Guruhni o'chirish va a'zoni chiqarish",
-  "drop policy if exists g_delete on groups;",
-  "create policy g_delete on groups for delete using (member_role(id) = 'owner');",
-  "",
-  "drop policy if exists m_editor_del on members;",
-  "create policy m_editor_del on members for delete",
-  "  using (member_role(group_id) = 'editor' and role <> 'owner');",
-  "",
-  "drop policy if exists m_self_del on members;",
-  "create policy m_self_del on members for delete",
-  "  using (user_id = auth.uid());",
-  "",
-  "-- 5) Real vaqtda yangilanish",
-  "do $$ begin",
-  "  alter publication supabase_realtime add table stock_items;",
-  "exception when duplicate_object then null; end $$;",
-  "do $$ begin",
-  "  alter publication supabase_realtime add table stock_moves;",
-  "exception when duplicate_object then null; end $$;",
-  "",
-  "-- 6) Guruh zametkalari",
-  "create table if not exists group_notes (",
-  "  id uuid primary key default gen_random_uuid(),",
-  "  group_id uuid not null references groups(id) on delete cascade,",
-  "  body text not null,",
-  "  created_by uuid references auth.users(id),",
-  "  created_at timestamptz not null default now(),",
-  "  updated_by uuid references auth.users(id),",
-  "  updated_at timestamptz",
-  ");",
-  "create index if not exists group_notes_group_idx on group_notes(group_id);",
-  "alter table group_notes enable row level security;",
-  "drop policy if exists gn_select on group_notes;",
-  "drop policy if exists gn_write  on group_notes;",
-  "create policy gn_select on group_notes for select using (is_member(group_id));",
-  "create policy gn_write  on group_notes for all",
-  "  using (member_role(group_id) in ('owner','editor'))",
-  "  with check (member_role(group_id) in ('owner','editor'));",
-  "do $$ begin",
-  "  alter publication supabase_realtime add table group_notes;",
-  "exception when duplicate_object then null; end $$;"
-].join("\n");
-
-function openPermSql(){
-  openModal('Serverni yangilash',
-    '<div class="note">Guruh ombori, guruhni o‘chirish va a‘zoni chiqarish uchun serverda '
-    + 'jadval va ruxsatlar kerak. Quyidagini <b>Supabase ▸ SQL Editor ▸ New query</b> ga '
-    + '<b>to‘liq</b> joylab <b>Run</b> bosing. Qayta ishga tushirsa ham xavfsiz.</div>'
-    + '<div data-sv="height:10px"></div>'
-    + '<textarea id="permsql" readonly rows="12" data-sv="font-family:var(--font-mono);font-size:11.5px;line-height:1.5">'
-    + esc(PERM_SQL) + '</textarea>'
-    + '<div data-sv="height:10px"></div>'
-    + '<button class="btn btn-primary btn-block" data-act="copy-sql">Nusxa olish</button>', {});
-}
-
 /* ---------- OY TANLASH ---------- */
 function openMonthPicker(){
   var cur = route.ym || today().slice(0,7);
@@ -13225,11 +13311,7 @@ document.addEventListener('click', function(e){
     save(); applyTheme(); render(); return;
   }
   if(a==='app-exit'){ askExit(); return; }
-  if(a==='cloud-refresh'){
-    el.textContent = tr('Yangilanmoqda…');
-    loadGroups().then(function(){ render(); }, function(){ render(); });
-    return;
-  }
+  if(a==='cloud-refresh'){ refreshScreen(el.dataset.scope); return; }
   if(a==='lock-set'){ openLockSet(); return; }
   if(a==='lock-bio'){ toggleLockBio(); return; }
   if(a==='lock-off'){
@@ -13237,8 +13319,6 @@ document.addEventListener('click', function(e){
     return;
   }
   if(a==='reset-pass'){ resetPass(); return; }
-  if(a==='perm-sql'){ openPermSql(); return; }
-  if(a==='copy-sql'){ copyText(PERM_SQL, el, 'Nusxa olindi ✓', document.getElementById('permsql')); return; }
   if(a==='install-app'){
     if(!installPrompt){ openInstallHelp(); return; }
     installPrompt.prompt();
@@ -13548,6 +13628,12 @@ function lockSalt(){
 }
 /* ---- barmoq izi / Face ID: WebAuthn platforma autentifikatori ---- */
 function bioMaybe(cb){
+  if(isNative()){
+    var native=bioNative();
+    if(!native){cb(false);return;}
+    native.isAvailable().then(function(r){cb(r?.isAvailable===true,r);},function(){cb(false);});
+    return;
+  }
   if(!(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)){ cb(false); return; }
   PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
     .then(function(ok){ cb(!!ok); }).catch(function(){ cb(false); });
@@ -13585,16 +13671,16 @@ function bioEnroll(cb){
   var B = bioNative();
   if(B){
     B.isAvailable({useFallback:false}).then(function(r){
-      if(!r || !r.isAvailable){ bioEnrollWeb(cb); return; }
+      if(!r || !r.isAvailable){ cb(null); return; }
       B.verifyIdentity({enroll:true,reason:'Barmoq izini ulash',
                         title:'AllWallet',
                         subtitle:'Qulfni barmoq izi bilan ochish',
                         description:''})
         .then(function(){ cb('native'); }, function(){ cb(null); });
-    }, function(){ bioEnrollWeb(cb); });
+    }, function(){ cb(null); });
     return;
   }
-  bioEnrollWeb(cb);
+  if(isNative())cb(null);else bioEnrollWeb(cb);
 }
 function bioEnrollWeb(cb){
   if(!navigator.credentials || !navigator.credentials.create){ cb(null); return; }
@@ -13826,6 +13912,7 @@ function askExit(discard){
   });
 }
 function handleBack(keyboard){
+  if(!modalEl.hidden && modalEl._closeCalc && modalEl._closeCalc(false))return;
   if(keyboardVisible && keyboard && keyboard.hide){
     keyboard.hide().catch(function(){});
     return;
