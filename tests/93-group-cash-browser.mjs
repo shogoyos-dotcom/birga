@@ -37,11 +37,11 @@ try{
   await panel.getByText('Qarz qoldig‘i 600 000 UZS',{exact:true}).waitFor();
   assert.equal(await panel.getByText('-400 000',{exact:true}).count(),1);
   if(process.env.BIRGA_SMART_SCREENSHOTS)await page.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/guruh-kassasi.png'});
-  await panel.locator('input').fill('600000');
+  await panel.locator('input:visible').fill('600000');
   await panel.getByRole('button',{name:'To‘lovni tasdiqlash'}).click();
   await panel.getByText('Saqlash tasdiqlanmadi. Shu qoralamani qayta yuborish mumkin.').waitFor();
   await page.evaluate(()=>window.openQaCash());
-  await panel.locator('input').fill('600000');
+  await panel.locator('input:visible').fill('600000');
   await panel.getByRole('button',{name:'To‘lovni tasdiqlash'}).click();
   await panel.getByText('-1 000 000',{exact:true}).waitFor();
   const attempts=await page.evaluate(()=>window.cashAttempts);

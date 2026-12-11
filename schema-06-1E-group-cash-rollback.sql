@@ -7,10 +7,14 @@ begin
   end if;
 end;
 $$;
+drop trigger guard_cash_reversal_marker on public.stock_moves;
+drop function public.guard_cash_reversal_marker();
+alter table public.stock_moves drop column cash_reverses;
 drop trigger protect_group_cash_move on public.stock_moves;
 drop function public.protect_group_cash_move();
 drop function public.group_cash_summary(uuid);
 drop function public.group_cash_create_move(uuid,uuid,uuid,text,numeric,bigint,bigint,date,text,text);
+drop function public.group_cash_reverse_move(uuid,uuid,uuid,bigint,date);
 drop function public.group_cash_post_payment(uuid,uuid,uuid,bigint);
 drop table public.group_cash_payments;
 drop table public.group_cash_moves;

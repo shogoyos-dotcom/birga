@@ -1,16 +1,20 @@
 begin;
 
+alter table public.stock_moves add column cash_reverses uuid references public.stock_moves(id);
+
 create table public.group_cash_moves (
   id uuid primary key references public.stock_moves(id) on delete restrict,
   group_id uuid not null references public.groups(id),
   currency text not null,
   kind text not null check (kind in ('purchase','sale','purchase_return','sale_return')),
-  total bigint not null check (total between 1 and 9007199254740991),
+  total bigint not null check (total between 0 and 9007199254740991),
   initial_paid bigint not null check (initial_paid between 0 and total),
   request jsonb not null,
   actor uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
-  unique (group_id,id)
+  reversed_by uuid,
+  unique (group_id,id),
+  foreign key (group_id,reversed_by) references public.group_cash_moves(group_id,id)
 );
 
 create table public.group_cash_payments (
@@ -55,6 +59,9 @@ begin
     end if;
     raise exception using errcode='22023',message='payment_id_conflict';
   end if;
+  if target.reversed_by is not null then
+    raise exception using errcode='22023',message='move_reversed';
+  end if;
   if p_amount > target.total-coalesce((select sum(amount) from public.group_cash_payments
     where group_id=p_group and move_id=p_move),0) then
     raise exception using errcode='22023',message='payment_exceeds_balance';
@@ -79,8 +86,7 @@ begin
   if actor is null or coalesce(public.member_role(p_group),'') not in ('owner','editor') then
     raise exception using errcode='42501',message='group_cash_denied';
   end if;
-  direction := case when p_kind in ('purchase','sale_return') then 'in'
-                    when p_kind in ('sale','purchase_return') then 'out' end;
+  direction := case p_kind when 'purchase' then 'in' when 'sale' then 'out' end;
   charge := round(p_qty*p_price);
   if direction is null or p_move is null or p_date is null or p_qty is null or p_qty<=0
      or p_qty>9007199254740 or p_qty<>round(p_qty,3)
@@ -106,6 +112,64 @@ begin
   return p_move;
 end;
 $$;
+
+create function public.group_cash_reverse_move(p_group uuid,p_original uuid,p_reversal uuid,p_refunded bigint,p_date date)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare actor uuid := auth.uid();
+declare original public.group_cash_moves;
+declare source public.stock_moves;
+declare refund_due bigint;
+declare reversal_kind text;
+declare request_value jsonb := jsonb_build_array(p_original,p_refunded,p_date);
+begin
+  if actor is null or coalesce(public.member_role(p_group),'') not in ('owner','editor') then
+    raise exception using errcode='42501',message='group_cash_denied';
+  end if;
+  select * into strict original from public.group_cash_moves where group_id=p_group and id=p_original for update;
+  if original.reversed_by is not null then
+    if original.reversed_by=p_reversal and exists(select 1 from public.group_cash_moves r
+      where r.id=p_reversal and r.actor=auth.uid() and r.request=request_value) then return p_reversal;
+    end if;
+    raise exception using errcode='22023',message='move_already_reversed';
+  end if;
+  reversal_kind := case original.kind when 'purchase' then 'purchase_return' when 'sale' then 'sale_return' end;
+  select * into strict source from public.stock_moves where id=p_original and group_id=p_group;
+  perform 1 from public.stock_items where id=source.item_id for update;
+  if original.kind='purchase' and exists(select 1 from public.stock_moves later
+    where later.item_id=source.item_id and later.id<>source.id
+      and (later.occurred_on,later.created_at,later.id)>(source.occurred_on,source.created_at,source.id)) then
+    raise exception using errcode='22023',message='purchase_has_later_movements';
+  end if;
+  select coalesce(sum(amount),0) into refund_due from public.group_cash_payments where move_id=p_original;
+  if reversal_kind is null or p_date is null or p_date<source.occurred_on or p_reversal is null
+     or p_refunded is null or p_refunded<0 or p_refunded>refund_due then
+    raise exception using errcode='22023',message='invalid_reversal';
+  end if;
+  insert into public.stock_moves(id,group_id,item_id,type,qty,price,occurred_on,note,party,created_by,cash_reverses)
+    values(p_reversal,p_group,source.item_id,case source.type when 'in' then 'out' else 'in' end,
+      source.qty,source.price,p_date,source.note,source.party,actor,p_original);
+  insert into public.group_cash_moves(id,group_id,currency,kind,total,initial_paid,request,actor)
+    values(p_reversal,p_group,original.currency,reversal_kind,refund_due,p_refunded,request_value,actor);
+  if p_refunded>0 then perform public.group_cash_post_payment(p_group,p_reversal,p_reversal,p_refunded); end if;
+  update public.group_cash_moves set reversed_by=p_reversal where id=p_original and group_id=p_group;
+  return p_reversal;
+end;
+$$;
+revoke all on function public.group_cash_reverse_move(uuid,uuid,uuid,bigint,date) from public,anon,authenticated;
+grant execute on function public.group_cash_reverse_move(uuid,uuid,uuid,bigint,date) to authenticated;
+
+create function public.guard_cash_reversal_marker() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if current_user in ('anon','authenticated') and new.cash_reverses is not null then
+    raise exception using errcode='42501',message='cash_reversal_requires_rpc';
+  end if;
+  return new;
+end;
+$$;
+create trigger guard_cash_reversal_marker before insert or update on public.stock_moves
+  for each row execute function public.guard_cash_reversal_marker();
+revoke all on function public.guard_cash_reversal_marker() from public,anon,authenticated;
 
 create function public.protect_group_cash_move() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -136,11 +200,12 @@ begin
     with payment_totals as (
       select move_id,sum(amount) paid from public.group_cash_payments where group_id=p_group group by move_id
     ), ledger as (
-      select m.id,m.currency,m.kind,m.total,m.created_at,coalesce(p.paid,0) paid
+      select m.id,m.currency,m.kind,m.total,m.created_at,m.reversed_by,coalesce(p.paid,0) paid
+        ,case when m.reversed_by is null then m.total-coalesce(p.paid,0) else 0 end debt
       from public.group_cash_moves m left join payment_totals p on p.move_id=m.id where m.group_id=p_group
     )
     select jsonb_build_object(
-      'balances',coalesce((select jsonb_object_agg(currency,signed) from (
+      'balances',coalesce((select jsonb_object_agg(currency,signed::text) from (
         select currency,sum(case when kind in ('sale','purchase_return') then paid else -paid end) signed
         from ledger group by currency
       ) balances),'{}'::jsonb),

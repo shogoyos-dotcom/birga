@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import vm from 'node:vm';
 
 const read = file => readFileSync(new URL(file,import.meta.url),'utf8');
 const setup = [
@@ -51,12 +52,16 @@ begin
     raise exception 'managed move changed';
   exception when object_not_in_prerequisite_state then null;
   end;
+  perform group_cash_reverse_move('${group}','${sale}','${outside}',250000,'2026-01-02');
+  perform group_cash_reverse_move('${group}','${sale}','${outside}',250000,'2026-01-02');
+  if (group_cash_summary('${group}')->'balances'->>'UZS')::bigint <> -1000000 then raise exception 'reversal balance'; end if;
+  if (select count(*) from stock_moves) <> 3 then raise exception 'duplicate reversal'; end if;
 end $$;
 reset role;
 ${auth(viewer)}
 do $$
 begin
-  if (select count(*) from stock_moves) <> 2 then raise exception 'stock grant lost'; end if;
+  if (select count(*) from stock_moves) <> 3 then raise exception 'stock grant lost'; end if;
   if exists(select 1 from group_cash_moves) or exists(select 1 from group_cash_payments) then raise exception 'stock grant exposed cash'; end if;
   begin perform ${settle}; raise exception 'viewer wrote cash'; exception when insufficient_privilege then null; end;
 end $$;
@@ -80,4 +85,20 @@ if(process.env.BIRGA_PGLITE_PATH){
   run('postgres','create database '+db);
   try{for(const sql of [...setup,scenario])run(db,sql);}finally{run('postgres','drop database '+db);}
 }
+const source=read('../src/index.html');
+const fifoStart=source.indexOf('function fifoMoves(');
+const engine=vm.createContext({});
+vm.runInContext(source.slice(fifoStart,source.indexOf('function monthStock(',fifoStart)),engine);
+const ledger=[
+  {id:'A',date:'2026-01-01',type:'in',qty:0.5,price:100},
+  {id:'B',date:'2026-01-01',type:'in',qty:1.5,price:200},
+  {id:'sale',date:'2026-01-02',type:'out',qty:1,price:300},
+  {id:'reverse',date:'2026-01-03',type:'in',qty:1,price:300,cashReverses:'sale'}
+];
+const reverted=engine.fifoMoves(ledger);
+assert.equal(reverted.leftQty,2);
+assert.equal(reverted.leftValue,350);
+assert.equal(reverted.sale,0);
+assert.equal(reverted.perMove.reverse.cost,-150);
+assert.equal(reverted.perMove.reverse.sale,-300);
 console.log('PASS — group cash partial purchase, settlement, sale, idempotency and RLS');

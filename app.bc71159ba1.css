@@ -477,6 +477,7 @@
   @keyframes refresh-spin{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){.refresh-btn[aria-busy=true] svg{animation:none}}
   .inline-voice{display:flex;flex-wrap:wrap;gap:6px}
+  .inline-voice button,.sc-member{min-height:44px;min-width:44px}
   .inline-voice [role=status]{flex-basis:100%}
   .inline-voice [role=status]:empty{display:none}
   .inline-category button{min-width:44px;min-height:44px}

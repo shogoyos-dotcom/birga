@@ -116,6 +116,25 @@ if(process.env.BIRGA_SMART_SCREENSHOTS){
   await amt.click();
   await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/kalkulyator.png'});
 }
+const originalViewport=pg.viewportSize();
+const originalTheme=await pg.locator('html').getAttribute('data-theme');
+await amt.click();
+for(const theme of ['light','dark']){
+  await pg.evaluate(value=>{document.documentElement.dataset.theme=value;document.documentElement.style.fontSize='125%';},theme);
+  for(const width of [320,360,390,412,460]){
+    await pg.setViewportSize({width,height:740});
+    const bounds=await pg.locator('.calc-sheet').boundingBox();
+    const done=await key('done').boundingBox();
+    must(!!bounds&&bounds.x>=0&&bounds.x+bounds.width<=width+1&&done.height>=44,
+      'Kalkulyator sig‘adi va tugma 44 px dan kichik emas: '+theme+' '+width);
+  }
+}
+await pg.evaluate(value=>{
+  if(value===null)document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.dataset.theme=value;
+  document.documentElement.style.fontSize='';
+},originalTheme);
+await pg.setViewportSize(originalViewport);
 // ================= MINGLIK AJRATISH =================
 // Pul maydonida yozayotganda 2500000 → «2 500 000».
 await amt.fill(''); await amt.click();
