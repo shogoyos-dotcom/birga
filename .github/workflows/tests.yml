@@ -111,7 +111,12 @@ jobs:
 
       - name: Serverni ishga tushirish
         run: |
-          npx http-server -p 8099 -s . > /tmp/http.log 2>&1 &
+          app_dir="$RUNNER_TEMP/allwallet-browser-qa"
+          mkdir -p "$app_dir"
+          git archive HEAD | tar -x -C "$app_dir"
+          cp config.debug.js "$app_dir/config.js"
+          cmp config.debug.js "$app_dir/config.js"
+          npx http-server -a 127.0.0.1 -p 8099 -s "$app_dir" > /tmp/http.log 2>&1 &
           for i in $(seq 1 20); do
             curl -sf -o /dev/null http://127.0.0.1:8099/index.html && break
             sleep 1
