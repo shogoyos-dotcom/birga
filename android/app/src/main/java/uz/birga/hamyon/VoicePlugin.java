@@ -95,7 +95,15 @@ public class VoicePlugin extends Plugin {
                 @Override public void onRmsChanged(float rms) {}
                 @Override public void onBufferReceived(byte[] buffer) {}
                 @Override public void onEndOfSpeech() {}
-                @Override public void onPartialResults(Bundle results) {}
+                @Override public void onPartialResults(Bundle results) {
+                    if (active != call || !foreground) return;
+                    String requestId = call.getString("requestId");
+                    ArrayList<String> choices = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (requestId == null || choices == null || choices.isEmpty()) return;
+                    String text = choices.get(0);
+                    notifyListeners("partial", new JSObject().put("requestId", requestId)
+                        .put("text", text.substring(0, Math.min(400, text.length()))));
+                }
                 @Override public void onEvent(int type, Bundle params) {}
 
                 @Override public void onError(int code) {
@@ -103,7 +111,10 @@ public class VoicePlugin extends Plugin {
                     if (code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) finish(null, "permission_denied");
                     else if (code == SpeechRecognizer.ERROR_NETWORK || code == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) {
                         finish(null, "network");
-                    } else finish(null, "recognition_failed");
+                    } else if (code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) finish(null, "recognizer_busy");
+                    else if (code == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) finish(null, "silence");
+                    else if (code == SpeechRecognizer.ERROR_NO_MATCH) finish(null, "no_match");
+                    else finish(null, "recognition_failed");
                 }
 
                 @Override public void onResults(Bundle results) {
@@ -118,6 +129,7 @@ public class VoicePlugin extends Plugin {
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, call.getString("language"));
             intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, call.getString("requestId") != null);
             recognizer.startListening(intent);
         } catch (RuntimeException error) {
             finish(null, "unavailable");
