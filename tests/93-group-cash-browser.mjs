@@ -14,10 +14,16 @@ try{
         var group={id:'qa',name:'QA Ombor',currency:'UZS',members:[{user_id:'qa-owner',role:'owner'}],
           items:[{id:'item',name:'15×15',unit:'dona'}],stock:[{id:'qa-move',itemId:'item',qty:2,price:500000,date:'2026-01-01'}]};
         state.groups=[group];SB_UID='qa-owner';onlineNow=()=>true;
+        window.tryQaMove=(paid,id)=>cashRequest(group.id,'move',{p_group:group.id,p_paid:paid},'p_move',id);
         BE.rpc=async function(fn,args){
           if((fn==='group_cash_page'||fn==='group_cash_summary')){
             var paid=window.qaPaid?1000000:400000;
             return {data:{balances:{UZS:-paid},count:1,moves:[{id:'qa-move',kind:'purchase',currency:'UZS',paid,total:1000000,created_at:'2026-01-01'}]}};
+          }
+          if(fn==='group_cash_create_move'){
+            window.moveAttempts=(window.moveAttempts||[]).concat([args]);
+            if(window.moveAttempts.length===1)return {error:{code:'network'}};
+            return {data:args.p_move};
           }
           window.cashAttempts=(window.cashAttempts||[]).concat([args]);
           if(window.cashAttempts.length===1)return {error:{code:'network'}};
@@ -47,5 +53,14 @@ try{
   const attempts=await page.evaluate(()=>window.cashAttempts);
   assert.deepEqual(attempts[0],attempts[1]);
   assert.equal(await page.evaluate(()=>localStorage.getItem('birga_v1')),before);
+  assert.equal(await page.evaluate(()=>window.tryQaMove(400000,'purchase-a').catch(()=>false)),false);
+  await page.evaluate(()=>window.tryQaMove(300000,'purchase-b'));
+  await page.evaluate(()=>window.openQaCash());
+  await panel.getByRole('button',{name:/Qoralamani qayta tekshirish.*400 000/}).click();
+  await panel.getByRole('button',{name:/Qoralamani qayta tekshirish/}).waitFor({state:'hidden'});
+  const moves=await page.evaluate(()=>window.moveAttempts);
+  assert.deepEqual(moves.map(move=>move.p_paid),[400000,300000,400000]);
+  assert.equal(moves[0].p_move,moves[2].p_move);
+  assert.notEqual(moves[0].p_move,moves[1].p_move);
   console.log('PASS — cash UI, existing debt, durable payment retry and unchanged personal state');
 }finally{await browser.close();}

@@ -15,6 +15,13 @@ try{
         state.items=[{id:'qa-item',name:'QA tovar',unit:'dona',min:0}];
         openStockModal();
       };
+      window.openQaIncome=()=>{
+        var group={id:'qa-voice',name:'QA',currency:'UZS',
+          members:[{id:'qa-member',name:'Ali',user_id:'qa-user',role:'owner'}],expenses:[],items:[],stock:[]};
+        state.groups=[group]; SB_UID='qa-user';
+        saveExpenseTo=(_group,_existing,data,done)=>{window.qaSaved=data;done();};
+        openExpenseModal(group.id,null,VOICE.parse('Kirim 150 ming\\nTo‘lovchi Ali\\nQatnashchilar Ali','group'));
+      };
       function nativeInit(){`);
     await r.fulfill({response,body});
   });
@@ -62,6 +69,16 @@ try{
   const saved=(await stock()).slice(size);
   assert.equal(saved.length,1);
   assert.equal(saved[0].price*saved[0].qty,1000000);
+  assert.equal((await entries()).length,before+3);
+  await page.evaluate(()=>window.openQaIncome());
+  assert.equal(await page.locator('#etseg [data-et=income]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#modal [name=paidBy]').inputValue(),'qa-member');
+  assert.equal(await page.evaluate(()=>window.qaSaved),undefined);
+  await page.locator('#modal [name=date]').fill('2026-12-11');
+  await submit.click();
+  const groupEntry=await page.evaluate(()=>window.qaSaved);
+  assert.equal(groupEntry.type,'income');
+  assert.equal(groupEntry.amount,150000);
   assert.equal((await entries()).length,before+3);
   console.log('PASS — direct save, Done, and invalid amount rejection without financial writes');
 }finally{await browser.close();}
