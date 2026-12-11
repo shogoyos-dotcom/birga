@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+
+const read = file => readFileSync(new URL(file,import.meta.url),'utf8');
+const setup = [
+  read('./rls/supabase-stub.sql'),
+  read('../schema.sql'),
+  read('./rls/grants.sql'),
+  read('../schema-06-1E-group-cash.sql')
+];
+const owner='00000000-0000-4000-8000-000000000001';
+const viewer='00000000-0000-4000-8000-000000000002';
+const outside='00000000-0000-4000-8000-000000000003';
+const group='00000000-0000-4000-8000-000000000010';
+const item='00000000-0000-4000-8000-000000000011';
+const buy='00000000-0000-4000-8000-000000000020';
+const sale='00000000-0000-4000-8000-000000000021';
+const payment='00000000-0000-4000-8000-000000000022';
+const auth=id=>`set role authenticated; set request.jwt.claim.sub='${id}';`;
+const purchase=`group_cash_create_move('${group}','${buy}','${item}','purchase',2,500000,400000,'2026-01-01',null,null)`;
+const settle=`group_cash_post_payment('${group}','${buy}','${payment}',600000)`;
+const scenario=`
+insert into auth.users(id) values ('${owner}'),('${viewer}'),('${outside}');
+insert into groups(id,name,created_by) values ('${group}','Synthetic group','${owner}');
+insert into members(group_id,user_id,role,name,can_stock) values
+  ('${group}','${owner}','owner','QA Owner',true),('${group}','${viewer}','viewer','QA Viewer',true);
+insert into stock_items(id,group_id,name) values ('${item}','${group}','QA item');
+${auth(owner)}
+do $$
+begin
+  perform ${purchase};
+  perform ${purchase};
+  if (group_cash_summary('${group}')->'balances'->>'UZS')::bigint <> -400000 then raise exception 'partial balance'; end if;
+  if (select total-initial_paid from group_cash_moves where id='${buy}') <> 600000 then raise exception 'debt'; end if;
+  perform ${settle};
+  perform ${settle};
+  if (group_cash_summary('${group}')->'balances'->>'UZS')::bigint <> -1000000 then raise exception 'settlement balance'; end if;
+  perform group_cash_create_move('${group}','${sale}','${item}','sale',1,250000,250000,'2026-01-01',null,null);
+  if (group_cash_summary('${group}')->'balances'->>'UZS')::bigint <> -750000 then raise exception 'sale balance'; end if;
+  if (select count(*) from stock_moves) <> 2 or (select count(*) from group_cash_payments) <> 3 then raise exception 'duplicate rows'; end if;
+  if exists(select 1 from entries) then raise exception 'personal split side effect'; end if;
+  begin
+    perform group_cash_post_payment('${group}','${buy}',gen_random_uuid(),1);
+    raise exception 'overpayment allowed';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    update stock_moves set price=1 where id='${buy}';
+    raise exception 'managed move changed';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+end $$;
+reset role;
+${auth(viewer)}
+do $$
+begin
+  if (select count(*) from stock_moves) <> 2 then raise exception 'stock grant lost'; end if;
+  if exists(select 1 from group_cash_moves) or exists(select 1 from group_cash_payments) then raise exception 'stock grant exposed cash'; end if;
+  begin perform ${settle}; raise exception 'viewer wrote cash'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+${auth(outside)}
+do $$ begin
+  if exists(select 1 from stock_moves) or exists(select 1 from group_cash_moves) then raise exception 'cross-account leak'; end if;
+  begin perform ${purchase}; raise exception 'outsider wrote cash'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+`;
+
+if(process.env.BIRGA_PGLITE_PATH){
+  const {PGlite}=await import(pathToFileURL(process.env.BIRGA_PGLITE_PATH));
+  const db=new PGlite();
+  try{ for(const sql of [...setup,scenario])await db.exec(sql); } finally{await db.close();}
+}else{
+  assert.ok(!process.env.PGSERVICE && !process.env.PGHOSTADDR && /^127\.0\.0\.1$|^localhost$|^::1$/.test(process.env.PGHOST||''),'Set PGHOST to the isolated loopback fixture');
+  const db='allwallet_cash_test_'+process.pid;
+  const run=(name,input)=>execFileSync('psql',['-X','-v','ON_ERROR_STOP=1','-q','-d',name],{input,encoding:'utf8',stdio:['pipe','pipe','pipe']});
+  run('postgres','create database '+db);
+  try{for(const sql of [...setup,scenario])run(db,sql);}finally{run('postgres','drop database '+db);}
+}
+console.log('PASS — group cash partial purchase, settlement, sale, idempotency and RLS');
