@@ -25,8 +25,8 @@ const tests={
    const bought=context.fifoMoves(ledger.slice(0,1)).leftValue;
    const partial=context.fifoMoves(ledger.slice(0,2));
    const returned=context.fifoMoves(ledger);
-   assert.equal(bought,2882);
-   assert.equal(partial.cogs+partial.leftValue,bought);
+   assert.equal(bought,2882.0537);
+   assert.ok(Math.abs(partial.cogs+partial.leftValue-bought)<1e-9);
    assert.equal(returned.leftValue,0);
    assert.equal(returned.cogs,partial.cogs);
  },

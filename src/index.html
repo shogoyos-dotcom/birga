@@ -13265,12 +13265,14 @@ function fifoMoves(moves){
   });
   var reversalTargets=new Set(ms.filter(function(m){return m.type==='in'&&m.cashReverses;}).map(function(m){return m.cashReverses;}));
   var lots=[], lotByMove=Object.create(null), head=0, cogs=0, sale=0, soldQty=0, short=0, perMove=Object.create(null), soldLots=Object.create(null);
-  function charge(qty, price){
+  var micros=1000000n;
+  function extended(qty, price){
     var unit=price||0;
     var scaled=Number.isSafeInteger(unit)?BigInt(unit)*1000n:BigInt(Math.round(unit*1000));
-    return (BigInt(qty)*scaled+500000n)/1000000n;
+    return BigInt(qty)*scaled;
   }
-  function newLot(qty,cost){return {qty:qty,originalQty:qty,cost:cost,issued:0n};}
+  function charge(qty,price){return (extended(qty,price)+micros/2n)/micros;}
+  function newLot(qty,cost,factor){return {qty:qty,originalQty:qty,cost:cost,issued:0n,factor:factor};}
   function takeFrom(lot,qty){
     if(!qty)return 0n;
     lot.qty-=qty;
@@ -13286,7 +13288,7 @@ function fifoMoves(moves){
       if(m.type==='in'){
         var original=perMove[m.cashReverses];
         if(original){
-          soldLots[m.cashReverses].forEach(function(part){lots.push(newLot(part.qty,part.cost));});
+          soldLots[m.cashReverses].forEach(function(part){lots.push(newLot(part.qty,part.cost,part.factor));});
           short-=original.uncovered;
           cogs-=original.cost;sale-=original.sale;soldQty-=qty;
           perMove[m.id]={cost:-original.cost,sale:-original.sale,profit:-original.profit,uncovered:0};
@@ -13298,7 +13300,9 @@ function fifoMoves(moves){
       return;
     }
     if(m.type==='in'){
-      var incoming=newLot(qty,charge(qty,m.price));
+      // Imported fractional unit prices retain their reported fractional valuation.
+      var wholePrice=Number.isSafeInteger(m.price||0);
+      var incoming=wholePrice?newLot(qty,charge(qty,m.price),micros):newLot(qty,extended(qty,m.price),1n);
       lots.push(incoming);
       lotByMove[m.id]=incoming;
       return;
@@ -13307,19 +13311,19 @@ function fifoMoves(moves){
     while(need>0 && head<lots.length){
       var lot=lots[head],take=Math.min(need,lot.qty);
       var cost=takeFrom(lot,take);
-      if(take&&parts)parts.push({qty:take,cost:cost});
-      allocated+=cost;need-=take;
+      if(take&&parts)parts.push({qty:take,cost:cost,factor:lot.factor});
+      allocated+=cost*lot.factor;need-=take;
       if(!lot.qty)head++;
     }
-    var amount=Number(charge(qty,m.price)),cost=Number(allocated);
+    var amount=Number(charge(qty,m.price)),cost=Number(allocated)/Number(micros);
     cogs+=cost;sale+=amount;soldQty+=qty;
     if(need>0)short+=need/1000;
     if(parts)soldLots[m.id]=parts;
     perMove[m.id]={cost:cost,sale:amount,profit:amount-cost,uncovered:need/1000};
   });
   var leftValue=0n,leftQty=0;
-  lots.forEach(function(l){leftValue+=l.cost-l.issued;leftQty+=l.qty;});
-  return {cogs:cogs,sale:sale,profit:sale-cogs,soldQty:soldQty/1000,leftValue:Number(leftValue),leftQty:leftQty/1000,short:short,perMove:perMove};
+  lots.forEach(function(l){leftValue+=(l.cost-l.issued)*l.factor;leftQty+=l.qty;});
+  return {cogs:cogs,sale:sale,profit:sale-cogs,soldQty:soldQty/1000,leftValue:Number(leftValue)/Number(micros),leftQty:leftQty/1000,short:short,perMove:perMove};
 }
 /* bitta oyning ombor natijasi: o‘sha oyda sotilganlar bo‘yicha
    sotuv, tannarx va FIFO foyda. perMove har bir rasxodning tannarxini beradi. */
