@@ -97,41 +97,39 @@ Insira uma quantia-alvo e uma data-alvo quando disponível. economizar UZS 500.0
 ## 29. Compras Inteligentes
 Revise a taxa de vendas, estoque atual, estoque mínimo, e demanda estimada em 7, 14, e 30 dias. Em 20 unidades por dia, as demandas estimadas são 140, 280, e 600 unidades. Com 100 unidades em mão e 30 para manter em reserva, a estimativa de planejamento de sete dias é 70 mais. Decida se pedir por si mesmo.
 
-## 30. Remissões de pagamento recorrentes
-Escolha um cronograma e data. Quando for necessário, desligue o relatório ou confirme um pagamento feito. Depois de uma interrupção, verifique a lista de entrada antes de confirmar novamente.
+## 30. Lembretes de pagamentos recorrentes
+Defina a frequência e a data. No vencimento, adie o lembrete ou confirme um pagamento realizado. Se houver interrupção, consulte os lançamentos antes de confirmar novamente.
 
 ## 31. Notificações
-Ative os tipos de notificações que você deseja nas configurações.Se uma notificação não chegar, verifique a permissão do Android e o interruptor para esse tipo.
+Ative os tipos desejados em Configurações. Se um aviso não chegar, confira a permissão do Android e o controle desse tipo de notificação.
 
 ## 32. Oito temas de design
+Uma instalação nova abre no Emerald Glass escuro, que é gratuito. Veja os oito temas em Configurações → Temas de design. Os demais temas exigem uma assinatura paga Premium ou Business verificada. O teste gratuito não libera os temas pagos. Quando o acesso termina, o aplicativo volta ao Emerald Glass e guarda a escolha anterior. Ao renovar, a escolha é restaurada. Os modos claro, escuro e automático e os controles de animação são gratuitos.
 
-Uma nova instalação abre em escuro Emerald Glass, que permanece grátis. Preview todos os oito tópicos em Settings → Design tópicos. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White, e Ocean Glass requer uma assinatura paga Premium ou Business verificada. Um tema fechado oferece Plans e assinatura. Um teste grátis não desbloqueia tópicos pagos. Se o acesso termina, o ecrã volta para Emerald Glass e mantém sua seleção anterior. O acesso renovado restaura. Luz, escuro, modo automático, e controles de animação são grátis.
-
-## 33. Grátis, Premium e Negócios
-Revise o seu plano atual em Settings → Plans e subscrição. Preços e compras dependem da disponibilidade e detalhes de lançamento aprovados.
-
-Se o relógio do dispositivo se mover significativamente para trás ou o tempo de assinatura cache é inválido, reconecte-se à Internet. O acesso pago retorna depois que o servidor verifica novamente a assinatura.
+## 33. Free, Premium e Business
+Consulte seu plano em Configurações → Planos e assinatura. Os preços e as compras dependem da disponibilidade aprovada. Se o relógio do aparelho atrasar muito ou a data local da assinatura ficar inválida, conecte-se à internet para verificar a assinatura novamente. A verificação sem conexão vale por até sete dias após a última confirmação do servidor.
 
 ## 34. PIN e biometria
-Gerencie o bloqueio da aplicação em Configurações. configura primeiro uma impressão de impressão ou outro método biométrico suportado nas configurações do telefone.
+Gerencie o bloqueio do aplicativo nas Configurações. Primeiro, cadastre a impressão digital ou outro método compatível nas configurações do aparelho.
 
-## 35. Utilização Offline
-Os registros pessoais permanecem disponíveis localmente offline. grupos em nuvem podem exibir dados cache. Verifique para atualizações de grupo uma vez que a conexão retorna.
+## 35. Uso sem conexão
+Os registros pessoais continuam disponíveis no dispositivo. Os grupos em nuvem podem mostrar dados armazenados localmente. Quando a conexão voltar, verifique se há atualizações do grupo.
 
-## 36. Sincronização de cross-device
-Grupos em nuvem exigem uma conexão de internet e uma sessão de conta. Para mover uma carteira pessoal para outro dispositivo, exportar uma backup e restaurá-la lá.
+## 36. Sincronização entre dispositivos
+Grupos em nuvem exigem conexão e sessão válida. Para transferir a carteira pessoal, exporte um backup e restaure-o no outro aparelho.
 
-## 37. Recuperar e restaurar
-Use a opção de transferência de dados em Settings para exportar e armazenar uma backup com segurança. Antes de importar, backup seus registros atuais e leia a confirmação de restauração.
+## 37. Backup e restauração
+Use a opção de transferência de dados das Configurações para exportar e guardar uma cópia de segurança. Antes de importar, faça backup dos registros atuais e leia a confirmação de restauração.
 
-## 38. Mover de Birga Hamyon para AllWallet
-Exportar uma backup do aplicativo antigo.Se as assinaturas correspondem, o Android pode atualizar o aplicativo existente.Quando uma importação é necessária, selecione a backup antiga no AllWallet.
+## 38. Migrar do Birga Hamyon para o AllWallet
+Exporte um backup no aplicativo antigo. Quando as assinaturas coincidem, o Android pode atualizar a instalação existente. Se precisar importar, selecione o backup antigo no AllWallet e compare o saldo e o número de lançamentos.
 
-## 39. Privacidade e eliminação da conta
-Leia a Política de Privacidade para ver o que fica no dispositivo e quando o servidor é usado. Back up quaisquer registros que você precisa e revisar o efeito sobre a adesão ao grupo antes de usar a solicitação de remoção da conta em Settings.
+## 39. Privacidade e exclusão de conta
+Leia a Política de Privacidade para saber o que fica no aparelho e quando o servidor é usado. Salve os registros necessários e verifique os efeitos sobre os grupos antes de solicitar a exclusão nas Configurações.
 
 ## 40. Perguntas frequentes
-**Por que o equilíbrio é diferente?** Verifique o período, perfil, conta e moeda. **Por que a receita total é vazia?** Coloque o fundo, escane novamente e verifica o original. **Como uma mudança de linguagem converte quantidades?** A linguagem muda a forma como os valores são exibidos.
+Saldo diferente? Confira período, perfil, conta e moeda. Total do comprovante em branco? Recorte o fundo, digitalize novamente e confira o original. Mudar de idioma altera a apresentação dos valores. A conversão é uma operação separada.
 
-## 41. Resolução de problemas
-Verifique as permissões do Android se a câmera falhar, use um aplicativo que suporta o tipo de arquivo exportado, e verifica a sua conexão e conta quando os dados do grupo param de atualizar. Se o problema se repete, note a versão, tela, ação e erro. Mantenha os detalhes da conta e backups privados.
+## 41. Solução de problemas
+Verifique as permissões do Android quando a câmera falhar. Para arquivos exportados, use um aplicativo compatível com o formato. Se o grupo parar de atualizar, confira a conexão e a conta. Se persistir, registre a versão, a tela, a ação e o erro. Proteja os dados da conta e os backups.
+

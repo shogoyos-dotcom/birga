@@ -97,41 +97,39 @@ Masukkan jumlah target dan tanggal bila tersedia. Menabung UZS 500.000 per bulan
 ## 29. Pembelian Pintar
 Pertimbangkan tingkat jualan, stok saat ini, stok minimum, dan permintaan yang dianggarkan selama 7, 14, dan 30 hari. Pada 20 unit per hari, permintaan yang dianggarkan adalah 140, 280, dan 600 unit. Dengan 100 unit di tangan dan 30 untuk menyimpan di reserve, anggaran perencanaan tujuh hari adalah 70 lagi.
 
-## 30. Peringatan Pembayaran Berulang
-Pilih jadwal dan tanggal.Ketika perlu, putar peringatan atau mengkonfirmasi pembayaran yang Anda lakukan.Selepas perhentian, periksa daftar masuk sebelum mengkonfirmasi lagi.
+## 30. Pengingat pembayaran berulang
+Pilih jadwal dan tanggal. Saat jatuh tempo, tunda pengingat atau konfirmasikan pembayaran yang benar-benar dilakukan. Jika terjadi gangguan, periksa daftar transaksi sebelum mengonfirmasi lagi.
 
 ## 31. Notifikasi
-Mengaktifkan jenis pemberitahuan yang Anda inginkan dalam Settings.Jika pemberitahuan gagal tiba, periksa izin Android dan switch untuk jenis tersebut.
+Aktifkan jenis notifikasi yang diinginkan di Pengaturan. Jika notifikasi tidak muncul, periksa izin Android dan pengaturan untuk jenis tersebut.
 
-## 32. 8 Tema Desain
+## 32. Delapan tema desain
+Instalasi baru menggunakan Emerald Glass gelap secara gratis. Lihat delapan tema melalui Pengaturan → Tema desain. Tujuh tema lain memerlukan langganan Premium atau Business berbayar yang terverifikasi. Uji coba gratis tidak membuka tema berbayar. Jika akses berakhir, aplikasi kembali ke Emerald Glass sambil menyimpan pilihan lama. Pilihan dipulihkan setelah akses diperpanjang. Mode terang, gelap, otomatis, dan kontrol animasi tersedia gratis.
 
-Sebuah instalasi baru dibuka dalam gelap Emerald Glass, yang tetap gratis. Preview semua delapan tema dalam Settings → Design themes. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White, dan Ocean Glass memerlukan langganan Premium atau Bisnis yang disahkan. Sebuah tema tertutup menawarkan Rencana dan langganan. Sebuah percobaan gratis tidak membuka tema yang dibayar. Jika akses berakhir, paparan kembali ke Emerald Glass dan menjaga pilihan sebelumnya Anda. Akses yang diperbaharui mengembalikannya. Cahaya, gelap, mode otomatis, dan kontrol animasi gratis.
+## 33. Free, Premium, dan Business
+Buka Pengaturan → Paket dan langganan untuk melihat paket saat ini. Harga dan pembelian bergantung pada ketersediaan yang disetujui. Jika jam perangkat mundur jauh atau masa langganan yang disimpan tidak sah, sambungkan kembali ke internet untuk meminta verifikasi. Verifikasi luring berlaku hingga tujuh hari setelah pemeriksaan server terakhir.
 
-## 33. Gratis, Premium dan Bisnis
-Periksa rencana Anda saat ini di bawah Settings → Plans dan langganan. harga dan pembelian tergantung pada ketersediaan dan rincian pelepasan yang disetujui.
+## 34. PIN dan biometrik
+Kelola kunci aplikasi di Pengaturan. Daftarkan sidik jari atau metode biometrik lain yang didukung melalui pengaturan ponsel terlebih dahulu.
 
-Jika jam perangkat bergerak secara signifikan ke belakang atau waktu langganan tersimpan tidak sah, sambungkan kembali ke internet. akses berbayar kembali setelah server mengkonfirmasi langganan lagi. verifikasi offline berlangsung hingga tujuh hari setelah verifikasi server terakhir.
+## 35. Penggunaan luring
+Catatan pribadi tetap dapat dibuka di perangkat. Grup cloud dapat menampilkan data yang tersimpan secara lokal. Periksa pembaruan grup setelah koneksi kembali.
 
-## 34. PIN dan Biometrik
-Mengendalikan kunci aplikasi di Settings. mengatur sidik jari atau metode biometrik lain yang didukung dalam pengaturan telepon terlebih dahulu.
+## 36. Sinkronisasi antarperangkat
+Grup cloud membutuhkan sambungan internet dan sesi akun yang valid. Untuk memindahkan dompet pribadi, ekspor cadangan dan pulihkan di perangkat tujuan.
 
-## 35. Penggunaan Offline
-Rekaman pribadi tetap tersedia secara lokal offline.Kumpulan awan mungkin menampilkan data tersimpan.Periksa untuk pembaruan kelompok setelah koneksi kembali.
+## 37. Mencadangkan dan memulihkan
+Gunakan opsi pemindahan data di Pengaturan untuk mengekspor dan menyimpan cadangan dengan aman. Sebelum mengimpor, cadangkan catatan saat ini dan baca konfirmasi pemulihan.
 
-## 36. Sinkronisasi cross-device
-Grup awan membutuhkan koneksi internet yang bekerja dan sesi akun.Untuk memindahkan dompet pribadi ke perangkat lain, mengekspor backup dan mengembalikannya di sana.
-
-## 37. Mengembalikan dan memulihkan
-Gunakan opsi transfer data di Settings untuk mengekspor dan menyimpan sandaran dengan aman.Sebelum mengimpor, sandaran rekaman saat ini dan baca konfirmasi pemulihan.
-
-## 38. Bergerak dari Birga Hamyon ke AllWallet
-Ekspor backup dari aplikasi lama.Jika tandatangan sepadan, Android dapat mengemas kini aplikasi yang ada.Ketika impor diperlukan, pilih backup lama di AllWallet.Bandingkan keseimbangan dan entri kemudian.
+## 38. Berpindah dari Birga Hamyon ke AllWallet
+Ekspor cadangan dari aplikasi lama. Jika tanda tangan cocok, Android dapat memperbarui instalasi yang ada. Jika perlu mengimpor, pilih cadangan lama di AllWallet, lalu bandingkan saldo dan jumlah transaksi.
 
 ## 39. Privasi dan penghapusan akun
-Baca Kebijakan Privasi untuk melihat apa yang tersisa pada perangkat dan kapan server digunakan. menyimpan catatan apa pun yang Anda butuhkan dan meninjau efek keanggotaan kelompok sebelum menggunakan permintaan penghapusan akun di Settings.
+Baca Kebijakan Privasi untuk mengetahui data yang tetap di perangkat dan kapan server digunakan. Cadangkan data yang diperlukan dan periksa dampaknya pada keanggotaan grup sebelum meminta penghapusan akun di Pengaturan.
 
-## 40. Pertanyaan yang sering ditanyakan
-**Mengapa keseimbangan berbeda?** Periksa periode, profil, akun, dan mata uang. **Mengapa total penerimaan kosong?** Crop out background, scan lagi, dan check the original. **Apakah perubahan bahasa mengubah jumlah?** Bahasa mengubah cara nilai dipaparkan.
+## 40. Pertanyaan umum
+Jika saldo berbeda, periksa periode, profil, akun dan mata uang. Jika total struk kosong, potong latar belakang, pindai ulang dan periksa struk asli. Bahasa mengubah tampilan nilai. Konversi mata uang dilakukan secara terpisah.
 
-## 41. Penyelesaian masalah
-Periksa keizinan Android jika kamera gagal, gunakan aplikasi yang mendukung jenis file yang diekspor, dan periksa koneksi dan akun Anda ketika data kelompok berhenti update. Jika masalah berulang, catat versi, layar, tindakan, dan kesalahan.
+## 41. Pemecahan masalah
+Periksa izin Android jika kamera gagal dan gunakan aplikasi yang mendukung format berkas ekspor. Jika data grup berhenti diperbarui, periksa sambungan dan akun. Bila masalah berulang, catat versi, layar, tindakan, dan pesan kesalahan. Jaga kerahasiaan data akun dan cadangan.
+
