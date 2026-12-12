@@ -93,6 +93,13 @@ try {
     assert.equal(await sample.getAttribute('lang'),locale);
     assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await sample.locator('li > span').first().innerText(),label);
+    const sizes=await sample.evaluate(el=>{
+      el.style.fontSize='150%';
+      const size=[el.clientWidth,el.scrollWidth];
+      el.style.fontSize='';
+      return size;
+    });
+    assert.ok(sizes[1]-sizes[0]<=2,locale+' preview overflow at 150%: '+sizes.join('/'));
     if(screenshots)await page.screenshot({path:join(screenshots,`locale-preview-${locale}.png`)});
     await page.locator('[data-locale-guide]').click();
     const guide=page.locator('.sheet:has([data-guide-content])');

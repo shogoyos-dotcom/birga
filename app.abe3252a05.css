@@ -383,6 +383,7 @@
   .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
   .sheet-h h2{font-size:17px}
   .sheet-b{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+  [data-locale-content],[data-guide-content]{min-inline-size:0;overflow-wrap:anywhere}
   .close-x{width:32px;height:32px;border-radius:9px;border:0;background:var(--surface-2);color:var(--ink-2);font-size:15px;cursor:pointer}
 
   .field{display:flex;flex-direction:column;gap:6px;min-width:0}
