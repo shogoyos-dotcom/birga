@@ -57,7 +57,12 @@ try {
       assert.equal(await field('total').inputValue(),'30 000');
       if(mode==='group'){
         assert.equal(await field('cashPaid').inputValue(),'30 000');
-        if(dir)await form.screenshot({path:dir+'/tovar-almashuvi.png'});
+        if(dir){
+          const done=page.getByRole('button',{name:'Tayyor',exact:true});
+          if(await done.isVisible())await done.click();
+          await form.screenshot({path:dir+'/tovar-almashuvi.png'});
+          await form.locator('#cash-paid').screenshot({path:dir+'/toliq-tolov.png'});
+        }
         await field('cashMode').selectOption('manual');
         await field('cashPaid').fill('25000');
         await field('itemId').selectOption('a');

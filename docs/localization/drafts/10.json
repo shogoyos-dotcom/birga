@@ -26,7 +26,8 @@
     "Foydalanish qo‘llanmasi": "उपयोगकर्ता मार्गदर्शिका",
     "Tarjima namunalari": "अनुवाद का पूर्वावलोकन",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "परीक्षण सूची। ऐप की भाषा नहीं बदलेगी।",
-    "Tarjima tayyorlanmoqda.": "अनुवाद तैयार किया जा रहा है।"
+    "Tarjima tayyorlanmoqda.": "अनुवाद तैयार किया जा रहा है।",
+    "Til": "भाषा"
   },
   "es": {
     "To‘liq to‘lov": "Pago total",
@@ -66,7 +67,8 @@
     "Foydalanish qo‘llanmasi": "Guía de uso",
     "Tarjima namunalari": "Vista previa de traducciones",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catálogo de prueba. El idioma de la aplicación no cambia.",
-    "Tarjima tayyorlanmoqda.": "Traducción en curso."
+    "Tarjima tayyorlanmoqda.": "Traducción en curso.",
+    "Til": "Idioma"
   },
   "pt-BR": {
     "To‘liq to‘lov": "Pagamento integral",
@@ -104,7 +106,8 @@
     "Foydalanish qo‘llanmasi": "Guia do usuário",
     "Tarjima namunalari": "Prévia das traduções",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catálogo de teste. O idioma do aplicativo não muda.",
-    "Tarjima tayyorlanmoqda.": "Tradução em andamento."
+    "Tarjima tayyorlanmoqda.": "Tradução em andamento.",
+    "Til": "Idioma"
   },
   "id": {
     "To‘liq to‘lov": "Pembayaran penuh",
@@ -147,7 +150,8 @@
     "Foydalanish qo‘llanmasi": "Panduan pengguna",
     "Tarjima namunalari": "Pratinjau terjemahan",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Katalog uji coba. Bahasa aplikasi tidak berubah.",
-    "Tarjima tayyorlanmoqda.": "Terjemahan sedang disiapkan."
+    "Tarjima tayyorlanmoqda.": "Terjemahan sedang disiapkan.",
+    "Til": "Bahasa"
   },
   "ar": {
     "To‘liq to‘lov": "الدفع الكامل",
@@ -174,7 +178,8 @@
     "Foydalanish qo‘llanmasi": "دليل الاستخدام",
     "Tarjima namunalari": "معاينة الترجمات",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "كتالوج اختباري. لن تتغير لغة التطبيق.",
-    "Tarjima tayyorlanmoqda.": "الترجمة قيد الإعداد."
+    "Tarjima tayyorlanmoqda.": "الترجمة قيد الإعداد.",
+    "Til": "اللغة"
   },
   "tr": {
     "To‘liq to‘lov": "Tam ödeme",
@@ -218,7 +223,8 @@
     "Foydalanish qo‘llanmasi": "Kullanım kılavuzu",
     "Tarjima namunalari": "Çeviri önizlemesi",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Test kataloğu. Uygulama dili değişmez.",
-    "Tarjima tayyorlanmoqda.": "Çeviri hazırlanıyor."
+    "Tarjima tayyorlanmoqda.": "Çeviri hazırlanıyor.",
+    "Til": "Dil"
   },
   "fr": {
     "To‘liq to‘lov": "Paiement intégral",
@@ -269,7 +275,8 @@
     "Foydalanish qo‘llanmasi": "Guide utilisateur",
     "Tarjima namunalari": "Aperçu des traductions",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catalogue de test. La langue de l’application ne change pas.",
-    "Tarjima tayyorlanmoqda.": "Traduction en cours."
+    "Tarjima tayyorlanmoqda.": "Traduction en cours.",
+    "Til": "Langue"
   },
   "ur": {
     "To‘liq to‘lov": "مکمل ادائیگی",
@@ -297,7 +304,8 @@
     "Foydalanish qo‘llanmasi": "صارف کی رہنما کتاب",
     "Tarjima namunalari": "تراجم کا پیش منظر",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "آزمائشی فہرست۔ ایپ کی زبان تبدیل نہیں ہوگی۔",
-    "Tarjima tayyorlanmoqda.": "ترجمہ تیار کیا جا رہا ہے۔"
+    "Tarjima tayyorlanmoqda.": "ترجمہ تیار کیا جا رہا ہے۔",
+    "Til": "زبان"
   },
   "bn": {
     "To‘liq to‘lov": "পূর্ণ পরিশোধ",
@@ -326,7 +334,8 @@
     "Foydalanish qo‘llanmasi": "ব্যবহারকারী নির্দেশিকা",
     "Tarjima namunalari": "অনুবাদের পূর্বরূপ",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "পরীক্ষামূলক তালিকা। অ্যাপের ভাষা বদলাবে না।",
-    "Tarjima tayyorlanmoqda.": "অনুবাদ প্রস্তুত হচ্ছে।"
+    "Tarjima tayyorlanmoqda.": "অনুবাদ প্রস্তুত হচ্ছে।",
+    "Til": "ভাষা"
   },
   "vi": {
     "To‘liq to‘lov": "Thanh toán toàn bộ",
@@ -367,7 +376,8 @@
     "Foydalanish qo‘llanmasi": "Hướng dẫn sử dụng",
     "Tarjima namunalari": "Xem trước bản dịch",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Danh mục thử nghiệm. Ngôn ngữ ứng dụng không thay đổi.",
-    "Tarjima tayyorlanmoqda.": "Đang chuẩn bị bản dịch."
+    "Tarjima tayyorlanmoqda.": "Đang chuẩn bị bản dịch.",
+    "Til": "Ngôn ngữ"
   },
   "de": {
     "To‘liq to‘lov": "Vollständige Zahlung",
@@ -432,7 +442,8 @@
     "Foydalanish qo‘llanmasi": "Benutzerhandbuch",
     "Tarjima namunalari": "Übersetzungsvorschau",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Testkatalog. Die App-Sprache bleibt unverändert.",
-    "Tarjima tayyorlanmoqda.": "Übersetzung in Arbeit."
+    "Tarjima tayyorlanmoqda.": "Übersetzung in Arbeit.",
+    "Til": "Sprache"
   },
   "ja": {
     "To‘liq to‘lov": "全額支払い",
@@ -460,7 +471,8 @@
     "Foydalanish qo‘llanmasi": "ユーザーガイド",
     "Tarjima namunalari": "翻訳プレビュー",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "テスト用カタログです。アプリの言語は変わりません。",
-    "Tarjima tayyorlanmoqda.": "翻訳を準備中です。"
+    "Tarjima tayyorlanmoqda.": "翻訳を準備中です。",
+    "Til": "言語"
   },
   "ko": {
     "To‘liq to‘lov": "전액 결제",
@@ -489,7 +501,8 @@
     "Foydalanish qo‘llanmasi": "사용자 가이드",
     "Tarjima namunalari": "번역 미리보기",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "테스트 목록입니다. 앱 언어는 바뀌지 않습니다.",
-    "Tarjima tayyorlanmoqda.": "번역 준비 중입니다."
+    "Tarjima tayyorlanmoqda.": "번역 준비 중입니다.",
+    "Til": "언어"
   },
   "zh-CN": {
     "To‘liq to‘lov": "全额支付",
@@ -516,7 +529,8 @@
     "Foydalanish qo‘llanmasi": "用户指南",
     "Tarjima namunalari": "翻译预览",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "测试目录。应用语言不会改变。",
-    "Tarjima tayyorlanmoqda.": "翻译正在准备中。"
+    "Tarjima tayyorlanmoqda.": "翻译正在准备中。",
+    "Til": "语言"
   },
   "it": {
     "To‘liq to‘lov": "Pagamento integrale",
@@ -553,7 +567,8 @@
     "Foydalanish qo‘llanmasi": "Guida utente",
     "Tarjima namunalari": "Anteprima delle traduzioni",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catalogo di prova. La lingua dell’app non cambia.",
-    "Tarjima tayyorlanmoqda.": "Traduzione in corso."
+    "Tarjima tayyorlanmoqda.": "Traduzione in corso.",
+    "Til": "Lingua"
   },
   "th": {
     "To‘liq to‘lov": "จ่ายเต็มจำนวน",
@@ -582,7 +597,8 @@
     "Foydalanish qo‘llanmasi": "คู่มือผู้ใช้",
     "Tarjima namunalari": "ดูตัวอย่างคำแปล",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "แค็ตตาล็อกทดสอบ ภาษาของแอปจะไม่เปลี่ยน",
-    "Tarjima tayyorlanmoqda.": "กำลังจัดเตรียมคำแปล"
+    "Tarjima tayyorlanmoqda.": "กำลังจัดเตรียมคำแปล",
+    "Til": "ภาษา"
   },
   "fil": {
     "To‘liq to‘lov": "Buong bayad",
@@ -610,6 +626,7 @@
     "Foydalanish qo‘llanmasi": "Gabay sa paggamit",
     "Tarjima namunalari": "Preview ng mga salin",
     "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Katalogo para sa pagsubok. Hindi magbabago ang wika ng app.",
-    "Tarjima tayyorlanmoqda.": "Inihahanda ang salin."
+    "Tarjima tayyorlanmoqda.": "Inihahanda ang salin.",
+    "Til": "Wika"
   }
 }

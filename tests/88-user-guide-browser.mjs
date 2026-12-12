@@ -75,6 +75,7 @@ try {
   await page.locator('[data-act=locale-preview]').click();
   const initialSample=page.locator('[data-locale-content]');
   assert.match(await page.locator('#modal .sheet').innerText(),/Тестовый каталог\. Язык приложения не изменится\./);
+  assert.equal(await page.locator('[data-locale-preview]').evaluate(select=>select.labels[0].firstChild.textContent.trim()),'Язык');
   await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).waitFor();
   assert.ok(draftRequests.some(url=>url.includes('/locale-hi.')));
   assert.equal(await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).count(),1);
