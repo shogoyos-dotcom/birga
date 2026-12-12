@@ -22,10 +22,13 @@ if (!title || chapters.length !== 41 || chapters.some(([, n], index) => Number(n
   throw new Error('A title and 41 numbered chapters are required');
 }
 const direction = ['ar','ur'].includes(locale) ? 'rtl' : 'ltr';
+const contents={uz:'Mundarija',ru:'Содержание',en:'Contents',es:'Índice',ar:'المحتويات',ur:'فہرست',
+  hi:'विषय-सूची','pt-BR':'Sumário',id:'Daftar isi',tr:'İçindekiler'}[locale] || 'Contents';
 const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta charset="utf-8">
 <style>
   * {box-sizing:border-box}
   body {margin:0;color:#132c28;font:11pt/1.6 system-ui,sans-serif}
+  :lang(hi) {font-family:"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
   .cover {min-height:245mm;display:grid;align-content:center;justify-items:center;text-align:center;
     padding:20mm;background:radial-gradient(ellipse at 65% 25%,#187454,#042720 68%);color:#f5fff9;break-after:page}
   .cover img {inline-size:46mm;border-radius:12mm;box-shadow:0 3mm 12mm #061915}
@@ -40,7 +43,7 @@ const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta cha
   <img alt="AllWallet" src="data:image/webp;base64,${logo.toString('base64')}">
   <h1>${escape(title)}</h1><p>AllWallet ${escape(appVersion || '')} · ${locale.toUpperCase()} · 0.1</p>
 </header>
-<nav aria-label="Index">${chapters.map(([, n, heading]) => `<a href="#chapter-${n}">${n}. ${escape(heading)}</a>`).join('')}</nav>
+<nav aria-label="${escape(contents)}">${chapters.map(([, n, heading]) => `<a href="#chapter-${n}">${n}. ${escape(heading)}</a>`).join('')}</nav>
 ${chapters.map(([, n, heading, body]) => `<section id="chapter-${n}"><h2>${n}. ${escape(heading)}</h2>${
   body.trim().split(/\r?\n\s*\r?\n/).map(paragraph => `<p>${escape(paragraph.replace(/\*\*/g,''))}</p>`).join('')
 }</section>`).join('')}

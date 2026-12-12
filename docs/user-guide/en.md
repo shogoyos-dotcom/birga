@@ -1,6 +1,6 @@
 # AllWallet user guide
 
-Draft for AllWallet 0.5.12. All examples use fictional people, products, and amounts.
+Draft for AllWallet 0.5.13. All examples use fictional people, products, and amounts.
 
 ## 01. About AllWallet
 Use AllWallet to record personal income and expenses, split group costs, and manage inventory. A settlement or purchase suggestion does not move money or place an order.
@@ -58,6 +58,8 @@ In Inventory, open the add-product form and enter the name and unit. Search the 
 
 ## 17. Stock in and stock out
 Select the product, quantity, price, and date. Receiving 100,000 thermal labels at UZS 5 each costs UZS 500,000. Selling 20,000 leaves 80,000 in stock if nothing is returned.
+
+Two units at UZS 10,000 total UZS 20,000. Switching to a product priced at UZS 15,000 updates the suggested total and full payment to UZS 30,000. A manually entered price or partial payment is kept.
 
 ## 18. FIFO cost and profit
 FIFO assigns the oldest available purchase costs to outgoing stock first. Partial sales allocate the rounded cost of each lot, and the final sale uses its remaining cost. Selling 20,000 of those labels at UZS 8 each gives 160,000 in revenue, 100,000 in cost, and 60,000 in gross profit. Account for relevant operating expenses when estimating net profit. A full stock reversal reduces net sales or purchases on the reversal date. The group cash ledger shows the amount actually refunded.

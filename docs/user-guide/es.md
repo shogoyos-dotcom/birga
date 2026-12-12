@@ -1,6 +1,6 @@
 # Guía de uso de AllWallet
 
-Borrador para AllWallet 0.5.12. Las personas, los productos y las cantidades de los ejemplos son ficticios.
+Borrador para AllWallet 0.5.13. Las personas, los productos y las cantidades de los ejemplos son ficticios.
 
 ## 01. Acerca de AllWallet
 Registra ingresos y gastos personales, reparte gastos de grupo y organiza el inventario. Las sugerencias de liquidación y de compra no transfieren dinero ni hacen pedidos.

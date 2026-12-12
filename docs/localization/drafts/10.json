@@ -1,6 +1,6 @@
 {
   "hi": {
-    "To‘liq to‘lov": "पूर्ण भुगतान",
+    "To‘liq to‘lov": "पूरा भुगतान",
     "Qisman to‘lov": "आंशिक भुगतान",
     "Kassa holati o‘zgardi. Qoldiqni tekshirib, yangi to‘lov kiriting.": "नकद की स्थिति बदल गई. बंधन की जांच करें और एक नया भुगतान दर्ज करें.",
     "Bepul": "मुक्त",
@@ -21,7 +21,12 @@
     "Barmoq izi yoki yuz bilan ochish": "चेहरे या निशान के साथ निलंबन",
     "Android (Chrome)": "Android पर (Chrome)",
     "so'm": "उज़्बेकिस्तानी सोम (UZS)",
-    "Obunani boshqarish (Google Play)": "सदस्यता प्रबंधित करें (Google Play)"
+    "Obunani boshqarish (Google Play)": "सदस्यता प्रबंधित करें (Google Play)",
+    "Yordam": "सहायता",
+    "Foydalanish qo‘llanmasi": "उपयोगकर्ता मार्गदर्शिका",
+    "Tarjima namunalari": "अनुवाद का पूर्वावलोकन",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "परीक्षण सूची। ऐप की भाषा नहीं बदलेगी।",
+    "Tarjima tayyorlanmoqda.": "अनुवाद तैयार किया जा रहा है।"
   },
   "es": {
     "To‘liq to‘lov": "Pago total",
@@ -56,7 +61,12 @@
     "yo‘q": "No no",
     "Balanslar": "Saldos",
     "Qo‘lda": "Entrada manual",
-    "so'm": "sum uzbeko (UZS)"
+    "so'm": "sum uzbeko (UZS)",
+    "Yordam": "Ayuda",
+    "Foydalanish qo‘llanmasi": "Guía de uso",
+    "Tarjima namunalari": "Vista previa de traducciones",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catálogo de prueba. El idioma de la aplicación no cambia.",
+    "Tarjima tayyorlanmoqda.": "Traducción en curso."
   },
   "pt-BR": {
     "To‘liq to‘lov": "Pagamento integral",
@@ -89,7 +99,12 @@
     "oy": "Mês .",
     "Reklama": "Publicidade",
     "Qo‘lda": "Entrada manual",
-    "so'm": "som uzbeque (UZS)"
+    "so'm": "som uzbeque (UZS)",
+    "Yordam": "Ajuda",
+    "Foydalanish qo‘llanmasi": "Guia do usuário",
+    "Tarjima namunalari": "Prévia das traduções",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catálogo de teste. O idioma do aplicativo não muda.",
+    "Tarjima tayyorlanmoqda.": "Tradução em andamento."
   },
   "id": {
     "To‘liq to‘lov": "Pembayaran penuh",
@@ -127,7 +142,12 @@
     "Qo‘lda": "Entri manual",
     "Aprel": "bulan April",
     "gramm": "gram (g)",
-    "so'm": "som Uzbekistan (UZS)"
+    "so'm": "som Uzbekistan (UZS)",
+    "Yordam": "Bantuan",
+    "Foydalanish qo‘llanmasi": "Panduan pengguna",
+    "Tarjima namunalari": "Pratinjau terjemahan",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Katalog uji coba. Bahasa aplikasi tidak berubah.",
+    "Tarjima tayyorlanmoqda.": "Terjemahan sedang disiapkan."
   },
   "ar": {
     "To‘liq to‘lov": "الدفع الكامل",
@@ -149,7 +169,12 @@
     "Obunani tekshirish uchun internetga ulaning.": "اتصل بالإنترنت للتأكد من الاشتراك مرة أخرى.",
     "Ilova": "المرفق",
     "dona": "قطعة",
-    "so'm": "السوم الأوزبكي (UZS)"
+    "so'm": "السوم الأوزبكي (UZS)",
+    "Yordam": "المساعدة",
+    "Foydalanish qo‘llanmasi": "دليل الاستخدام",
+    "Tarjima namunalari": "معاينة الترجمات",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "كتالوج اختباري. لن تتغير لغة التطبيق.",
+    "Tarjima tayyorlanmoqda.": "الترجمة قيد الإعداد."
   },
   "tr": {
     "To‘liq to‘lov": "Tam ödeme",
@@ -181,14 +206,19 @@
     "May": "Mayıs",
     "Pul qoldig‘i": "Para kalanı",
     "Sof pul harakati": "Temiz para hareketi",
-    "oy": "MİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİHİH",
+    "oy": "ay",
     "AI Smart Check / oy": "AI Smart Check / ay",
     "Reklama": "Reklamcılık",
     "gramm": "gram (g)",
     "Mart": "Mart ayı",
     "litr": "litre (L)",
     "so'm": "Özbekistan somu (UZS)",
-    "Obunani boshqarish (Google Play)": "Aboneliği yönet (Google Play)"
+    "Obunani boshqarish (Google Play)": "Aboneliği yönet (Google Play)",
+    "Yordam": "Yardım",
+    "Foydalanish qo‘llanmasi": "Kullanım kılavuzu",
+    "Tarjima namunalari": "Çeviri önizlemesi",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Test kataloğu. Uygulama dili değişmez.",
+    "Tarjima tayyorlanmoqda.": "Çeviri hazırlanıyor."
   },
   "fr": {
     "To‘liq to‘lov": "Paiement intégral",
@@ -234,7 +264,12 @@
     "Zametka +": "Ajouter un mémo +",
     "Turi": "Type d’élément",
     "litr": "litre (L)",
-    "Tarif": "Formule d’abonnement"
+    "Tarif": "Formule d’abonnement",
+    "Yordam": "Aide",
+    "Foydalanish qo‘llanmasi": "Guide utilisateur",
+    "Tarjima namunalari": "Aperçu des traductions",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catalogue de test. La langue de l’application ne change pas.",
+    "Tarjima tayyorlanmoqda.": "Traduction en cours."
   },
   "ur": {
     "To‘liq to‘lov": "مکمل ادائیگی",
@@ -257,7 +292,12 @@
     "Foyda (FIFO)": "فائدہ (FIFO)",
     "dona": "عدد",
     "Obunani boshqarish (Google Play)": "انسٹال کرنے کے لئے (Google Play)",
-    "so'm": "ازبک سوم (UZS)"
+    "so'm": "ازبک سوم (UZS)",
+    "Yordam": "مدد",
+    "Foydalanish qo‘llanmasi": "صارف کی رہنما کتاب",
+    "Tarjima namunalari": "تراجم کا پیش منظر",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "آزمائشی فہرست۔ ایپ کی زبان تبدیل نہیں ہوگی۔",
+    "Tarjima tayyorlanmoqda.": "ترجمہ تیار کیا جا رہا ہے۔"
   },
   "bn": {
     "To‘liq to‘lov": "পূর্ণ পরিশোধ",
@@ -281,7 +321,12 @@
     "Obunani tekshirish uchun internetga ulaning.": "সাবস্ক্রিপশন যাচাই করতে ইন্টারনেটে সংযুক্ত হোন।",
     "so'm": "উজবেক সোম (UZS)",
     "Sotuv — aylanma, ichida tannarx ham bor; sof foyda «Foyda (FIFO)» qatorida.": "বিক্রয় মোট রাজস্ব এবং এতে পণ্যের খরচ অন্তর্ভুক্ত। নিট মুনাফা «মুনাফা (FIFO)» সারিতে দেখুন।",
-    "Davr natijasi = FIFO foyda + toza kassa sofi + guruh ulushi sofi. Sotuv aylanmasi ham, qarzlar ham bu qatorga kirmaydi — shuning uchun hech narsa ikki marta sanalmaydi.": "সময়ের ফল = FIFO মুনাফা + নিট নগদ (মজুত ও গ্রুপ বাদে) + গ্রুপের নিট অংশ। বিক্রয় রাজস্ব ও ঋণ এই সারিতে ধরা হয় না, তাই কোনো অঙ্ক দুবার গণনা হয় না।"
+    "Davr natijasi = FIFO foyda + toza kassa sofi + guruh ulushi sofi. Sotuv aylanmasi ham, qarzlar ham bu qatorga kirmaydi — shuning uchun hech narsa ikki marta sanalmaydi.": "সময়ের ফল = FIFO মুনাফা + নিট নগদ (মজুত ও গ্রুপ বাদে) + গ্রুপের নিট অংশ। বিক্রয় রাজস্ব ও ঋণ এই সারিতে ধরা হয় না, তাই কোনো অঙ্ক দুবার গণনা হয় না।",
+    "Yordam": "সহায়তা",
+    "Foydalanish qo‘llanmasi": "ব্যবহারকারী নির্দেশিকা",
+    "Tarjima namunalari": "অনুবাদের পূর্বরূপ",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "পরীক্ষামূলক তালিকা। অ্যাপের ভাষা বদলাবে না।",
+    "Tarjima tayyorlanmoqda.": "অনুবাদ প্রস্তুত হচ্ছে।"
   },
   "vi": {
     "To‘liq to‘lov": "Thanh toán toàn bộ",
@@ -317,7 +362,12 @@
     "gramm": "gam",
     "so'm": "som Uzbekistan (UZS)",
     "May": "tháng Năm",
-    "Har bir a’zoga summa yoki 0 kiriting.": "Nhập số tiền hoặc 0 cho từng thành viên."
+    "Har bir a’zoga summa yoki 0 kiriting.": "Nhập số tiền hoặc 0 cho từng thành viên.",
+    "Yordam": "Trợ giúp",
+    "Foydalanish qo‘llanmasi": "Hướng dẫn sử dụng",
+    "Tarjima namunalari": "Xem trước bản dịch",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Danh mục thử nghiệm. Ngôn ngữ ứng dụng không thay đổi.",
+    "Tarjima tayyorlanmoqda.": "Đang chuẩn bị bản dịch."
   },
   "de": {
     "To‘liq to‘lov": "Vollständige Zahlung",
@@ -377,7 +427,12 @@
     "Nomi": "Bezeichnung",
     "so'm": "Usbekischer Sum (UZS)",
     "Ism": "Vorname",
-    "Oflayn": "Ohne Internetverbindung"
+    "Oflayn": "Ohne Internetverbindung",
+    "Yordam": "Hilfe",
+    "Foydalanish qo‘llanmasi": "Benutzerhandbuch",
+    "Tarjima namunalari": "Übersetzungsvorschau",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Testkatalog. Die App-Sprache bleibt unverändert.",
+    "Tarjima tayyorlanmoqda.": "Übersetzung in Arbeit."
   },
   "ja": {
     "To‘liq to‘lov": "全額支払い",
@@ -400,7 +455,12 @@
     "Ombor ›": "倉庫 ›",
     "Asosiy": "主な",
     "so'm": "ウズベキスタン・スム（UZS）",
-    "Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.": "在庫は FIFO で評価し、残っているロットごとの原価を用います。集計期間には依存しません。"
+    "Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.": "在庫は FIFO で評価し、残っているロットごとの原価を用います。集計期間には依存しません。",
+    "Yordam": "ヘルプ",
+    "Foydalanish qo‘llanmasi": "ユーザーガイド",
+    "Tarjima namunalari": "翻訳プレビュー",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "テスト用カタログです。アプリの言語は変わりません。",
+    "Tarjima tayyorlanmoqda.": "翻訳を準備中です。"
   },
   "ko": {
     "To‘liq to‘lov": "전액 결제",
@@ -414,7 +474,7 @@
     "Ortiqcha": "위에",
     "Server ruxsati yetarli emas. Keyinroq qayta urinib ko‘ring.": "서버 액세스가 부족합니다.다시 시도하십시오.",
     "Barmoq izi yoki yuz bilan ochish": "손가락이나 얼굴을 끄는 방법",
-    "Biometrik ochishni o‘chirish": "⁇ 기능 생물학적  ⁇ 기능",
+    "Biometrik ochishni o‘chirish": "생체 인증 잠금 해제 끄기",
     ", biometrik ochish ham yoqilgan": "Biometric Unlock 를 사용하여 사용할 수 있습니다.",
     "Qurilma sozlamalarida kuchli biometrik usulni yoqing va qayta urinib ko‘ring.": "장치 설정에 강력한 생체계를 설정하고 다시 시도하십시오.",
     "Bu brauzerda biometrik tekshiruv mavjud emas.": "Biometric 확인은 이 브라우저에서 사용할 수 없습니다.",
@@ -424,7 +484,12 @@
     "so'm": "우즈베키스탄 숨 (UZS)",
     "Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.": "재고 가치는 FIFO 방식으로 남은 로트별 원가를 합산합니다. 보고 기간에 따라 달라지지 않습니다.",
     "Google Play da davom etish": "Google Play에서 계속",
-    "Har bir a’zoga summa yoki 0 kiriting.": "구성원마다 금액 또는 0을 입력하세요."
+    "Har bir a’zoga summa yoki 0 kiriting.": "구성원마다 금액 또는 0을 입력하세요.",
+    "Yordam": "도움말",
+    "Foydalanish qo‘llanmasi": "사용자 가이드",
+    "Tarjima namunalari": "번역 미리보기",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "테스트 목록입니다. 앱 언어는 바뀌지 않습니다.",
+    "Tarjima tayyorlanmoqda.": "번역 준비 중입니다."
   },
   "zh-CN": {
     "To‘liq to‘lov": "全额支付",
@@ -446,7 +511,12 @@
     "Obunani tekshirish uchun internetga ulaning.": "连接到互联网,再次检查订阅。",
     "Qoldiq qiymati FIFO bo‘yicha: qolgan partiyalar o‘z narxida. Davrga bog‘liq emas.": "剩余的价格 FIFO:剩余的党派的价格. 时间不取决于。",
     "so'm": "乌兹别克斯坦苏姆（UZS）",
-    "Google Play da davom etish": "在 Google Play 中继续"
+    "Google Play da davom etish": "在 Google Play 中继续",
+    "Yordam": "帮助",
+    "Foydalanish qo‘llanmasi": "用户指南",
+    "Tarjima namunalari": "翻译预览",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "测试目录。应用语言不会改变。",
+    "Tarjima tayyorlanmoqda.": "翻译正在准备中。"
   },
   "it": {
     "To‘liq to‘lov": "Pagamento integrale",
@@ -478,7 +548,12 @@
     "Reklama": "Pubblicità",
     "yo‘q": "No non",
     "so'm": "sum uzbeko (UZS)",
-    "Oflayn": "Senza connessione"
+    "Oflayn": "Senza connessione",
+    "Yordam": "Aiuto",
+    "Foydalanish qo‘llanmasi": "Guida utente",
+    "Tarjima namunalari": "Anteprima delle traduzioni",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Catalogo di prova. La lingua dell’app non cambia.",
+    "Tarjima tayyorlanmoqda.": "Traduzione in corso."
   },
   "th": {
     "To‘liq to‘lov": "จ่ายเต็มจำนวน",
@@ -502,7 +577,12 @@
     "AI Smart Check / oy": "AI Smart Check / เดือน",
     "AI Voice / oy": "AI Voice / เมส",
     "Android (Chrome)": "บน Android (Chrome)",
-    "so'm": "ซอมอุซเบกิสถาน (UZS)"
+    "so'm": "ซอมอุซเบกิสถาน (UZS)",
+    "Yordam": "ความช่วยเหลือ",
+    "Foydalanish qo‘llanmasi": "คู่มือผู้ใช้",
+    "Tarjima namunalari": "ดูตัวอย่างคำแปล",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "แค็ตตาล็อกทดสอบ ภาษาของแอปจะไม่เปลี่ยน",
+    "Tarjima tayyorlanmoqda.": "กำลังจัดเตรียมคำแปล"
   },
   "fil": {
     "To‘liq to‘lov": "Buong bayad",
@@ -525,6 +605,11 @@
     "«Bosh ekranga qo‘shish»": "“Sa screen ng bahay”",
     "qop": "Mga Bag",
     "so'm": "Som ng Uzbekistan (UZS)",
-    "May": "Mayo"
+    "May": "Mayo",
+    "Yordam": "Tulong",
+    "Foydalanish qo‘llanmasi": "Gabay sa paggamit",
+    "Tarjima namunalari": "Preview ng mga salin",
+    "Sinov katalogi. Ilova tili o‘zgarmaydi.": "Katalogo para sa pagsubok. Hindi magbabago ang wika ng app.",
+    "Tarjima tayyorlanmoqda.": "Inihahanda ang salin."
   }
 }

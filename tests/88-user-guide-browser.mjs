@@ -17,7 +17,7 @@ try {
   await page.route(/app\.[a-f0-9]+\.js/,async route=>{
     const response=await route.fetch();
     const body=(await response.text()).replace('function openUserGuide(localeOverride){',
-      'window.guideTestSettings=(theme)=>{closeModal();if(theme){ENT.paidTier=()=> "premium";ENT.paidRemaining=()=>86400000;setAppearance(theme,false);}go("settings");};function openUserGuide(localeOverride){');
+      'window.guideTestOpen=openUserGuide;window.guideTestSettings=(theme)=>{closeModal();if(theme){ENT.paidTier=()=> "premium";ENT.paidRemaining=()=>86400000;setAppearance(theme,false);}go("settings");};function openUserGuide(localeOverride){');
     await route.fulfill({response,body});
   });
   const draftRequests=[];
@@ -52,6 +52,9 @@ try {
   assert.equal(await financial(),before);
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=set-lang][data-l=en]').click();
+  assert.equal(await page.locator('[data-act=user-guide]').innerText(),'User guide');
+  assert.equal(await page.locator('[data-act=locale-preview]').innerText(),'Translation preview');
+  if(screenshots)await page.screenshot({path:join(screenshots,'settings-en.png'),fullPage:true});
   await page.locator('[data-act=user-guide]').click();
   assert.equal(await page.locator('.sheet:has([data-guide-content])').getAttribute('lang'),'en');
   if(screenshots)await page.screenshot({path:join(screenshots,'guide-en.png')});
@@ -59,6 +62,9 @@ try {
   assert.ok(await page.locator('[data-guide-index="16"]').isVisible());
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=set-lang][data-l=ru]').click();
+  assert.equal(await page.locator('[data-act=user-guide]').innerText(),'Руководство пользователя');
+  assert.equal(await page.locator('[data-act=locale-preview]').innerText(),'Предпросмотр переводов');
+  if(screenshots)await page.screenshot({path:join(screenshots,'settings-ru.png'),fullPage:true});
   await page.locator('[data-act=user-guide]').click();
   assert.equal(await page.locator('.sheet:has([data-guide-content])').getAttribute('lang'),'ru');
   assert.equal(await page.locator('[data-guide-content] li').count(),41);
@@ -68,13 +74,17 @@ try {
   await page.evaluate(()=>window.guideTestSettings());
   await page.locator('[data-act=locale-preview]').click();
   const initialSample=page.locator('[data-locale-content]');
+  assert.match(await page.locator('#modal .sheet').innerText(),/Тестовый каталог\. Язык приложения не изменится\./);
   await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).waitFor();
   assert.ok(draftRequests.some(url=>url.includes('/locale-hi.')));
   assert.equal(await initialSample.getByText('एक दिन के लिए टालें',{exact:true}).count(),1);
   assert.equal(await initialSample.getByText('स्टॉक में बची मात्रा जाँचें।',{exact:true}).count(),1);
   assert.equal(await initialSample.locator('li').filter({hasText:'एक दिन सोना'}).count(),0);
   const languageBeforePreview=await financial();
-  for(const [locale, label, direction] of [['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr']]){
+  for(const [locale, label, direction] of [
+    ['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr'],
+    ['hi','सेटिंग्स','ltr'],['pt-BR','Configurações','ltr'],['id','Pengaturan','ltr'],['tr','Ayarlar','ltr'],
+  ]){
     await page.locator('[data-locale-preview]').selectOption(locale);
     const sample=page.locator('[data-locale-content]');
     const expectedCount=Number((await sample.locator('p.note').innerText()).split('/')[1]);
@@ -89,6 +99,18 @@ try {
     assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await guide.locator('li').count(),41);
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
+    if(['hi','pt-BR','id','tr'].includes(locale)){
+      const search=guide.locator('[data-guide-search]');
+      await context.setOffline(true);
+      await search.fill('FIFO');
+      await guide.locator('[data-guide-index="17"]').click();
+      assert.match(await guide.locator('[data-guide-content]').innerText(),/160,000|160\.000/);
+      assert.equal(await guide.getByRole('button',{name:'Mundarija',exact:true}).count(),0);
+      await guide.locator('[data-guide-index="18"]').click();
+      await page.evaluate(locale=>window.guideTestOpen(locale),locale);
+      assert.ok((await guide.locator('[data-guide-content] h3').innerText()).startsWith('19.'));
+      await context.setOffline(false);
+    }
     await page.evaluate(()=>window.guideTestSettings());
     await page.locator('[data-act=locale-preview]').click();
   }

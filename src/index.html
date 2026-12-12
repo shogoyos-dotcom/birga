@@ -982,6 +982,11 @@ function applyStyles(root){
 })();
 
 var I18N = {
+  "Tarjima tayyorlanmoqda.": ["Перевод готовится.", "Translation in progress."],
+  "Sinov katalogi. Ilova tili o‘zgarmaydi.": ["Тестовый каталог. Язык приложения не изменится.", "Test catalog. The app language stays the same."],
+  "Tarjima namunalari": ["Предпросмотр переводов", "Translation preview"],
+  "Foydalanish qo‘llanmasi": ["Руководство пользователя", "User guide"],
+  "Yordam": ["Помощь", "Help"],
   "Hisobni o‘chirish so‘rovi": ["Запрос на удаление аккаунта", "Account deletion request"],
   "So‘rov hisobga ta’sir qiladi. Avval zaxira oling va obunani Google Play orqali boshqaring. Guruh yozuvlari boshqa a’zolarga tegishli bo‘lishi mumkin.": ["Сделайте резервную копию и управляйте подпиской в Google Play. Групповые записи могут относиться к другим участникам.", "Back up your data and manage your subscription in Google Play. Group records may concern other members."],
   "Hisobni o‘chirish so‘rovi ushbu buildda yoqilmagan.": ["Запрос на удаление отключён в этой сборке.", "Account deletion requests are disabled in this build."],
@@ -2644,7 +2649,7 @@ function openLocalePreview(){
         content.innerHTML=values.length?'<p class="note" dir="ltr">'+values.length+' / '+Object.keys(I18N).length+'</p><ul>'+
           Object.entries(entries).map(function(row){
             return '<li><span>'+esc(row[1])+'</span><br><small lang="uz" dir="ltr">'+esc(row[0])+'</small></li>';
-          }).join('')+'</ul>':'<p class="note">Tarjima tayyorlanmoqda.</p>';
+          }).join('')+'</ul>':'<p class="note">'+esc(tr('Tarjima tayyorlanmoqda.'))+'</p>';
       }
       select.addEventListener('change',show);
       guideButton.addEventListener('click',function(){openUserGuide(select.value);});
@@ -9040,28 +9045,30 @@ mountFns.settings = function(){
   var cur = document.getElementById('cur');
   if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
 };
+var GUIDE_LABELS={
+  uz:['Foydalanish qo‘llanmasi','Bo‘limlarni qidirish','Mundarija','Oldingi','Keyingi','Bo‘lim topilmadi.'],
+  en:['User guide','Search chapters','Contents','Previous','Next','No chapters found.'],
+  ru:['Руководство пользователя','Поиск по главам','Содержание','Назад','Далее','Главы не найдены.'],
+  ar:['دليل الاستخدام','البحث في الفصول','المحتويات','السابق','التالي','لم يُعثر على فصول.'],
+  ur:['صارف کی رہنما کتاب','ابواب تلاش کریں','فہرست','پچھلا','اگلا','کوئی باب نہیں ملا۔'],
+  es:['Guía de uso','Buscar capítulos','Índice','Anterior','Siguiente','No se encontraron capítulos.'],
+  hi:['उपयोगकर्ता मार्गदर्शिका','अध्याय खोजें','विषय-सूची','पिछला','अगला','कोई अध्याय नहीं मिला।'],
+  'pt-BR':['Guia do usuário','Buscar capítulos','Sumário','Anterior','Próximo','Nenhum capítulo encontrado.'],
+  id:['Panduan pengguna','Cari bab','Daftar isi','Sebelumnya','Berikutnya','Tidak ada bab yang ditemukan.'],
+  tr:['Kullanım kılavuzu','Bölüm ara','İçindekiler','Önceki','Sonraki','Bölüm bulunamadı.']
+};
 function openUserGuide(localeOverride){
   var guides=window.ALLWALLET_GUIDES || {};
   var requested=localeOverride || lang();
   var locale=Object.hasOwn(guides,requested)?requested:'uz';
   var chapters=guides[locale] || [];
   var direction=locale==='ar'||locale==='ur'?'rtl':'ltr';
-  var labels=locale==='en'
-    ? {title:'User guide',search:'Search chapters',index:'Contents',prev:'Previous',next:'Next',empty:'No chapters found.'}
-    : locale==='ru'
-    ? {title:'Руководство пользователя',search:'Поиск по главам',index:'Содержание',prev:'Назад',next:'Далее',empty:'Главы не найдены.'}
-    : locale==='ar'
-    ? {title:'دليل الاستخدام',search:'البحث في الفصول',index:'المحتويات',prev:'السابق',next:'التالي',empty:'لم يُعثر على فصول.'}
-    : locale==='ur'
-    ? {title:'استعمال کی رہنما کتاب',search:'ابواب تلاش کریں',index:'فہرست',prev:'پچھلا',next:'اگلا',empty:'کوئی باب نہیں ملا۔'}
-    : locale==='es'
-    ? {title:'Guía de uso',search:'Buscar capítulos',index:'Índice',prev:'Anterior',next:'Siguiente',empty:'No se encontraron capítulos.'}
-    : {title:'Foydalanish qo‘llanmasi',search:'Bo‘limlarni qidirish',index:'Mundarija',prev:'Oldingi',next:'Keyingi',empty:'Bo‘lim topilmadi.'};
+  var [title,searchLabel,indexLabel,prev,next,empty]=GUIDE_LABELS[locale] || GUIDE_LABELS.uz;
   var chapterKey='allwallet.guide.'+locale+'.chapter';
   var last=-1;
   try{ last=parseInt(ST.get(chapterKey),10); }catch(e){}
-  openModal(labels.title,(locale!==requested?'<p lang="uz">Qo‘llanma o‘zbek tilida ochildi.</p>':'')
-    +'<label>'+labels.search+' <input type="search" data-guide-search></label>'
+  openModal(title,(locale!==requested?'<p lang="uz">Qo‘llanma o‘zbek tilida ochildi.</p>':'')
+    +'<label>'+searchLabel+' <input type="search" data-guide-search></label>'
     +'<div data-guide-content></div>',{onMount:function(root){
       var sheet=root.querySelector('.sheet');
       sheet.lang=locale;
@@ -9076,9 +9083,9 @@ function openUserGuide(localeOverride){
           +chapter[1].trim().split(/\n\s*\n/).map(function(paragraph){
             return '<p>'+esc(paragraph.replace(/\*\*/g,''))+'</p>';
           }).join('')
-          +'<div><button type="button" class="btn" data-guide-index="-1">'+labels.index+'</button> '
-          +(index>0?'<button type="button" class="btn" data-guide-index="'+(index-1)+'">'+labels.prev+'</button> ':'')
-          +(index+1<chapters.length?'<button type="button" class="btn" data-guide-index="'+(index+1)+'">'+labels.next+'</button>':'')+'</div>';
+          +'<div><button type="button" class="btn" data-guide-index="-1">'+indexLabel+'</button> '
+          +(index>0?'<button type="button" class="btn" data-guide-index="'+(index-1)+'">'+prev+'</button> ':'')
+          +(index+1<chapters.length?'<button type="button" class="btn" data-guide-index="'+(index+1)+'">'+next+'</button>':'')+'</div>';
         content.querySelector('h3').focus();
       }
       function list(){
@@ -9087,7 +9094,7 @@ function openUserGuide(localeOverride){
           if(chapter.join(' ').toLocaleLowerCase(locale).indexOf(query)<0)return '';
           return '<li><button type="button" class="link" data-guide-index="'+index+'">'+esc(chapter[0])+'</button></li>';
         }).join('');
-        content.innerHTML=matches?'<ul>'+matches+'</ul>':'<p>'+labels.empty+'</p>';
+        content.innerHTML=matches?'<ul>'+matches+'</ul>':'<p>'+empty+'</p>';
       }
       search.addEventListener('input',list);
       content.addEventListener('click',function(event){
@@ -13279,14 +13286,18 @@ function noteHints(){
 }
 /* Kimdan / kimga — shu ombordagi oldingilari, yangisidan eskisiga.
    Alohida ro‘yxat: prihodda ta‘minotchi, rasxodda klient. */
+function partyNameKey(name){
+  return name.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase().normalize('NFC');
+}
 function partyHints(type){
   var seen=new Set(), out=[], stock=curStock();
   var byId=new Map(stock.map(function(move){return [move.id,move];}));
   stock.slice().reverse().forEach(function(m){
     if(type && stockFlow(m).type!==type)return;
     var t=commercialParty(m,byId);
-    if(!t||seen.has(t.toLowerCase()))return;
-    seen.add(t.toLowerCase());out.push(t);
+    var key=partyNameKey(t);
+    if(!key||seen.has(key))return;
+    seen.add(key);out.push(t);
   });
   return out;
 }
@@ -13967,7 +13978,7 @@ function mvMoves(p){
       var okParty = function(want, type){
         if(stockFlow(m).type!==type)return false;
         var pv=commercialParty(m,byId);
-        return want==='__none' ? pv==='' : pv===want;
+        return want==='__none' ? pv==='' : partyNameKey(pv)===partyNameKey(want);
       };
       if(f.sup && !okParty(f.sup, 'in'))  return false;
       if(f.cli && !okParty(f.cli, 'out')) return false;
@@ -14003,7 +14014,7 @@ function viewMoves(){
   var opts = function(list, cur, type){
     return (bare(type) ? '<option value="__none"'+(cur==='__none'?' selected':'')+'>Tanlanmagan</option>' : '')
       + list.map(function(x){
-          return '<option value="'+esc(x)+'"'+(x===cur?' selected':'')+'>'+esc(x)+'</option>';
+          return '<option value="'+esc(x)+'"'+(partyNameKey(x)===partyNameKey(cur)?' selected':'')+'>'+esc(x)+'</option>';
         }).join('');
   };
   h += '<div class="filters">'
@@ -14193,22 +14204,26 @@ function openStockModal(existing, presetItem, presetType, voice){
         form.cashPaid.readOnly=mode!=='manual';
         if(mode==='full')form.cashPaid.value=form.total.value;
         if(mode==='credit')form.cashPaid.value='0';
+        var excess=!!form.cashKind.value&&mode==='manual'&&parseAmount(form.cashPaid.value)>parseAmount(form.total.value);
+        var warning=tr('Kassa turi va to‘langan summani tekshiring.');
+        var status=root.querySelector('#mhint');
+        form.cashPaid.setCustomValidity(excess?warning:'');
+        if(excess)status.textContent=warning;
+        else if(status.textContent===warning)status.textContent='';
       }
       form.cashMode?.addEventListener('change',syncCashPaid);
+      form.cashPaid?.addEventListener('input',syncCashPaid);
 
       form.cashKind?.addEventListener('change',function(){
         root.querySelector('#cash-paid').hidden=!form.cashKind.value;
+        syncCashPaid();
       });
       /* taklif qilingan narx — foydalanuvchi uni o‘zgartirmagan bo‘lsa, yangilaymiz */
-      var suggested = isEdit ? null : (m.price ? fmtGroups(String(m.price)) : '');
+      var manualPrice=isEdit;
       var suggestPrice = function(){
-        if(isEdit) return;
-        /* bo‘sh bo‘lsa doim taklif qilamiz; aks holda faqat o‘zimiz qo‘ygan
-           narx turgan bo‘lsa — foydalanuvchi yozganiga tegmaymiz */
-        if(form.price.value !== '' && String(form.price.value) !== String(suggested)) return;
+        if(manualPrice) return;
         var np = lastPriceOf(form.itemId.value, type) || '';
-        suggested = np ? fmtGroups(String(np)) : '';
-        form.price.value = suggested;
+        form.price.value = np ? fmtGroups(String(np)) : '';
       };
       /* Kimdan / kimga — tanlanadi yoki yangisi yoziladi (tovarga o‘xshab).
          Prihod va rasxod ro‘yxati alohida: ta‘minotchi va klient. */
@@ -14256,6 +14271,7 @@ function openStockModal(existing, presetItem, presetType, voice){
             x.setAttribute('aria-pressed', x.dataset.t===type);
           });
           suggestPrice();
+          fromPrice();
           fillParty('');          /* ta‘minotchi va klient ro‘yxati alohida */
           paint();
         });
@@ -14270,6 +14286,7 @@ function openStockModal(existing, presetItem, presetType, voice){
           return;
         }
         suggestPrice();
+        fromPrice();
         paint();
       });
       if(form.kassa) form.kassa.addEventListener('change', function(){
@@ -14294,11 +14311,14 @@ function openStockModal(existing, presetItem, presetType, voice){
         if(syncing) return;
         var q = parseQty(form.qty.value), t = parseAmount(totalInp.value);
         var price=stockUnitPrice(q,t);
-        if(price!==null)setVal(form.price,price);
+        if(price!==null){
+          manualPrice=true;
+          setVal(form.price,price);
+        }
         syncCashPaid();
       };
       form.qty.addEventListener('input', function(){ fromPrice(); paint(); });
-      form.price.addEventListener('input', function(){ fromPrice(); paint(); });
+      form.price.addEventListener('input', function(){ manualPrice=true; fromPrice(); paint(); });
       totalInp.addEventListener('input', function(){ fromTotal(); paint(); });
       fromPrice();            /* tahrirlashda summa darrov to‘lsin */
       paint();

@@ -1,8 +1,8 @@
-# Qolgan 14 qo‘llanma uchun paketlar
+# Qo‘llanma paketlari
 
 | Muddat | Paket | Tillar | Topshirish |
 |---|---|---|---|
-| 1-hafta | 01 | hi, pt-BR, id, tr | 41 bobli tahrir, moliyaviy lug‘at va PDF |
+| PHASE 06.1F.2 | 01 | hi, pt-BR, id, tr | Har birida 41 bob, oflayn ko‘rish va A4 PDF |
 | 2-hafta | 02 | fr, bn, vi, de | 41 bobli tahrir, UI atamalari va PDF |
 | 3-hafta | 03 | ja, ko, zh-CN | 41 bobli tahrir, shrift va satr sinovi, PDF |
 | 4-hafta | 04 | it, th, fil | 41 bobli tahrir, shrift va satr sinovi, PDF |

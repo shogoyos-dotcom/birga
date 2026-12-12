@@ -1,0 +1,42 @@
+const protectedToken=/\b(?:UZS|USD|EUR|RUB|KZT|DELETE)\b|\{[^{}]+\}|%[sd]|[0-9]+(?:[.,][0-9]+)*/gu;
+const repeated=/(\S{1,15})(?:\s*\1){8,}/u;
+const corrupt=/[⁇�]/u;
+const expectedScript={
+  hi:/\p{Script=Devanagari}/u, ar:/\p{Script=Arabic}/u, ur:/\p{Script=Arabic}/u,
+  bn:/\p{Script=Bengali}/u, ja:/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u,
+  ko:/\p{Script=Hangul}/u, 'zh-CN':/\p{Script=Han}/u, th:/\p{Script=Thai}/u,
+};
+const documentedTerms=new Map([
+  ['tr/Sizga qaytariladi','Size geri ödenecek'],
+  ['tr/Siz qaytarasiz','Geri ödeyeceksiniz'],
+  ['pt-BR/Sizga qaytariladi','Você receberá de volta'],
+  ['id/Barmoq izi / Face ID','Sidik jari / Face ID'],
+]);
+
+function tokens(text){
+  const normalized=text.replace(/[০-৯٠-٩۰-۹०-९]/gu,digit=>String(
+    digit.codePointAt(0)-[0x09e6,0x0660,0x06f0,0x0966].find(zero=>digit.codePointAt(0)>=zero&&digit.codePointAt(0)<zero+10)
+  )).replace(/\b2[.,\u00a0\u202f ]500\b/g,'2500');
+  return normalized.match(protectedToken)||[];
+}
+
+// These flags require language review. A clean score does not establish meaning.
+export function qualityFlags(code,key,value,source){
+  const flags=[];
+  if(corrupt.test(value))flags.push('corrupt');
+  if(!/\p{L}/u.test(value))flags.push('no-text');
+  if(repeated.test(value))flags.push('repetition');
+  const script=expectedScript[code];
+  const body=value.replace(/\b(?:AllWallet|Google|Android|Chrome|Face ID|PIN|FIFO|CSV|XLSX|PDF|OCR|[A-Z]{2,})\b/g,'');
+  if(script && /\p{L}/u.test(body) && !script.test(body))flags.push('script');
+  if(!script && /[\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Thai}\p{Script=Bengali}\p{Script=Hangul}]/u.test(body))flags.push('script');
+  const actual=tokens(value);
+  for(const token of tokens(source)){
+    const index=actual.indexOf(token);
+    if(index<0){flags.push('protected-token');break;}
+    actual.splice(index,1);
+  }
+  const expected=documentedTerms.get(code+'/'+key);
+  if(expected && value!==expected)flags.push('reviewed-meaning');
+  return flags;
+}

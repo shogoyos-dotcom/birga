@@ -1,6 +1,6 @@
 # HANDOFF — Birga Hamyon
 
-PHASE 06.1F.1: qaytarish asl tijoriy yo‘nalish bilan filtrlanadi. Narx taklifi faol xaridlardan olinadi. Lokalizatsiya 09–10 paketlari 1 494 bo‘sh qiymatni yopdi. 17 yangi til QA namunasida, faol i18n uz/ru/en. Oltita 41 bobli qo‘llanma va PDF yangilandi.
+PHASE 06.1F.2: ombor narx taklifi jami va to‘liq to‘lovni yangilaydi. Qisman to‘lov saqlanadi va limit oshsa ogohlantirish chiqadi. Nom filtrlari NFC, bo‘shliq va registrni bir xil qoida bilan tekshiradi. 17 til QA preview’da, faol i18n uz/ru/en. O‘nta 41 bobli qo‘llanma va PDF mavjud. Xiaomi hamda v0.5.12 ustidan yangilash NOT VERIFIED.
 
 PHASE 06.1E.4: kassa qoralamasi guruh va harakat ID orqali tekshiriladi. Ombor hisobi sana, yaratilgan vaqt va ID bo‘yicha tartiblanadi. Eski vaqtsiz yozuvlar o‘z tartibida, qaytarishlar sof hisobotda teskari aks etadi. Android CI’ga alohida API 36 / 16 KB ishga tushirish sinovi qo‘shildi.
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {qualityFlags} from './localization-quality.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('../docs/localization/catalog-04-13.json');
@@ -78,6 +79,14 @@ assert.equal(glossary.locales.hi[glossary.terms.indexOf('snooze_day')],'एक �
 assert.equal(reviewed.locales.hi[reviewed.keys.indexOf('Ombor qoldig‘ini tekshiring.')],'स्टॉक में बची मात्रा जाँचें।');
 const english = new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
   .map(([,key,pair])=>[JSON.parse(key),JSON.parse(pair)[1]]));
+const catalogRows=new Map(locales.map(({code},index)=>[
+  code,new Map(Object.entries(messages).map(([key,values])=>[key,values[index]]))
+]));
+const findings=[];
+function inspect(code,key,value){
+  const flags=qualityFlags(code,key,value,english.get(key)||key);
+  if(flags.length)findings.push({code,key,value,flags});
+}
 const preservedTokens=/AllWallet|SQLite|Supabase|Google Play|AI Smart Check|AI Voice|Android|Chrome|(?<![A-Za-z0-9])(?:SQL|UZS|USD|EUR|RUB|KZT|SHA-256|XLSX|CSV|PDF|FIFO|OCR|PIN|DELETE)(?![A-Za-z0-9])|[←→›+]|\{[^{}]+\}|%[sd]|[0-9]+(?:[.,][0-9]+)*/gu;
 for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=>/^\d{2}\.json$/.test(name)) : []) {
   const drafts = JSON.parse(read(`../docs/localization/drafts/${filename}`));
@@ -102,6 +111,9 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
       }
       seen.get(code).add(key);
       packet.add(key);
+      inspect(code,key,value);
+      if(!catalogRows.has(code))catalogRows.set(code,new Map());
+      catalogRows.get(code).set(key,value);
     }
   }
   assert.ok(packet.size>=100 && packet.size<=200, `Invalid packet size: ${filename}/${packet.size}`);
@@ -109,6 +121,8 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
 }
 
 const reviewedKeys=new Set([...reviewed.keys,...Object.keys(reviewed.terms)]);
+const financialReview=JSON.parse(read('../docs/localization/reviewed-phase06.1F.2.json'));
+assert.deepEqual(Object.keys(financialReview),['hi','pt-BR','id','tr']);
 const total=legacyKeys.size;
 const app=vm.createContext({state:{settings:{lang:'uz'}}});
 vm.runInContext(source.slice(source.indexOf('var LANGS ='),source.indexOf('/* harf hisoblanadigan')),app);
@@ -116,11 +130,19 @@ const guideManifest=JSON.parse(read('../docs/user-guide/locales.json'));
 assert.deepEqual(guideManifest,['uz','ru','en',...draftLocales]);
 const coverage=[...draftLocales].map(code=>{
   const baseline=locales.some(locale=>locale.code===code)?keys:[];
-  const draft=new Set([...baseline,...(seen.get(code)||[])].filter(key=>!reviewedKeys.has(key)));
-  const missing=[...legacyKeys].filter(key=>!draft.has(key)&&!reviewedKeys.has(key));
+  const verified=new Set([...reviewedKeys,...(financialReview[code]||[])]);
+  for(const key of financialReview[code]||[]){
+    assert.ok(!reviewedKeys.has(key)&&catalogRows.get(code).has(key),`Invalid manual review entry: ${code}/${key}`);
+  }
+  const draft=new Set([...baseline,...(seen.get(code)||[])].filter(key=>!verified.has(key)));
+  const missing=[...legacyKeys].filter(key=>!draft.has(key)&&!verified.has(key));
   app.state.settings.lang=code;
   const active=app.LANGS.some(([locale])=>locale===code)&&app.lang()===code;
-  return {code,draft:draft.size,reviewed:reviewedKeys.size,missing,integrated:active?draft.size+reviewedKeys.size:0};
+  const combined=catalogRows.get(code);
+  for(const [key,term] of Object.entries(reviewed.terms))combined.set(key,glossary.locales[code][glossary.terms.indexOf(term)]);
+  reviewed.keys.forEach((key,i)=>combined.set(key,reviewed.locales[code][i]));
+  const suspicious=[...combined].filter(([key,value])=>qualityFlags(code,key,value,english.get(key)||key).length).length;
+  return {code,draft:draft.size,reviewed:verified.size,suspicious,missing,integrated:active?draft.size+verified.size:0};
 });
 const missingTotal=coverage.reduce((sum,row)=>sum+row.missing.length,0);
 const missingKeys=new Set(coverage.flatMap(row=>row.missing));
@@ -141,10 +163,10 @@ const table=[
   total+' noyob UI kalit · '+coverage.length+' yangi til · '+total*coverage.length+' zarur qiymat · '+totals.draft+
     ' qoralama · '+totals.reviewed+' tekshirilgan · '+missingTotal+' yetishmaydi · '+missingKeys.size+' ochiq kalit.',
   '',
-  '| Til | Qoralama | Tekshirilgan | Yetishmaydi | Faol i18n | Qo‘llanma | PDF |',
-  '|---|---:|---:|---:|---:|---|---|',
-  ...guideManifest.slice(0,3).map(code=>'| '+code+' | — | — | 0 | '+total+' | '+guideColumns(code)+' |'),
-  ...coverage.map(row=>'| '+row.code+' | '+row.draft+' | '+row.reviewed+' | '+row.missing.length+' | '+row.integrated+' | '+guideColumns(row.code)+' |'),
+  '| Til | Qoralama | Tekshirilgan | Shubhali | Yetishmaydi | Faol i18n | Qo‘llanma | PDF |',
+  '|---|---:|---:|---:|---:|---:|---|---|',
+  ...guideManifest.slice(0,3).map(code=>'| '+code+' | — | — | — | 0 | '+total+' | '+guideColumns(code)+' |'),
+  ...coverage.map(row=>'| '+row.code+' | '+row.draft+' | '+row.reviewed+' | '+row.suspicious+' | '+row.missing.length+' | '+row.integrated+' | '+guideColumns(row.code)+' |'),
 ].join('\n');
 const statusFile=new URL('../docs/localization/LOCALIZATION-STATUS.md',import.meta.url);
 const status=read('../docs/localization/LOCALIZATION-STATUS.md').replace(/\r\n/g,'\n');
@@ -155,4 +177,13 @@ ${table}
 <!-- /localization-coverage -->`);
 if(process.argv.includes('--write-status'))writeFileSync(statusFile,updated);
 if(process.argv.includes('--check-status'))assert.equal(status,updated,'Regenerate LOCALIZATION-STATUS.md with --write-status');
+for(const {code} of locales)for(const [key,value] of Object.entries(messages))inspect(code,key,value[locales.findIndex(locale=>locale.code===code)]);
+if(process.argv.includes('--quality-report'))console.log(JSON.stringify(findings,null,2));
+assert.deepEqual(findings,[],'Repair flagged packet translations; use --quality-report');
+assert.ok(coverage.every(row=>row.suspicious===0),'Repair flags in the effective locale catalogs');
+assert.deepEqual(qualityFlags('hi','test','⁇ �','Example'),['corrupt','no-text']);
+assert.ok(qualityFlags('tr','test','söz '.repeat(10),'Example').includes('repetition'));
+assert.ok(qualityFlags('id','test','nilai','Value UZS 20 {amount}').includes('protected-token'));
+assert.ok(qualityFlags('hi','test','English despite locale','Example').includes('script'));
+assert.ok(qualityFlags('tr','Sizga qaytariladi','Sizin için öfkeli','Owed to you').includes('reviewed-meaning'));
 console.log(`PASS — ${total} keys, ${totals.draft} drafts, ${totals.reviewed} reviewed values, ${missingTotal} gaps over ${missingKeys.size} keys`);

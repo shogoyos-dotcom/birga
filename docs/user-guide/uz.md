@@ -1,6 +1,6 @@
 # AllWallet foydalanish qo‘llanmasi
 
-Qo‘llanma loyihasi · AllWallet 0.5.12 · Misollardagi odamlar, tovarlar va summalar sun’iy.
+Qo‘llanma loyihasi · AllWallet 0.5.13 · Misollardagi odamlar, tovarlar va summalar sun’iy.
 
 ## 01. AllWallet haqida
 
@@ -75,6 +75,8 @@ Ombordagi tovar qo‘shish shaklida nom va o‘lchov birligini to‘ldiring. Tak
 ## 17. Prihod/Rasxod
 
 Ombor kirimi yoki chiqimida tovar, miqdor, narx va sanani tekshiring. Misol uchun, 100 000 dona termoetiketkani 5 so‘mdan qabul qilish tannarxi 500 000 so‘m. Keyin 20 000 donadan sotilsa, qaytarish bo‘lmaganda 80 000 dona qoladi.
+
+2 dona mahsulot 10 000 so‘mdan 20 000 so‘m turadi. Narxi 15 000 so‘m bo‘lgan tovarni tanlasangiz, avtomatik taklif va to‘liq to‘lov 30 000 so‘mga yangilanadi. Qo‘lda yozilgan narx va qisman to‘lov saqlanadi.
 
 ## 18. FIFO tannarxi va foyda
 
