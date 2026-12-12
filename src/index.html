@@ -14319,7 +14319,11 @@ function openStockModal(existing, presetItem, presetType, voice){
         syncCashPaid();
       };
       form.qty.addEventListener('input', function(){ fromPrice(); paint(); });
-      form.price.addEventListener('input', function(){ manualPrice=true; fromPrice(); paint(); });
+      form.price.addEventListener('input', function(){
+        manualPrice=isEdit||form.price.value.trim()!=='';
+        fromPrice();
+        paint();
+      });
       totalInp.addEventListener('input', function(){ fromTotal(); paint(); });
       fromPrice();            /* tahrirlashda summa darrov to‘lsin */
       paint();
