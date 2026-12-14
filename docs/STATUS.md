@@ -1,13 +1,13 @@
 # STATUS — AllWallet
 
-**Oxirgi yangilanish:** 2026-12-14 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
+**Oxirgi nashr** v0.5.17 QA · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
 ## Hozirgi bosqich
 
-**PHASE 06.1F.5 — v0.5.16 (516) QA.** 20 tilda 41 bobdan, jami 820 bob va 20 A4 PDF. IT, TH, FIL uchun 831 tadan UI matni manba va ekran konteksti bilan solishtirildi. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinov dalillari](../screenshots/phase06.1F.5/).
+**PHASE 06.1F.6 — v0.5.17 (517) QA.** ES, AR va UR kataloglarining barcha matnlari AI yordamida kontekst bilan tekshirildi. Obuna sinovi uchun boshqa kataloglar ham tekshirildi. Arab va urdu tili namunalari hamda qo‘llanmalari RTL rejimida. [Til auditi](localization/LOCALIZATION-STATUS.md) · [20 ta qo‘llanma](localization/USER-GUIDE-PACKETS.md) · [Dalillar](../screenshots/phase06.1F.6/).
 
-Faol interfeys tillari uz, ru va en. Boshqa 17 til QA rejimida. Qoralamalar va xeshga bog‘lanmagan eski qaydlar keyingi tekshiruvda qoladi. [Oldingi bosqichlar](CHANGELOG.md).
+Faol interfeys tillari uz, ru va en. 17 til faqat QA rejimida. Ona tili mutaxassisi tasdig‘i olinmagan. Keyingi paket IT, TH va FIL dagi 251 tadan qoralama. [Oldingi bosqichlar](CHANGELOG.md).
 
 **PHASE 06.1E.4 — v0.5.11 QA.** Sahifadan mustaqil kassa qoralamasi, FIFO sinxron tartibi, sof qaytarish hisobi va ovozli apostroflar. [Regressiya](../tests/100-financial-consistency.mjs) · [Brauzer](../tests/101-consistency-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.4/).
 
@@ -23,7 +23,7 @@ Faol interfeys tillari uz, ru va en. Boshqa 17 til QA rejimida. Qoralamalar va x
 
 **PHASE 06.1D — v0.5.5 debug.** AllWallet splash resursi API 31+ ga ulandi, fon #03120F va Android 15+ tizim insetlari qo‘llandi. Yangi o‘rnatishda qorong‘i Emerald Glass. Qolgan 7 mavzu uchun tasdiqlangan pulli Premium yoki Business talab qilinadi. Xiaomi 11T Android 14 da v0.5.4 → v0.5.5 yangilanishi, splash va bosh ekran tekshirildi. Xiaomi 14T Pro va Android 16 runtime NOT VERIFIED. [Dalillar](DEVICE-TEST-RESULTS.md).
 
-**PHASE 06.1C davom etmoqda.** Uz/en/ru/ar/ur/es tillarida 41 bobli oflayn qo‘llanmalar va [A4 PDF loyihalari](user-guide/pdf/) mavjud. [Til holati](localization/LOCALIZATION-STATUS.md) 8 paket, tekshirilgan matnlar va faol tillarni alohida hisoblaydi. 508 qiymat yetishmaydi; yangi tillar faollashtirilmagan. Arab va urdu sinov namunalari RTL, to‘liq RTL va reliz ochiq.
+**PHASE 06.1C → F.6.** 20 tilda 41 bobdan 820 bob va [20 ta PDF](user-guide/pdf/). Ochiq ishlar [yo‘l xaritasida](ROADMAP.md).
 
 **PHASE 06.1B — staging va qurilma verifikatsiyasi.** Lokal staging overlay production refini rad etadi. [Staging](STAGING-SETUP.md) · [Qurilma dalillari](DEVICE-TEST-RESULTS.md) · [Backup/restore](DEBUG-BACKUP-RESTORE.md). Xiaomi 14T Pro / Android 16 (4 KB) da v0.5.3 ishga tushirildi va SQLite xatosi topildi. v0.5.4 tuzatildi; qurilmada qayta tekshirish va backendli sinovlar NOT VERIFIED.
 
@@ -66,4 +66,4 @@ Moliyaviy yozuvlar o‘zgarmaydi. Masofaviy provayder ulanmagan.
 
 [Ovoz va Smart Check tarixi](https://github.com/shogoyos-dotcom/birga/blob/cc820dbfb370cb37a090b2cf1b011fb53fc27f35/docs/STATUS.md#L69) · [Sozlash](SMART-CHECK-SETUP.md)
 
-BILLING_ON=false, ADS_ON=false, TIERS_PENDING=true. Masofaviy AI o‘chiq. Xiaomi, kamera, mikrofon va biometrika bo‘yicha 516 qurilma sinovi NOT VERIFIED.
+BILLING_ON=false, ADS_ON=false, TIERS_PENDING=true. Masofaviy AI o‘chiq. Xiaomi, kamera, mikrofon va biometrika bo‘yicha 517 qurilma sinovi NOT VERIFIED.

@@ -6,7 +6,11 @@ Monetizatsiya va AI rejasi **alohida**:
 
 ## Davom etmoqda
 
-PHASE 06.1C da o‘zbekcha oflayn qo‘llanma loyihasi qo‘shildi. Qolgan tarjimalar, lokalizatsiyalangan PDF va Play materiallari, premium sozlamalar va reliz tekshiruvi ochiq. [Til holati](localization/LOCALIZATION-STATUS.md).
+**PHASE 06.1F.6.** 06.1C da boshlangan [oflayn qo‘llanmalar va A4 PDFlar](localization/USER-GUIDE-PACKETS.md) 20 tilda mavjud, har birida 41 bob. ES, AR va UR interfeys matnlari xeshli mazmuniy tekshiruvdan o‘tgan. Bu tillar ham 17 ta QA tili qatorida qoladi.
+
+- Navbatdagi paket IT, TH va FIL tillarida qolgan 251 tadan matn. Keyin JA, KO, zh-CN qoralamalari, boshqa tillardagi matn va eski qaydlar. [Hisob](localization/LOCALIZATION-STATUS.md) katalogdan olinadi.
+- Ona tili mutaxassislari bilan tekshirish, ommaviy til tanlovidan oldin to‘liq interfeys va RTL oqimlari, Play materiallari.
+- Alohida QA profilida Xiaomi yangilanishi, oflayn qayta ochish, kamera va OCR, ovozli tuzatishlar hamda biometrikadan muqobil qulfga qaytish.
 
 ## Bajarilgan
 

@@ -1,9 +1,7 @@
 # HANDOFF — AllWallet
 
-**PHASE 06.1F.5** · [PR #47](https://github.com/shogoyos-dotcom/birga/pull/47) ochiq. Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md), [DATA_SAFETY](DATA_SAFETY.md).
+**06.1F.6 · 517 QA** · [PR #47](https://github.com/shogoyos-dotcom/birga/pull/47). Avval [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md), [DATA_SAFETY](DATA_SAFETY.md).
 
-[Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) 20/20. [UI auditi](localization/LOCALIZATION-STATUS.md) bo‘yicha qoralamalar va eski qaydlarni mazmunan tekshiring. Qayta tekshirmasdan xesh yangilamang. 17 til QA rejimida qolsin.
+[20 qo‘llanma](localization/USER-GUIDE-PACKETS.md). ES/AR/UR xeshli, 17 til QA rejimida. Keyingi [paket](localization/LOCALIZATION-STATUS.md) IT/TH/FIL qoralamalari. Mazmuniy tahrirsiz xesh yangilamang. To‘liq RTL va mutaxassis tasdig‘i ochiq.
 
-[Sinov sozlamalari](../tests/upgrade-release.json) 515 → 516. [Dalillar](../screenshots/phase06.1F.5/). Yangi buildda target.commit va target.sha256 ni olib tashlang. Ular faqat imzolangan oldingi commitni qayta sinash uchun. Teg, baseline, versiyalar va tillarni moslang. Faqat muvaffaqiyatli CI artefaktini [doimiy kalit](DEBUG-BACKUP-RESTORE.md) bilan imzolang. APK va SHA-256 ni alohida GitHub QA pre-release ga yuklang. Imzoli yangilanish majburiy.
-
-Xiaomi sinovi faqat alohida QA profilida. Production, haqiqiy hisoblar, main va Play taqiqlangan.
+[516 → 517](../tests/upgrade-release.json) uchun 516 manbasi 41e919c, QA commiti 2d6e8c6. [Natijalar](../screenshots/phase06.1F.6/). Har bosqichda muvaffaqiyatli CI artefaktini [doimiy kalit](DEBUG-BACKUP-RESTORE.md) bilan imzolang. APK va SHA-256 faylini alohida GitHub QA pre-release ga yuklang. Ustidan yangilash majburiy. Xiaomi faqat QA profilida. Production, haqiqiy hisob, main va Play taqiqlangan.
