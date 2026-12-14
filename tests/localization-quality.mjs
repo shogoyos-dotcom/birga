@@ -36,6 +36,13 @@ export function qualityFlags(code,key,value,source){
     if(index<0){flags.push('protected-token');break;}
     actual.splice(index,1);
   }
+  // False friends in F.4. These are wrong in inventory, debt and plan contexts.
+  const stockOrShare=/ombor|tovar|qoldiq|zaxira|ulush|nisbat|harakat|sotilgan|guruh to‘lovlari/i.test(key);
+  if(['ja','ko','zh-CN'].includes(code) && (
+    (stockOrShare && /株式|주식|股票|発明|发明|발명|インベンチャー|인테리어/u.test(value)) ||
+    (/sinov|obuna|kirish|chiqish|kirilyapti/i.test(key) && /裁判|審判|审判|재판|서명/u.test(value)) ||
+    (/qaytar/i.test(key) && /发誓/u.test(value))
+  ))flags.push('reviewed-meaning');
   const expected=documentedTerms.get(code+'/'+key);
   if(expected && value!==expected)flags.push('reviewed-meaning');
   return flags;
