@@ -4,11 +4,18 @@
 
 | Paket | Tillar | Manba, oflayn va PDF | Mazmuniy tekshiruv | PDF ko‘rinishi |
 |---|---|---|---|---|
-| Avvalgi | uz, ru, en, es, ar, ur | 6 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
+| Avvalgi | uz, ru, en | 3 × 41 bob | Avvalgi nashr | A4 va manzillar |
+| F.6 tahriri | es, ar, ur | 3 × 41 bob | Qarz, kassa, FIFO, qaytarish, obuna, o‘chirish va zaxira ko‘rsatmalari AI yordamida solishtirildi | 27 sahifa va 123 manzil, matn va shriftlar |
 | 01 | hi, pt-BR, id, tr | 4 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
 | 02 | fr, bn, vi, de | 4 × 41 bob | 164 bob manba va amaldagi ekranlar bilan qayta solishtirildi | 34 sahifa, 164 manzil, tanlangan sahifalar vizual ko‘rildi |
 | 03 | ja, ko, zh-CN | 3 × 41 bob | 123 yangi bob, UI amallari va misollar solishtirildi | 26 sahifa, 123 manzil, CJK harflari va tanlangan sahifalar tekshirildi |
 | 04 | it, th, fil | 3 × 41 bob | 123 bob va misollar AI yordamida tekshirildi | 27 sahifa ochib ko‘rildi, 123 manzil va asosiy matn manba bilan solishtirildi |
+
+## 06.1F.6 tekshiruvlari
+
+- Uchta tahrirlangan nashrda import mahalliy ma’lumotlarni almashtirishi va guruh kassasi shaxsiy hamyondan ajratilishi tushuntirildi. 20 × 41 bob. Yangi qo‘llanma tili qolmagan.
+- [PDF testi](../../tests/guide-pdf-check.py) 172 sahifani qayta chizadi. 820 havola, A4 chegaralari va yangi 27 sahifada shriftlar, sarlavhalar va matn tekshiriladi. Arab va urdu harf birikmalari ActualText orqali o‘qiladi. Raqamlar va lotincha nomlar satr ichida alohida yo‘nalishda qoladi. Mundarija va moliyaviy misollar sahifalari ko‘zdan kechirildi.
+- [Sinov dalillari](../../screenshots/phase06.1F.6/) ilovadagi oflayn nusxa, 150% matn va PDF tasvirlarini ajratadi. Tashqi shrift talab qilinmaydi. Ona tili mutaxassisi tasdig‘i olinmagan.
 
 ## 06.1F.5 tekshiruvlari
 

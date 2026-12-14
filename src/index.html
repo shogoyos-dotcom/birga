@@ -196,6 +196,26 @@
   #screen{padding:0 16px 132px}
   [data-guide-content]{overflow-wrap:anywhere}
   [data-guide-content] .link{text-align:start;white-space:normal}
+  .sheet[dir=rtl], [data-locale-content][dir=rtl], [data-locale-guide][dir=rtl]{
+    font-family:Tahoma,'Noto Sans Arabic',Arial,sans-serif;line-height:1.85;letter-spacing:normal
+  }
+  .sheet[dir=rtl] :is(h2,h3,.link,.btn), [data-locale-guide][dir=rtl]{
+    font-family:inherit;line-height:1.75;letter-spacing:normal;white-space:normal;
+    max-width:100%;overflow-wrap:anywhere
+  }
+  .sheet[dir=rtl] .close-x{flex:none}
+  .sheet[dir=rtl] [data-guide-content] .link{
+    background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
+    font-size:inherit;cursor:pointer;min-height:44px;padding:5px 10px;margin-block:2px
+  }
+  .sheet[dir=rtl] .sheet-h h2{font-family:inherit;min-width:0}
+  .sheet[dir=rtl] [data-guide-content]>div{display:flex;flex-wrap:wrap;gap:6px}
+  .sheet[dir=rtl] [data-guide-content] ul,[data-locale-content][dir=rtl] ul{
+    padding-inline-start:1.25em;text-align:start
+  }
+  .sheet[dir=rtl] bdi,[data-locale-content][dir=rtl] bdi{white-space:normal}
+  .sheet[dir=rtl] .guide-number,[data-locale-content][dir=rtl] .guide-number{white-space:nowrap}
+  [data-locale-content][dir=rtl] small{display:block;text-align:start}
   .sheet:lang(th) [data-guide-content]{line-height:1.8;word-break:normal}
   .sheet:lang(th) [data-guide-content] .link{line-height:1.7}
   .sheet:lang(ko) [data-guide-content]{word-break:keep-all}
@@ -2615,6 +2635,15 @@ function langCard(){
     + '</div><button type="button" class="link" data-act="locale-preview">Tarjima namunalari</button></div>';
 }
 
+// Keep amounts, dates, identifiers and Latin names in reading order. Only
+// wrap escaped runs; markup and directional controls never enter the catalog.
+function previewText(value,rtl){
+  if(!rtl)return esc(value);
+  var parts=String(value).split(/([+\u2212-]?\d+(?:[.,:/-]\d+|[ \u00a0\u202f]\d{3})*(?:[ \u00a0\u202f](?:UZS|USD|EUR|RUB|KZT))?%?|[A-Za-z]+(?:[.-][A-Za-z0-9]+)*(?: [A-Za-z]+(?:[.-][A-Za-z0-9]+)*)*)/g);
+  return parts.map(function(part,i){
+    return i%2?'<bdi dir="ltr"'+(/^[+−0-9-]/.test(part)?' class="guide-number"':'')+'>'+esc(part)+'</bdi>':esc(part);
+  }).join('');
+}
 function openLocalePreview(){
   var catalog=window.ALLWALLET_LOCALE_CATALOG || {locales:[],messages:{}};
   var options=catalog.locales.concat(PLANNED_LOCALES.map(function(locale){
@@ -2637,6 +2666,7 @@ function openLocalePreview(){
         guideButton.hidden=!Object.hasOwn(window.ALLWALLET_GUIDES || {},locale.code);
         if(!guideButton.hidden){
           guideButton.lang=locale.code;
+          guideButton.dir=locale.dir;
           guideButton.textContent=GUIDE_LABELS[locale.code][0];
         }
         var index=catalog.locales.indexOf(locale);
@@ -2659,7 +2689,7 @@ function openLocalePreview(){
         content.dir=values.length?locale.dir:'ltr';
         content.innerHTML=values.length?'<p class="note" dir="ltr">'+values.length+' / '+Object.keys(I18N).length+'</p><ul>'+
           Object.entries(entries).map(function(row){
-            return '<li><span>'+esc(row[1])+'</span><br><small lang="uz" dir="ltr">'+esc(row[0])+'</small></li>';
+            return '<li><span>'+previewText(row[1],locale.dir==='rtl')+'</span><br><small lang="uz" dir="ltr">'+esc(row[0])+'</small></li>';
           }).join('')+'</ul>':'<p class="note">'+esc(tr('Tarjima tayyorlanmoqda.'))+'</p>';
       }
       select.addEventListener('change',show);
@@ -9094,6 +9124,7 @@ function openUserGuide(localeOverride){
       var sheet=root.querySelector('.sheet');
       sheet.lang=locale;
       sheet.dir=direction;
+      var rtl=direction==='rtl';
       var search=root.querySelector('[data-guide-search]');
       var content=root.querySelector('[data-guide-content]');
       function show(index){
@@ -9101,21 +9132,22 @@ function openUserGuide(localeOverride){
         var chapter=chapters[index];
         sheet.setAttribute('aria-label',title+' — '+chapter[0]);
         try{ ST.set(chapterKey,String(index)); }catch(e){}
-        content.innerHTML='<h3 tabindex="-1">'+esc(chapter[0])+'</h3>'
+        content.innerHTML='<h3 tabindex="-1">'+previewText(chapter[0],rtl)+'</h3>'
           +chapter[1].trim().split(/\n\s*\n/).map(function(paragraph){
-            return '<p>'+esc(paragraph.replace(/\*\*/g,''))+'</p>';
+            return '<p>'+previewText(paragraph.replace(/\*\*/g,''),rtl)+'</p>';
           }).join('')
           +'<div><button type="button" class="btn" data-guide-index="-1">'+indexLabel+'</button> '
           +(index>0?'<button type="button" class="btn" data-guide-index="'+(index-1)+'">'+prev+'</button> ':'')
           +(index+1<chapters.length?'<button type="button" class="btn" data-guide-index="'+(index+1)+'">'+next+'</button>':'')+'</div>';
-        content.querySelector('h3').focus();
+        content.querySelector('h3').focus({preventScroll:true});
+        sheet.querySelector('.sheet-b').scrollTop=0;
       }
       function list(){
         sheet.setAttribute('aria-label',title);
         var query=search.value.trim().normalize('NFC').toLocaleLowerCase(locale);
         var matches=chapters.map(function(chapter,index){
           if(chapter.join(' ').normalize('NFC').toLocaleLowerCase(locale).indexOf(query)<0)return '';
-          return '<li><button type="button" class="link" data-guide-index="'+index+'">'+esc(chapter[0])+'</button></li>';
+          return '<li><button type="button" class="link" data-guide-index="'+index+'" aria-label="'+esc(chapter[0])+'">'+previewText(chapter[0],rtl)+'</button></li>';
         }).join('');
         content.innerHTML=matches?'<ul>'+matches+'</ul>':'<p>'+empty+'</p>';
       }

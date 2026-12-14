@@ -30,14 +30,14 @@ def compact(text):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text))
 
 
-def thai_text(page, glyphs):
-    # Chromium supplies the logical spelling of positioned Thai clusters via
-    # /ActualText. Plain ToUnicode extraction can lose a tone or repeat a cluster.
-    chars = [g['text'] for g in glyphs]
-    logical = []
+def shaped_text(page, glyphs, rtl):
+    # Chromium maps joined glyphs to logical clusters using ActualText.
+    lines = {}
     start = None
     pos = 0
     for args, op in page.get_contents().operations:
+        if op == b'Tm':
+            y = round(float(args[-1]))
         if op == b'Tf':
             font = page['/Resources']['/Font'][args[0]]
             assert font['/Subtype'] == '/Type0' and font['/Encoding'] == '/Identity-H'
@@ -45,22 +45,32 @@ def thai_text(page, glyphs):
             assert start is None
             start, replacement = pos, args[1]['/ActualText']
         if op in (b'Tj', b'TJ'):
-            values = args if op == b'Tj' else args[0]
-            for s in values:
-                if not isinstance(s, (bytes, str)):
+            for s in (args if op == b'Tj' else args[0]):
+                if not isinstance(s, (str, bytes)):
                     continue
                 raw = s if isinstance(s, bytes) else s.original_bytes
                 assert len(raw) % 2 == 0
                 end = pos + len(raw)//2
                 if start is None:
-                    logical.extend(chars[pos:end])
+                    lines.setdefault(y, []).extend(g['text'] for g in glyphs[pos:end])
                 pos = end
         if op == b'EMC' and start is not None:
             assert pos > start
-            logical.append(replacement)
+            lines.setdefault(y, []).append(replacement)
             start = None
-    assert start is None and pos == len(chars), (pos, len(chars))
-    return ''.join(logical)
+    assert start is None and pos == len(glyphs), (pos, len(glyphs))
+    # The page counter is the last printed line on each body page.
+    footer = lines.pop(next(reversed(lines)))
+    assert re.fullmatch(r'\d+/\d+', compact(''.join(footer)))
+    return ''.join(''.join(reversed(line) if rtl else line) for line in lines.values())
+
+
+def rtl_reference(text):
+    # Compare against the PDF's visual sequence after reversing each RTL
+    # line. Latin and numeric islands were printed left-to-right.
+    pattern = (r'[+\u2212-]?\d+(?:[.,:/-]\d+|[ \u00a0\u202f]\d{3})*'
+               r'(?:[ \u00a0\u202f](?:UZS|USD|EUR|RUB|KZT))?%?|[A-Za-z]+(?:[.-][A-Za-z0-9]+)*(?: [A-Za-z]+(?:[.-][A-Za-z0-9]+)*)*')
+    return compact(re.sub(pattern, lambda token: token[0][::-1], text))
 
 
 def current_text(file, reader, code):
@@ -72,7 +82,10 @@ def current_text(file, reader, code):
                 if '/DescendantFonts' in font:
                     font = font['/DescendantFonts'][0].get_object()
                 assert any(f'/FontFile{x}' in font['/FontDescriptor'] for x in ['', '2', '3']), code
-            raw = thai_text(page, layout.chars) if code == 'th' else page.extract_text()
+            if code in {'th','ar','ur'}:
+                pages.append(compact(shaped_text(page, layout.chars, code!='th')))
+                continue
+            raw = page.extract_text()
             pages.append(compact(re.sub(r'\d+\s*/\s*\d+\s*$', '', raw)))
     return pages
 
@@ -113,13 +126,16 @@ for code in manifest:
     if code in {'ja','ko','zh-CN'}:
         chars = lambda s:re.findall(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]',s)
         assert chars(''.join(texts[2:]))==chars(body), code
-    if code in current:
-        assert edition==release['target']['version'], code
+    if code in current or code in {'th','ar','ur','it','fil'}:
+        if code in current:
+            assert edition==release['target']['version'], code
+        reference = rtl_reference if code in {'ar','ur'} else compact
         contents,*pages = current_text(file,reader,code)
         for n,title in enumerate(titles,1):
-            assert compact(title) in contents, (code,'index',n)
-            assert compact(title) in pages[targets[f'/chapter-{n:02}']-2], (code,'heading',n)
-        assert ''.join(pages)==compact(body), code+' PDF body does not match Markdown'
-        latest += len(texts)
+            assert reference(title) in contents, (code,'index',n)
+            assert reference(title) in pages[targets[f'/chapter-{n:02}']-2], (code,'heading',n)
+        assert ''.join(pages)==reference(body), code+' PDF body does not match Markdown'
+        if code in current:
+            latest += len(texts)
     print(code,edition,len(texts),'A4 pages and 41 targets OK')
 print('PASS',len(manifest),'locales,',41*len(manifest),'links,',count,'pages rendered,',latest,'new edition pages checked')

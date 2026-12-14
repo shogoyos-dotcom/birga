@@ -169,6 +169,26 @@
   #screen{padding:0 16px 132px}
   [data-guide-content]{overflow-wrap:anywhere}
   [data-guide-content] .link{text-align:start;white-space:normal}
+  .sheet[dir=rtl], [data-locale-content][dir=rtl], [data-locale-guide][dir=rtl]{
+    font-family:Tahoma,'Noto Sans Arabic',Arial,sans-serif;line-height:1.85;letter-spacing:normal
+  }
+  .sheet[dir=rtl] :is(h2,h3,.link,.btn), [data-locale-guide][dir=rtl]{
+    font-family:inherit;line-height:1.75;letter-spacing:normal;white-space:normal;
+    max-width:100%;overflow-wrap:anywhere
+  }
+  .sheet[dir=rtl] .close-x{flex:none}
+  .sheet[dir=rtl] [data-guide-content] .link{
+    background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
+    font-size:inherit;cursor:pointer;min-height:44px;padding:5px 10px;margin-block:2px
+  }
+  .sheet[dir=rtl] .sheet-h h2{font-family:inherit;min-width:0}
+  .sheet[dir=rtl] [data-guide-content]>div{display:flex;flex-wrap:wrap;gap:6px}
+  .sheet[dir=rtl] [data-guide-content] ul,[data-locale-content][dir=rtl] ul{
+    padding-inline-start:1.25em;text-align:start
+  }
+  .sheet[dir=rtl] bdi,[data-locale-content][dir=rtl] bdi{white-space:normal}
+  .sheet[dir=rtl] .guide-number,[data-locale-content][dir=rtl] .guide-number{white-space:nowrap}
+  [data-locale-content][dir=rtl] small{display:block;text-align:start}
   .sheet:lang(th) [data-guide-content]{line-height:1.8;word-break:normal}
   .sheet:lang(th) [data-guide-content] .link{line-height:1.7}
   .sheet:lang(ko) [data-guide-content]{word-break:keep-all}

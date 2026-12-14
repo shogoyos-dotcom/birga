@@ -1,12 +1,12 @@
 # Guía de uso de AllWallet
 
-Borrador para AllWallet 0.5.13. Las personas, los productos y las cantidades de los ejemplos son ficticios.
+AllWallet 0.5.17 · Versión de prueba. Las personas, los productos y las cantidades de los ejemplos son ficticios.
 
 ## 01. Acerca de AllWallet
 Registra ingresos y gastos personales, reparte gastos de grupo y organiza el inventario. Las sugerencias de liquidación y de compra no transfieren dinero ni hacen pedidos.
 
 ## 02. Instalar la aplicación
-Descarga el APK y el archivo SHA-256 de la versión oficial. Si Android avisa de que las firmas difieren, crea y verifica antes una copia en la aplicación anterior. En un navegador compatible, puedes añadir la aplicación web a la pantalla de inicio.
+Descarga el APK y el archivo SHA-256 de la misma versión. Compara el hash del APK con el publicado antes de instalarlo. Si Android indica que la firma no coincide, detente y sigue el capítulo 38. En un navegador compatible puedes añadir la aplicación web a la pantalla de inicio.
 
 ## 03. Crear una cuenta e iniciar sesión
 Abre Perfil y selecciona una opción disponible. Si recibes un correo de verificación, comprueba la dirección y abre el enlace. Antes de cambiar de dispositivo, haz una copia de los registros locales.
@@ -15,7 +15,7 @@ Abre Perfil y selecciona una opción disponible. Si recibes un correo de verific
 La pantalla de inicio muestra saldo, ingresos, gastos y actividad reciente. Comprueba el periodo seleccionado. Usa la barra inferior para ir a Inventario, Grupos o Informes. El botón central abre un nuevo movimiento.
 
 ## 05. Cartera personal
-Comprueba que está abierta la cartera personal antes de apuntar un movimiento propio. Las cuentas personales y de grupo pueden tener registros distintos.
+Antes de anotar un ingreso o un gasto, comprueba el perfil y la cuenta. La cartera personal recoge tus operaciones. Para consultar las de un grupo, abre el grupo correspondiente y revisa sus saldos.
 
 ## 06. Cuentas de efectivo y tarjeta
 En Perfil → Cuentas → Añadir, pon un nombre reconocible a cada cuenta. Al registrar el movimiento, selecciona la cuenta en la que realmente entró o salió el dinero.
@@ -24,14 +24,10 @@ En Perfil → Cuentas → Añadir, pon un nombre reconocible a cada cuenta. Al r
 Revisa tipo, importe, fecha y cuenta, y pulsa Guardar. Con saldo inicial cero, 5 000 000 UZS de ingresos y 1 500 000 UZS de gastos dejan 3 500 000 UZS.
 
 ## 08. Categorías y monedas
-Gestiona las categorías en Perfil. Cambiar el símbolo de moneda en Ajustes no convierte los importes. Revisa cada moneda por separado al consultar un informe.
-
-Usa el botón «+» junto a la categoría para crear una sin cerrar el movimiento. También puedes elegir una categoría existente que coincida.
+Gestiona las categorías en Perfil. En una operación, pulsa «+» junto a la categoría para crear una sin cerrar el formulario. Si ya existe para ese tipo de operación, selecciónala. Cambiar el símbolo de moneda en Ajustes no convierte los importes. Consulta cada moneda por separado.
 
 ## 09. Calculadora
-Escribe la operación en un campo que admita cálculos. Por ejemplo, 100 000 × 5 = 500 000. Comprueba que el resultado se haya introducido en el campo correcto.
-
-Toca un importe, una cantidad o un precio para abrir el teclado numérico. «=» calcula el resultado y «Listo» lo inserta. Guarda el movimiento por separado.
+Toca un importe, una cantidad o un precio para abrir el teclado de cálculo. Prueba con 100 000 × 5. Pulsa «=» para obtener 500 000 y «Listo» para trasladar el resultado al campo. Revisa el total antes de pulsar «Guardar».
 
 ## 10. Crear un grupo
 Abre Grupos y crea uno con un nombre claro. Comprueba que sea un grupo en la nube si vas a compartirlo.
@@ -40,34 +36,36 @@ Abre Grupos y crea uno con un nombre claro. Comprueba que sea un grupo en la nub
 Abre la lista de miembros del grupo en la nube y usa la opción de invitación disponible. Envía la invitación a la persona correcta y comprueba que figure en la lista.
 
 ## 12. Permisos de miembros
-Identifica al propietario en la lista de miembros. Si una acción no está disponible para tu rol, consulta al propietario.
+En la lista de miembros, comprueba quién es el propietario. El propietario y quienes pueden editar registran operaciones y movimientos de inventario. Quien solo tiene acceso de lectura necesita permiso adicional para ver el inventario. Pide al propietario que revise tus permisos si falta una opción.
 
 ## 13. Repartir gastos de grupo
-Crea un movimiento en el grupo. Elige quién pagó y quién participa en el gasto. Revisa que la suma de las partes coincida con el importe.
+Crea un gasto en el grupo. Indica quién pagó y selecciona a quienes comparten el gasto. Pueden ser personas distintas. Para 150 000 UZS, el reparto a partes iguales entre tres personas asigna 50 000 UZS a cada una. En el reparto exacto, puedes indicar 80 000, 40 000 y 30 000 UZS. Completa cada parte, incluso si es 0, y comprueba el total.
 
 ## 14. Smart Debt y liquidación de deudas
-Comprueba quién paga, quién recibe y en qué moneda. Si Ali debe recibir 60 000 UZS y Dilnoza 40 000, Bek y Lola deben 30 000 cada uno y Otabek debe 40 000, Bek y Lola pueden pagar a Ali y Otabek a Dilnoza. Confirma después de que se efectúe el pago.
+«Te deben» indica cuánto tienes que recibir. «Debes» indica cuánto tienes que pagar. Revisa las sugerencias de Smart Debt y la moneda. Si Bek y Lola deben 30 000 UZS cada uno y Ali debe recibir 60 000 UZS, ambos pueden pagarle a Ali. Confirma cada pago solo cuando se haya hecho.
 
-En la caja del grupo, introduce el importe pagado. El pago parcial deja un saldo pendiente. Sin conexión, vuelve a enviar el mismo borrador cuando se restablezca la red.
+La caja del grupo registra los pagos de inventario por separado. Si compras por 1 000 000 UZS y pagas 400 000 UZS, elige «Pago parcial». La caja disminuye en 400 000 UZS y quedan 600 000 UZS pendientes. Abre el movimiento para registrar el siguiente pago. Si se interrumpe la conexión, comprueba el saldo al reconectar y reenvía el mismo borrador pendiente. No crees otro para ese pago.
 
 ## 15. Inventario personal y de grupo
-Comprueba el perfil activo al abrir Inventario. Un producto con el mismo nombre puede tener existencias distintas en cada almacén.
+Comprueba el perfil y el inventario activos. El inventario personal está en este dispositivo. Unirte a un grupo no lo comparte. Solo los miembros autorizados ven el inventario del grupo. Antes de trasladar productos al grupo, lee el aviso sobre el acceso compartido y la retirada de la copia local.
 
 ## 16. Crear un producto
 Abre el formulario de nuevo producto y completa nombre y unidad. Busca primero en la lista para evitar duplicados.
 
 ## 17. Entradas y salidas de inventario
-Comprueba producto, cantidad, precio y fecha. Una entrada de 100 000 etiquetas térmicas a 5 UZS cuesta 500 000 UZS. Si vendes 20 000 sin devoluciones, quedan 80 000.
+Elige producto, fecha, cantidad y precio unitario. Una entrada de 100 000 etiquetas térmicas a 5 UZS cuesta 500 000 UZS. Si vendes 20 000 sin devoluciones, quedan 80 000.
+
+Si seleccionas dos unidades y cambias a un producto de 15 000 UZS en lugar de 10 000 UZS, tanto el total como el pago completo pasan de 20 000 a 30 000 UZS. Comprueba los precios introducidos a mano y los pagos parciales, que se conservan.
 
 ## 18. Coste FIFO y beneficio
-FIFO emplea primero el coste de los lotes disponibles más antiguos. Vender 20 000 etiquetas a 8 UZS genera ingresos de 160 000, un coste de 100 000 y un beneficio bruto de 60 000 UZS. Ten en cuenta los gastos operativos al estimar el beneficio neto.
+FIFO asigna primero el coste de los lotes disponibles más antiguos. Si se vende un lote en varias operaciones, se reparte su coste de compra redondeado. La última salida absorbe el coste restante del lote.
 
-El coste redondeado de cada lote se reparte entre sus salidas parciales. La última salida consume el coste restante. Una anulación completa reduce la venta o compra neta en la fecha de devolución. La caja de grupo registra el efectivo realmente devuelto.
+A 8 UZS por unidad, las 20 000 etiquetas del ejemplo anterior generan ingresos de 160 000 UZS. El coste de los productos vendidos es de 100 000 UZS y el beneficio bruto, de 60 000 UZS. Quedan existencias por valor de 400 000 UZS. Resta del beneficio bruto los gastos operativos correspondientes para estimar el beneficio neto.
 
-## 19. Devoluciones
-Comprueba el movimiento original, la cantidad devuelta y el almacén. Al terminar, compara las existencias y el coste con los de la venta original.
+## 19. Devoluciones, anulaciones y reembolsos
+En la caja del grupo, abre el movimiento original y comprueba el producto y la cantidad. Distingue entre una devolución del cliente y una devolución al proveedor. La anulación completa invierte el movimiento de inventario y reduce las ventas o las compras netas en la fecha de anulación. El historial se conserva.
 
-Al anular por completo, se revierte el efecto sobre las existencias y la venta. En caja registra el reembolso real. Un reembolso parcial puede dejar un saldo pendiente.
+Introduce solo el importe realmente reembolsado, sin superar lo pagado. Si aún no se ha devuelto dinero, indica 0. Tras confirmar, comprueba las existencias y el saldo pendiente en caja.
 
 ## 20. Lector de códigos de barras
 Coloca el código completo dentro del encuadre. Si no se lee, mejora la iluminación o busca el producto en la lista. Conserva los ceros iniciales.
@@ -79,18 +77,16 @@ Elige periodo, moneda y los filtros disponibles de almacén o categoría. Usa lo
 Filtra el informe y elige el formato. Si supera las 2 500 filas admitidas en PDF, usa XLSX o CSV o reduce el periodo. Comprueba el total antes de compartir el archivo.
 
 ## 23. AI Smart Check
-En un nuevo movimiento de grupo, abre AI Smart Check. Haz una foto o elige un recibo de la galería, recorta el fondo y escanea en el dispositivo. Revisa los nombres, la moneda y los importes con el recibo original.
+Abre AI Smart Check en una nueva operación de grupo y toma una foto del recibo o selecciónala en la galería. El escaneo local comienza cuando la imagen está lista. Si hace falta, recórtala y repite la lectura. Compara la moneda, los platos, las cantidades y los precios con el recibo.
 
-Cuatro personas piden platos de 40 000, 30 000, 20 000 y 10 000 UZS y comparten un plato de 20 000 UZS. Sus partes son 45 000, 35 000, 25 000 y 15 000. Un servicio del 10% sin descuento cuesta 12 000. Si se reparte en partes iguales, se añaden 3 000 a cada persona. Si es proporcional, se añaden 4 500, 3 500, 2 500 y 1 500.
+Por ejemplo, dos platos de 45 000 UZS y un té de 12 000 UZS suman 102 000 UZS. Marca a Sardor e Izzat en la primera línea. En la del té elige «Todos» para incluir también a Ali. Sus partes son 49 000, 49 000 y 4 000 UZS.
 
-Si hay descuento, comprueba si el servicio se calcula antes o después. En el ejemplo de reparto igual sin descuento, si las dos primeras personas pagaron 80 000 y 52 000, deben recuperar 32 000 y 14 000. Las otras dos deben 28 000 y 18 000. Introduce los pagos reales, marca la casilla de revisión y guarda.
-
-El escaneo local empieza cuando la imagen está lista. Revisa los artículos, importes y participantes antes de guardar.
+Si hay cargo por servicio, comprueba si se calcula antes o después del descuento y si se reparte por igual o según el consumo. No vuelvas a sumar un impuesto ya incluido. Indica quién pagó y cuánto. Comprueba que las partes y los pagos sumen el total del recibo, marca la casilla de revisión y pulsa «Confirmar y guardar».
 
 ## 24. AI Voice
-Autoriza el micrófono en el borrador de voz y describe el movimiento. La disponibilidad depende del equipo y del idioma. Comprueba importe, cuenta y tipo antes de confirmar.
+Pulsa el micrófono del formulario y concede permiso si quieres dictar. La disponibilidad depende del dispositivo y del idioma de reconocimiento. El servicio del sistema puede enviar el audio por Internet. Lee el aviso antes de aceptar.
 
-El micrófono también está disponible en el formulario del movimiento. Separa los nombres con comas o «y». Si no se reconoce quién pagó, selecciona a la persona antes de guardar.
+En un idioma admitido, indica por pasos el tipo de operación, el importe y la categoría. Si corriges el importe, comprueba que el borrador muestre el último valor. En un grupo, aclara cualquier nombre dudoso. El dictado no guarda la operación. Revisa la cuenta y los demás datos y pulsa «Guardar».
 
 ## 25. AI Finance Assistant
 Abre el análisis para el periodo y la moneda correctos. Contrasta el resultado con el informe. Ante una discrepancia, revisa los filtros y consulta el informe normal.
@@ -118,30 +114,34 @@ Activa los tipos de aviso que necesites. Si alguno no llega, comprueba los permi
 Una instalación nueva abre Emerald Glass en modo oscuro. Esta opción permanece gratuita. Puedes previsualizar los ocho temas en los ajustes de diseño. Neon Mint, Luxury Gold, Royal Blue, Amethyst Crystal, Titanium Silver, Pearl White y Ocean Glass requieren una suscripción de pago Premium o Business verificada. Los temas bloqueados muestran Planes y suscripción. La prueba gratuita no desbloquea temas de pago. Si pierdes el acceso, la aplicación vuelve a Emerald Glass y conserva el tema anterior para recuperarlo cuando renueves. Los modos claro, oscuro y automático y el control de animaciones son gratuitos.
 
 ## 33. Free, Premium y Business
-Consulta tu plan actual en Ajustes → Planes y suscripción. Las compras y precios dependen de la disponibilidad y de las condiciones aprobadas.
+Abre Ajustes → Planes y suscripción para consultar tu plan, su vigencia y las opciones disponibles. La prueba gratuita de 30 días, cuando está disponible, no exige tarjeta ni activa cobros automáticos. Las funciones de pago requieren la verificación correspondiente.
 
-Si el reloj del dispositivo retrocede considerablemente o el tiempo de suscripción en caché no es válido, conéctate a internet. El acceso de pago se recupera cuando el servidor verifica la suscripción. La confirmación sin conexión dura hasta siete días desde la última comprobación con el servidor.
+Sin conexión, el acceso de pago dura como máximo siete días desde la última verificación del servidor. Si el reloj se ha atrasado considerablemente o la comprobación local no es válida, vuelve a conectarte para verificar la suscripción.
 
 ## 34. PIN y biometría
-Configura el bloqueo de la aplicación en Ajustes. Para usar la biometría, registra primero una huella u otro método compatible en el teléfono.
+Configura un PIN o un patrón de desbloqueo en los ajustes de seguridad y conserva ese método de acceso. Si el dispositivo admite una verificación biométrica compatible y ya está configurada en Android, actívala en AllWallet y sigue las indicaciones del sistema. Si cancelas la verificación, vuelve a intentarlo o usa tu PIN o patrón.
 
 ## 35. Uso sin conexión
 Los registros personales están disponibles en el dispositivo. Los grupos en la nube pueden mostrar datos guardados en caché. Comprueba las actualizaciones al recuperar la conexión.
 
 ## 36. Sincronización entre dispositivos
-Los grupos en la nube necesitan conexión y una sesión activa. Para mover la cartera personal, exporta una copia y restáurala en el otro dispositivo.
+Para ver tus grupos en la nube en otro dispositivo, inicia sesión en la misma cuenta y actualiza la lista de grupos. Iniciar sesión no traslada la cartera personal. Para ello, usa una copia de seguridad como se explica en el capítulo 37.
 
 ## 37. Copia de seguridad y restauración
-Abre la opción de transferencia en Ajustes y exporta una copia a un lugar seguro. Antes de importar, crea una copia de tus datos actuales y lee la confirmación.
+En Ajustes, abre «Exportar / importar datos» y guarda el archivo JSON en un lugar seguro fuera del teléfono. Los grupos en la nube se recuperan por sincronización. El código de bloqueo y las credenciales biométricas no forman parte de la copia.
+
+La importación reemplaza los datos locales existentes sin combinarlos. Antes de elegir el archivo, guarda también una copia del dispositivo de destino. Comprueba los recuentos y confirma solo si quieres sustituir los datos. Si el hash SHA-256 no coincide, busca una copia intacta. Si la copia es antigua y no tiene hash, verifica su procedencia antes de continuar.
 
 ## 38. Pasar de Birga Hamyon a AllWallet
-Exporta una copia desde la aplicación anterior. Si las firmas coinciden, Android puede actualizar la instalación. Si debes importar, elige la copia antigua y compara el saldo y el número de registros.
+Exporta una copia desde la aplicación anterior y comprueba que puedes acceder al archivo. Si el identificador del paquete y la firma son compatibles, elige «Actualizar» en Android sin desinstalar la versión anterior. Si hay un conflicto, detente y conserva la instalación anterior. Si necesitas importar un archivo, sigue el capítulo 37. Compara saldos, número de operaciones y existencias tras el cambio.
 
 ## 39. Privacidad y eliminación de cuenta
-Consulta qué datos permanecen en el dispositivo y cuándo se usa el servidor en la política de privacidad. Antes de solicitar la eliminación, guarda una copia de lo que necesites y revisa el efecto en tus grupos.
+Consulta la política de privacidad, guarda una copia de lo que quieras conservar y gestiona tu suscripción por separado en Google Play. Comprueba el efecto en tus grupos, ya que algunos registros también afectan a otros miembros.
+
+Si la solicitud de eliminación está disponible en Ajustes, inicia sesión con un correo verificado. Introduce tu contraseña y escribe DELETE solo si quieres confirmar la solicitud. Enviarla inicia una revisión. La cuenta no se elimina de inmediato.
 
 ## 40. Preguntas frecuentes
 **¿Por qué cambia el saldo?** Comprueba periodo, perfil, cuenta y moneda. **¿Por qué no aparece el total del recibo?** Recorta el fondo, escanea de nuevo y compara con el original. **¿Cambiar de idioma convierte importes?** Solo cambia la presentación. La conversión es independiente.
 
 ## 41. Solución de problemas
-Comprueba los permisos si falla la cámara, usa un visor compatible para los archivos y comprueba la conexión y la cuenta si un grupo no se actualiza. Si se repite el problema, anota versión, pantalla, acción y error. Mantén privados los datos de cuenta y las copias.
+Si falla la cámara, comprueba los permisos en Android. Abre los archivos exportados con un visor compatible. Si un grupo no se actualiza, comprueba la conexión y la cuenta. Si el problema persiste, anota la versión, la pantalla, la acción y el error. No compartas datos privados ni archivos de copia de seguridad.

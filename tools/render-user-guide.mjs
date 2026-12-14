@@ -26,10 +26,18 @@ const contents={uz:'Mundarija',ru:'Содержание',en:'Contents',es:'Índi
   hi:'विषय-सूची','pt-BR':'Sumário',id:'Daftar isi',tr:'İçindekiler',
   it:'Indice',th:'สารบัญ',fil:'Talaan ng nilalaman',
   ja:'目次',ko:'목차','zh-CN':'目录',fr:'Sommaire',bn:'সূচিপত্র',vi:'Mục lục',de:'Inhaltsverzeichnis'}[locale] || 'Contents';
+function formatted(text) {
+  if(direction !== 'rtl')return escape(text);
+  return text.split(/([+\u2212-]?\d+(?:[.,:/-]\d+|[ \u00a0\u202f]\d{3})*(?:[ \u00a0\u202f](?:UZS|USD|EUR|RUB|KZT))?%?|[A-Za-z]+(?:[.-][A-Za-z0-9]+)*(?: [A-Za-z]+(?:[.-][A-Za-z0-9]+)*)*)/g)
+    .map((part,i)=>i%2?'<bdi dir="ltr">'+escape(part)+'</bdi>':escape(part)).join('');
+}
 const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta charset="utf-8">
 <style>
   * {box-sizing:border-box}
   body {margin:0;color:#132c28;font:11pt/1.6 system-ui,sans-serif}
+  html[dir=rtl] body {font-family:Tahoma,'Noto Sans Arabic',Arial,sans-serif;line-height:1.8}
+  html[dir=rtl] h1 {line-height:1.6}
+  html[dir=rtl] bdi {white-space:nowrap}
   :lang(th) {font-family:'Leelawadee UI','Noto Sans Thai',Tahoma,sans-serif;line-height:1.7;word-break:normal}
   :lang(hi) {font-family:"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
   :lang(bn) {font-family:"Noto Sans Bengali","Nirmala UI",system-ui,sans-serif}
@@ -45,18 +53,18 @@ const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta cha
   nav {columns:2;column-gap:8mm;break-after:page}
   nav a {display:block;break-inside:avoid;color:#145e4c;text-decoration:none;padding-block:1mm}
   p {margin-block:0 3mm;orphans:3;widows:3}
-  html:is(:lang(it),:lang(th),:lang(fil)) nav {font-size:10pt;line-height:1.4}
-  html:is(:lang(it),:lang(th),:lang(fil)) nav a {padding-block:.7mm}
+  html:is(:lang(it),:lang(th),:lang(fil),:lang(ar),:lang(ur),:lang(es)) nav {font-size:10pt;line-height:1.4}
+  html:is(:lang(it),:lang(th),:lang(fil),:lang(ar),:lang(ur),:lang(es)) nav a {padding-block:.7mm}
   .capture {display:block;max-inline-size:70mm;max-block-size:100mm;margin:6mm auto;object-fit:contain}
 </style><title>${escape(title)}</title>
 <header class="cover">
   <img alt="AllWallet" src="data:image/webp;base64,${logo.toString('base64')}">
-  <h1>${escape(title)}</h1><p>AllWallet ${escape(appVersion || '')} · ${locale.toUpperCase()}</p>
+  <h1>${escape(title)}</h1><p dir="ltr">AllWallet ${escape(appVersion || '')} · ${locale.toUpperCase()}</p>
 </header>
 <h2>${escape(contents)}</h2>
-<nav aria-label="${escape(contents)}">${chapters.map(([, n, heading]) => `<a href="#chapter-${n}">${n}. ${escape(heading)}</a>`).join('')}</nav>
-${chapters.map(([, n, heading, body]) => `<section id="chapter-${n}"><h2>${n}. ${escape(heading)}</h2>${
-  body.trim().split(/\r?\n\s*\r?\n/).map(paragraph => `<p>${escape(paragraph.replace(/\*\*/g,''))}</p>`).join('')
+<nav aria-label="${escape(contents)}">${chapters.map(([, n, heading]) => `<a href="#chapter-${n}">${n}. ${formatted(heading)}</a>`).join('')}</nav>
+${chapters.map(([, n, heading, body]) => `<section id="chapter-${n}"><h2>${n}. ${formatted(heading)}</h2>${
+  body.trim().split(/\r?\n\s*\r?\n/).map(paragraph => `<p>${formatted(paragraph.replace(/\*\*/g,''))}</p>`).join('')
 }</section>`).join('')}
 ${capture ? `<img class="capture" alt="${escape(title)}" src="data:image/png;base64,${capture.toString('base64')}">` : ''}`;
 

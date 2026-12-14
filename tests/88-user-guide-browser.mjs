@@ -6,7 +6,11 @@ import {release} from './upgrade-config.mjs';
 import {join} from 'node:path';
 import {chromium} from './browser.mjs';
 
-const reviews=JSON.parse(readFileSync(new URL('../docs/localization/reviewed-phase06.1F.5.json',import.meta.url))).locales;
+const reviews={};
+for(const phase of [3,4,5,6]){
+  const {locales}=JSON.parse(readFileSync(new URL('../docs/localization/reviewed-phase06.1F.'+phase+'.json',import.meta.url)));
+  for(const [locale,entries] of Object.entries(locales))Object.assign(reviews[locale]??={},entries);
+}
 const base=new URL(process.env.BIRGA_URL || 'http://127.0.0.1:8099');
 const browser=await chromium.launch();
 const screenshots=process.env.ALLWALLET_GUIDE_SCREENSHOTS;
@@ -32,7 +36,7 @@ try {
   await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDES?.uz?.length===41);
   assert.equal(await page.evaluate(()=>window.ALLWALLET_GUIDES.en.length),41);
   // Check the bundled guide, including headings previously mistranslated as a boat and ads.
-  const guides=await page.evaluate(()=>Object.fromEntries(['fr','bn','vi','de','ja','ko','zh-CN','it','th','fil'].map(k=>[k,window.ALLWALLET_GUIDES[k]])));
+  const guides=await page.evaluate(()=>Object.fromEntries(['fr','bn','vi','de','ja','ko','zh-CN','it','th','fil','es','ar','ur'].map(k=>[k,window.ALLWALLET_GUIDES[k]])));
   for(const [locale,chapters] of Object.entries(guides)){
     assert.equal(chapters.length,41,locale);
     assert.match(chapters[17].join(' '),/FIFO/);
@@ -120,6 +124,7 @@ try {
     const settingsRow=sample.locator('li').filter({has:page.locator('small').getByText('Sozlamalar',{exact:true})});
     assert.equal(await settingsRow.locator('span').innerText(),label);
     if(reviews[locale]){
+      if(['es','ar','ur'].includes(locale))assert.equal(Object.keys(reviews[locale]).length,expectedCount);
       const rendered=await sample.locator('li').evaluateAll(nodes=>Object.fromEntries(nodes.map(node=>{
         const key=node.querySelector('small').textContent;
         return [key,[key,...window.guideTestPairs[key],node.querySelector('span').textContent]];
@@ -142,7 +147,7 @@ try {
     assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await guide.locator('li').count(),41);
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
-    if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN','it','th','fil'].includes(locale)){
+    if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN','it','th','fil','es','ar','ur'].includes(locale)){
       const search=guide.locator('[data-guide-search]');
       await context.setOffline(true);
       const cjk={ja:['章を検索','目次'],ko:['장 검색','목차'],'zh-CN':['搜索章节','目录']}[locale];
@@ -158,7 +163,7 @@ try {
         assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       }
       await guide.locator('[data-guide-index="18"]').click();
-      if(current){
+      if(current||['it','th','fil'].includes(locale)){
         await guide.locator('.close-x').click();
         await page.locator('[data-act=locale-preview]').click();
         await page.locator('[data-locale-preview]').selectOption(locale);
@@ -166,7 +171,7 @@ try {
         await guide.locator('[data-guide-content] h3').waitFor();
       }else await page.evaluate(locale=>window.guideTestOpen(locale),locale);
       assert.ok((await guide.locator('[data-guide-content] h3').innerText()).startsWith('19.'));
-      if(current){
+      if(current||['it','th','fil'].includes(locale)){
         await guide.locator('[data-guide-index="17"]').click();
         assert.match(await guide.getAttribute('aria-label'),/18[.].*FIFO/i);
         assert.ok(await guide.evaluate(el=>{
@@ -193,6 +198,7 @@ try {
     }
     if(screenshots)await page.screenshot({path:join(screenshots,`settings-${theme}.png`),fullPage:true});
   }
+  console.log('PASS resolved preview digests',Object.values(reviews).reduce((n,values)=>n+Object.keys(values).length,0));
   console.log('PASS — 41 chapters, offline search, chapter navigation, resume and unchanged financial storage');
 } finally {
   await browser.close();
