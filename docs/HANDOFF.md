@@ -1,5 +1,7 @@
 # HANDOFF — Birga Hamyon
 
+PHASE 06.1F.3: fr/bn/vi/de qo‘llanmalari va A4 PDFlar qo‘shildi. Mazmunan tekshirilgan 120 UI qiymati xesh bilan bog‘langan. Faol tillar uz/ru/en. Android smoke uchun 4096 MB, ADB tiklash va bosh ekran mezoni ishlatiladi. Keyingi paket ja/ko/zh-CN.
+
 PHASE 06.1F.2: ombor narx taklifi jami va to‘liq to‘lovni yangilaydi. Qisman to‘lov saqlanadi va limit oshsa ogohlantirish chiqadi. Nom filtrlari NFC, bo‘shliq va registrni bir xil qoida bilan tekshiradi. 17 til QA preview’da, faol i18n uz/ru/en. O‘nta 41 bobli qo‘llanma va PDF mavjud. Xiaomi hamda v0.5.12 ustidan yangilash NOT VERIFIED.
 
 PHASE 06.1E.4: kassa qoralamasi guruh va harakat ID orqali tekshiriladi. Ombor hisobi sana, yaratilgan vaqt va ID bo‘yicha tartiblanadi. Eski vaqtsiz yozuvlar o‘z tartibida, qaytarishlar sof hisobotda teskari aks etadi. Android CI’ga alohida API 36 / 16 KB ishga tushirish sinovi qo‘shildi.

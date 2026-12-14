@@ -33,7 +33,7 @@ Ketuk kolom jumlah, kuantitas, atau harga untuk membuka papan tombol angka. Masu
 Membuka kelompok, buat kelompok, dan beri nama. periksa apakah itu kelompok awan jika orang lain membutuhkan akses. periksa judul layar sebelum mencatat biaya.
 
 ## 11. Mengundang anggota kelompok
-Buka daftar anggota kelompok awan dan gunakan tindakan jemputan yang tersedia.Hantar jemputan kepada orang yang dimaksud dan pastikan mereka muncul dalam daftar.
+Buka daftar anggota kelompok awan dan gunakan opsi undangan yang tersedia. Kirim undangan kepada orang yang dimaksud dan pastikan mereka muncul dalam daftar.
 
 ## 12. izin anggota
 Periksa daftar anggota kelompok untuk melihat siapa pemilik kelompok. tanyakan kepada pemilik tentang tindakan apa peran Anda tidak dapat diakses.

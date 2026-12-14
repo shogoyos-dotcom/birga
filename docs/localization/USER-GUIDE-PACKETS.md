@@ -3,7 +3,7 @@
 | Muddat | Paket | Tillar | Topshirish |
 |---|---|---|---|
 | PHASE 06.1F.2 | 01 | hi, pt-BR, id, tr | Har birida 41 bob, oflayn ko‘rish va A4 PDF |
-| 2-hafta | 02 | fr, bn, vi, de | 41 bobli tahrir, UI atamalari va PDF |
+| PHASE 06.1F.3 | 02 | fr, bn, vi, de | 41 bobli oflayn qo‘llanma va PDF, har tilda 30 ta UI qiymati tekshirildi |
 | 3-hafta | 03 | ja, ko, zh-CN | 41 bobli tahrir, shrift va satr sinovi, PDF |
 | 4-hafta | 04 | it, th, fil | 41 bobli tahrir, shrift va satr sinovi, PDF |
 

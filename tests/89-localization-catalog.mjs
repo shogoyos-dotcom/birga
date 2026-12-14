@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {qualityFlags} from './localization-quality.mjs';
@@ -122,6 +123,12 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
 
 const reviewedKeys=new Set([...reviewed.keys,...Object.keys(reviewed.terms)]);
 const financialReview=JSON.parse(read('../docs/localization/reviewed-phase06.1F.2.json'));
+const phaseF3=JSON.parse(read('../docs/localization/reviewed-phase06.1F.3.json'));
+assert.match(phaseF3.sourceCommit,/^[0-9a-f]{40}$/);
+assert.deepEqual(Object.keys(phaseF3.locales),['fr','bn','vi','de']);
+const sourcePairs=new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
+  .map(([,key,pair])=>[JSON.parse(key),JSON.parse(pair)]));
+assert.equal(sourcePairs.get('+ shaxsiy')[1],'+ personal');
 assert.deepEqual(Object.keys(financialReview),['hi','pt-BR','id','tr']);
 const total=legacyKeys.size;
 const app=vm.createContext({state:{settings:{lang:'uz'}}});
@@ -131,6 +138,14 @@ assert.deepEqual(guideManifest,['uz','ru','en',...draftLocales]);
 const coverage=[...draftLocales].map(code=>{
   const baseline=locales.some(locale=>locale.code===code)?keys:[];
   const verified=new Set([...reviewedKeys,...(financialReview[code]||[])]);
+  for(const [key,digest] of Object.entries(phaseF3.locales[code]||{})){
+    const value=catalogRows.get(code).get(key);
+    assert.ok(value&&sourcePairs.has(key)&&!verified.has(key),`Invalid semantic review: ${code}/${key}`);
+    const actual=createHash('sha256').update(JSON.stringify([key,...sourcePairs.get(key),value])).digest('hex');
+    assert.equal(actual,digest,`Source or translation changed; re-review ${code}/${key}`);
+    assert.doesNotMatch(value,/\bOwed\b|\p{Script=Cyrillic}/u,`Foreign wording in semantic review: ${code}/${key}`);
+    verified.add(key);
+  }
   for(const key of financialReview[code]||[]){
     assert.ok(!reviewedKeys.has(key)&&catalogRows.get(code).has(key),`Invalid manual review entry: ${code}/${key}`);
   }

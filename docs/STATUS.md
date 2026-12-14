@@ -1,9 +1,11 @@
 # STATUS — Birga Hamyon
 
-**Oxirgi yangilanish:** 2026-12-12 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
+**Oxirgi yangilanish:** 2026-12-14 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
 ## Hozirgi bosqich
+
+**PHASE 06.1F.3 — v0.5.14 QA.** FR, BN, VI va DE tillarida 120 ta UI qiymati manba bilan solishtirildi. Oflayn qo‘llanma va PDF qamrovi 14 til. Android smoke bosh ekran va qayta ochilishni alohida tekshiradi. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](user-guide/pdf/).
 
 **PHASE 06.1F.2 — v0.5.13 QA.** Ombor jami va to‘liq to‘lov taklif bilan birga yangilanadi. Mijoz va ta’minotchi filtrlari nomni bir xil qoida bilan solishtiradi. 17 til katalogi auditdan o‘tdi, 335 qiymat mazmunan tekshirilgan. O‘nta oflayn qo‘llanma va PDF mavjud. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Dalillar](../screenshots/phase06.1F.2/).
 

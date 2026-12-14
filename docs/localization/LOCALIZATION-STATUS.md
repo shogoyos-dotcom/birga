@@ -1,9 +1,9 @@
 # AllWallet lokalizatsiya holati
 
-Qamrov dastur lug‘ati, katalog va 01–10 qoralama paketlaridan hisoblanadi. Tekshirilgan qiymatlar qoralama hisobiga kirmaydi. PHASE 06.1F.2 da hi, pt-BR, id va tr tillarida 20 tadan moliyaviy va xavfsizlik atamasi mazmunan tahrir qilindi. Qolgan 17 til QA namunasida ko‘rinadi. Avtomatik auditda shubhali qiymat 0 bo‘lishi to‘liq semantik tahrir yakunlanganini bildirmaydi.
+Qamrov dastur lug‘ati, katalog va 01–10 paketlaridan hisoblanadi. Tekshirilgan qiymatlar qoralama hisobiga kirmaydi. PHASE 06.1F.3 da fr, bn, vi va de tillarida 30 tadan qiymat kontekst bilan solishtirildi. [Tekshiruv qaydi](reviewed-phase06.1F.3.json) manba commitini va kalit, ruscha va inglizcha manba hamda tarjimaning SHA-256 xeshini saqlaydi. Avtomatik audit mazmuniy tahrirdan alohida. Ona tili mutaxassisi tasdig‘i olinmagan. 17 yangi til QA preview’da.
 
 <!-- localization-coverage -->
-1082 noyob UI kalit · 17 yangi til · 18394 zarur qiymat · 18059 qoralama · 335 tekshirilgan · 0 yetishmaydi · 0 ochiq kalit.
+1082 noyob UI kalit · 17 yangi til · 18394 zarur qiymat · 17939 qoralama · 455 tekshirilgan · 0 yetishmaydi · 0 ochiq kalit.
 
 | Til | Qoralama | Tekshirilgan | Shubhali | Yetishmaydi | Faol i18n | Qo‘llanma | PDF |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -16,11 +16,11 @@ Qamrov dastur lug‘ati, katalog va 01–10 qoralama paketlaridan hisoblanadi. T
 | id | 1047 | 35 | 0 | 0 | 0 | 41 bob | Mavjud |
 | ar | 1067 | 15 | 0 | 0 | 0 | 41 bob | Mavjud |
 | tr | 1047 | 35 | 0 | 0 | 0 | 41 bob | Mavjud |
-| fr | 1067 | 15 | 0 | 0 | 0 | Ochiq | Ochiq |
+| fr | 1037 | 45 | 0 | 0 | 0 | 41 bob | Mavjud |
 | ur | 1067 | 15 | 0 | 0 | 0 | 41 bob | Mavjud |
-| bn | 1067 | 15 | 0 | 0 | 0 | Ochiq | Ochiq |
-| vi | 1067 | 15 | 0 | 0 | 0 | Ochiq | Ochiq |
-| de | 1067 | 15 | 0 | 0 | 0 | Ochiq | Ochiq |
+| bn | 1037 | 45 | 0 | 0 | 0 | 41 bob | Mavjud |
+| vi | 1037 | 45 | 0 | 0 | 0 | 41 bob | Mavjud |
+| de | 1037 | 45 | 0 | 0 | 0 | 41 bob | Mavjud |
 | ja | 1067 | 15 | 0 | 0 | 0 | Ochiq | Ochiq |
 | ko | 1067 | 15 | 0 | 0 | 0 | Ochiq | Ochiq |
 | zh-CN | 1067 | 15 | 0 | 0 | 0 | Ochiq | Ochiq |

@@ -23,12 +23,14 @@ if (!title || chapters.length !== 41 || chapters.some(([, n], index) => Number(n
 }
 const direction = ['ar','ur'].includes(locale) ? 'rtl' : 'ltr';
 const contents={uz:'Mundarija',ru:'Содержание',en:'Contents',es:'Índice',ar:'المحتويات',ur:'فہرست',
-  hi:'विषय-सूची','pt-BR':'Sumário',id:'Daftar isi',tr:'İçindekiler'}[locale] || 'Contents';
+  hi:'विषय-सूची','pt-BR':'Sumário',id:'Daftar isi',tr:'İçindekiler',
+  fr:'Sommaire',bn:'সূচিপত্র',vi:'Mục lục',de:'Inhaltsverzeichnis'}[locale] || 'Contents';
 const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta charset="utf-8">
 <style>
   * {box-sizing:border-box}
   body {margin:0;color:#132c28;font:11pt/1.6 system-ui,sans-serif}
   :lang(hi) {font-family:"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
+  :lang(bn) {font-family:"Noto Sans Bengali","Nirmala UI",system-ui,sans-serif}
   .cover {min-height:245mm;display:grid;align-content:center;justify-items:center;text-align:center;
     padding:20mm;background:radial-gradient(ellipse at 65% 25%,#187454,#042720 68%);color:#f5fff9;break-after:page}
   .cover img {inline-size:46mm;border-radius:12mm;box-shadow:0 3mm 12mm #061915}

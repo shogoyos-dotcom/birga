@@ -85,6 +85,7 @@ try {
   for(const [locale, label, direction] of [
     ['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr'],
     ['hi','सेटिंग्स','ltr'],['pt-BR','Configurações','ltr'],['id','Pengaturan','ltr'],['tr','Ayarlar','ltr'],
+    ['fr','Paramètres','ltr'],['bn','সেটিংস','ltr'],['vi','Cài đặt','ltr'],['de','Einstellungen','ltr'],
   ]){
     await page.locator('[data-locale-preview]').selectOption(locale);
     const sample=page.locator('[data-locale-content]');
@@ -92,7 +93,8 @@ try {
     assert.equal(await sample.locator('li').count(),expectedCount);
     assert.equal(await sample.getAttribute('lang'),locale);
     assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),direction);
-    assert.equal(await sample.locator('li > span').first().innerText(),label);
+    const settingsRow=sample.locator('li').filter({has:page.locator('small').getByText('Sozlamalar',{exact:true})});
+    assert.equal(await settingsRow.locator('span').innerText(),label);
     const sizes=await sample.evaluate(el=>{
       el.style.fontSize='150%';
       const size=[el.clientWidth,el.scrollWidth];
@@ -107,12 +109,12 @@ try {
     assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await guide.locator('li').count(),41);
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
-    if(['hi','pt-BR','id','tr'].includes(locale)){
+    if(['hi','pt-BR','id','tr','fr','bn','vi','de'].includes(locale)){
       const search=guide.locator('[data-guide-search]');
       await context.setOffline(true);
       await search.fill('FIFO');
       await guide.locator('[data-guide-index="17"]').click();
-      assert.match(await guide.locator('[data-guide-content]').innerText(),/160,000|160\.000/);
+      assert.match(await guide.locator('[data-guide-content]').innerText(),/160[,.\s]000|১৬০[,.\s]০০০/u);
       assert.equal(await guide.getByRole('button',{name:'Mundarija',exact:true}).count(),0);
       await guide.locator('[data-guide-index="18"]').click();
       await page.evaluate(locale=>window.guideTestOpen(locale),locale);

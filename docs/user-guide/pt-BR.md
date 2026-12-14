@@ -32,8 +32,8 @@ Toque no campo de valor, quantidade ou preço para abrir o teclado numérico. Di
 ## 10. Crie um grupo
 Abra grupos, crie um grupo e dê-lhe um nome. Verifique se é um grupo em nuvem se outras pessoas precisam de acesso. Verifique o título da tela antes de gravar um custo.
 
-## 11. Convite os membros do grupo
-Abra a lista de membros do grupo na nuvem e use a ação de convite disponível. Envie a convite à pessoa pretendida e confirme que eles aparecem na lista.
+## 11. Convidar os membros do grupo
+Abra a lista de membros do grupo na nuvem e use a ação de convite disponível. Envie o convite à pessoa desejada e confirme que ela aparece na lista.
 
 ## 12. Permissões Membros
 Verifique a lista de membros do grupo para ver quem é o proprietário do grupo. Pergunte ao proprietário sobre quais ações o seu papel não pode acessar.
