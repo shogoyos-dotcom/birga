@@ -1,10 +1,18 @@
-# Qo‘llanma paketlari
+# AllWallet qo‘llanmalari
 
-| Muddat | Paket | Tillar | Topshirish |
-|---|---|---|---|
-| PHASE 06.1F.2 | 01 | hi, pt-BR, id, tr | Har birida 41 bob, oflayn ko‘rish va A4 PDF |
-| PHASE 06.1F.3 | 02 | fr, bn, vi, de | 41 bobli oflayn qo‘llanma va PDF, har tilda 30 ta UI qiymati tekshirildi |
-| 3-hafta | 03 | ja, ko, zh-CN | 41 bobli tahrir, shrift va satr sinovi, PDF |
-| 4-hafta | 04 | it, th, fil | 41 bobli tahrir, shrift va satr sinovi, PDF |
+17 tilda 41 bobdan, jami 697 bob. [Markdown manbalari](../user-guide/) va [A4 PDFlar](../user-guide/pdf/) bir xil bob tartibidan foydalanadi. Sozlamalar → Tarjima namunalari orqali tegishli qo‘llanma ochiladi. Ilovaning asosiy tillari o‘zbek, rus va ingliz.
 
-Haftalar tarjima tahriri boshlanganidan boshlab hisoblanadi. Har paket bir xil 41 bob tartibini, sun’iy misollarni va amaldagi FIFO, kassa hamda ovoz qoidalarini saqlaydi. Til egasi tahriridan keyin PDF ko‘rinishi, navigatsiya va moliyaviy misollar tekshiriladi. Build ro‘yxati tayyor; faqat mavjud va 41 bobli qo‘llanmalar paketga kiradi.
+| Paket | Tillar | Manba, oflayn va PDF | Mazmuniy tekshiruv | PDF ko‘rinishi |
+|---|---|---|---|---|
+| Avvalgi | uz, ru, en, es, ar, ur | 6 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
+| 01 | hi, pt-BR, id, tr | 4 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
+| 02 | fr, bn, vi, de | 4 × 41 bob | 164 bob manba va amaldagi ekranlar bilan qayta solishtirildi | 34 sahifa, 164 manzil, tanlangan sahifalar vizual ko‘rildi |
+| 03 | ja, ko, zh-CN | 3 × 41 bob | 123 yangi bob, UI amallari va misollar solishtirildi | 26 sahifa, 123 manzil, CJK harflari va tanlangan sahifalar tekshirildi |
+| 04 | it, th, fil | Keyingi paket | Ochiq | Ochiq |
+
+## 06.1F.4 tekshiruvlari
+
+- 02-paketda zaxiralash, import paytida mahalliy nusxa almashishi, imzo mosligi, hisobni o‘chirish so‘rovi, guruh ruxsatlari va haqiqiy to‘lovlar bo‘yicha qadamlar yangilandi. Bengalcha navigatsiya, bildirishnomalar va tiklash, nemischa sinxronizatsiya hamda fransuzcha AI Business sarlavhalari tuzatildi.
+- 03-paketda 100 000 × 5 = 500 000 UZS. 20 000 × 8 sotilsa, tushum 160 000, FIFO tannarxi 100 000, yalpi foyda 60 000, qolgan ombor qiymati 400 000. Chekda 2 × 45 000 + 12 000 = 102 000 va 49 000 + 49 000 + 4 000 = 102 000.
+- [88-test](../../tests/88-user-guide-browser.mjs) oflayn qidiruv, bob tanlash, navigatsiya, avvalgi bobni eslash, interfeys tili va moliyaviy yozuvlarning saqlanishini tekshiradi. Tashqi shrift so‘ralmaydi. [PDF testi](../../tests/guide-pdf-check.py) yetti PDF sahifalarini qayta ochadi, bosma chegaralar va havola manzillarini tekshiradi. Uchta yangi PDFdagi yapon, koreys va xitoy harflari ketma-ketligi manbaga solishtiriladi.
+- [Brauzer va PDF tasvirlari](../../screenshots/phase06.1F.4/). Mazmuniy tahrir AI yordamida bajarildi. Ona tili mutaxassisi tasdig‘i olinmagan.

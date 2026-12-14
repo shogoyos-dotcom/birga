@@ -1,132 +1,142 @@
-# Guide utilisateur AllWallet
+# Guide d’utilisation d’AllWallet
 
-Draft pour AllWallet 0.5.14. Tous les exemples utilisent des personnes fictives, des produits et des montants.
+AllWallet 0.5.15 · Les personnes, produits et montants des exemples sont fictifs.
 
-## 01. A propos de AllWallet
-Utilisez AllWallet pour enregistrer les revenus et les dépenses personnelles, diviser les coûts de groupe et gérer les enregistrements. Un règlement ou une suggestion d'achat ne déplacent pas de l'argent ou placent une commande.
+## 01. À quoi sert AllWallet ?
+Enregistrez vos recettes et vos dépenses, répartissez les frais d’un groupe et suivez vos stocks. Les suggestions de règlement ou de réapprovisionnement ne déclenchent ni virement bancaire ni commande.
 
-## 02. Installer l’app
-Obtenez le fichier Android APK et son fichier SHA-256 de la sortie officielle.Si Android rapporte une erreur de signature, créez et vérifiez une sauvegarde dans l'ancienne application avant de procéder. Dans un navigateur compatible, utilisez le PWA installer rapidement pour ajouter l'application à l'écran de la maison.
+## 02. Installer l’application
+Sur Android, téléchargez l’APK et son fichier SHA-256 depuis la page officielle de la version. Comparez l’empreinte du fichier téléchargé à celle publiée avant de l’installer. Si Android signale un conflit de signature, conservez l’ancienne application et suivez le chapitre 38. Dans un navigateur compatible, utilisez l’option d’installation pour ajouter l’application web à l’écran d’accueil.
 
-## 03. Inscrivez-vous ou créez un compte
-Ouvrez le profil et choisissez une option de signature disponible.Si vous recevez un e-mail de vérification, vérifiez l'adresse et suivez le lien.
+## 03. Créer un compte ou se connecter
+Ouvrez votre profil et choisissez un mode de connexion disponible. Si vous recevez un courriel de vérification, vérifiez l’adresse du destinataire avant de suivre le lien. Sauvegardez vos données locales avant de changer d’appareil.
 
-## 04. Dashboard et navigation
-Le panneau de bord affiche le bilan, les revenus, les dépenses et les entrées récentes. Vérifiez la période sélectionnée. Utilisez la barre de navigation pour Inventory, Groupes, et Reports, ou le bouton centre pour une nouvelle entrée.
+## 04. Accueil et navigation
+À l’accueil, vérifiez la période sélectionnée, le solde, les recettes, les dépenses et les dernières opérations. La barre du bas donne accès aux stocks, aux groupes et aux rapports. Le bouton central ouvre une nouvelle opération.
 
-## 05. Le portefeuille personnel
-Vérifiez que votre portefeuille personnelle est active avant d'ajouter une entrée personnelle. groupes et rapports personnels peuvent afficher différents enregistrements.
+## 05. Portefeuille personnel
+Avant d’enregistrer une dépense privée, vérifiez que le portefeuille personnel est actif. Si une opération manque dans un rapport, regardez d’abord si vous avez ouvert celui du groupe.
 
-## 06. Les comptes de carte bancaire et de cash
-Allez à Profil → Compte → Ajouter. Donnez à chaque compte un nom que vous reconnaîtrez plus tard. Lors de l'ajout d'une entrée, choisissez le compte où l'argent est arrivé ou est parti.
+## 06. Espèces et cartes bancaires
+Dans Profil → Comptes, ajoutez un compte par moyen de paiement et donnez-lui un nom distinct. Pour un achat réglé en espèces, choisissez le compte des espèces, même si vous utilisez habituellement votre carte.
 
-## 07. Revenus et dépenses
-Vérifiez le type, le montant, la date et le compte avant d’enregistrer. Avec un solde initial nul, des revenus de 5 000 000 UZS et des dépenses de 1 500 000 UZS donnent un solde de 3 500 000 UZS.
+## 07. Recettes et dépenses
+Choisissez le type d’opération, puis contrôlez le montant, la date et le compte avant d’enregistrer. Avec un solde initial nul, une recette de 5 000 000 UZS et une dépense de 1 500 000 UZS laissent 3 500 000 UZS.
 
-## 08. Catégories et de la monnaie
-Gérer les catégories de revenus et de dépenses dans le profil → catégories. modifier l'étiquette de monnaie dans les paramètres ne convertit pas les montants existants. Garder les monnaies séparées lors de la révision des rapports.
+## 08. Catégories et devises
+Gérez les catégories de recettes et de dépenses dans votre profil. En cours de saisie, touchez « + » près de la catégorie pour en ajouter une ou choisir une catégorie existante. Changer le symbole monétaire dans les paramètres ne convertit pas les montants. Comparez les opérations dans la même devise.
 
-Utilisez le bouton plus à côté du champ de catégorie pour ajouter une catégorie sans fermer l'entrée.
-
-## 09. Calculateur
-Entrez une expression dans un champ qui soutient les calculs et vérifiez le résultat. par exemple, 100,000 × 5 = 500,000. Vérifiez que la valeur est dans le bon champ avant de sauvegarder.
-
-Tapez un champ de quantité, de quantité ou de prix pour ouvrir la touche numérique. Utilisez = pour calculer et Donnez pour insérer le résultat.
+## 09. Clavier de calcul
+Touchez un champ de montant, de quantité ou de prix. Saisissez par exemple 100 000 × 5, puis touchez « = ». Vérifiez le résultat de 500 000 et validez-le pour l’insérer dans le champ. Enregistrez ensuite l’opération séparément.
 
 ## 10. Créer un groupe
-Ouvrez les groupes, créez un groupe et donnez-lui un nom. Vérifiez si c'est un groupe en nuage si d'autres personnes ont besoin d'accès. Vérifiez le titre d'écran avant de enregistrer un coût.
+Dans Groupes, créez un groupe et donnez-lui un nom. Pour collaborer, vérifiez qu’il porte le symbole de nuage. Vérifiez le nom du groupe en haut de l’écran avant de saisir une dépense.
 
-## 11. Inviter les membres du groupe
-Ouvrez la liste des membres du groupe cloud et utilisez l'action d'invitation disponible. Envoyer l'invitation à la personne prévue et vérifier qu'elles apparaissent dans la liste.
+## 11. Inviter des membres
+Ouvrez la liste des membres du groupe en ligne et choisissez l’option d’invitation. Envoyez le lien uniquement au destinataire prévu. Après son inscription, vérifiez sa présence et son rôle dans la liste.
 
-## 12. Les permis de membre
-Vérifiez la liste des membres du groupe pour voir qui possède le groupe. Demandez au propriétaire de toute action que votre rôle ne peut pas accéder.
+## 12. Droits des membres
+Le propriétaire et les membres autorisés à modifier les données peuvent gérer le stock et la caisse du groupe. Un membre en lecture seule a besoin d’une autorisation spécifique pour consulter le stock. Cette autorisation ne lui ouvre pas la caisse. Adressez-vous au propriétaire si un accès vous manque.
 
-## 13. Partager une dépense
-Choisissez les personnes qui ont payé et celles qui participent à la dépense. Le mode Égal répartit le montant entre les participants choisis. Le mode Exact exige une somme par personne dont le total doit correspondre à la dépense.
+## 13. Répartir une dépense
+Distinguez la personne qui a payé de celles qui partagent la dépense. À parts égales, 150 000 UZS répartis entre trois personnes donnent 50 000 UZS chacune. En mode exact, saisissez par exemple 80 000, 40 000 et 30 000 UZS. Le total doit correspondre à la dépense avant l’enregistrement.
 
-## 14. Dette et règlement
-Vérifiez le payeur, le bénéficiaire et la devise. Dans la caisse du groupe, saisissez le montant réellement payé. Un paiement de 400 000 UZS sur 1 000 000 UZS laisse 600 000 UZS dus. Hors ligne, ouvrez le brouillon enregistré et renvoyez-le après reconnexion.
+## 14. Smart Debt et paiements partiels
+Vérifiez qui doit payer, qui doit recevoir l’argent et dans quelle devise. Si Bek et Lola doivent chacun 30 000 UZS à Ali, celui-ci reçoit au total 60 000 UZS. Ne confirmez un règlement qu’après le paiement réel.
+
+Pour un achat de stock de 1 000 000 UZS payé à hauteur de 400 000 UZS, la caisse du groupe diminue de 400 000 UZS. Il reste 600 000 UZS à payer. Ouvrez le mouvement pour enregistrer le versement suivant. Si la confirmation échoue hors ligne, renvoyez le même brouillon après reconnexion pour éviter une double saisie.
 
 ## 15. Stock personnel et stock du groupe
-Le stock personnel reste sur cet appareil. Le stock de groupe est visible aux membres autorisés. Vérifiez le profil actif et les autorisations avant toute opération. La caisse personnelle et la caisse du groupe sont distinctes.
+Vérifiez le profil et le stock actifs. Le stock personnel reste sur l’appareil. Rejoindre un groupe ne le partage pas. Seuls les membres habilités voient le stock du groupe. Deux produits de même nom peuvent donc avoir des quantités différentes. La caisse du groupe est distincte de votre portefeuille personnel.
 
-## 16. Créer un produit
-Dans Inventory, ouvrez le formulaire de produit supplémentaire et entrez le nom et l'unité. Cherchez la liste d'abord pour éviter un produit dupliqué.
+## 16. Ajouter un produit
+Recherchez d’abord le produit en stock pour éviter un doublon. S’il est absent, ouvrez le formulaire d’ajout et indiquez son nom et son unité, par exemple la pièce ou le kilogramme. Si nécessaire, définissez un seuil d’alerte.
 
 ## 17. Entrées et sorties de stock
-Sélectionnez le produit, la quantité, le prix unitaire et la date. 100 000 étiquettes à 5 UZS coûtent 500 000 UZS. Une vente de 20 000 unités en laisse 80 000. Changer le produit recalcule le prix suggéré, le total et le paiement intégral. Le prix saisi et le paiement partiel restent inchangés.
+Sélectionnez le produit, la date, la quantité et le prix unitaire. L’achat de 100 000 étiquettes à 5 UZS coûte 500 000 UZS. Après la vente de 20 000 étiquettes, il en reste 80 000.
 
-## 18. Coût et bénéfice selon FIFO
-Les sorties consomment d’abord les lots les plus anciens. Le coût arrondi du lot est réparti entre ses ventes, la dernière prenant le solde. Vendre 20 000 étiquettes à 8 UZS produit 160 000 UZS de chiffre d’affaires, 100 000 UZS de coût et 60 000 UZS de bénéfice brut. Déduisez les charges pertinentes pour estimer le bénéfice net.
+Pour deux articles, si le prix proposé passe de 10 000 à 15 000 UZS lors d’un changement de produit, le total et le paiement intégral passent de 20 000 à 30 000 UZS. Contrôlez les prix saisis à la main et les paiements partiels, qui sont conservés.
 
-## 19. Retours et annulations
-Ouvrez le mouvement d’origine. Un retour de produit modifie le stock. Une annulation complète inverse l’écriture de stock et apparaît dans le rapport à la date de l’annulation. Indiquez séparément l’argent réellement remboursé dans la caisse appropriée.
+## 18. Coût des ventes et bénéfice selon FIFO
+La méthode FIFO impute d’abord le coût des lots les plus anciens. Le coût arrondi d’un lot est réparti entre les ventes successives. La dernière vente absorbe le solde de ce coût.
 
-## 20. Scanner de code bar
-Frame l'ensemble du code bar dans le scanner Inventory. Améliore la lumière si le code est inacceptable, ou recherchez le produit existant.
+À 8 UZS l’unité, les 20 000 étiquettes vendues rapportent 160 000 UZS. Leur coût est de 100 000 UZS, soit un bénéfice brut de 60 000 UZS. Déduisez les charges d’exploitation concernées pour estimer le bénéfice net.
 
-## 21. Rapports et charts
-Sélectionnez la période de déclaration, la monnaie et les filtres d'inventaire ou de catégorie disponibles. Utilisez les mêmes filtres lors de la comparaison du graphique et de la table.
+## 19. Retours, annulations et remboursements
+Dans la caisse du groupe, ouvrez le mouvement d’origine et vérifiez le produit et la quantité. L’annulation complète inverse le mouvement de stock et réduit les ventes ou achats nets à la date de l’annulation. L’historique reste visible.
+
+Indiquez seulement le montant déjà remboursé, sans dépasser le montant payé. Si aucun remboursement n’a eu lieu, saisissez 0. Après confirmation, vérifiez le stock et le montant restant dû dans la caisse.
+
+## 20. Lire un code-barres
+Dans le lecteur de codes-barres du stock, cadrez le code en entier. Si la lecture échoue, améliorez l’éclairage ou recherchez le produit par son nom. En saisie manuelle, gardez les zéros initiaux.
+
+## 21. Rapports et graphiques
+Choisissez la période et la devise. Appliquez, selon le rapport, un filtre de stock ou de catégorie. Pour comparer un graphique au tableau correspondant, utilisez les mêmes filtres.
 
 ## 22. Exporter en CSV, XLSX ou PDF
-Appliquez les filtres puis choisissez un format. La limite du PDF est de 2 500 lignes. Au-delà, choisissez XLSX ou CSV ou réduisez la période. Comparez les totaux avant de partager.
+Filtrez le rapport et choisissez le format d’export. Le PDF est limité à 2 500 lignes. Au-delà, réduisez la période ou choisissez XLSX ou CSV. Comparez les totaux du fichier à ceux de l’écran avant de le partager.
 
 ## 23. AI Smart Check
-Depuis une nouvelle dépense de groupe, prenez le ticket en photo ou ouvrez-le depuis la galerie. Le scan local prépare un brouillon. Vérifiez les plats, les quantités et les montants, puis sélectionnez les participants de chaque plat. Deux portions à 45 000 UZS et un thé à 12 000 UZS donnent 102 000 UZS. Si deux personnes partagent les portions et trois partagent le thé, leurs parts sont 49 000, 49 000 et 4 000 UZS. Vérifiez les frais de service et les paiements réels avant d’enregistrer.
+Dans une nouvelle dépense de groupe, ouvrez AI Smart Check. Photographiez le ticket ou sélectionnez une image dans la galerie. La lecture démarre sur l’appareil dès que l’image est prête. Comparez chaque plat, la quantité, le prix et le total au ticket. Recadrez et relancez la lecture si nécessaire.
+
+Choisissez les convives sous chaque plat. Pour deux portions à 45 000 UZS partagées entre deux personnes et un thé à 12 000 UZS partagé entre ces deux personnes et une troisième, le total est de 102 000 UZS. Les parts sont de 49 000, 49 000 et 4 000 UZS.
+
+Vérifiez les remises et la base des frais de service. Répartissez les frais à parts égales ou au prorata des plats. Indiquez les paiements réels, vérifiez que les totaux concordent, cochez la case de vérification et enregistrez.
 
 ## 24. AI Voice
-Autorisez le microphone, puis dictez une opération dans le formulaire. La reconnaissance dépend de l’appareil et de la langue. Vérifiez le brouillon, notamment le type, la date, le montant et le payeur. Choisissez manuellement la bonne personne si le nom est ambigu. Confirmez l’enregistrement vous-même.
+Touchez le microphone du formulaire et autorisez son utilisation. Dictez le type d’opération, le montant et le compte dans une langue prise en charge. La reconnaissance dépend de l’appareil. Pour un groupe, énumérez les participants séparément. Si le payeur est inconnu ou si plusieurs membres portent le même nom, sélectionnez-le dans la liste. Vérifiez la date et les montants du brouillon, puis enregistrez vous-même.
 
-## 25. Aide financière
-Ouvrez l'analyse pour la période et la devise pertinentes. Comparaissez la production avec le rapport. Si le résultat est incertain, vérifiez les filtres et utilisez le rapport standard.
+## 25. Assistant financier
+Ouvrez l’analyse pour la période et la devise voulues. Comparez les résultats aux opérations du rapport. Si les chiffres diffèrent, vérifiez le profil et les filtres avant de tirer une conclusion.
 
-## 26. A qui le business
-Vérifiez l'inventaire et la période lors de la révision des ventes, des coûts des biens et des frais d'exploitation. Gardez les frais personnels séparés. Si le cache est incomplète, attendez la synchronisation.
+## 26. AI Business et analyse de l’activité
+Sélectionnez le stock et la période. Comparez le chiffre d’affaires au coût des produits vendus et aux charges d’exploitation. Distinguez vos dépenses personnelles des charges professionnelles. Si les données locales sont incomplètes, attendez la fin de la synchronisation avant d’interpréter le résultat.
 
-## 27. Budget intelligent
-Définissez un budget mensuel et des limites par catégorie. Pour un budget de 1 000 000 UZS, les alertes à 50 %, 80 % et 100 % correspondent à 500 000, 800 000 et 1 000 000 UZS.
+## 27. Budget mensuel
+Fixez un budget global et des plafonds par catégorie. Pour 1 000 000 UZS, les alertes à 50 %, 80 % et 100 % correspondent à 500 000, 800 000 et 1 000 000 UZS. Une alerte permet de revoir les dépenses sans bloquer leur saisie.
 
 ## 28. Objectifs d’épargne
-Entrez une somme cible et une date cible quand disponible. Économiser 500 000 UZS chaque mois atteindra 3 000 000 UZS en environ six mois à partir de zéro. Comparaison de l'estimation avec les économies réelles.
+Indiquez le montant visé et, si possible, une échéance. En partant de zéro et en épargnant 500 000 UZS par mois, vous atteindriez 3 000 000 UZS en six mois. Comparez cette estimation à l’épargne réelle.
 
-## 29. Achat intelligent
-Voyez le taux de vente, stock actuel, stock minimum et la demande estimée sur 7, 14, et 30 jours. À 20 unités par jour, les demandes estimées sont 140, 280, et 600 unités. Avec 100 unités à la main et 30 à garder en réserve, l'estimation de planification de sept jours est 70 plus. Déterminez si vous devez vous en commander.
+## 29. Préparer un réapprovisionnement
+À raison de 20 unités vendues par jour, la demande estimée sur 7, 14 et 30 jours est de 140, 280 et 600 unités. Pour couvrir sept jours en gardant une réserve de 30 unités, avec 100 en stock, prévoyez 140 + 30 − 100 = 70 unités supplémentaires. Vous décidez de passer commande.
 
-## 30. Remarques de paiement récurrents
-Choisissez un calendrier et une date. Lorsque cela est nécessaire, renvoyez le rappel ou confirmez un paiement que vous avez fait. Après une interruption, vérifiez la liste d'entrée avant de confirmer à nouveau.
+## 30. Rappels de paiements récurrents
+Choisissez la fréquence et la prochaine échéance. Le jour venu, reportez le rappel ou confirmez un paiement déjà effectué. Après une interruption, vérifiez les opérations enregistrées avant de confirmer à nouveau.
 
 ## 31. Notifications
-Activer les types de notifications que vous souhaitez dans les paramètres.Si une notification ne arrive pas, vérifiez l'autorisation Android et le switch pour ce type.
+Dans les paramètres, activez les catégories de notifications utiles. Si un rappel n’arrive pas, vérifiez l’autorisation de notification dans Android et l’interrupteur correspondant dans AllWallet.
 
-## 32. Huit thèmes
-Emerald Glass sombre est le thème gratuit par défaut. Les sept autres thèmes exigent un abonnement Premium ou Business payant et vérifié. L’essai gratuit ne les débloque pas. Quand l’accès expire, le thème revient à Emerald Glass et la sélection précédente est conservée.
+## 32. Les huit thèmes
+Après une nouvelle installation, le thème gratuit Emerald Glass s’ouvre en mode sombre. Prévisualisez les huit thèmes dans les paramètres d’apparence. Les sept autres exigent un abonnement payant Premium ou Business vérifié. L’essai gratuit ne les débloque pas. À l’expiration des droits, Emerald Glass reprend le relais. Votre choix reste mémorisé et revient au renouvellement. Les modes clair, sombre et automatique ainsi que le réglage des animations restent gratuits.
 
-## 33. Gratuit, Premium et Business
-Votre plan actuel est examiné dans les paramètres → plans et abonnement. Les prix et les achats dépendent de la disponibilité et des détails de sortie approuvés.
-
-Si l'horloge du dispositif se déplace significativement en arrière ou si le temps d'abonnement caché est invalide, rejoignez l'Internet. l'accès payé revient après que le serveur vérifie de nouveau l'abonnement. la vérification hors ligne dure jusqu'à sept jours après le dernier vérification du serveur.
+## 33. Formules Free, Premium et Business
+Consultez votre formule et la validité de votre abonnement dans les paramètres. Les possibilités d’achat dépendent de la version. Les droits hors ligne restent valables au maximum sept jours après la dernière vérification par le serveur. Si l’horloge a fortement reculé ou si la vérification locale échoue, reconnectez-vous pour faire vérifier votre abonnement.
 
 ## 34. Code PIN et biométrie
-Dans les paramètres de sécurité, configurez le verrouillage. La biométrie dépend des capacités et réglages de l’appareil. Enregistrez d’abord une empreinte ou une méthode biométrique compatible sur le téléphone.
+Dans les paramètres de sécurité, configurez un code PIN ou un schéma de déverrouillage. Conservez ce moyen de secours. Sur un appareil compatible, enregistrez une empreinte ou un autre moyen biométrique accepté dans les réglages du téléphone, puis activez-le dans AllWallet et suivez les instructions du système.
 
-## 35. Utilisation hors ligne
-Les données personnelles restent disponibles localement hors ligne.Les groupes en nuage peuvent afficher des données cachées.Voir les mises à jour de groupe une fois que la connexion est retournée.
+## 35. Travailler hors ligne
+Vous pouvez consulter les données personnelles enregistrées sur l’appareil. Les groupes en ligne peuvent afficher une ancienne copie locale. Dès que la connexion revient, actualisez le groupe et vérifiez le résultat des opérations en attente.
 
-## 36. Synchronisation de cross-device
-Les groupes en nuage nécessitent une connexion Internet et une session d'account. Pour déplacer un portefeuille personnel vers un autre appareil, exporter une sauvegarde et le restaurer là-bas.
+## 36. Synchroniser plusieurs appareils
+Pour retrouver un groupe en ligne, connectez-vous au même compte sur le second appareil et actualisez la liste des groupes. Pour transférer un portefeuille personnel, utilisez une sauvegarde comme indiqué au chapitre 37. La seule connexion au compte ne transfère pas ces données locales.
 
-## 37. Récupérer et restaurer
-Utilisez l'option de transfert de données dans les paramètres pour exporter et stocker une sauvegarde en toute sécurité. Avant d'importer, sauvegardez vos dossiers actuels et lisez la confirmation de restauration.
+## 37. Sauvegarder et restaurer
+Dans les paramètres, ouvrez le transfert de données et enregistrez la sauvegarde JSON dans un emplacement sécurisé. Conservez une copie hors du téléphone. Les groupes en ligne sont récupérés séparément lors de la synchronisation.
 
-## 38. Mettre de Birga Hamyon à AllWallet
-Exporter une sauvegarde de l'app ancienne.Si les signatures correspondent, Android peut mettre à jour l'app existante.Quand une importation est nécessaire, sélectionnez la sauvegarde ancienne dans AllWallet.Comparer le bilan et les entrées comptent ensuite.
+Avant de choisir le fichier JSON sur l’appareil de destination, sauvegardez aussi ses données. L’importation remplace les données locales existantes sans les fusionner. Lisez les avertissements, comparez les nombres d’opérations et confirmez uniquement si le remplacement est voulu. Si l’empreinte SHA-256 ne correspond pas, utilisez une copie intacte. Une ancienne sauvegarde sans empreinte exige une vérification particulière de sa provenance.
 
-## 39. Confidentialité et effacement de compte
-Lisez la politique de confidentialité pour voir ce qui reste sur l'appareil et quand le serveur est utilisé. Backup tous les enregistrements dont vous avez besoin et réviser l'effet sur l'adhésion au groupe avant d'utiliser la demande de suppression de compte dans les paramètres.
+## 38. Passer de Birga Hamyon à AllWallet
+Exportez d’abord une sauvegarde depuis l’ancienne application et vérifiez que le fichier est accessible. Si l’identifiant de l’application et la signature sont compatibles, choisissez la mise à jour Android sans désinstaller l’application. En cas de conflit, arrêtez l’installation et conservez l’ancienne copie. Si un transfert par fichier est nécessaire, suivez le chapitre 37. Comparez les soldes, le nombre d’opérations et les stocks avant de considérer le transfert comme terminé.
 
-## 40. Questions fréquemment posées
-**Pourquoi le bilan est différent?** Vérifiez la période, le profil, le compte et la monnaie. **Pourquoi le total des reçus est vide?** Débarrassez le fond, scanez-le à nouveau et vérifiez l'original. **C'est une variation de la langue que vous convertisez?** Le langage change la façon dont les valeurs sont affichées.
+## 39. Confidentialité et suppression du compte
+Consultez la politique de confidentialité et sauvegardez ce que vous souhaitez conserver. Vérifiez l’effet sur vos groupes et gérez séparément tout abonnement dans Google Play. Certaines écritures concernent aussi les autres membres.
 
-## 41. Résolution des troubles
-Vérifiez les permissions Android si la caméra échoue, utilisez une application qui soutient le type de fichier exporté, et vérifiez votre connexion et votre compte lorsque les données de groupe cessent d'actualiser. Si le problème se répète, notez la version, l'écran, l'action et l'erreur. Gardez les détails de votre compte et les sauvegardes privées.
+Si la demande de suppression est disponible dans les paramètres, connectez-vous avec une adresse électronique vérifiée. Saisissez votre mot de passe et le mot DELETE uniquement pour confirmer votre intention. L’envoi de la demande ouvre un examen. La suppression n’est pas immédiate.
+
+## 40. Questions fréquentes
+**Le solde est inattendu ?** Vérifiez le profil, le compte, la devise et la période. **Le total du ticket manque ?** Recadrez le ticket, relancez la lecture et comparez à l’original. **Changer de langue convertit-il les montants ?** Non, seule la présentation change.
+
+## 41. Dépannage
+Si l’appareil photo ne s’ouvre pas, vérifiez les autorisations Android. Pour un fichier exporté, choisissez une application compatible avec son format. Si un groupe ne se met plus à jour, vérifiez la connexion et le compte. Notez la version, l’écran, l’action et le message d’erreur sans divulguer de données personnelles ni votre sauvegarde.

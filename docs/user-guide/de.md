@@ -1,132 +1,142 @@
-# AllWallet Benutzerguide
+# AllWallet – Benutzerhandbuch
 
-Entwurf für AllWallet 0.5.14. Alle Beispiele verwenden fiktive Menschen, Produkte und Beträge.
+AllWallet 0.5.15 · Alle Personen, Artikel und Beträge in den Beispielen sind frei erfunden.
 
-## 01. Über AllWallet
-Verwenden Sie AllWallet, um persönliche Einnahmen und Ausgaben zu registrieren, Gruppenkosten zu teilen und Inventoren zu verwalten. Eine Lösung oder Kaufantrag bewegt kein Geld oder stellt eine Bestellung.
+## 01. Wofür eignet sich AllWallet?
+Mit AllWallet erfassen Sie persönliche Einnahmen und Ausgaben, teilen Gruppenkosten auf und verwalten Warenbestände. Vorschläge zum Schuldenausgleich oder Einkauf lösen weder Überweisungen noch Bestellungen aus.
 
-## 02. Installation der App
-Erhalten Sie die Android APK und ihre SHA-256 Datei aus der offiziellen Release. Wenn Android eine Signatur-Missmatch melden, erstellen und überprüfen Sie eine Backup in der alten App vor dem Verfahren. In einem kompatiblen Browser verwenden Sie die PWA Install-Fast, um die App auf dem Home-Screen hinzuzufügen.
+## 02. App installieren
+Laden Sie die Android-APK und die zugehörige SHA-256-Datei von der offiziellen Versionsseite herunter. Vergleichen Sie die Prüfsumme der APK vor der Installation mit dem veröffentlichten Wert. Bei einem Signaturkonflikt behalten Sie die bisherige App und folgen Kapitel 38. Im Browser können Sie die Web-App über die Installationsoption zum Startbildschirm hinzufügen, sofern der Browser dies unterstützt.
 
-## 03. Anmeldung oder Erstellen eines Kontos
-Öffnen Sie Profil und wählen Sie eine verfügbare Anmeldung Option. Wenn Sie eine Verifikations-E-Mail erhalten, überprüfen Sie die Adresse und folgen Sie dem Link. Backup lokale Aufzeichnungen vor dem Übergang zu einem anderen Gerät.
+## 03. Konto erstellen oder anmelden
+Öffnen Sie Ihr Profil und wählen Sie eine der angebotenen Anmeldemethoden. Prüfen Sie bei einer Bestätigungsmail die Empfängeradresse, bevor Sie dem Link folgen. Sichern Sie lokale Daten vor einem Gerätewechsel.
 
-## 04. Dashboard und Navigation
-Die Dashboard zeigt die Balance, Einkommen, Kosten und jüngste Eintragungen an. Überprüfen Sie die ausgewählte Periode. Verwenden Sie die Navigationsbar für Inventory, Groups und Reports oder die Zentralknapp für eine neue Eintragung.
+## 04. Startseite und Navigation
+Die Startseite zeigt den Kontostand, Einnahmen, Ausgaben und die letzten Buchungen. Prüfen Sie den eingestellten Zeitraum. Über die untere Leiste gelangen Sie zum Lager, zu den Gruppen und zu den Berichten. Mit der mittleren Schaltfläche beginnen Sie eine neue Buchung.
 
-## 05. Persönliche Portfolio
-Überprüfen Sie, ob das persönliche Portfolio aktiv ist, bevor Sie eine persönliche Einführung hinzufügen. Gruppen- und persönliche Berichte können verschiedene Aufzeichnungen anzeigen.
+## 05. Persönliche Geldbörse
+Prüfen Sie vor einer privaten Buchung, ob Ihre persönliche Geldbörse ausgewählt ist. Fehlt eine Buchung im Bericht, prüfen Sie zuerst, ob Sie gerade einen Gruppenbericht ansehen.
 
-## 06. Cash und Bankkarten Konten
-Geben Sie jedem Konto einen Namen, den Sie später erkennen werden.Wenn Sie einen Beitrag hinzufügen, wählen Sie das Konto, wo das Geld tatsächlich kam oder ging.
+## 06. Bargeld und Bankkarten
+Legen Sie unter Profil → Konten für jedes Zahlungsmittel ein Konto mit einem eindeutigen Namen an. Wählen Sie bei einer Barzahlung das Bargeldkonto aus, auch wenn Sie sonst mit Karte zahlen.
 
 ## 07. Einnahmen und Ausgaben
-Prüfen Sie Art, Betrag, Datum und Konto vor dem Speichern. Bei einem Anfangssaldo von null verbleiben nach 5.000.000 UZS Einnahmen und 1.500.000 UZS Ausgaben 3.500.000 UZS.
+Prüfen Sie vor dem Speichern die Buchungsart, den Betrag, das Datum und das Konto. Bei einem Anfangssaldo von null bleiben nach 5.000.000 UZS Einnahmen und 1.500.000 UZS Ausgaben noch 3.500.000 UZS.
 
 ## 08. Kategorien und Währungen
-Verwaltung von Einkommen und Ausgaben Kategorien in Profil → Kategorien. Änderung der Währungslabel in Einstellungen konvertiert keine bestehenden Beträge. Halten Sie die Währungen beim Überprüfen von Berichten getrennt.
+Verwalten Sie die Kategorien für Einnahmen und Ausgaben im Profil. Tippen Sie bei der Eingabe neben der Kategorie auf „+“, um eine neue anzulegen oder eine passende vorhandene Kategorie auszuwählen. Ein anderes Währungszeichen in den Einstellungen rechnet Beträge nicht um. Vergleichen Sie nur Werte derselben Währung.
 
-Verwenden Sie den Plus-Taste neben dem Kategorienfeld, um eine Kategorie hinzuzufügen, ohne die Eingabe zu schließen.
+## 09. Rechentastatur
+Tippen Sie auf ein Feld für Betrag, Menge oder Preis. Geben Sie etwa 100000 × 5 als Rechnung ein und drücken Sie „=“. Prüfen Sie das Ergebnis von 500.000 und übernehmen Sie es mit der Fertig-Taste in das Feld. Speichern Sie die Buchung anschließend separat.
 
-## 09. Kalkulator
-Geben Sie eine Ausdruck in einem Feld, das Berechnungen unterstützt, und prüfen Sie das Ergebnis. Zum Beispiel, 100.000 × 5 = 500.000. Prüfen Sie, dass der Wert im richtigen Feld ist, bevor Sie speichern.
+## 10. Gruppe erstellen
+Legen Sie im Bereich Gruppen eine Gruppe an und benennen Sie sie. Soll sie auf mehreren Geräten verfügbar sein, achten Sie auf das Wolkensymbol. Prüfen Sie vor jeder Ausgabe den Gruppennamen in der Kopfzeile.
 
-Tippen Sie ein Betrag, Menge oder Preisfeld, um die numerische Schaltfläche zu öffnen. Verwenden Sie = zu berechnen und geben Sie das Ergebnis ein. Speichern Sie den Eingang separat.
+## 11. Mitglieder einladen
+Öffnen Sie die Mitgliederliste der Cloud-Gruppe und wählen Sie die Einladungsfunktion. Geben Sie den Link nur an die vorgesehene Person weiter. Prüfen Sie nach dem Beitritt den Namen und die Rolle in der Liste.
 
-## 10. Eine Gruppe erstellen
-Öffnen Sie Gruppen, erstellen Sie eine Gruppe und geben Sie es einen Namen. Überprüfen Sie, ob es eine Cloud-Gruppe ist, wenn andere Personen Zugriff benötigen. Überprüfen Sie den Bildschirmtitel, bevor Sie eine Kosten aufzeichnen.
-
-## 11. Einladung von Gruppenmitgliedern
-Öffnen Sie die Mitgliederliste der Cloud-Gruppe und verwenden Sie die verfügbare Einladungsaktion. Senden Sie die Einladung an die gewünschte Person und überprüfen Sie, dass sie in der Liste angezeigt werden.
-
-## 12. Berechtigungen der Mitglieder
-Schauen Sie sich die Gruppe-Mitgliedernliste an, um zu sehen, wer die Gruppe besitzt. Fragen Sie den Besitzer über jede Aktion Ihre Rolle nicht zugreifen kann.
+## 12. Zugriffsrechte
+Der Gruppeneigentümer und Mitglieder mit Bearbeitungsrechten können Lager und Gruppenkasse verwalten. Mitglieder mit Leserechten sehen das Lager nur nach gesonderter Freigabe. Diese Freigabe berechtigt nicht zum Zugriff auf die Gruppenkasse. Wenden Sie sich bei fehlenden Rechten an den Gruppeneigentümer.
 
 ## 13. Gruppenausgaben aufteilen
-Wählen Sie die zahlenden und beteiligten Personen. Gleich teilt den Betrag unter den ausgewählten Personen auf. Bei Exakt geben Sie den Anteil jeder Person ein. Die Summe muss dem Gesamtbetrag entsprechen.
+Legen Sie getrennt fest, wer bezahlt hat und wer die Kosten trägt. Bei gleichmäßiger Aufteilung von 150.000 UZS auf drei Personen entfallen 50.000 UZS auf jede Person. Bei exakter Aufteilung geben Sie etwa 80.000, 40.000 und 30.000 UZS ein. Die Summe muss vor dem Speichern dem Gesamtbetrag entsprechen.
 
-## 14. Schulden und Zahlungen
-Prüfen Sie Zahler, Empfänger und Währung. Erfassen Sie in der Gruppenkasse den tatsächlich gezahlten Betrag. Bei 400.000 UZS von 1.000.000 UZS bleiben 600.000 UZS offen. Speichern Sie offline einen Entwurf und senden Sie ihn nach dem Verbindungsaufbau erneut.
+## 14. Smart Debt und Teilzahlungen
+Prüfen Sie bei jedem Ausgleichsvorschlag, wer an wen in welcher Währung zahlen soll. Schulden Bek und Lola jeweils 30.000 UZS an Ali, erhält Ali insgesamt 60.000 UZS. Bestätigen Sie den Ausgleich erst nach der tatsächlichen Zahlung.
+
+Bei einem Wareneinkauf für 1.000.000 UZS mit einer Teilzahlung von 400.000 UZS sinkt der Bestand der Gruppenkasse um 400.000 UZS. Es bleiben 600.000 UZS offen. Öffnen Sie den Vorgang für die nächste Zahlung. Fehlt offline eine Bestätigung, senden Sie nach dem Wiederverbinden denselben Entwurf erneut, um eine Doppelbuchung zu vermeiden.
 
 ## 15. Persönliches Lager und Gruppenlager
-Das persönliche Lager bleibt auf dem Gerät. Das Gruppenlager sehen nur berechtigte Mitglieder. Prüfen Sie vor der Buchung das aktive Profil und Ihre Berechtigungen. Gruppenkasse und persönliche Kasse werden getrennt geführt.
+Prüfen Sie das aktive Profil und das ausgewählte Lager. Ihr persönlicher Bestand bleibt auf dem Gerät und wird beim Gruppenbeitritt nicht freigegeben. Auf das Gruppenlager greifen nur berechtigte Mitglieder zu. Gleichnamige Artikel können in beiden Lagern unterschiedliche Bestände haben. Die Gruppenkasse wird getrennt von Ihrer persönlichen Geldbörse geführt.
 
-## 16. Ein Produkt erstellen
-In Inventory öffnen Sie das Add-Product-Formular und geben Sie den Namen und die Einheit ein. Suchen Sie zuerst die Liste, um ein duplikiertes Produkt zu vermeiden.
+## 16. Artikel anlegen
+Suchen Sie zuerst in der Artikelliste, um doppelte Einträge zu vermeiden. Fehlt der Artikel, legen Sie ihn mit Namen und Einheit an, etwa Stück oder Kilogramm. Bei Bedarf können Sie einen Mindestbestand für Warnungen festlegen.
 
 ## 17. Wareneingang und Warenausgang
-Wählen Sie Artikel, Menge, Stückpreis und Datum. 100.000 Etiketten zu je 5 UZS kosten 500.000 UZS. Ein Verkauf von 20.000 Stück lässt 80.000 übrig. Beim Artikelwechsel werden Preisvorschlag, Gesamtbetrag und Vollzahlung neu berechnet. Manuelle Preise und Teilzahlungen bleiben erhalten.
+Wählen Sie Artikel und Datum und prüfen Sie Menge und Stückpreis. Der Einkauf von 100.000 Etiketten zu je 5 UZS kostet 500.000 UZS. Nach einem Verkauf von 20.000 Stück bleiben 80.000 auf Lager.
 
-## 18. FIFO-Einstandskosten und Gewinn
-FIFO verbraucht zuerst die ältesten verfügbaren Bestände. Die gerundeten Einstandskosten eines Loses werden auf Teilverkäufe verteilt. Der letzte Verkauf übernimmt den verbleibenden Betrag. Bei 20.000 Etiketten zu 8 UZS entstehen 160.000 UZS Umsatzerlöse, 100.000 UZS Kosten und 60.000 UZS Bruttogewinn. Für den geschätzten Nettogewinn sind Betriebsausgaben abzuziehen.
+Ändert sich bei einem Artikelwechsel der Preisvorschlag für zwei Stück von 10.000 auf 15.000 UZS, steigen Gesamtbetrag und vollständige Zahlung von 20.000 auf 30.000 UZS. Prüfen Sie manuell eingegebene Preise und Teilzahlungen. Diese Werte bleiben erhalten.
 
-## 19. Rückgaben und Stornierungen
-Öffnen Sie die ursprüngliche Lagerbewegung. Eine Warenrückgabe ändert den Bestand. Ein vollständiges Storno kehrt die ursprüngliche Lagerbuchung um und erscheint im Bericht am Stornodatum. Erfassen Sie eine tatsächliche Erstattung separat in der passenden Kasse.
+## 18. Wareneinsatz und Gewinn nach FIFO
+Bei FIFO werden zuerst die Kosten der ältesten verfügbaren Warenzugänge angesetzt. Die gerundeten Kosten einer Charge verteilen sich auf die Teilverkäufe. Der letzte Verkauf übernimmt den verbleibenden Kostenanteil.
 
-## 20. Barcode Scanner
-Frame den gesamten Barcode im Inventory-Scanner. Verbesserung der Beleuchtung, wenn der Code unlesbar ist, oder Suche nach dem bestehenden Produkt. Bewahren Sie führende Zero.
+Der Verkauf von 20.000 Etiketten zu je 8 UZS ergibt 160.000 UZS Umsatz. Nach Abzug von 100.000 UZS Wareneinsatz bleiben 60.000 UZS Bruttogewinn. Ziehen Sie für den geschätzten Nettogewinn noch die zugehörigen Betriebsausgaben ab.
 
-## 21. Berichte und Charts
-Wählen Sie die Berichterstattungszeit, Währung und verfügbare Inventor- oder Kategorienfilter aus. Verwenden Sie die gleichen Filter, wenn Sie die Tabelle und die Tabelle vergleichen.
+## 19. Rückgaben, Stornierungen und Erstattungen
+Öffnen Sie den ursprünglichen Vorgang in der Gruppenkasse. Prüfen Sie Artikel und Menge. Ein vollständiges Storno kehrt die Lagerbewegung um und mindert den Verkaufs- oder Einkaufswert am Stornodatum. Der ursprüngliche Vorgang bleibt im Verlauf sichtbar.
 
-## 22. CSV, XLSX oder PDF exportieren
-Filtern Sie den Bericht und wählen Sie ein Format. PDF ist auf 2.500 Zeilen begrenzt. Wählen Sie darüber hinaus XLSX oder CSV oder kürzen Sie den Zeitraum. Vergleichen Sie die Summen vor dem Teilen.
+Tragen Sie nur den tatsächlich erstatteten Betrag ein, höchstens die bereits geleistete Zahlung. Falls noch kein Geld zurückgeflossen ist, geben Sie 0 ein. Prüfen Sie nach der Bestätigung den Warenbestand und den offenen Betrag.
+
+## 20. Barcode scannen
+Öffnen Sie den Scanner im Lager und richten Sie die Kamera auf den gesamten Barcode. Verbessern Sie bei Lesefehlern die Beleuchtung oder suchen Sie den Artikel nach seinem Namen. Behalten Sie bei manueller Eingabe führende Nullen bei.
+
+## 21. Berichte und Diagramme
+Wählen Sie Zeitraum und Währung und grenzen Sie die Ansicht nach Lager oder Kategorie ein, sofern diese Filter verfügbar sind. Verwenden Sie für den Vergleich zwischen Diagramm und Tabelle dieselben Filter.
+
+## 22. Export als CSV, XLSX oder PDF
+Filtern Sie den Bericht und wählen Sie das Ausgabeformat. Für PDF gilt eine Grenze von 2.500 Zeilen. Wählen Sie bei größeren Berichten XLSX oder CSV oder verkürzen Sie den Zeitraum. Vergleichen Sie die Summen in der Datei mit der Anzeige, bevor Sie die Datei weitergeben.
 
 ## 23. AI Smart Check
-Öffnen Sie eine neue Gruppenausgabe und fotografieren Sie den Beleg oder wählen Sie ihn aus der Galerie. Die lokale Texterkennung erstellt einen Entwurf. Prüfen Sie Gerichte, Mengen und Beträge und wählen Sie die Beteiligten pro Gericht. Zwei Portionen zu 45.000 UZS und Tee für 12.000 UZS ergeben 102.000 UZS. Teilen zwei Personen die Portionen und drei den Tee, betragen die Anteile 49.000, 49.000 und 4.000 UZS. Prüfen Sie Servicegebühr und tatsächliche Zahlungen vor dem Speichern.
+Öffnen Sie bei einer neuen Gruppenausgabe AI Smart Check. Fotografieren Sie den Beleg oder wählen Sie ihn aus der Galerie. Die Texterkennung startet auf dem Gerät, sobald das Bild bereit ist. Vergleichen Sie Gerichte, Mengen, Preise und Gesamtsumme mit dem Beleg. Schneiden Sie das Bild bei Bedarf zu und starten Sie die Erkennung erneut.
+
+Wählen Sie unter jedem Gericht die Personen aus, die davon gegessen haben. Zwei Portionen zu je 45.000 UZS und ein Tee für 12.000 UZS kosten zusammen 102.000 UZS. Teilen sich zwei Personen die Portionen und alle drei den Tee, betragen die Anteile 49.000, 49.000 und 4.000 UZS.
+
+Prüfen Sie Rabatte und die Berechnungsgrundlage der Servicegebühr. Verteilen Sie die Gebühr gleichmäßig oder im Verhältnis zu den Essenskosten. Tragen Sie die tatsächlichen Zahlungen ein, gleichen Sie die Summen ab, setzen Sie das Häkchen zur Bestätigung und speichern Sie.
 
 ## 24. AI Voice
-Erlauben Sie den Mikrofonzugriff und sprechen Sie die Buchung ein. Die Erkennung hängt von Gerät und Sprache ab. Prüfen Sie Buchungsart, Datum, Betrag und zahlende Person im Entwurf. Wählen Sie bei mehrdeutigen Namen die richtige Person und bestätigen Sie das Speichern selbst.
+Tippen Sie im Formular auf das Mikrofon und erlauben Sie den Zugriff. Nennen Sie Buchungsart, Betrag und Konto in einer unterstützten Sprache. Die Erkennung hängt vom Gerät ab. Nennen Sie Gruppenmitglieder einzeln. Ist die zahlende Person unbekannt oder der Name mehrdeutig, wählen Sie die richtige Person aus der Liste. Prüfen Sie den Entwurf einschließlich Datum und Betrag und speichern Sie ihn selbst.
 
-## 25. Finanzhilfe A.
-Öffnen Sie die Analyse für die relevanten Periode und Währung. Vergleichen Sie die Ausgabe mit dem Bericht. Wenn das Ergebnis unklar ist, überprüfen Sie die Filter und verwenden Sie den Standardbericht.
+## 25. Finanzassistent
+Öffnen Sie die Auswertung für den gewünschten Zeitraum und die passende Währung. Vergleichen Sie das Ergebnis mit den Buchungen im Bericht. Prüfen Sie bei Abweichungen zuerst Profil und Filter.
 
-## 26. AI Geschäft
-Überprüfen Sie den Inventor und die Zeit, wenn Sie Verkäufe, Kosten für Waren und Betriebskosten überprüfen. Halten Sie Ihre persönlichen Kosten getrennt. Wenn die Cache unvollständig ist, warten Sie auf Synchronisierung.
+## 26. Geschäftsauswertung mit AI Business
+Wählen Sie Lager und Zeitraum. Vergleichen Sie Umsatz, Wareneinsatz und Betriebsausgaben. Trennen Sie private von geschäftlichen Ausgaben. Warten Sie bei unvollständigen lokalen Daten die Synchronisierung ab, bevor Sie das Ergebnis bewerten.
 
-## 27. Intelligentes Budget
-Legen Sie ein Monatsbudget und Grenzen je Kategorie fest. Bei 1.000.000 UZS entsprechen 50 %, 80 % und 100 % den Beträgen 500.000, 800.000 und 1.000.000 UZS.
+## 27. Monatsbudget
+Legen Sie ein Gesamtbudget und Höchstbeträge für einzelne Kategorien fest. Bei 1.000.000 UZS entsprechen die Warnstufen von 50 %, 80 % und 100 % jeweils 500.000, 800.000 und 1.000.000 UZS. Auch nach einer Warnung können Sie weitere Ausgaben erfassen.
 
-## 28. Sparzwecken
-Geben Sie ein Zielbetrag und eine Zieldatum, wenn verfügbar. Ersparen Sie UZS 500,000 pro Monat würde UZS 3,000,000 in etwa sechs Monaten von Null erreichen.
+## 28. Sparziele
+Geben Sie den Zielbetrag und, falls verfügbar, ein Zieldatum ein. Wenn Sie bei null beginnen und monatlich 500.000 UZS sparen, erreichen Sie 3.000.000 UZS in sechs Monaten. Vergleichen Sie die Schätzung mit dem tatsächlichen Sparbetrag.
 
-## 29. Smart Kauf
-Überprüfen Sie den Verkaufszins, die aktuellen Aktien, die Mindestaktien und die geschätzte Nachfrage über 7, 14, und 30 Tage. Bei 20 Einheiten pro Tag, geschätzte Nachfrage 140, 280 und 600 Einheiten. Mit 100 Einheiten auf der Hand und 30 in der Reserve zu halten, die sieben Tage Planungs-Schätzung ist 70 mehr. Entschließen Sie, ob Sie bestellen.
+## 29. Nachbestellung planen
+Bei einem Absatz von 20 Stück pro Tag beträgt der geschätzte Bedarf für 7, 14 und 30 Tage jeweils 140, 280 und 600 Stück. Bei 100 Stück auf Lager und einem Mindestbestand von 30 Stück benötigen Sie für sieben Tage zusätzlich 140 + 30 − 100 = 70 Stück. Sie entscheiden selbst, ob Sie bestellen.
 
-## 30. Wiederholte Zahlungserinnerungen
-Wählen Sie einen Zeitplan und Datum. Wenn erforderlich, schneiden Sie die Erinnerung oder bestätigen Sie eine Zahlung, die Sie gemacht haben. Nach einer Unterbrechung, überprüfen Sie die Einträge, bevor Sie erneut bestätigen.
+## 30. Wiederkehrende Zahlungserinnerungen
+Wählen Sie den Rhythmus und den nächsten Fälligkeitstermin. Verschieben Sie die Erinnerung oder bestätigen Sie eine bereits ausgeführte Zahlung. Prüfen Sie nach einer Unterbrechung vor der erneuten Bestätigung die Buchungsliste.
 
-## 31. Notifikationen
-Aktivieren Sie die gewünschten Meldungsarten in Settings.Wenn eine Meldung nicht angekommen ist, überprüfen Sie die Android-Erlaubnis und den Schaltflächen für diesen Typ.
+## 31. Benachrichtigungen
+Aktivieren Sie die gewünschten Benachrichtigungen in den Einstellungen. Bleibt eine Meldung aus, prüfen Sie die Android-Berechtigung für Benachrichtigungen und den Schalter für die betreffende Meldungsart in AllWallet.
 
 ## 32. Acht Designs
-Das dunkle Emerald Glass ist das kostenlose Standarddesign. Die übrigen sieben Designs erfordern ein verifiziertes kostenpflichtiges Premium- oder Business-Abo. Der kostenlose Test schaltet sie nicht frei. Endet der Zugang, erscheint Emerald Glass. Die bisherige Auswahl bleibt gespeichert.
+Nach der Erstinstallation ist das kostenlose Design Emerald Glass im dunklen Modus aktiv. In den Einstellungen können Sie alle acht Designs vorab ansehen. Die übrigen sieben setzen ein bestätigtes kostenpflichtiges Premium- oder Business-Abonnement voraus. Die kostenlose Testphase schaltet diese Designs nicht frei. Nach Ablauf erscheint wieder Emerald Glass. Ihre Auswahl bleibt gespeichert und wird bei erneuter Freischaltung wiederhergestellt. Der helle, dunkle und automatische Modus sowie die Animationseinstellungen sind kostenlos.
 
-## 33. Kostenlos, Premium und Business
-Überprüfen Sie Ihren aktuellen Plan unter Einstellungen → Pläne und Abonnement. Preis und Einkauf hängt von Verfügbarkeit und genehmigten Release-Daten ab.
-
-Wenn die Gerät Uhr deutlich zurück bewegt oder die cached-Abonnementzeit unbefehlbar ist, rufen Sie erneut zum Internet ein. Bezahlte Zugriff kommt nachdem der Server die Abonnement erneut verifiziert. Offline-Verichtigung dauert bis zu sieben Tage nach der letzten Server-Check.
+## 33. Tarife Free, Premium und Business
+Prüfen Sie Tarif und Laufzeit in den Abonnementeinstellungen. Ob Sie einen Tarif kaufen können, hängt von der Version ab. Die Offline-Bestätigung gilt höchstens sieben Tage ab der letzten Serverprüfung. Wurde die Geräteuhr deutlich zurückgestellt oder schlägt die lokale Prüfung fehl, verbinden Sie sich zur erneuten Prüfung mit dem Internet.
 
 ## 34. PIN und Biometrie
-Verwalten Sie die App-Sperre in den Sicherheitseinstellungen. Biometrie hängt von Gerät und System ab. Richten Sie zuerst einen Fingerabdruck oder eine andere unterstützte Methode am Telefon ein.
+Richten Sie in den Sicherheitseinstellungen eine PIN oder ein Entsperrmuster als Ausweichmöglichkeit ein. Registrieren Sie auf einem geeigneten Telefon einen Fingerabdruck oder ein anderes unterstütztes biometrisches Merkmal in den Systemeinstellungen. Aktivieren Sie die Funktion danach in AllWallet und folgen Sie der Systemabfrage.
 
-## 35. Offline Nutzung
-Persönliche Aufzeichnungen bleiben lokal offline verfügbar. Cloud-Gruppen können cached-Daten anzeigen. Check for group updates once the connection returns.
+## 35. Offline arbeiten
+Lokal gespeicherte persönliche Buchungen können Sie auch ohne Internet einsehen. In Cloud-Gruppen ist möglicherweise ein älterer Stand sichtbar. Aktualisieren Sie die Gruppe nach dem Wiederverbinden und prüfen Sie ausstehende Vorgänge.
 
-## 36. Cross-Datei synchronisierung
-Cloud-Gruppen benötigen eine arbeitende Internetverbindung und eine Konto-Session. Um ein persönliches Portfolio auf ein anderes Gerät zu vertreiben, exportieren Sie eine Backup und wiederherstellen Sie es dort.
+## 36. Daten zwischen Geräten synchronisieren
+Melden Sie sich auf dem zweiten Gerät mit demselben Konto an und aktualisieren Sie die Liste der Cloud-Gruppen. Die persönliche Geldbörse wird bei der Anmeldung nicht automatisch übertragen. Nutzen Sie dafür die Datensicherung aus Kapitel 37.
 
-## 37. Wiederherstellen und Wiederherstellen
-Verwenden Sie die Option für den Datenübertragung in Settings, um eine Backup sicher zu exportieren und zu speichern. Vor dem Import, Backup Ihre aktuellen Dateien und lesen Sie die Wiederherstellung Bestätigung.
+## 37. Daten sichern und wiederherstellen
+Öffnen Sie die Datenübertragung in den Einstellungen. Speichern Sie die Sicherung als JSON-Datei an einem geschützten Ort und bewahren Sie eine Kopie außerhalb des Telefons auf. Cloud-Gruppen werden gesondert synchronisiert.
 
-## 38. Von Birga Hamyon nach AllWallet
-Exportieren Sie eine Backup aus der alten App. Wenn die Unterschriften passen, kann Android die bestehende App aktualisieren. Wenn eine Import erforderlich ist, wählen Sie die alte Backup in AllWallet. Vergleichen Sie den Balance und die Einträge zählen.
+Sichern Sie vor der Dateiauswahl auch die aktuellen Daten des Zielgeräts. Beim Import werden die lokalen Daten ersetzt und nicht zusammengeführt. Lesen Sie die Hinweise, vergleichen Sie die Anzahl der Buchungen und bestätigen Sie nur den gewünschten Austausch. Bei abweichender SHA-256-Prüfsumme benötigen Sie eine intakte Kopie. Prüfen Sie bei alten Sicherungen ohne Prüfsumme besonders sorgfältig, woher die Datei stammt.
 
-## 39. Datenschutz und Konto lösung
-Lesen Sie die Datenschutzerklärung, um zu sehen, was auf dem Gerät bleibt und wann der Server verwendet wird. Backup alle Dateien, die Sie benötigen und überprüfen Sie die Wirkung auf Gruppenmitgliedschaft, bevor Sie die Konto-Einstellungsanfrage in Settings verwenden.
+## 38. Von Birga Hamyon zu AllWallet wechseln
+Exportieren Sie in der alten App eine Sicherung und prüfen Sie, ob die Datei zugänglich ist. Wenn Paketkennung und Signatur kompatibel sind, aktualisieren Sie die App unter Android ohne vorherige Deinstallation. Brechen Sie bei einem Signaturkonflikt ab und behalten Sie die bisherige App. Ist eine Dateiübertragung erforderlich, folgen Sie Kapitel 37. Vergleichen Sie danach Kontostände, Buchungsanzahl und Lagerbestände.
 
-## 40. Häufig gestellte Fragen
-**Warum ist die Balance anders?** Überprüfen Sie die Periode, Profil, Konto und Währung. **Warum ist der Gesamtbeitrag leer?** Erstellen Sie den Hintergrund, scannen Sie erneut und überprüfen Sie den Original. **Was eine Sprache ändert Konvertierungsbetrag?** Sprache ändert die Art und Weise, wie die Werte angezeigt werden.
+## 39. Datenschutz und Kontolöschung
+Lesen Sie die Datenschutzerklärung und sichern Sie benötigte Daten. Prüfen Sie die Auswirkungen auf Ihre Gruppen und verwalten Sie Abonnements gesondert in Google Play. Gemeinsame Einträge können auch andere Mitglieder betreffen.
 
-## 41. Problemlösung
-Überprüfen Sie die Android-Erlaubnisse, wenn die Kamera fällt, verwenden Sie eine App, die den exportierten Dateityp unterstützt, und überprüfen Sie Ihre Verbindung und Konto, wenn die Gruppendaten aufhören zu aktualisieren. Wenn das Problem wiederholt, beachten Sie die Version, Bildschirm, Aktion und Fehler. Halten Sie die Konto-Daten und Backups privat.
+Ist ein Löschantrag in den Einstellungen verfügbar, melden Sie sich mit einer bestätigten E-Mail-Adresse an. Geben Sie Ihr Passwort und zur ausdrücklichen Bestätigung DELETE ein. Der Antrag wird zunächst geprüft. Das Konto wird nicht sofort gelöscht.
+
+## 40. Häufige Fragen
+**Der Kontostand stimmt nicht?** Prüfen Sie Profil, Konto, Währung und Zeitraum. **Die Belegsumme fehlt?** Schneiden Sie das Bild zu, lesen Sie den Beleg erneut ein und vergleichen Sie ihn mit dem Original. **Rechnet ein Sprachwechsel Beträge um?** Nein, er ändert nur die Darstellung.
+
+## 41. Fehler beheben
+Prüfen Sie bei Kameraproblemen die Android-Berechtigungen. Öffnen Sie exportierte Dateien mit einer zum Format passenden App. Prüfen Sie bei fehlenden Gruppenaktualisierungen die Verbindung und das Konto. Notieren Sie bei wiederkehrenden Fehlern Version, Bildschirm, Aktion und Fehlermeldung. Geben Sie weder persönliche Angaben noch Sicherungsdateien öffentlich weiter.
