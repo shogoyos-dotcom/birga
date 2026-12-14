@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {release,checkRelease,installedPair,verifyRef} from './upgrade-config.mjs';
+
+const {baseline,target,cleanApk}=release;
+const {commit,sha256}=baseline;
+const asset={name:'allwallet-debug.apk',digest:'sha256:'+sha256};
+assert.equal(verifyRef(baseline,commit,commit,asset),sha256);
+assert.throws(()=>verifyRef(baseline,commit,'f'.repeat(40),asset));
+assert.throws(()=>verifyRef(baseline,commit,commit,{...asset,digest:'sha256:'+'0'.repeat(64)}));
+assert.throws(()=>checkRelease({...release,target:{...target,tag:baseline.tag}}));
+assert.throws(()=>checkRelease({...release,target:{...target,code:baseline.code}}));
+assert.throws(()=>installedPair(),/Explicit/);
+for(const missing of [baseline.apk,target.apk]){
+  assert.throws(()=>installedPair('upgrade',file=>file!==missing),/Required upgrade APK missing/);
+}
+assert.deepEqual(installedPair('upgrade',()=>true),[target.apk,baseline.apk]);
+assert.deepEqual(installedPair('clean',()=>true),[cleanApk]);
+console.log('PASS release contract: upgrade requires both APKs, pinned baseline and matching tag, commit and digest');

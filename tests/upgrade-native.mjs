@@ -4,19 +4,22 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {writeFileSync,readFileSync} from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
-import {entries,verifySnapshot} from './upgrade-fixture.mjs';
+import {release,installedPair} from './upgrade-config.mjs';
+import {entries,verifySnapshot,profile} from './upgrade-fixture.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS,'true');
 assert.equal(process.env.ANDROID_AVD_HOME,process.env.RUNNER_TEMP+'/allwallet-avd');
-const pkg='uz.birga.hamyon.debug',dir=process.env.QA_DIR;
+const pkg=release.packageId,dir=process.env.QA_DIR;
 const adb=(args,input)=>execFileSync('adb',['-s','emulator-5554',...args],{input,timeout:45000,maxBuffer:10e6});
 const shell=(...args)=>adb(['shell',...args]).toString().trim();
 assert.equal(shell('getprop','ro.kernel.qemu')||shell('getprop','ro.boot.qemu'),'1');
 assert.equal(adb(['emu','avd','name']).toString().trim().split(/\s/)[0],'allwallet_qa_36_16k');
 assert.equal(shell('settings','get','global','airplane_mode_on'),'1');
 const [width,height]=shell('wm','size').match(/\d+x\d+/g).at(-1).split('x').map(Number);
-const current=process.argv[2],old=process.argv[3];
-const code=current==='signed/514/allwallet-debug.apk'?514:Number(readFileSync('android/app/build.gradle','utf8').match(/versionCode\s+(\d+)/)[1]);
+const mode=process.argv[2];
+const [current,old]=installedPair(mode);
+const upgrading=mode==='upgrade';
+const code=release.target.code;
 
 function shot(label){
   const data=adb(['exec-out','screencap','-p']);
@@ -28,7 +31,10 @@ function shot(label){
 const stop=()=>shell('am','force-stop',pkg);
 function install(apk,expected,replace=false){
   assert.match(adb(['install',...(replace?['-r']:[]),apk]).toString(),/Success/);
-  assert.ok(shell('dumpsys','package',pkg).includes('versionCode='+expected+' '));
+  const installed=shell('dumpsys','package',pkg);
+  assert.ok(installed.includes('versionCode='+expected+' '));
+  const version=expected===code?release.target.version:release.baseline.version;
+  assert.ok(installed.includes('versionName='+version+'-debug'));
   console.log('PASS',replace?'install -r':'fresh install',expected);
 }
 function sql(text){
@@ -67,10 +73,10 @@ async function tree(){
     return {text:(fields.text+' '+fields['content-desc']).trim().replace(/\s+/g,' '),x:Math.floor((x+r)/2),y:Math.floor((y+b)/2),w:r-x,h:b-y,kind:fields.class};
   }).filter(n=>n.h>1&&n.w>1);
 }
-async function find(pattern,{scroll=false,tab=false,tries=4,aboveNav=false}={}){
+async function find(pattern,{dialog=false,scroll=false,tab=false,tries=4,aboveNav=false}={}){
   for(let i=0;i<tries;i++){
     const nodes=await tree();
-    const match=nodes.find(n=>(!tab||n.y>height*.73)&&pattern.test(n.text));
+    const match=nodes.find(n=>(!dialog||n.kind.endsWith('.Dialog'))&&(!tab||n.y>height*.73)&&pattern.test(n.text));
     // WebView exposes content underneath the fixed bottom tabs. A tap on
     // such a node would change tabs instead of opening the preview.
     const nav=aboveNav && nodes.find(n=>n.y>height*.73 && /^Asosiy/i.test(n.text));
@@ -96,51 +102,66 @@ async function start(label,seeded){
   console.log('PASS dashboard',label);
 }
 async function navigate(){
-  for(const [name,proof] of [['Amaliyotlar',/Hammasi|Qidirish/],['Ombor',/36\s?000/],['Guruhlar',/QA Group|Jami xarajat/],['Hisobotlar',/AI Business/],['Profil',/QA 515/]]){
+  for(const [name,proof] of [['Amaliyotlar',/Hammasi|Qidirish/],['Ombor',/36\s?000/],['Guruhlar',/QA Group|Jami xarajat/],['Hisobotlar',/AI Business/],['Profil',new RegExp(profile)]]){
     await tap(await find(new RegExp('^'+name,'i'),{tab:true}));
     await find(proof);
     shot(name);
     console.log('PASS navigation',name);
   }
 }
-const cjk=['ja','ko','zh-CN'];
+const guideLocales=Object.keys(release.guides);
 function readChapter(locale){
-  assert.ok(cjk.includes(locale));
+  assert.ok(guideLocales.includes(locale));
   return sql('select v from kv where k='+quote('allwallet.guide.'+locale+'.chapter')+';');
 }
-async function guides(){
+async function guides(restore){
   await tap(await find(/Profil/i,{tab:true}));
   await tap(await find(/Sozlamalar/i));
-  for(const [locale,language,guide,chapter] of [['ja','日本語','利用ガイド',/AllWallet でできること/],['ko','한국어','사용 설명서',/AllWallet 소개/],['zh-CN','简体中文','使用指南',/认识 AllWallet/]]){
+  for(const [locale,{name:language,title:guide}] of Object.entries(release.guides)){
+    const prefix=restore?'restored-':'';
+    const first=readFileSync('docs/user-guide/'+locale+'.md','utf8').match(/^## 01\. (.+)$/m)[1];
     const preview=await find(/^Tarjima namunalari/i,{scroll:true,tries:10,aboveNav:true});
-    shot('settings-'+language);
+    if(!restore)shot('settings-'+locale);
     await tap(preview);
     await find(/Sinov katalogi/i);
-    shot('preview-'+language);
+    if(!restore)shot('preview-'+locale);
     await tap(await find(/हिन्दी|हिंदी/));
     await tap(await find(new RegExp(language),{scroll:true,tries:7}));
     await find(new RegExp(language));
     await tap(await find(new RegExp('^'+guide)));
-    await find(chapter);
-    const contents=shot('contents-'+language);
-    // On API 36 the focused h3 may remove the sheet body from the accessibility
-    // dump. Verify the selected chapter via the real SQLite store and PNG.
-    assert.equal(readChapter(locale),'','Expected a first visit');
-    await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:10}));
-    for(let i=0;i<10 && readChapter(locale)!=='17';i++)await wait(400);
+    let contents;
+    if(!restore){
+      await find(new RegExp('^01\\.\\s*'+first.split(' ').slice(0,2).join(' ').replace('?','\\?')));
+      contents=shot('contents-'+locale);
+      assert.equal(readChapter(locale),'','Expected a first visit');
+      await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:10}));
+      for(let i=0;i<10 && readChapter(locale)!=='17';i++)await wait(400);
+    }
+    // After a process restart, go directly from the preview to the saved
+    // chapter without tapping an index item. A list containing 18 is not proof.
     assert.equal(readChapter(locale),'17','Expected FIFO at index 17');
-    await find(new RegExp('^'+guide));
-    const fifo=shot('FIFO-'+language);
-    assert.ok(!contents.equals(fifo),'Chapter view did not change');
-    console.log('SQLite guide',locale,'chapter 18');
+    const heading=await find(/18\..*FIFO/i,{dialog:true});
+    assert.ok(heading.text.includes(guide));
+    const fifo=shot(prefix+'FIFO-'+locale);
+    if(restore){
+      // Compare the actual modal body and exclude the OS bars / app behind it.
+      execFileSync('python3',['-c',
+        'import sys\nfrom PIL import Image,ImageChops,ImageStat\n'+
+        'a,b=[Image.open(p).convert("RGB") for p in sys.argv[1:]]\n'+
+        'assert a.size==b.size\nw,h=a.size\nroi=(5,h*.4,w-5,h*.86)\n'+
+        'err=ImageStat.Stat(ImageChops.difference(a,b).crop(roi)).mean\n'+
+        'assert max(err)<4,err',
+        dir+'/FIFO-'+locale+'.png',dir+'/restored-FIFO-'+locale+'.png']);
+    }else assert.ok(!contents.equals(fifo),'Chapter view did not change');
+    console.log('SQLite and visible FIFO chapter 18',locale,restore?'restored':'selected');
     await tap(await find(/^(Yopish|✕)/));
-    console.log('PASS offline guide',guide);
+    console.log('PASS offline guide',locale,guide,restore?'restored':'selected');
   }
 }
 
 try{
   assert.equal(shell('pm','list','packages',pkg),'','Refusing an existing install');
-  install(old||current,old?514:code);
+  install(upgrading?old:current,upgrading?release.baseline.code:code);
   await start('fresh',false);
   stop();
   // Insert only in a fresh guest with app stopped. The ordinary kv store is
@@ -148,9 +169,10 @@ try{
   const inserts=Object.entries(entries).map(([key,value])=>'insert into kv(k,v,at) values('+quote(key)+','+quote(JSON.stringify(value))+',1);');
   sql(['begin immediate;',...inserts,'commit;'].join('\n'));
   await start('seeded',true);
+  await find(/36\s?000/);
   stop();
   const before=snapshot('SQLite before');
-  if(old){
+  if(upgrading){
     install(current,code,true);
     assert.deepEqual(snapshot('SQLite after install -r'),before);
   }
@@ -160,18 +182,19 @@ try{
   await start('restart',true);
   stop();
   assert.deepEqual(snapshot('SQLite restart'),before);
-  console.log('PASS restart and SQLite. Upgrade tested:',!!old);
-  if(code!==514){
+  console.log('PASS restart and SQLite. Upgrade tested:',upgrading);
+  {
     await start('offline',true);
-    await guides();
+    await guides(false);
     stop();
     await start('after-guides',true);
+    await guides(true);
     stop();
     assert.deepEqual(snapshot('SQLite after guides'),before);
-    for(const locale of cjk)assert.equal(readChapter(locale),'17');
-    console.log('PASS three FIFO chapters retained on restart');
+    for(const locale of guideLocales)assert.equal(readChapter(locale),'17');
+    console.log('PASS selected FIFO chapters visibly restored after restart');
   }
-  console.log('PASS native runtime and SQLite. Upgrade tested:',!!old);
+  console.log('PASS native runtime and SQLite. Upgrade tested:',upgrading);
 }catch(e){
   try{shot('diagnostic')}catch{}
   throw e;

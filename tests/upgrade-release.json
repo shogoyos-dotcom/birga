@@ -1,0 +1,36 @@
+{
+  "baseline": {
+    "version": "0.5.15",
+    "code": 515,
+    "commit": "bec8e9ab5ad2bad58f1ed274832f347700561bfa",
+    "tag": "allwallet-v0.5.15-debug",
+    "sha256": "616da7e35ec5011249044d4d2634b700428d3ac8f7e8ad194aad9034c9786653",
+    "apk": "signed/baseline/allwallet-debug.apk"
+  },
+  "target": {
+    "version": "0.5.16",
+    "code": 516,
+    "tag": "allwallet-v0.5.16-debug",
+    "apk": "signed/target/allwallet-debug.apk"
+  },
+  "cleanApk": "apk-out/birga-hamyon-debug.apk",
+  "packageId": "uz.birga.hamyon.debug",
+  "certificate": "eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3",
+  "guides": {
+    "it": {
+      "name": "Italiano",
+      "title": "Guida all’uso",
+      "query": "utile"
+    },
+    "th": {
+      "name": "ไทย",
+      "title": "คู่มือการใช้งาน",
+      "query": "กำไร"
+    },
+    "fil": {
+      "name": "Filipino",
+      "title": "Gabay sa paggamit",
+      "query": "tubo"
+    }
+  }
+}

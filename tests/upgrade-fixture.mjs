@@ -2,19 +2,22 @@
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 
+import {release} from './upgrade-config.mjs';
+
+export const profile='QA '+release.target.code;
 const date='2026-12-10';
-const paymentId='00000000-0000-4000-8000-000000000515';
+const paymentId='00000000-0000-4000-8000-'+String(release.target.code).padStart(12,'0');
 const pending='birga_cash_pending_v1:qa:g:payment:qa-gm:paid:400000';
 const args={p_group:'g',p_move:'qa-gm',p_amount:200000};
 export const entries={
   birga_v1:{
-    version:1,currency:'UZS',me:{id:'qa',name:'QA 515'},
+    version:1,currency:'UZS',me:{id:'qa',name:profile},
     accounts:[{id:'a',name:'QA Wallet',opening:500000}],
     categories:[],budget:{monthly:0},entryTx:{},
-    transactions:[{id:'t',accountId:'a',type:'income',amount:30000,date,note:'QA 515'}],
+    transactions:[{id:'t',accountId:'a',type:'income',amount:30000,date,note:profile}],
     items:[{id:'i',name:'QA Item',unit:'dona'}],
     stock:[{id:'qa-m',itemId:'i',type:'in',qty:3,price:12000,date}],
-    groups:[{id:'g',name:'QA Group',currency:'UZS',members:[{id:'qa',name:'QA 515'},{id:'b',name:'QA 2'}],
+    groups:[{id:'g',name:'QA Group',currency:'UZS',members:[{id:'qa',name:profile},{id:'b',name:'QA 2'}],
       expenses:[{id:'e',amount:80000,paidBy:'qa',splits:[{memberId:'b',share:80000}],date}],
       settlements:[{id:'s',from:'b',to:'qa',amount:10000,date}]}],
     settings:{lang:'uz',theme:'dark',omborScope:'local',glassDefault:'emerald'}

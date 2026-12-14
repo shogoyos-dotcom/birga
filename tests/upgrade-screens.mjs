@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
 
-// The same UI path runs on Chromium and on the APK's live Capacitor WebView.
+// Chromium only. Native UI Automator and SQLite are tested separately.
 export async function screens(evaluate,shot,locales){
   async function visible(selector){
     for(let i=0;i<60;i++){
@@ -41,13 +41,7 @@ export async function screens(evaluate,shot,locales){
       sel.value=code;
       sel.dispatchEvent(new Event('change',{bubbles:true}));
     },locale);
-    // v514 only set lang on the sample list. The guide button gained lang in 515.
-    if(locale==='fr'){
-      await visible('[data-locale-content][lang="fr"] li');
-      await click('[data-locale-guide]');
-    }else{
-      await click('[data-locale-guide][lang="'+locale+'"]');
-    }
+    await click('[data-locale-guide][lang="'+locale+'"]');
     await visible('.sheet[lang="'+locale+'"] [data-guide-content] li');
     assert.equal(await evaluate(()=>document.querySelectorAll('[data-guide-content] li').length),41);
     await evaluate(()=>{

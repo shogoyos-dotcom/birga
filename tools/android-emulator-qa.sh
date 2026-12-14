@@ -6,6 +6,8 @@ export ANDROID_AVD_HOME="$RUNNER_TEMP/allwallet-avd"
 export QA_DIR="$RUNNER_TEMP/native-qa"
 mkdir -p "$QA_DIR" "$ANDROID_AVD_HOME"
 exec > >(tee "$QA_DIR/steps.log") 2>&1
+mode="$1"
+node tools/verify-upgrade-apks.mjs "$mode"
 sudo chgrp "$(id -gn)" /dev/kvm
 sudo chmod g+rw /dev/kvm
 tools="$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -1)")"
@@ -73,21 +75,4 @@ for i in {1..8}; do
 done
 device shell input keyevent KEYCODE_HOME
 echo "PASS system UI without APK for 80 s"
-if [[ -f signed/514/allwallet-debug.apk ]]; then
-  args=(signed/514/allwallet-debug.apk)
-  if [[ -f signed/515/allwallet-debug.apk ]]; then
-    args=(signed/515/allwallet-debug.apk signed/514/allwallet-debug.apk)
-  fi
-  for apk in "${args[@]}"; do
-    (cd "$(dirname "$apk")"; sha256sum -c allwallet-debug.apk.sha256; sha256sum allwallet-debug.apk)
-    "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > "$QA_DIR/$(basename "$(dirname "$apk")").cert.log"
-    grep -F 'Signer #1 certificate SHA-256 digest: eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3' "$QA_DIR/$(basename "$(dirname "$apk")").cert.log"
-    "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | grep "^package: name='uz.birga.hamyon.debug'"
-    unzip -p "$apk" assets/public/config.js | tr -d '\r' | cmp - <(tr -d '\r' < config.debug.js)
-  done
-  echo 'fd725bdca9c99b29fb16efdff069e4e6e8321d7142d728878003c04a69b11bbc  signed/514/allwallet-debug.apk' | sha256sum -c -
-else
-  (cd apk-out && sha256sum -c birga-hamyon-debug.apk.sha256)
-  args=(apk-out/birga-hamyon-debug.apk)
-fi
-timeout 480 node tests/upgrade-native.mjs "${args[@]}"
+timeout 780 node tests/upgrade-native.mjs "$mode"
