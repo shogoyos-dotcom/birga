@@ -70,7 +70,7 @@ async function tree(){
   return [...xml.matchAll(/<node\b([^>]+)>/g)].map(([,s])=>{
     const fields=Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([,k,v])=>[k,v]));
     const [x,y,r,b]=(fields.bounds.match(/\d+/g)||[]).map(Number);
-    return {text:(fields.text+' '+fields['content-desc']).trim().replace(/\s+/g,' '),x:Math.floor((x+r)/2),y:Math.floor((y+b)/2),w:r-x,h:b-y,kind:fields.class};
+    return {text:(fields.text+' '+fields['content-desc']).replace(/[\u061c\u200e\u200f\u2066-\u2069]/g,'').trim().replace(/\s+/g,' '),x:Math.floor((x+r)/2),y:Math.floor((y+b)/2),w:r-x,h:b-y,kind:fields.class};
   }).filter(n=>n.h>1&&n.w>1);
 }
 async function find(pattern,{dialog=false,scroll=false,tab=false,tries=4,aboveNav=false}={}){
