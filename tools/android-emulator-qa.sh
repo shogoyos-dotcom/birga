@@ -23,9 +23,10 @@ emu="$ANDROID_HOME/emulator/emulator"
   echo; adb version; node --version; "$tools/sdkmanager" --version
 } | tee "$QA_DIR/versions.log"
 "$tools/avdmanager" create avd -n allwallet_qa_36_16k -k "$image" <<< no
-# v514 died on swiftshader_indirect. Use the supported software renderer, without Vulkan.
+# Both SwiftShader modes selected the same indirect backend and exited 139
+# after WebView allocation warnings. Try Mesa on a fresh guest, still without Vulkan.
 "$emu" -avd allwallet_qa_36_16k -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
-  -memory 4096 -gpu swiftshader -feature -Vulkan -verbose > "$QA_DIR/emulator.log" 2>&1 &
+  -memory 4096 -gpu lavapipe -feature -Vulkan -verbose > "$QA_DIR/emulator.log" 2>&1 &
 pid=$!
 device(){ timeout 20 adb -s emulator-5554 "$@"; }
 cleanup(){
@@ -60,6 +61,7 @@ echo "API=$api PAGE_SIZE=$size"
 device shell cmd connectivity airplane-mode enable
 device shell svc wifi disable
 device shell svc data disable
+device shell settings put system screen_off_timeout 1200000
 device shell input keyevent KEYCODE_WAKEUP
 device shell wm dismiss-keyguard
 device shell am start -W -a android.settings.SETTINGS
@@ -88,4 +90,4 @@ else
   (cd apk-out && sha256sum -c birga-hamyon-debug.apk.sha256)
   args=(apk-out/birga-hamyon-debug.apk)
 fi
-timeout 300 node tests/upgrade-native.mjs "${args[@]}"
+timeout 480 node tests/upgrade-native.mjs "${args[@]}"

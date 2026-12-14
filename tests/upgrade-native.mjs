@@ -1,112 +1,123 @@
+/* Run only on the job's disposable AVD. Keep WebView debugging disabled.
+   Android UI Automator reads accessible controls, adb input drives the actual UI. */
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {writeFileSync,readFileSync} from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
 import {entries,verifySnapshot} from './upgrade-fixture.mjs';
-import {screens} from './upgrade-screens.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS,'true');
 assert.equal(process.env.ANDROID_AVD_HOME,process.env.RUNNER_TEMP+'/allwallet-avd');
-const pkg='uz.birga.hamyon.debug';
-const adb=(...args)=>execFileSync('adb',['-s','emulator-5554',...args],{timeout:60000,maxBuffer:8e6});
-const shell=(...args)=>adb('shell',...args).toString().trim();
+const pkg='uz.birga.hamyon.debug',dir=process.env.QA_DIR;
+const adb=(args,input)=>execFileSync('adb',['-s','emulator-5554',...args],{input,timeout:45000,maxBuffer:10e6});
+const shell=(...args)=>adb(['shell',...args]).toString().trim();
 assert.equal(shell('getprop','ro.kernel.qemu')||shell('getprop','ro.boot.qemu'),'1');
-assert.equal(adb('emu','avd','name').toString().trim().split(/\s/)[0],'allwallet_qa_36_16k');
-const dir=process.env.QA_DIR;
-const current=process.argv[2],upgrade=!!process.argv[3];
-let socket,n=0;
-const stop=()=>{socket?.close();shell('am','force-stop',pkg)};
-async function evaluate(fn,arg){
-  const id=++n;
-  const expression='('+String(fn)+')('+JSON.stringify(arg)+')';
-  return new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>{socket.removeEventListener('message',receive);reject(Error('WebView timeout '+id))},20000);
-    function receive(event){
-      const data=JSON.parse(event.data);
-      if(data.id!==id)return;
-      clearTimeout(timer);
-      socket.removeEventListener('message',receive);
-      if(data.error||data.result?.exceptionDetails)return reject(Error(data.error?.message||data.result?.exceptionDetails?.exception?.description||'Evaluation failed'));
-      resolve(data.result.result.value);
-    }
-    socket.addEventListener('message',receive);
-    socket.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}));
-  });
-}
-async function start(){
-  console.log(shell('am','start','-W','-n',pkg+'/uz.birga.hamyon.MainActivity'));
-  const pid=shell('pidof',pkg);
-  assert.match(pid,/^[0-9]+$/);
-  adb('forward','tcp:9222','localabstract:webview_devtools_remote_'+pid);
-  let tab;
-  for(let i=0;i<50&&!tab;i++){
-    await wait(1000);
-    try{
-      const list=await (await fetch('http://127.0.0.1:9222/json/list',{signal:AbortSignal.timeout(3000)})).json();
-      tab=list.find(x=>/^https?:\/\/localhost\//.test(x.url)&&x.webSocketDebuggerUrl);
-    }catch{}
-  }
-  assert.ok(tab,'No live localhost WebView target');
-  const path=new URL(tab.webSocketDebuggerUrl).pathname;
-  socket=new WebSocket('ws://127.0.0.1:9222'+path);
-  await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=()=>reject(Error('WebView socket failed'))});
-  for(let i=0;i<60;i++){
-    if(await evaluate(()=>!!document.querySelector('#screen .balance-hero .big')?.getClientRects().length && !!document.querySelector('#tabbar [data-screen=home][aria-current=page]')))break;
-    await wait(500);
-  }
-  assert.equal(await evaluate(()=>window.Capacitor?.getPlatform()),'android');
-  assert.ok(await evaluate(()=>!window.BIRGA_CONFIG?.apiUrl&&document.querySelector('#screen .balance-hero')?.getClientRects().length));
-  assert.equal(await evaluate(()=>navigator.onLine),false,'Guest must be offline');
-  console.log('Dashboard loaded',await evaluate(()=>window.BIRGA_BUILD));
-}
-async function shot(label){
-  await wait(700);
-  const data=adb('exec-out','screencap','-p');
+assert.equal(adb(['emu','avd','name']).toString().trim().split(/\s/)[0],'allwallet_qa_36_16k');
+assert.equal(shell('settings','get','global','airplane_mode_on'),'1');
+const [width,height]=shell('wm','size').match(/\d+x\d+/g).at(-1).split('x').map(Number);
+const current=process.argv[2],old=process.argv[3];
+const code=current==='signed/514/allwallet-debug.apk'?514:Number(readFileSync('android/app/build.gradle','utf8').match(/versionCode\s+(\d+)/)[1]);
+
+function shot(label){
+  const data=adb(['exec-out','screencap','-p']);
   assert.ok(data.length>10000 && data.readUInt32BE(0)===0x89504e47,'No PNG for '+label);
   writeFileSync(dir+'/'+label+'.png',data);
   execFileSync('python3',['-c','import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nassert min(im.size)>300 and len(set(im.getdata()))>500 and im.convert("L").entropy()>1, "blank screenshot"',dir+'/'+label+'.png']);
 }
-async function storage(){
-  return evaluate(async keys=>{
-    const result=await window.Capacitor.Plugins.CapacitorSQLite.query({database:'birga',readonly:false,
-      statement:'select k,v from kv where k in ('+keys.map(()=>'?').join(',')+');',values:keys});
-    return Object.fromEntries((result.values||[]).filter(row=>row.k).map(row=>[row.k,JSON.parse(row.v)]));
-  },Object.keys(entries));
+const stop=()=>shell('am','force-stop',pkg);
+function install(apk,expected,replace=false){
+  assert.match(adb(['install',...(replace?['-r']:[]),apk]).toString(),/Success/);
+  assert.ok(shell('dumpsys','package',pkg).includes('versionCode='+expected+' '));
+  console.log('PASS',replace?'install -r':'fresh install',expected);
 }
-function install(apk,code,replace=false){
-  const msg=adb('install',...(replace?['-r']:[]),apk).toString();
-  assert.match(msg,/Success/);
-  assert.ok(shell('dumpsys','package',pkg).includes('versionCode='+code+' '));
-  console.log('PASS',replace?'install -r':'fresh install',code);
+function sql(text){
+  const db=shell('run-as',pkg,'ls','databases').split(/\s+/).find(x=>/^birga(?:SQLite)?\.db$/.test(x));
+  assert.ok(db,'No AllWallet SQLite database');
+  return adb(['shell','-T','run-as',pkg,'sqlite3','-batch','-bail','databases/'+db],text+'\n').toString().trim();
 }
+const quote=v=>"'"+v.replaceAll("'","''")+"'";
+function snapshot(label){
+  const data=Object.fromEntries(Object.keys(entries).map(k=>[k,JSON.parse(sql('select v from kv where k='+quote(k)+';'))]));
+  return verifySnapshot(data,label);
+}
+function tree(){
+  shell('uiautomator','dump','/sdcard/allwallet-qa.xml');
+  const xml=shell('cat','/sdcard/allwallet-qa.xml');
+  writeFileSync(dir+'/last.xml',xml);
+  return [...xml.matchAll(/<node\b([^>]+)>/g)].map(([,s])=>{
+    const fields=Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([,k,v])=>[k,v]));
+    const [x,y,r,b]=(fields.bounds.match(/\d+/g)||[]).map(Number);
+    return {text:(fields.text+' '+fields['content-desc']).trim().replace(/\s+/g,' '),x:Math.floor((x+r)/2),y:Math.floor((y+b)/2),w:r-x,h:b-y,kind:fields.class};
+  }).filter(n=>n.h>1&&n.w>1);
+}
+async function find(pattern,{scroll=false,tab=false,tries=4}={}){
+  for(let i=0;i<tries;i++){
+    const nodes=tree();
+    const match=nodes.find(n=>(!tab||n.y>height*.73)&&pattern.test(n.text));
+    if(match)return match;
+    if(scroll)shell('input','swipe',Math.floor(width*.6),Math.floor(height*.72),Math.floor(width*.6),Math.floor(height*.28),400);
+    await wait(700);
+  }
+  throw Error('Missing visible control '+pattern);
+}
+async function tap(node){shell('input','tap',node.x,node.y);await wait(900)}
+async function start(label,seeded){
+  console.log(shell('am','start','-W','-n',pkg+'/uz.birga.hamyon.MainActivity'));
+  await wait(4500);
+  await find(/Pulim.*naqd/i);
+  await find(/^Asosiy/i,{tab:true});
+  if(seeded)await find(/530\s?000/);
+  shot(label);
+  console.log('PASS dashboard',label);
+}
+async function navigate(){
+  for(const [name,proof] of [['Amaliyotlar',/Hammasi|Qidirish/],['Ombor',/36\s?000/],['Guruhlar',/QA Group|Jami xarajat/],['Hisobotlar',/AI Business/],['Profil',/QA 515/]]){
+    await tap(await find(new RegExp('^'+name,'i'),{tab:true}));
+    await find(proof);
+    shot(name);
+    console.log('PASS navigation',name);
+  }
+  if(code===514)return;
+  await tap(await find(/Sozlamalar/i));
+  for(const [language,guide,chapter] of [['日本語','利用ガイド',/AllWallet でできること/],['한국어','사용 설명서',/AllWallet 소개/],['简体中文','使用指南',/认识 AllWallet/]]){
+    await tap(await find(/Tarjima namunalari/i,{scroll:true,tries:10}));
+    await tap(await find(/हिन्दी/));
+    await tap(await find(new RegExp(language),{scroll:true,tries:7}));
+    await tap(await find(new RegExp(guide)));
+    await find(chapter);
+    shot('contents-'+language);
+    await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:10}));
+    await find(/160[, .]?000/,{scroll:true});
+    shot('FIFO-'+language);
+    await tap(await find(/Yopish|✕/));
+    console.log('PASS offline guide',guide);
+  }
+}
+
 try{
   assert.equal(shell('pm','list','packages',pkg),'','Refusing an existing install');
-  const code=current==='signed/514/allwallet-debug.apk'?514:Number(readFileSync('android/app/build.gradle','utf8').match(/versionCode\s+(\d+)/)[1]);
-  install(upgrade?process.argv[3]:current,upgrade?514:code);
-  await start();
-  assert.equal(await evaluate(()=>document.documentElement.dataset.glass),'emerald');
-  await shot('clean');
-  assert.deepEqual(await storage(),{});
-  // Insert only on a fresh CI emulator, using the installed WebView's SQLite bridge.
-  await evaluate(async data=>{
-    const set=Object.entries(data).map(([k,v])=>({statement:'insert into kv(k,v,at) values(?,?,?);',values:[k,JSON.stringify(v),Date.now()]}));
-    await window.Capacitor.Plugins.CapacitorSQLite.executeSet({database:'birga',transaction:true,readonly:false,set});
-  },entries);
+  install(old||current,old?514:code);
+  await start('fresh',false);
   stop();
-  await start();
-  const before=verifySnapshot(await storage(),'SQLite before');
-  await shot('seeded');
-  if(upgrade){
-    stop();
+  // Insert only in a fresh guest with app stopped. The ordinary kv store is
+  // separate from the encrypted credential database, which this test never opens.
+  const inserts=Object.entries(entries).map(([key,value])=>'insert into kv(k,v,at) values('+quote(key)+','+quote(JSON.stringify(value))+',1);');
+  sql(['begin immediate;',...inserts,'commit;'].join('\n'));
+  await start('seeded',true);
+  stop();
+  const before=snapshot('SQLite before');
+  if(old){
     install(current,code,true);
-    await start();
-    assert.deepEqual(verifySnapshot(await storage(),'SQLite after install -r'),before);
+    assert.deepEqual(snapshot('SQLite after install -r'),before);
   }
-  await screens(evaluate,shot,code>=515?['ja','ko','zh-CN']:['fr']);
+  await start('home',true);
+  await navigate();
   stop();
-  await start();
-  assert.deepEqual(verifySnapshot(await storage(),'SQLite restart'),before);
-  assert.equal(await evaluate(()=>document.querySelector('#screen .balance-hero .big').innerText.replace(/\D/g,'')),'530000');
-  await shot('restart');
-  console.log('PASS native runtime, restart, stored data. Upgrade tested:',upgrade);
-}finally{socket?.close()}
+  await start('restart',true);
+  stop();
+  assert.deepEqual(snapshot('SQLite restart'),before);
+  console.log('PASS native runtime and SQLite. Upgrade tested:',!!old);
+}catch(e){
+  try{shot('diagnostic')}catch{}
+  throw e;
+}
