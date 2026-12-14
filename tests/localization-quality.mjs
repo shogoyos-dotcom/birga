@@ -43,6 +43,9 @@ export function qualityFlags(code,key,value,source){
     (/sinov|obuna|kirish|chiqish|kirilyapti/i.test(key) && /裁判|審判|审判|재판|서명/u.test(value)) ||
     (/qaytar/i.test(key) && /发誓/u.test(value))
   ))flags.push('reviewed-meaning');
+  if((code==='it' && /sinov/i.test(key) && /processo|giudizio/i.test(value)) ||
+     (code==='th' && /qaytar/i.test(key) && /โซฟา/.test(value)) ||
+     (code==='fil' && /tiklash/i.test(key) && /pag-aaral/i.test(value)))flags.push('reviewed-meaning');
   const expected=documentedTerms.get(code+'/'+key);
   if(expected && value!==expected)flags.push('reviewed-meaning');
   return flags;
