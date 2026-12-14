@@ -50,12 +50,20 @@ function tree(){
     return {text:(fields.text+' '+fields['content-desc']).trim().replace(/\s+/g,' '),x:Math.floor((x+r)/2),y:Math.floor((y+b)/2),w:r-x,h:b-y,kind:fields.class};
   }).filter(n=>n.h>1&&n.w>1);
 }
-async function find(pattern,{scroll=false,tab=false,tries=4}={}){
+async function find(pattern,{scroll=false,tab=false,tries=4,aboveNav=false}={}){
   for(let i=0;i<tries;i++){
     const nodes=tree();
     const match=nodes.find(n=>(!tab||n.y>height*.73)&&pattern.test(n.text));
-    if(match)return match;
-    if(scroll)shell('input','swipe',Math.floor(width*.6),Math.floor(height*.72),Math.floor(width*.6),Math.floor(height*.28),400);
+    // WebView exposes content underneath the fixed bottom tabs. A tap on
+    // such a node would change tabs instead of opening the preview.
+    const nav=aboveNav && nodes.find(n=>n.y>height*.73 && /^Asosiy/i.test(n.text));
+    const bottom=nav ? nav.y-nav.h/2-12 : height*.82;
+    const covered=match && aboveNav && match.y>=bottom;
+    if(match && !covered)return match;
+    if(scroll){
+      const x=Math.floor(width*.6);
+      shell('input','swipe',x,Math.floor(height*.70),x,Math.floor(height*(covered ? .44 : .35)),520);
+    }
     await wait(700);
   }
   throw Error('Missing visible control '+pattern);
@@ -77,19 +85,27 @@ async function navigate(){
     shot(name);
     console.log('PASS navigation',name);
   }
-  if(code===514)return;
+}
+async function guides(){
+  await tap(await find(/Profil/i,{tab:true}));
   await tap(await find(/Sozlamalar/i));
   for(const [language,guide,chapter] of [['日本語','利用ガイド',/AllWallet でできること/],['한국어','사용 설명서',/AllWallet 소개/],['简体中文','使用指南',/认识 AllWallet/]]){
-    await tap(await find(/Tarjima namunalari/i,{scroll:true,tries:10}));
-    await tap(await find(/हिन्दी/));
+    const preview=await find(/^Tarjima namunalari/i,{scroll:true,tries:10,aboveNav:true});
+    shot('settings-'+language);
+    await tap(preview);
+    await find(/Sinov katalogi/i);
+    shot('preview-'+language);
+    await tap(await find(/हिन्दी|हिंदी/));
     await tap(await find(new RegExp(language),{scroll:true,tries:7}));
-    await tap(await find(new RegExp(guide)));
+    await find(new RegExp(language));
+    await tap(await find(new RegExp('^'+guide)));
     await find(chapter);
     shot('contents-'+language);
     await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:10}));
     await find(/160[, .]?000/,{scroll:true});
+    await find(/60[, .]?000\s*UZS/,{scroll:true});
     shot('FIFO-'+language);
-    await tap(await find(/Yopish|✕/));
+    await tap(await find(/^(Yopish|✕)/));
     console.log('PASS offline guide',guide);
   }
 }
@@ -116,6 +132,15 @@ try{
   await start('restart',true);
   stop();
   assert.deepEqual(snapshot('SQLite restart'),before);
+  console.log('PASS restart and SQLite. Upgrade tested:',!!old);
+  if(code!==514){
+    await start('offline',true);
+    await guides();
+    stop();
+    await start('after-guides',true);
+    stop();
+    assert.deepEqual(snapshot('SQLite after guides'),before);
+  }
   console.log('PASS native runtime and SQLite. Upgrade tested:',!!old);
 }catch(e){
   try{shot('diagnostic')}catch{}

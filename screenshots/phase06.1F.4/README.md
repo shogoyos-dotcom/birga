@@ -15,3 +15,5 @@
 [Emulyator nazorati](../../tools/android-emulator-qa.sh) va [WebView/SQLite sinovi](../../tests/upgrade-native.mjs) faqat vaqtinchalik CI emulyatorida ishlaydi. Avval 80 soniya APKsiz tizim ekraniga yuklama beriladi. Keyin WebView, real SQLite, navigatsiya, oflayn matn, PNG mazmuni va qayta ishga tushirish sinaladi. Imzoli sinov qayta ishga tushirilganda aynan reliz APKlari solishtiriladi. Natijani [reliz dalillarida](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.15-debug) alohida tekshiring.
 
 Xiaomi 11T va 14T Pro ADB ro‘yxatida yo‘q. Jismoniy qurilma, kamera, mikrofon va biometrika **NOT VERIFIED**.
+
+[Mesa sinovida](https://github.com/shogoyos-dotcom/birga/actions/runs/49344796331/job/151857603214) 515 toza o‘rnatildi, bosh ekran va besh bo‘lim ochildi. UI Automator pastki panel yopib turgan tugmani bosib, «Amaliyotlar»ga qaytgan. Sinov shu nuqtada FAIL. Host va ilova crash jurnallari bo‘sh. Keyingi tekshiruv tugmani paneldan yuqoriga aylantiradi, ochilgan oynani tasdiqlaydi va SQLite qayta ochilishini qo‘llanmalardan oldin ham tekshiradi.
