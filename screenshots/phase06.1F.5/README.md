@@ -22,3 +22,9 @@ Tasvirlar lokal brauzer va PDF sahifalaridan. [88-test](../../tests/88-user-guid
 Toza o‘rnatish va imzoli yangilash alohida ishlaydi. Ikkinchisi ikkala teg, commit, APK, SHA-256, paket, versiya va doimiy sertifikatni tekshiradi. Qabul mezoni 515 ustidan 516 ni `install -r` bilan o‘rnatish, SQLite yozuvlari va ikkala xeshning saqlanishi, oflayn rejimda uch tilda 18-bobni qayta ochish. [105-test](../../tests/105-upgrade-contract.mjs) yetishmagan APK bilan yangilashga yo‘l qo‘ymaydi.
 
 ADB ro‘yxatida telefon yo‘q. Xiaomi 11T, 14T Pro, kamera, mikrofon va biometrika — NOT VERIFIED.
+
+## Dastlabki sinov va qayta tekshiruv
+
+[41e919c sinovi](https://github.com/shogoyos-dotcom/birga/actions/runs/49368051346) API 36 va 16 KB da 515 → 516 ustidan o‘rnatish, SQLite, navigatsiya, qayta ochish va uchala bobni tanlashdan o‘tdi. Birinchi tiklangan italyancha bobda qidiruv maydoni ko‘ringanda matn 102 piksel pastga siljidi. Shu sabab butun smoke sinovi FAIL.
+
+[Taqqoslash](../../tests/upgrade-chapter.py) endi vertikal siljishni o‘lchaydi. Avvalgi ikki rasmning mos qismida farq 0,601. Boshqa til yoki mundarija bilan almashtirilganda test rad etdi. Matn, dialog sarlavhasi va SQLite indeksi mustaqil tekshiriladi. Reliz tegi, ilova kodi va imzolangan APK o‘zgarishsiz. Qayta sinov faqat ruxsat etilgan QA fayllari o‘zgarganda ota commitdagi ayni APKni qabul qiladi.

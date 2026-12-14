@@ -5,12 +5,12 @@ import {readFileSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {setTimeout as wait} from 'node:timers/promises';
 import assert from 'node:assert/strict';
-import {release,sourceCommit,verifyRef} from '../tests/upgrade-config.mjs';
+import {release,binaryCommit,verifyRef} from '../tests/upgrade-config.mjs';
 
 const repo=process.env.GITHUB_REPOSITORY;
 assert.equal(repo,'shogoyos-dotcom/birga');
 const gitHub=(...args)=>execFileSync('gh',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
-const targetCommit=sourceCommit();
+const targetCommit=binaryCommit();
 for(const [app,sha] of [[release.baseline,release.baseline.commit],[release.target,targetCommit]]){
   // A maintainer signs the CI artifact outside Actions. Only the target may
   // be pending publication. Missing assets must fail the gate after the wait.

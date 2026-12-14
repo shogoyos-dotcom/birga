@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {release,checkRelease,installedPair,verifyRef} from './upgrade-config.mjs';
+import {release,checkRelease,installedPair,verifyRef,checkQaDiff} from './upgrade-config.mjs';
 
 const {baseline,target,cleanApk}=release;
 const {commit,sha256}=baseline;
@@ -9,6 +9,11 @@ assert.throws(()=>verifyRef(baseline,commit,'f'.repeat(40),asset));
 assert.throws(()=>verifyRef(baseline,commit,commit,{...asset,digest:'sha256:'+'0'.repeat(64)}));
 assert.throws(()=>checkRelease({...release,target:{...target,tag:baseline.tag}}));
 assert.throws(()=>checkRelease({...release,target:{...target,code:baseline.code}}));
+checkQaDiff(['tests/upgrade-native.mjs']);
+for(const path of ['src/index.html','android/app/build.gradle','tools/build.py','docs/user-guide/th.md']){
+  assert.throws(()=>checkQaDiff([path]),/Not a QA-only change/);
+}
+assert.throws(()=>checkRelease({...release,target:{...target,commit,sha256:undefined}}));
 assert.throws(()=>installedPair(),/Explicit/);
 for(const missing of [baseline.apk,target.apk]){
   assert.throws(()=>installedPair('upgrade',file=>file!==missing),/Required upgrade APK missing/);

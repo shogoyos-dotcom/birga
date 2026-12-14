@@ -11,7 +11,9 @@
     "version": "0.5.16",
     "code": 516,
     "tag": "allwallet-v0.5.16-debug",
-    "apk": "signed/target/allwallet-debug.apk"
+    "apk": "signed/target/allwallet-debug.apk",
+    "commit": "41e919cc3126c2a01b1e66d110a0d7de8d9f274e",
+    "sha256": "c3f4dd93f16a08b6b6ff6a45f45514dc512d17bf8966ea457516445af27368bc"
   },
   "cleanApk": "apk-out/birga-hamyon-debug.apk",
   "packageId": "uz.birga.hamyon.debug",

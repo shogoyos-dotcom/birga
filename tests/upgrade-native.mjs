@@ -144,14 +144,8 @@ async function guides(restore){
     assert.ok(heading.text.includes(guide));
     const fifo=shot(prefix+'FIFO-'+locale);
     if(restore){
-      // Compare the actual modal body and exclude the OS bars / app behind it.
-      execFileSync('python3',['-c',
-        'import sys\nfrom PIL import Image,ImageChops,ImageStat\n'+
-        'a,b=[Image.open(p).convert("RGB") for p in sys.argv[1:]]\n'+
-        'assert a.size==b.size\nw,h=a.size\nroi=(5,h*.4,w-5,h*.86)\n'+
-        'err=ImageStat.Stat(ImageChops.difference(a,b).crop(roi)).mean\n'+
-        'assert max(err)<4,err',
-        dir+'/FIFO-'+locale+'.png',dir+'/restored-FIFO-'+locale+'.png']);
+      execFileSync('python3',['tests/upgrade-chapter.py',dir+'/FIFO-'+locale+'.png',
+        dir+'/restored-FIFO-'+locale+'.png'],{stdio:'inherit'});
     }else assert.ok(!contents.equals(fifo),'Chapter view did not change');
     console.log('SQLite and visible FIFO chapter 18',locale,restore?'restored':'selected');
     await tap(await find(/^(Yopish|✕)/));

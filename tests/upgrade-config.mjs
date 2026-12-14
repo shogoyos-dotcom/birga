@@ -13,6 +13,11 @@ export function checkRelease({baseline,target,packageId,certificate,guides},buil
   assert.match(baseline.commit,/^[a-f0-9]{40}$/);
   assert.ok(Number.isSafeInteger(baseline.code) && target.code>baseline.code);
   assert.notEqual(target.tag,baseline.tag);
+  if(target.commit!==undefined || target.sha256!==undefined){
+    assert.match(target.commit||'',/^[a-f0-9]{40}$/);
+    assert.match(target.sha256||'',/^[a-f0-9]{64}$/);
+    assert.notEqual(target.commit,baseline.commit);
+  }
   for(const [name,app] of Object.entries({baseline,target})){
     assert.match(app.version,/^\d+\.\d+\.\d+$/);
     assert.equal(app.tag,'allwallet-v'+app.version+'-debug');
@@ -41,4 +46,23 @@ export function sourceCommit(){
   const commit=exec('git','rev-parse','HEAD');
   if(process.env.GITHUB_SHA)assert.equal(commit,process.env.GITHUB_SHA);
   return commit;
+}
+
+// A follow-up that changes only QA may retest a published binary. Never
+// substitute a previous APK for changed app code, resources or build inputs.
+export function checkQaDiff(paths){
+  const allowed=new Set(['tests/upgrade-native.mjs','tests/upgrade-chapter.py',
+    'tests/upgrade-release.json','tests/upgrade-config.mjs','tests/105-upgrade-contract.mjs',
+    '.github/workflows/android-apk.yml','tools/fetch-upgrade-apks.mjs',
+    'docs/HANDOFF.md','screenshots/phase06.1F.5/README.md']);
+  for(const path of paths)assert.ok(allowed.has(path),'Not a QA-only change: '+path);
+}
+export function binaryCommit(){
+  const head=sourceCommit();
+  if(!release.target.commit || release.target.commit===head)return head;
+  const pin=release.target.commit;
+  assert.equal(exec('git','rev-parse','HEAD^'),pin,'Pinned APK must come from the immediate parent');
+  checkQaDiff(exec('git','diff','--no-renames','--name-only','-z',pin,head).split('\0').filter(Boolean));
+  console.log('QA-only commit',head,'rechecking unmodified release',pin);
+  return pin;
 }
