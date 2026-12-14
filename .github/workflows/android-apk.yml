@@ -15,6 +15,8 @@ on:
       - 'android/**'
       - 'tools/build.py'
       - 'tools/check-android-artifact.py'
+      - 'tests/upgrade-*.mjs'
+      - 'tools/android-emulator-qa.sh'
       - 'capacitor.config.json'
       - 'config.debug.js'
       - 'package.json'
@@ -148,105 +150,35 @@ jobs:
     name: Android 16 / 16 KB emulator smoke
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 16
-    continue-on-error: true
+    timeout-minutes: 22
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
           name: birga-hamyon-debug-apk
           path: apk-out
-
-      - name: Boot isolated emulator and launch debug APK
-        shell: bash
+      - name: Verify signed upgrade pair on release rerun
+        if: github.run_attempt > 1
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          if [[ ! -c /dev/kvm ]]; then
-            echo "::error::NOT VERIFIED — KVM unavailable"
-            exit 1
+          if grep -q 'versionCode 515$' android/app/build.gradle; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/allwallet-v0.5.15-debug" --jq .object.sha)" = "$GITHUB_SHA"
+            for code in 514 515; do
+              gh release download "allwallet-v0.5.${code:1}-debug" -p 'allwallet-debug.apk*' -D "signed/$code"
+            done
           fi
-          sudo chgrp "$(id -gn)" /dev/kvm
-          sudo chmod g+rw /dev/kvm
-          export ANDROID_AVD_HOME="$RUNNER_TEMP/allwallet-avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          tools="$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -1)")"
-          image='system-images;android-36;google_apis_ps16k;x86_64'
-          (set +o pipefail; yes | "$tools/sdkmanager" --licenses) >/dev/null
-          "$tools/sdkmanager" --install emulator "$image" > "$RUNNER_TEMP/sdkmanager-smoke.log"
-          # Use an isolated, known ADB binary without replacing the runner SDK.
-          curl --fail --silent --show-error --location --retry 2 \
-            https://dl.google.com/android/repository/platform-tools_r36.0.2-linux.zip \
-            -o "$RUNNER_TEMP/platform-tools.zip"
-          unzip -q "$RUNNER_TEMP/platform-tools.zip" -d "$RUNNER_TEMP/qa-adb"
-          export PATH="$RUNNER_TEMP/qa-adb/platform-tools:$PATH"
-          "$tools/avdmanager" create avd -n allwallet_qa_36_16k -k "$image" <<< no
-          "$ANDROID_HOME/emulator/emulator" -avd allwallet_qa_36_16k -port 5554 -no-window -no-audio \
-            -no-boot-anim -no-snapshot -memory 4096 -gpu swiftshader_indirect -feature -Vulkan > "$RUNNER_TEMP/allwallet-emulator.log" 2>&1 &
-          emu=$!
-          adb_bin="$RUNNER_TEMP/qa-adb/platform-tools/adb"
-          "$adb_bin" version
-          adb=("$adb_bin" -s emulator-5554)
-          cleanup() {
-            status=$?
-            if ((status!=0)); then
-              timeout 10 "${adb[@]}" shell dumpsys activity exit-info uz.birga.hamyon.debug || true
-              timeout 10 "${adb[@]}" logcat -b crash -d -t 120 || true
-              timeout 10 "${adb[@]}" logcat -d -t 800 |
-                grep -E 'FATAL EXCEPTION|AndroidRuntime|libc.*Fatal|uz\.birga\.hamyon\.debug' | tail -80 || true
-              tail -30 "$RUNNER_TEMP/allwallet-emulator.log" | grep -v 'pubkey' || true
-            fi
-            kill "$emu" 2>/dev/null || true
-            exit "$status"
-          }
-          trap cleanup EXIT
-          boot=''
-          for ((i=0;i<90;i++)); do
-            boot="$(timeout 5 "${adb[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
-            [[ "$boot" == 1 ]] && break
-            kill -0 "$emu"
-            sleep 3
-          done
-          [[ "$boot" == 1 ]]
-          [[ "$("${adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')" == 36 ]]
-          [[ "$("${adb[@]}" shell getconf PAGE_SIZE | tr -d '\r')" == 16384 ]]
-          "${adb[@]}" shell svc wifi disable
-          "${adb[@]}" shell svc data disable
-          (cd apk-out && sha256sum -c birga-hamyon-debug.apk.sha256)
-          "${adb[@]}" install apk-out/birga-hamyon-debug.apk
-          "${adb[@]}" shell am start -W -n uz.birga.hamyon.debug/uz.birga.hamyon.MainActivity
-          sleep 8
-          if ! timeout 10 "${adb[@]}" get-state; then
-            timeout 10 "${adb[@]}" reconnect offline || true
-            timeout 45 "${adb[@]}" wait-for-device
-          fi
-          "${adb[@]}" shell pidof uz.birga.hamyon.debug
-          activity="$("${adb[@]}" shell dumpsys activity activities)"
-          grep -m1 -E '(mResumedActivity|topResumedActivity).*uz\.birga\.hamyon\.debug' <<< "$activity"
-          echo 'PASS — fresh debug APK launch on API 36, runtime page size 16384 bytes' >> "$GITHUB_STEP_SUMMARY"
-          dashboard=false
-          for ((i=0;i<6;i++)); do
-            dump="$(timeout 12 "${adb[@]}" exec-out uiautomator dump /dev/tty 2>/dev/null || true)"
-            if grep -q 'Hisobotlar' <<< "$dump" && grep -q 'Guruhlar' <<< "$dump"; then
-              dashboard=true
-              break
-            fi
-            sleep 2
-          done
-          "${adb[@]}" exec-out screencap -p > "$RUNNER_TEMP/android-16-16kb.png"
-          python3 -c 'import sys; data=open(sys.argv[1],"rb").read(); assert data.startswith(bytes.fromhex("89504e470d0a1a0a")) and len(data)>1000' "$RUNNER_TEMP/android-16-16kb.png"
-          if [[ "$dashboard" != true ]]; then
-            echo 'FAIL — dashboard navigation not detected after splash' >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          "${adb[@]}" shell am force-stop uz.birga.hamyon.debug
-          "${adb[@]}" shell am start -W -n uz.birga.hamyon.debug/uz.birga.hamyon.MainActivity
-          sleep 8
-          "${adb[@]}" shell pidof uz.birga.hamyon.debug
-          echo 'PASS — dashboard visible after splash and app restarted' >> "$GITHUB_STEP_SUMMARY"
-
+      - name: Offline native UI and SQLite checks
+        run: bash tools/android-emulator-qa.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-16-16kb-screenshot
-          path: ${{ runner.temp }}/android-16-16kb.png
+          name: android-native-qa-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-qa/
           retention-days: 14
-          if-no-files-found: warn
+          if-no-files-found: error
