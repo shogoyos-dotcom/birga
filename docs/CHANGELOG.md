@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1F.5 — v0.5.16 QA** | IT, TH, FIL uchun 2 493 UI matni va 123 bob. Qo‘llanma va PDF qamrovi 20/20. Android sinovi ikkala imzolangan APKni talab qiladi va qayta ochilgan bobni tekshiradi. | [Dalillar](../screenshots/phase06.1F.5/) |
 | **PHASE 06.1F.4 — v0.5.15 QA** | JA, KO, zh-CN qo‘llanmalari, FR/BN/VI/DE tahriri, 2 274 ta manbaga bog‘langan UI tekshiruvi hamda APK va SQLite sinovlari. | [Dalillar](../screenshots/phase06.1F.4/) |
 | **PHASE 06.1F.3 — v0.5.14 QA** | FR, BN, VI va DE semantik tekshiruvlari, to‘rtta oflayn qo‘llanma va Android smoke mezonlari. | [Til auditi](localization/LOCALIZATION-STATUS.md) |
 | **PHASE 06.1F.2 — v0.5.13 QA** | Ombor summalarini qayta hisoblash, normallashtirilgan nom filtrlari, tarjima auditi va 01-qo‘llanma paketi. | [Brauzer testi](../tests/104-stock-price-party-browser.mjs) |

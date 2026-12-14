@@ -5,9 +5,9 @@
 
 ## Hozirgi bosqich
 
-**PHASE 06.1F.4 — v0.5.15 (515) QA.** 17 tilda 41 bobli oflayn qo‘llanma va A4 PDF mavjud. FR, BN, VI va DE qayta tahrirlandi. JA, KO va zh-CN uchun 758 tadan UI qiymati mazmunan tekshirildi. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinov dalillari](../screenshots/phase06.1F.4/).
+**PHASE 06.1F.5 — v0.5.16 (516) QA.** 20 tilda 41 bobdan, jami 820 bob va 20 A4 PDF. IT, TH, FIL uchun 831 tadan UI matni manba va ekran konteksti bilan solishtirildi. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinov dalillari](../screenshots/phase06.1F.5/).
 
-Faol interfeys tillari uz, ru va en. Boshqa 17 til QA rejimida. Keyingi qo‘llanma paketi it, th va fil. [Oldingi bosqichlar](CHANGELOG.md).
+Faol interfeys tillari uz, ru va en. Boshqa 17 til QA rejimida. Qoralamalar va xeshga bog‘lanmagan eski qaydlar keyingi tekshiruvda qoladi. [Oldingi bosqichlar](CHANGELOG.md).
 
 **PHASE 06.1E.4 — v0.5.11 QA.** Sahifadan mustaqil kassa qoralamasi, FIFO sinxron tartibi, sof qaytarish hisobi va ovozli apostroflar. [Regressiya](../tests/100-financial-consistency.mjs) · [Brauzer](../tests/101-consistency-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.4/).
 
@@ -66,4 +66,4 @@ Moliyaviy yozuvlar o‘zgarmaydi. Masofaviy provayder ulanmagan.
 
 [Ovoz va Smart Check tarixi](https://github.com/shogoyos-dotcom/birga/blob/cc820dbfb370cb37a090b2cf1b011fb53fc27f35/docs/STATUS.md#L69) · [Sozlash](SMART-CHECK-SETUP.md)
 
-BILLING_ON=false, ADS_ON=false, TIERS_PENDING=true. Masofaviy AI o‘chiq. Xiaomi, kamera, mikrofon va biometrika bo‘yicha 515 qurilma sinovi NOT VERIFIED.
+BILLING_ON=false, ADS_ON=false, TIERS_PENDING=true. Masofaviy AI o‘chiq. Xiaomi, kamera, mikrofon va biometrika bo‘yicha 516 qurilma sinovi NOT VERIFIED.
