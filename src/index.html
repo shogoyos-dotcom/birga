@@ -196,6 +196,8 @@
   #screen{padding:0 16px 132px}
   [data-guide-content]{overflow-wrap:anywhere}
   [data-guide-content] .link{text-align:start;white-space:normal}
+  .sheet:lang(th) [data-guide-content]{line-height:1.8;word-break:normal}
+  .sheet:lang(th) [data-guide-content] .link{line-height:1.7}
   .sheet:lang(ko) [data-guide-content]{word-break:keep-all}
 
   .topbar{
@@ -9055,6 +9057,9 @@ mountFns.settings = function(){
   if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
 };
 var GUIDE_LABELS={
+  it:['Guida all’uso','Cerca un capitolo','Indice','Precedente','Successivo','Nessun capitolo trovato.'],
+  th:['คู่มือการใช้งาน','ค้นหาบท','สารบัญ','บทก่อนหน้า','บทถัดไป','ไม่พบบทที่ค้นหา'],
+  fil:['Gabay sa paggamit','Maghanap ng kabanata','Talaan ng nilalaman','Nakaraan','Susunod','Walang nahanap na kabanata.'],
   ja:['利用ガイド','章を検索','目次','前の章','次の章','該当する章はありません。'],
   ko:['사용 설명서','장 검색','목차','이전 장','다음 장','일치하는 장이 없습니다.'],
   'zh-CN':['使用指南','搜索章节','目录','上一章','下一章','未找到相关章节。'],
@@ -9094,6 +9099,7 @@ function openUserGuide(localeOverride){
       function show(index){
         if(!chapters[index])return;
         var chapter=chapters[index];
+        sheet.setAttribute('aria-label',title+' — '+chapter[0]);
         try{ ST.set(chapterKey,String(index)); }catch(e){}
         content.innerHTML='<h3 tabindex="-1">'+esc(chapter[0])+'</h3>'
           +chapter[1].trim().split(/\n\s*\n/).map(function(paragraph){
@@ -9105,9 +9111,10 @@ function openUserGuide(localeOverride){
         content.querySelector('h3').focus();
       }
       function list(){
-        var query=search.value.trim().toLocaleLowerCase(locale);
+        sheet.setAttribute('aria-label',title);
+        var query=search.value.trim().normalize('NFC').toLocaleLowerCase(locale);
         var matches=chapters.map(function(chapter,index){
-          if(chapter.join(' ').toLocaleLowerCase(locale).indexOf(query)<0)return '';
+          if(chapter.join(' ').normalize('NFC').toLocaleLowerCase(locale).indexOf(query)<0)return '';
           return '<li><button type="button" class="link" data-guide-index="'+index+'">'+esc(chapter[0])+'</button></li>';
         }).join('');
         content.innerHTML=matches?'<ul>'+matches+'</ul>':'<p>'+empty+'</p>';

@@ -24,11 +24,13 @@ if (!title || chapters.length !== 41 || chapters.some(([, n], index) => Number(n
 const direction = ['ar','ur'].includes(locale) ? 'rtl' : 'ltr';
 const contents={uz:'Mundarija',ru:'Содержание',en:'Contents',es:'Índice',ar:'المحتويات',ur:'فہرست',
   hi:'विषय-सूची','pt-BR':'Sumário',id:'Daftar isi',tr:'İçindekiler',
+  it:'Indice',th:'สารบัญ',fil:'Talaan ng nilalaman',
   ja:'目次',ko:'목차','zh-CN':'目录',fr:'Sommaire',bn:'সূচিপত্র',vi:'Mục lục',de:'Inhaltsverzeichnis'}[locale] || 'Contents';
 const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta charset="utf-8">
 <style>
   * {box-sizing:border-box}
   body {margin:0;color:#132c28;font:11pt/1.6 system-ui,sans-serif}
+  :lang(th) {font-family:'Leelawadee UI','Noto Sans Thai',Tahoma,sans-serif;line-height:1.7;word-break:normal}
   :lang(hi) {font-family:"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
   :lang(bn) {font-family:"Noto Sans Bengali","Nirmala UI",system-ui,sans-serif}
   :lang(ja) {font-family:"Noto Sans CJK JP","Yu Gothic","MS Gothic",sans-serif;line-break:strict}
@@ -43,6 +45,8 @@ const html = `<!doctype html><html lang="${locale}" dir="${direction}"><meta cha
   nav {columns:2;column-gap:8mm;break-after:page}
   nav a {display:block;break-inside:avoid;color:#145e4c;text-decoration:none;padding-block:1mm}
   p {margin-block:0 3mm;orphans:3;widows:3}
+  html:is(:lang(it),:lang(th),:lang(fil)) nav {font-size:10pt;line-height:1.4}
+  html:is(:lang(it),:lang(th),:lang(fil)) nav a {padding-block:.7mm}
   .capture {display:block;max-inline-size:70mm;max-block-size:100mm;margin:6mm auto;object-fit:contain}
 </style><title>${escape(title)}</title>
 <header class="cover">

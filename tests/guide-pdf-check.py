@@ -1,53 +1,125 @@
-"""Check the F.4 release's bound guides with pypdf, PDFium and Pillow.
-Pass an output directory to save rendered spreads for human/visual inspection.
+"""Render the manifest PDFs and compare the current edition with its sources.
+
+Dependencies: pypdf, pypdfium2, pdfplumber and Pillow. An optional output
+directory receives all pages of the current edition for visual inspection.
 """
+import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
+
+import pdfplumber
 import pypdfium2 as pdfium
 from pypdf import PdfReader
 
 root = Path(__file__).resolve().parents[1] / 'docs/user-guide'
-locales = ['fr', 'bn', 'vi', 'de', 'ja', 'ko', 'zh-CN']
+manifest = json.loads((root / 'locales.json').read_text(encoding='utf-8'))
+release = json.loads(Path(__file__).with_name('upgrade-release.json').read_text(encoding='utf-8'))
+current = set(release['guides'])
+assert len(set(manifest)) == len(manifest) == 20 and current <= set(manifest)
+assert {f.name for f in (root/'pdf').glob('AllWallet-User-Guide-*.pdf')} == {
+    f'AllWallet-User-Guide-{lang.upper()}.pdf' for lang in manifest}
 destinations = {f'/chapter-{i:02}' for i in range(1, 42)}
-all_files = list((root / 'pdf').glob('AllWallet-User-Guide-*.pdf'))
-assert len(all_files) >= 17
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 if out:
     out.mkdir(parents=True, exist_ok=True)
-for file in sorted(all_files):
-    code = file.stem.split('Guide-')[-1]
+
+
+def compact(text):
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text))
+
+
+def thai_text(page, glyphs):
+    # Chromium supplies the logical spelling of positioned Thai clusters via
+    # /ActualText. Plain ToUnicode extraction can lose a tone or repeat a cluster.
+    chars = [g['text'] for g in glyphs]
+    logical = []
+    start = None
+    pos = 0
+    for args, op in page.get_contents().operations:
+        if op == b'Tf':
+            font = page['/Resources']['/Font'][args[0]]
+            assert font['/Subtype'] == '/Type0' and font['/Encoding'] == '/Identity-H'
+        if op == b'BDC' and '/ActualText' in args[1]:
+            assert start is None
+            start, replacement = pos, args[1]['/ActualText']
+        if op in (b'Tj', b'TJ'):
+            values = args if op == b'Tj' else args[0]
+            for s in values:
+                if not isinstance(s, (bytes, str)):
+                    continue
+                raw = s if isinstance(s, bytes) else s.original_bytes
+                assert len(raw) % 2 == 0
+                end = pos + len(raw)//2
+                if start is None:
+                    logical.extend(chars[pos:end])
+                pos = end
+        if op == b'EMC' and start is not None:
+            assert pos > start
+            logical.append(replacement)
+            start = None
+    assert start is None and pos == len(chars), (pos, len(chars))
+    return ''.join(logical)
+
+
+def current_text(file, reader, code):
+    pages = []
+    with pdfplumber.open(file) as pdf:
+        for page, layout in zip(reader.pages[1:], pdf.pages[1:], strict=True):
+            for item in page['/Resources']['/Font'].values():
+                font = item.get_object()
+                if '/DescendantFonts' in font:
+                    font = font['/DescendantFonts'][0].get_object()
+                assert any(f'/FontFile{x}' in font['/FontDescriptor'] for x in ['', '2', '3']), code
+            raw = thai_text(page, layout.chars) if code == 'th' else page.extract_text()
+            pages.append(compact(re.sub(r'\d+\s*/\s*\d+\s*$', '', raw)))
+    return pages
+
+
+count = latest = 0
+for code in manifest:
+    file = root/'pdf'/f'AllWallet-User-Guide-{code.upper()}.pdf'
+    source = (root/(code+'.md')).read_text(encoding='utf-8')
+    edition = re.search(r'\b\d+\.\d+\.\d+\b', source.split('## 01.')[0])[0]
+    titles = re.findall(r'^## (\d\d\. .+)$', source, re.M)
+    assert [title[:2] for title in titles] == [f'{n:02}' for n in range(1,42)], code
     reader = PdfReader(file)
-    links = [a.get_object() for page in reader.pages for a in page.get('/Annots', [])
-             if a.get_object().get('/Subtype') == '/Link']
-    assert len(links) >= 41 and all(abs(float(p.mediabox.width)-595) < 2 and
-        abs(float(p.mediabox.height)-842) < 2 for p in reader.pages), code
-    if code not in [s.upper() for s in locales]:
-        continue
-    assert {str(link['/Dest']) for link in links} == destinations, code
-    targets = {key: reader.get_destination_page_number(d) for key, d in reader.named_destinations.items()}
-    assert destinations <= targets.keys()
-    assert all(2 <= targets[k] < len(reader.pages) for k in destinations)
-    doc = pdfium.PdfDocument(file)
+    links = [a.get_object() for a in reader.pages[1]['/Annots'] if a.get_object()['/Subtype']=='/Link']
+    assert len(links)==41 and {str(link['/Dest']) for link in links} == destinations, code
+    targets = {key:reader.get_destination_page_number(reader.named_destinations[key]) for key in destinations}
+    assert all(2 <= n < len(reader.pages) for n in targets.values()), code
     texts = []
-    for i, page in enumerate(doc):
-        bitmap = page.render(scale=1.25).to_pil()
-        assert bitmap.convert('L').getextrema()[0] < 150, (code, i)
-        if out and i in {1, targets['/chapter-18'], targets['/chapter-37']}:
-            bitmap.save(out / f'pdf-{code}-{i+1}.png')
-        text = page.get_textpage().get_text_bounded()
-        texts.append(re.sub(r'\s+', '', text))
-        if i:
-            # Remove the page number band. No text should spill into the outer 6 mm.
-            ink = bitmap.convert('L').point(lambda v: 255 if v < 190 else 0)
-            box = ink.crop((0, 0, ink.width, ink.height-28)).getbbox()
-            assert box and min(box[0], box[1], ink.width-box[2], ink.height-box[3]) >= 20, (code, i, box)
-    assert '0.5.15' in texts[0], code
+    with pdfium.PdfDocument(file) as doc:
+        for i, page in enumerate(doc):
+            width,height = page.get_size()
+            assert abs(width-595)<2 and abs(height-842)<2, (code,i)
+            image = page.render(scale=1.25).to_pil()
+            gray = image.convert('L')
+            assert gray.getextrema()[0]<150, (code,i)
+            if i:
+                ink = gray.point(lambda v:255 if v<190 else 0)
+                box = ink.crop((0,0,ink.width,ink.height-28)).getbbox()
+                assert box and min(box[0],box[1],ink.width-box[2],ink.height-box[3])>=20, (code,i,box)
+            if out and code in current:
+                image.save(out/f'pdf-{code.upper()}-{i+1}.png')
+            texts.append(compact(page.get_textpage().get_text_bounded()))
+    count += len(texts)
+    assert edition in texts[0], (code,edition)
     for n in range(1,42):
-        assert f'{n:02}.' in texts[targets[f'/chapter-{n:02}']], (code, n)
-    if code in {'JA','KO','ZH-CN'}:
-        source = (root / (code.lower().replace('zh-cn','zh-CN')+'.md')).read_text(encoding='utf-8')
-        body = ''.join(texts[2:])
-        chars = lambda s: re.findall(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]', s)
-        assert chars(body) == chars(source[source.index('## 01.'):]), code+' CJK text mismatch'
-    print(code, len(texts), 'pages, 41 chapter targets, A4 and margins OK')
+        number = f'.{n:02}' if code in {'ar','ur'} else f'{n:02}.'
+        assert number in texts[targets[f'/chapter-{n:02}']], (code,n)
+    body = source[source.index('## 01.'):].replace('## ','').replace('**','')
+    if code in {'ja','ko','zh-CN'}:
+        chars = lambda s:re.findall(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]',s)
+        assert chars(''.join(texts[2:]))==chars(body), code
+    if code in current:
+        assert edition==release['target']['version'], code
+        contents,*pages = current_text(file,reader,code)
+        for n,title in enumerate(titles,1):
+            assert compact(title) in contents, (code,'index',n)
+            assert compact(title) in pages[targets[f'/chapter-{n:02}']-2], (code,'heading',n)
+        assert ''.join(pages)==compact(body), code+' PDF body does not match Markdown'
+        latest += len(texts)
+    print(code,edition,len(texts),'A4 pages and 41 targets OK')
+print('PASS',len(manifest),'locales,',41*len(manifest),'links,',count,'pages rendered,',latest,'new edition pages checked')

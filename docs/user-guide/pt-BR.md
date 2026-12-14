@@ -1,6 +1,6 @@
 # Guia de usuário AllWallet
 
-Draft para AllWallet 0.5.13. Todos os exemplos usam pessoas, produtos e quantidades ficcionais.
+Draft para AllWallet 0.5.14. Todos os exemplos usam pessoas, produtos e quantidades ficcionais.
 
 ## 01. Sobre o AllWallet
 Registre receitas e despesas pessoais, divida gastos de grupo e acompanhe o estoque. Uma sugestão de pagamento ou compra não transfere dinheiro nem faz pedidos.

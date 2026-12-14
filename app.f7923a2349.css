@@ -169,6 +169,8 @@
   #screen{padding:0 16px 132px}
   [data-guide-content]{overflow-wrap:anywhere}
   [data-guide-content] .link{text-align:start;white-space:normal}
+  .sheet:lang(th) [data-guide-content]{line-height:1.8;word-break:normal}
+  .sheet:lang(th) [data-guide-content] .link{line-height:1.7}
   .sheet:lang(ko) [data-guide-content]{word-break:keep-all}
 
   .topbar{

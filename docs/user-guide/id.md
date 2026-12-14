@@ -1,6 +1,6 @@
 # Panduan Pengguna AllWallet
 
-Rencana untuk AllWallet 0.5.13. Semua contoh menggunakan orang fiktif, produk, dan jumlah.
+Rencana untuk AllWallet 0.5.14. Semua contoh menggunakan orang fiktif, produk, dan jumlah.
 
 ## 01. Tentang AllWallet
 Catat pemasukan dan pengeluaran pribadi, bagi biaya dalam grup, dan kelola stok. Saran pelunasan atau pembelian tidak memindahkan uang maupun membuat pesanan.

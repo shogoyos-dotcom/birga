@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {release} from './upgrade-config.mjs';
 import {join} from 'node:path';
 import {chromium} from './browser.mjs';
 
+const reviews=JSON.parse(readFileSync(new URL('../docs/localization/reviewed-phase06.1F.5.json',import.meta.url))).locales;
 const base=new URL(process.env.BIRGA_URL || 'http://127.0.0.1:8099');
 const browser=await chromium.launch();
 const screenshots=process.env.ALLWALLET_GUIDE_SCREENSHOTS;
@@ -17,7 +21,7 @@ try {
   await page.route(/app\.[a-f0-9]+\.js/,async route=>{
     const response=await route.fetch();
     const body=(await response.text()).replace('function openUserGuide(localeOverride){',
-      'window.guideTestOpen=openUserGuide;window.guideTestSettings=(theme)=>{closeModal();if(theme){ENT.paidTier=()=> "premium";ENT.paidRemaining=()=>86400000;setAppearance(theme,false);}go("settings");};function openUserGuide(localeOverride){');
+      'window.guideTestPairs=I18N;window.guideTestOpen=openUserGuide;window.guideTestSettings=(theme)=>{closeModal();if(theme){ENT.paidTier=()=> "premium";ENT.paidRemaining=()=>86400000;setAppearance(theme,false);}go("settings");};function openUserGuide(localeOverride){');
     await route.fulfill({response,body});
   });
   const draftRequests=[];
@@ -28,7 +32,7 @@ try {
   await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDES?.uz?.length===41);
   assert.equal(await page.evaluate(()=>window.ALLWALLET_GUIDES.en.length),41);
   // Check the bundled guide, including headings previously mistranslated as a boat and ads.
-  const guides=await page.evaluate(()=>Object.fromEntries(['fr','bn','vi','de','ja','ko','zh-CN'].map(k=>[k,window.ALLWALLET_GUIDES[k]])));
+  const guides=await page.evaluate(()=>Object.fromEntries(['fr','bn','vi','de','ja','ko','zh-CN','it','th','fil'].map(k=>[k,window.ALLWALLET_GUIDES[k]])));
   for(const [locale,chapters] of Object.entries(guides)){
     assert.equal(chapters.length,41,locale);
     assert.match(chapters[17].join(' '),/FIFO/);
@@ -103,6 +107,7 @@ try {
   for(const [locale, label, direction] of [
     ['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr'],
     ['hi','सेटिंग्स','ltr'],['pt-BR','Configurações','ltr'],['id','Pengaturan','ltr'],['tr','Ayarlar','ltr'],
+    ['it','Impostazioni','ltr'],['th','การตั้งค่า','ltr'],['fil','Mga setting','ltr'],
     ['ja','設定','ltr'],['ko','설정','ltr'],['zh-CN','设置','ltr'],
     ['fr','Paramètres','ltr'],['bn','সেটিংস','ltr'],['vi','Cài đặt','ltr'],['de','Einstellungen','ltr'],
   ]){
@@ -114,6 +119,15 @@ try {
     assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),direction);
     const settingsRow=sample.locator('li').filter({has:page.locator('small').getByText('Sozlamalar',{exact:true})});
     assert.equal(await settingsRow.locator('span').innerText(),label);
+    if(reviews[locale]){
+      const rendered=await sample.locator('li').evaluateAll(nodes=>Object.fromEntries(nodes.map(node=>{
+        const key=node.querySelector('small').textContent;
+        return [key,[key,...window.guideTestPairs[key],node.querySelector('span').textContent]];
+      })));
+      for(const [key,digest] of Object.entries(reviews[locale])){
+        assert.equal(createHash('sha256').update(JSON.stringify(rendered[key])).digest('hex'),digest,locale+' '+key);
+      }
+    }
     const sizes=await sample.evaluate(el=>{
       el.style.fontSize='150%';
       const size=[el.clientWidth,el.scrollWidth];
@@ -128,12 +142,14 @@ try {
     assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await guide.locator('li').count(),41);
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
-    if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN'].includes(locale)){
+    if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN','it','th','fil'].includes(locale)){
       const search=guide.locator('[data-guide-search]');
       await context.setOffline(true);
       const cjk={ja:['章を検索','目次'],ko:['장 검색','목차'],'zh-CN':['搜索章节','目录']}[locale];
       if(cjk)assert.equal((await search.evaluate(el=>el.labels[0].innerText)).trim(),cjk[0]);
-      await search.fill('FIFO');
+      const current=release.guides[locale];
+      await search.fill(current?.query || 'FIFO');
+      assert.ok(await guide.locator('li').count()<41);
       await guide.locator('[data-guide-index="17"]').click();
       assert.match(await guide.locator('[data-guide-content]').innerText(),/160[,.\s]000|১৬০[,.\s]০০০/u);
       assert.equal(await guide.getByRole('button',{name:'Mundarija',exact:true}).count(),0);
@@ -142,8 +158,24 @@ try {
         assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       }
       await guide.locator('[data-guide-index="18"]').click();
-      await page.evaluate(locale=>window.guideTestOpen(locale),locale);
+      if(current){
+        await guide.locator('.close-x').click();
+        await page.locator('[data-act=locale-preview]').click();
+        await page.locator('[data-locale-preview]').selectOption(locale);
+        await page.locator('[data-locale-guide][lang="'+locale+'"]').click();
+        await guide.locator('[data-guide-content] h3').waitFor();
+      }else await page.evaluate(locale=>window.guideTestOpen(locale),locale);
       assert.ok((await guide.locator('[data-guide-content] h3').innerText()).startsWith('19.'));
+      if(current){
+        await guide.locator('[data-guide-index="17"]').click();
+        assert.match(await guide.getAttribute('aria-label'),/18[.].*FIFO/i);
+        assert.ok(await guide.evaluate(el=>{
+          el.style.fontSize='150%';
+          return el.scrollWidth<=el.clientWidth+1;
+        }),locale+' guide overflow');
+        if(screenshots)await page.screenshot({path:join(screenshots,'restored-'+locale+'.png')});
+        assert.equal(await financial(),languageBeforePreview);
+      }
       await context.setOffline(false);
     }
     await page.evaluate(()=>window.guideTestSettings());

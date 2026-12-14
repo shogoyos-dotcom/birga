@@ -79,8 +79,6 @@ def build():
         supported_guides = json.load(guide_manifest)
     for locale in supported_guides:
         path = os.path.join(guide_dir, locale + '.md')
-        if not os.path.exists(path):
-            continue
         with io.open(path, encoding='utf-8') as guide_file:
             chapters = re.findall(r'^## (.+)\n([\s\S]*?)(?=^## |\Z)', guide_file.read(), re.M)
         if [title.split('.')[0] for title, _ in chapters] != [f'{n:02d}' for n in range(1, 42)]:

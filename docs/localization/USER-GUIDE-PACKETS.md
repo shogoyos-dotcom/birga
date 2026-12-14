@@ -1,6 +1,6 @@
 # AllWallet qo‘llanmalari
 
-17 tilda 41 bobdan, jami 697 bob. [Markdown manbalari](../user-guide/) va [A4 PDFlar](../user-guide/pdf/) bir xil bob tartibidan foydalanadi. Sozlamalar → Tarjima namunalari orqali tegishli qo‘llanma ochiladi. Ilovaning asosiy tillari o‘zbek, rus va ingliz.
+20 tilda 41 bobdan, jami 820 bob. [Markdown manbalari](../user-guide/) va [A4 PDFlar](../user-guide/pdf/) bir xil bob tartibidan foydalanadi. Sozlamalar → Tarjima namunalari orqali tegishli qo‘llanma ochiladi. Ilovaning asosiy tillari o‘zbek, rus va ingliz.
 
 | Paket | Tillar | Manba, oflayn va PDF | Mazmuniy tekshiruv | PDF ko‘rinishi |
 |---|---|---|---|---|
@@ -8,7 +8,13 @@
 | 01 | hi, pt-BR, id, tr | 4 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
 | 02 | fr, bn, vi, de | 4 × 41 bob | 164 bob manba va amaldagi ekranlar bilan qayta solishtirildi | 34 sahifa, 164 manzil, tanlangan sahifalar vizual ko‘rildi |
 | 03 | ja, ko, zh-CN | 3 × 41 bob | 123 yangi bob, UI amallari va misollar solishtirildi | 26 sahifa, 123 manzil, CJK harflari va tanlangan sahifalar tekshirildi |
-| 04 | it, th, fil | Keyingi paket | Ochiq | Ochiq |
+| 04 | it, th, fil | 3 × 41 bob | 123 bob va misollar AI yordamida tekshirildi | 27 sahifa ochib ko‘rildi, 123 manzil va asosiy matn manba bilan solishtirildi |
+
+## 06.1F.5 tekshiruvlari
+
+- [PDF testi](../../tests/guide-pdf-check.py) 20 tilni manifest bilan solishtirdi. 169 ta A4 sahifani qayta chizdi, 820 ta havolaning bob raqami va manzilini tekshirdi. Yangi uch nashrda mundarija, sarlavhalar va matn ketma-ketligi asl nusxaga mos. Tay yozuvida joylashuvi alohida kodlangan belgilar PDF dagi ActualText orqali solishtiriladi. ID va pt-BR manba sarlavhalaridagi nashr raqami mavjud muqovalarga moslandi.
+- [Brauzer sinovi](../../tests/88-user-guide-browser.mjs) ko‘rsatilgan tarjima xeshlarini tekshiradi. Oflayn qidiruv, oldingi va keyingi bob, qayta ochishda 19-bobning tiklanishi, til va moliyaviy ma’lumotlarning saqlanishi sinovdan o‘tdi. [Sahifa namunalari](../../screenshots/phase06.1F.5/).
+- 04-paketda 1 000 000 − 400 000 = 600 000 UZS qarz, 160 000 − 100 000 = 60 000 UZS yalpi foyda. 102 000 UZS chek 49 000, 49 000 va 4 000 ga bo‘linadi. Hisob o‘chirish so‘rovi va yakuniy o‘chirish, tovar va pul qaytarilishi alohida tushuntirildi. Ona tili mutaxassisi tasdig‘i olinmagan.
 
 ## 06.1F.4 tekshiruvlari
 
