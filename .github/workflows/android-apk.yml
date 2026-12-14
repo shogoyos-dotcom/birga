@@ -149,7 +149,7 @@ jobs:
   smoke-api36-16k:
     name: Android 16 / 16 KB emulator smoke
     needs: apk
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4
@@ -162,23 +162,47 @@ jobs:
         with:
           name: birga-hamyon-debug-apk
           path: apk-out
-      - name: Verify signed upgrade pair on release rerun
-        if: github.run_attempt > 1
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if grep -q 'versionCode 515$' android/app/build.gradle; then
-            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/allwallet-v0.5.15-debug" --jq .object.sha)" = "$GITHUB_SHA"
-            for code in 514 515; do
-              gh release download "allwallet-v0.5.${code:1}-debug" -p 'allwallet-debug.apk*' -D "signed/$code"
-            done
-          fi
       - name: Offline native UI and SQLite checks
         run: bash tools/android-emulator-qa.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-native-qa-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-qa/
+          retention-days: 14
+          if-no-files-found: error
+
+  signed-qa:
+    name: Signed baseline and in-place release upgrade
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch immutable release assets
+        id: pair
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(awk '/^ *versionCode /{print $2;exit}' android/app/build.gradle)
+          if [[ "$code" != 514 && "$code" != 515 ]]; then exit 0; fi
+          echo "active=yes" >> "$GITHUB_OUTPUT"
+          gh release download allwallet-v0.5.14-debug -p 'allwallet-debug.apk*' -D signed/514
+          if [[ "$code" == 515 && "$GITHUB_RUN_ATTEMPT" -gt 1 ]]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/allwallet-v0.5.15-debug" --jq .object.sha)" = "$GITHUB_SHA"
+            gh release download allwallet-v0.5.15-debug -p 'allwallet-debug.apk*' -D signed/515
+          fi
+      - name: Run signed APK on fresh guest
+        if: steps.pair.outputs.active == 'yes'
+        run: bash tools/android-emulator-qa.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pair.outputs.active == 'yes'
+        with:
+          name: signed-qa-${{ github.run_attempt }}
           path: ${{ runner.temp }}/native-qa/
           retention-days: 14
           if-no-files-found: error

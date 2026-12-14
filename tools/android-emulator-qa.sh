@@ -20,7 +20,7 @@ emu="$ANDROID_HOME/emulator/emulator"
 {
   echo "$GITHUB_SHA $ImageOS $ImageVersion"; uname -a
   cat /etc/os-release "$ANDROID_HOME/system-images/android-36/google_apis_ps16k/x86_64/source.properties" "$ANDROID_HOME/emulator/source.properties"
-  "$emu" -version; adb version; node --version; "$tools/sdkmanager" --version
+  echo; adb version; node --version; "$tools/sdkmanager" --version
 } | tee "$QA_DIR/versions.log"
 "$tools/avdmanager" create avd -n allwallet_qa_36_16k -k "$image" <<< no
 # v514 died on swiftshader_indirect. Use the supported software renderer, without Vulkan.
@@ -57,6 +57,7 @@ api=$(device shell getprop ro.build.version.sdk)
 size=$(device shell getconf PAGE_SIZE)
 echo "API=$api PAGE_SIZE=$size"
 [[ "$api" == 36 && "$size" == 16384 ]]
+device shell cmd connectivity airplane-mode enable
 device shell svc wifi disable
 device shell svc data disable
 device shell input keyevent KEYCODE_WAKEUP
@@ -70,10 +71,11 @@ for i in {1..8}; do
 done
 device shell input keyevent KEYCODE_HOME
 echo "PASS system UI without APK for 80 s"
-(cd apk-out && sha256sum -c birga-hamyon-debug.apk.sha256)
-args=(apk-out/birga-hamyon-debug.apk)
-if [[ -f signed/515/allwallet-debug.apk ]]; then
-  args=(signed/515/allwallet-debug.apk signed/514/allwallet-debug.apk)
+if [[ -f signed/514/allwallet-debug.apk ]]; then
+  args=(signed/514/allwallet-debug.apk)
+  if [[ -f signed/515/allwallet-debug.apk ]]; then
+    args=(signed/515/allwallet-debug.apk signed/514/allwallet-debug.apk)
+  fi
   for apk in "${args[@]}"; do
     (cd "$(dirname "$apk")"; sha256sum -c allwallet-debug.apk.sha256; sha256sum allwallet-debug.apk)
     "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > "$QA_DIR/$(basename "$(dirname "$apk")").cert.log"
@@ -82,5 +84,8 @@ if [[ -f signed/515/allwallet-debug.apk ]]; then
     unzip -p "$apk" assets/public/config.js | tr -d '\r' | cmp - <(tr -d '\r' < config.debug.js)
   done
   echo 'fd725bdca9c99b29fb16efdff069e4e6e8321d7142d728878003c04a69b11bbc  signed/514/allwallet-debug.apk' | sha256sum -c -
+else
+  (cd apk-out && sha256sum -c birga-hamyon-debug.apk.sha256)
+  args=(apk-out/birga-hamyon-debug.apk)
 fi
 timeout 300 node tests/upgrade-native.mjs "${args[@]}"

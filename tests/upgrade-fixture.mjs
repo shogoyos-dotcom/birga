@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 
 const date='2026-12-10';
 const paymentId='00000000-0000-4000-8000-000000000515';
-const pending='birga_cash_pending_v1:qa:g:payment:'+paymentId;
-const args={p_move:'qa-m',p_paid:200000};
+const pending='birga_cash_pending_v1:qa:g:payment:qa-gm:paid:400000';
+const args={p_group:'g',p_move:'qa-gm',p_amount:200000};
 export const entries={
   birga_v1:{
     version:1,currency:'UZS',me:{id:'qa',name:'QA 515'},
@@ -20,8 +20,8 @@ export const entries={
     settings:{lang:'uz',theme:'dark',omborScope:'local',glassDefault:'emerald'}
   },
   birga_appearance_v1:{theme:'pearl',motion:false},
-  [pending]:{id:paymentId,signature:JSON.stringify(args)},
-  'birga_cash_queue_v2:qa:g':{[pending]:{operation:'payment',args,idField:'p_payment_id',draftId:paymentId}}
+  [pending]:{id:paymentId,needsRevisionCheck:true,signature:JSON.stringify(args)},
+  'birga_cash_queue_v2:qa:g':{[pending]:{operation:'payment:qa-gm',args,idField:'p_payment',draftId:paymentId}}
 };
 function canonical(value){
   if(Array.isArray(value))return value.map(canonical);
@@ -36,7 +36,7 @@ export function verifySnapshot(data,label){
   const result={
     finance:hash(finance),all:hash(data),profile:me.name,theme:data.birga_appearance_v1.theme,
     cash:finance.accounts[0].opening+finance.transactions[0].amount,stock:finance.stock[0].qty,
-    debt:group.expenses[0].splits[0].share-group.settlements[0].amount,pending:JSON.parse(data[pending].signature).p_paid
+    debt:group.expenses[0].splits[0].share-group.settlements[0].amount,pending:JSON.parse(data[pending].signature).p_amount
   };
   assert.deepEqual([result.cash,result.stock,result.debt,result.pending],[530000,3,70000,200000]);
   console.log(label,JSON.stringify(result));

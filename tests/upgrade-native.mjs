@@ -81,7 +81,7 @@ function install(apk,code,replace=false){
 }
 try{
   assert.equal(shell('pm','list','packages',pkg),'','Refusing an existing install');
-  const code=Number(readFileSync('android/app/build.gradle','utf8').match(/versionCode\s+(\d+)/)[1]);
+  const code=current==='signed/514/allwallet-debug.apk'?514:Number(readFileSync('android/app/build.gradle','utf8').match(/versionCode\s+(\d+)/)[1]);
   install(upgrade?process.argv[3]:current,upgrade?514:code);
   await start();
   assert.equal(await evaluate(()=>document.documentElement.dataset.glass),'emerald');
