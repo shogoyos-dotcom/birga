@@ -83,6 +83,15 @@ const english = new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\
 const catalogRows=new Map(locales.map(({code},index)=>[
   code,new Map(Object.entries(messages).map(([key,values])=>[key,values[index]]))
 ]));
+const phaseF6=JSON.parse(read('../docs/localization/reviewed-phase06.1F.6.json'));
+const completeLocales=['es','ar','ur'];
+// Spanish cognates, abbreviations and literal platform names. Every allowed
+// match must still pass the per-key digest of its effective reviewed text.
+function literal(code,key,value) {
+  if(!phaseF6.locales[code]?.[key])return false;
+  if(key==='Android (Chrome)')return value===key;
+  return code==='es' && ['Tarif','yo‘q','+ shaxsiy','Jami','YAKUNIY emas','fev','mar','may','iyn','iyl','okt','noy','Xatolik:','Qo‘lda'].includes(key);
+}
 const findings=[];
 function inspect(code,key,value){
   const flags=qualityFlags(code,key,value,english.get(key)||key);
@@ -98,7 +107,7 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
     for (const [key, value] of Object.entries(rows)) {
       assert.ok(legacyKeys.has(key) && !seen.get(code).has(key), `Unknown or repeated draft: ${code}/${key}`);
       assert.ok(!locales.some(locale=>locale.code===code) || !Object.hasOwn(messages,key), `Existing core translation overwritten: ${code}/${key}`);
-      assert.ok(value.trim() && ![key,english.get(key)].some(original=>original.toLowerCase()===value.toLowerCase()),
+      assert.ok(value.trim() && (literal(code,key,value) || ![key,english.get(key)].some(original=>original.toLowerCase()===value.toLowerCase())),
         `Missing or copied translation: ${code}/${key}`);
       assert.doesNotMatch(value, /[<>\uFFFD]/u);
       assert.ok(!/\bDELETE\b/.test(english.get(key)) || /\bDELETE\b/.test(value), 'Account confirmation token changed');
@@ -128,6 +137,20 @@ const phaseF5=JSON.parse(read('../docs/localization/reviewed-phase06.1F.5.json')
 const phaseF4=JSON.parse(read('../docs/localization/reviewed-phase06.1F.4.json'));
 assert.equal(phaseF4.sourceCommit,'cc820dbfb370cb37a090b2cf1b011fb53fc27f35');
 assert.deepEqual(Object.keys(phaseF4.locales),['ja','ko','zh-CN']);
+const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6];
+assert.equal(phaseF6.sourceCommit,'2d6e8c671d52a7f105d66c295c109baa03d71f40');
+const allTopics=Object.values(phaseF6.topics).flat();
+assert.deepEqual(allTopics.slice().sort(),declaredKeys.slice().sort(),'Every key must have exactly one context');
+for(const code of completeLocales)assert.deepEqual(Object.keys(phaseF6.locales[code]),allTopics);
+const trialKeys=['Bepul sinov','Sinov','30 kunlik bepul sinov','Premium ni 30 kun sinash','Business ni 30 kun sinash','Qolgan kun','kun qoldi','bepul','ishlatilgan'];
+assert.deepEqual(phaseF6.trialKeys,trialKeys);
+for(const code of draftLocales){
+  for(const key of trialKeys){
+    assert.equal(reviewSets.filter(set=>set.locales[code]?.[key]).length,1,'Missing or repeated trial review '+code+'/'+key);
+  }
+  if(!completeLocales.includes(code))assert.ok(Object.keys(phaseF6.locales[code]||{}).every(key=>trialKeys.includes(key)));
+}
+assert.ok(Object.keys(phaseF6.locales).every(code=>draftLocales.has(code)));
 const priorityKeys=Object.values(phaseF4.topics).flat();
 assert.equal(new Set(priorityKeys).size,priorityKeys.length,'Duplicate CJK review topic entry');
 assert.equal(priorityKeys.length,758,'F.4 topic manifest lost a source key');
@@ -170,7 +193,7 @@ const coverage=[...draftLocales].map(code=>{
   }
   const hashed=new Set();
   let upgraded=0;
-  for(const phase of [phaseF3,phaseF4,phaseF5]){
+  for(const phase of reviewSets){
     for(const [key,digest] of Object.entries(phase.locales[code]||{})){
       const value=combined.get(key);
       assert.ok(value&&sourcePairs.has(key)&&!hashed.has(key),`Invalid semantic review: ${code}/${key}`);
@@ -187,7 +210,7 @@ const coverage=[...draftLocales].map(code=>{
           key==='Har bir a’zoga summa yoki 0 kiriting.'?['0']:protectedValues(pair[1]);
         assert.deepEqual(protectedValues(value),expected,`CJK functional tokens: ${code}/${key}`);
       }
-      if(phase===phaseF5){
+      if(phase===phaseF5 || phase===phaseF6){
         // Italian thousands grouping differs from English. The amount prompt
         // spells out zero in English, the old report key only lists FIFO in uz.
         const tokens=text=>(text.replace(/2[., ]500/g,'2500').match(preservedTokens)||[]).sort();
@@ -195,12 +218,19 @@ const coverage=[...draftLocales].map(code=>{
         assert.deepEqual(tokens(value),tokens(origin),'Functional tokens: '+code+'/'+key);
         assert.doesNotMatch(value,/\b(?:Owed|your|yourself|sign up|free trial|please|income|revenue|inventory|debt|yours|qaytariladi|sinov|zaxira|mahsulot)\b|\p{Script=Han}/iu,code+'/'+key);
       }
+      if(phase===phaseF6){
+        assert.doesNotMatch(value,/[\u202a-\u202e\u2066-\u2069]/u,'Use markup for bidi isolation');
+        if(key.includes('30 kun sinash'))assert.ok(value.includes(key.split(' ')[0]),'Preserve the plan name');
+      }
       if(legacy.delete(key))upgraded++;
       hashed.add(key);
     }
   }
   const missing=[...legacyKeys].filter(key=>!combined.has(key));
   const draft=combined.size-legacy.size-hashed.size;
+  if(completeLocales.includes(code)){
+    assert.deepEqual([draft,hashed.size,legacy.size,missing.length],[0,total,0,0],code);
+  }
   app.state.settings.lang=code;
   const active=app.LANGS.some(([locale])=>locale===code)&&app.lang()===code;
   assert.equal(active,false,code+' is restricted to QA preview');
@@ -224,7 +254,7 @@ function guideColumns(code){
 const sum=field=>coverage.reduce((n,row)=>n+row[field],0);
 const totals={draft:sum('draft'),hashed:sum('hashed'),legacy:sum('legacy'),upgraded:sum('upgraded')};
 const priorCount=draftLocales.size*reviewedKeys.size+Object.values(financialReview).flat().length;
-assert.equal(totals.hashed,[phaseF3,phaseF4,phaseF5].flatMap(p=>Object.values(p.locales)).reduce((n,m)=>n+Object.keys(m).length,0));
+assert.equal(totals.hashed,reviewSets.flatMap(p=>Object.values(p.locales)).reduce((n,m)=>n+Object.keys(m).length,0));
 assert.equal(totals.legacy+totals.upgraded,priorCount);
 for(const row of coverage.filter(row=>phaseF4.locales[row.code]||phaseF5.locales[row.code])){
   assert.equal(row.legacy,0);
@@ -264,7 +294,10 @@ for(const [code,key,value] of [['ja','Ombor','発明'],['ja','+ Yangi ombor','+ 
 for(const [code,key,value] of [['it','Bepul sinov','Il processo libero'],['th','Sizga qaytariladi','โซฟาสําหรับคุณ'],['fil','Zaxira va tiklash','Backup at pag-aaral']]){
   assert.ok(qualityFlags(code,key,value,english.get(key)).includes('reviewed-meaning'));
 }
-for(const code of [...Object.keys(phaseF4.locales),...Object.keys(phaseF5.locales)]){
+for(const [code,key,bad] of [['es','Sizga qaytariladi','Oved a ti'],['ur','Men qaytaraman','میں چاہتا ہوں'],['ar','Yalpi foyda','الربح الكبير'],['ar','Bepul sinov','محاكمة مجانية'],['fr','Sinov','procès'],['id','Sinov','Pengadilan']]){
+  assert.ok(qualityFlags(code,key,bad,english.get(key)).includes('reviewed-meaning'));
+}
+for(const code of [...Object.keys(phaseF4.locales),...Object.keys(phaseF5.locales),...completeLocales]){
   const row=catalogRows.get(code);
   for(const [a,b] of [['Sizga qaytariladi','Siz qaytarasiz'],['Kim to‘ladi','Kim oldi'],['Yalpi foyda','Sof foyda (taxminiy)'],['Qaytarish','Qaytgan pul'],['Qaytarilgan','Bekor qilingan'],['Kirim','Prihod'],['Chiqim','Rasxod']]){
     assert.notEqual(row.get(a),row.get(b),code+' must distinguish '+a+' and '+b);

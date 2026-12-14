@@ -177,7 +177,7 @@
       "Efectivo",
       "Dinheiro em espécie",
       "Uang tunai",
-      "النقد",
+      "نقدًا",
       "Nakit",
       "Espèces",
       "نقد رقم",
@@ -186,7 +186,7 @@
     ],
     "Ombor": [
       "भंडार",
-      "Almacén",
+      "Inventario",
       "Estoque",
       "Inventaris",
       "المخزون",
@@ -204,7 +204,7 @@
       "المنتجات",
       "Ürünler",
       "Produits",
-      "مصنوعات",
+      "اشیا",
       "পণ্য",
       "Sản phẩm"
     ],
@@ -216,7 +216,7 @@
       "اسم المنتج",
       "Ürün adı",
       "Nom du produit",
-      "مصنوع کا نام",
+      "شے کا نام",
       "পণ্যের নাম",
       "Tên sản phẩm"
     ],

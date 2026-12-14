@@ -46,6 +46,11 @@ export function qualityFlags(code,key,value,source){
   if((code==='it' && /sinov/i.test(key) && /processo|giudizio/i.test(value)) ||
      (code==='th' && /qaytar/i.test(key) && /โซฟา/.test(value)) ||
      (code==='fil' && /tiklash/i.test(key) && /pag-aaral/i.test(value)))flags.push('reviewed-meaning');
+  if((/^(?:Bepul sinov|Sinov|30 kunlik bepul sinov)$/.test(key) &&
+     /juicio|julgamento|pengadilan|yargılama|soruşturma|procès|verhandlung|verfahren|phiên tòa|বিচার|मुकदमा|अदालत|محاكمة|عدالت|جرائم|مقدمے/iu.test(value)) ||
+     (code==='ar' && key==='Yalpi foyda' && /الربح الكبير/u.test(value)) ||
+     (code==='es' && key==='Sizga qaytariladi' && /Oved|Owed/iu.test(value)) ||
+     (code==='ur' && key==='Men qaytaraman' && /میں چاہتا ہوں/u.test(value)))flags.push('reviewed-meaning');
   const expected=documentedTerms.get(code+'/'+key);
   if(expected && value!==expected)flags.push('reviewed-meaning');
   return flags;
