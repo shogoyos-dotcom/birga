@@ -1,15 +1,13 @@
-# STATUS — Birga Hamyon
+# STATUS — AllWallet
 
 **Oxirgi yangilanish:** 2026-12-14 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
 ## Hozirgi bosqich
 
-**PHASE 06.1F.3 — v0.5.14 QA.** FR, BN, VI va DE tillarida 120 ta UI qiymati manba bilan solishtirildi. Oflayn qo‘llanma va PDF qamrovi 14 til. Android smoke bosh ekran va qayta ochilishni alohida tekshiradi. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](user-guide/pdf/).
+**PHASE 06.1F.4 — v0.5.15 (515) QA.** 17 tilda 41 bobli oflayn qo‘llanma va A4 PDF mavjud. FR, BN, VI va DE qayta tahrirlandi. JA, KO va zh-CN uchun 758 tadan UI qiymati mazmunan tekshirildi. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinov dalillari](../screenshots/phase06.1F.4/).
 
-**PHASE 06.1F.2 — v0.5.13 QA.** Ombor jami va to‘liq to‘lov taklif bilan birga yangilanadi. Mijoz va ta’minotchi filtrlari nomni bir xil qoida bilan solishtiradi. 17 til katalogi auditdan o‘tdi, 335 qiymat mazmunan tekshirilgan. O‘nta oflayn qo‘llanma va PDF mavjud. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Dalillar](../screenshots/phase06.1F.2/).
-
-**PHASE 06.1F.1 — v0.5.12 QA.** Qaytarish filtrlari va xarid narxi tuzatildi. 17 yangi tilda 18 292 qiymat mavjud, 255 tasi tekshirilgan. [Til auditi](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](user-guide/) · [Skrinshotlar](../screenshots/phase06.1F.1/).
+Faol interfeys tillari uz, ru va en. Boshqa 17 til QA rejimida. Keyingi qo‘llanma paketi it, th va fil. [Oldingi bosqichlar](CHANGELOG.md).
 
 **PHASE 06.1E.4 — v0.5.11 QA.** Sahifadan mustaqil kassa qoralamasi, FIFO sinxron tartibi, sof qaytarish hisobi va ovozli apostroflar. [Regressiya](../tests/100-financial-consistency.mjs) · [Brauzer](../tests/101-consistency-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.4/).
 
@@ -66,28 +64,6 @@ Moliyaviy yozuvlar o‘zgarmaydi. Masofaviy provayder ulanmagan.
 81 regressiya to‘plami va 5 Edge testi mavjud.
 `FINANCE_AI_ON=false`.
 
-**PHASE 04.6 — AI Voice va Smart Check.**
-Android nutq xizmati uchun mahalliy va alohida rozilikli tizim rejimlari
-mavjud. Ovozdan shaxsiy amaliyot, ombor va guruh xarajati qoralamasi
-ochiladi. Yozuvni foydalanuvchi odatiy shakl orqali tasdiqlaydi.
-Chek parseri ko‘p tilli ustun va davomi bor qatorlarni o‘qiydi.
-Tasdiqlangan ko‘p to‘lovchili yozuv qayta ochilganda barqaror ID bilan tiklanadi.
-Kasrli pul qiymatlari qoralamada ko‘rinadi va saqlash ogohlantirish bilan bloklanadi.
+[Ovoz va Smart Check tarixi](https://github.com/shogoyos-dotcom/birga/blob/cc820dbfb370cb37a090b2cf1b011fb53fc27f35/docs/STATUS.md#L69) · [Sozlash](SMART-CHECK-SETUP.md)
 
-**PHASE 04.5 — Smart Check asosi.**
-Guruh chek rasmini qurilmada o‘qiydi. Qatorlar tahrirlanadi va
-qatnashchilar qo‘lda tasdiqlanadi. Ikki xizmat haqi usuli, chegirma,
-soliq va bir necha to‘lovchi hisoblanadi. Yakuniy saqlash bitta
-atomar INSERT orqali.
-
-Admin hisobotida faol to‘langan obuna verified, state va paid_until
-bilan tekshiriladi. Tarif davri joriy token bilan bog‘lanadi. Faol
-sinov va amaldagi pullik obuna bir-biridan ajratiladi.
-
-- `VOICE_AI_ON=false`, `SMART_CHECK_AI_ON=false`, `BILLING_ON=false`, `ADS_ON=false`, `TIERS_PENDING=true`.
-- 80 regressiya to‘plami va 5 Edge testi.
-- Jismoniy Android kamera, real chek korpusi va jonli Admin MFA **NOT VERIFIED**.
-
-[Smart Check sozlash](SMART-CHECK-SETUP.md) · [Skrinshotlar](../screenshots/phase04.5/README.md)
-
-Ovoz ruxsati va tarmoq xatosi brauzer mock testida qamralgan. Haqiqiy Android mikrofon, kamera va restoran cheki sinovi ochiq.
+BILLING_ON=false, ADS_ON=false, TIERS_PENDING=true. Masofaviy AI o‘chiq. Xiaomi, kamera, mikrofon va biometrika bo‘yicha 515 qurilma sinovi NOT VERIFIED.
