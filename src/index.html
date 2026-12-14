@@ -194,6 +194,9 @@
     .app{border-left:1px solid var(--line);border-right:1px solid var(--line)}
   }
   #screen{padding:0 16px 132px}
+  [data-guide-content]{overflow-wrap:anywhere}
+  [data-guide-content] .link{text-align:start;white-space:normal}
+  .sheet:lang(ko) [data-guide-content]{word-break:keep-all}
 
   .topbar{
     position:sticky;top:0;z-index:20;background:var(--ground);
@@ -2616,11 +2619,11 @@ function openLocalePreview(){
     return {code:locale[0],name:locale[1],dir:'ltr'};
   }));
   openModal('Tarjima namunalari','<p class="note">Sinov katalogi. Ilova tili o‘zgarmaydi.</p>'
-    +'<label>Til <select data-locale-preview>'+options.map(function(locale){
+    +'<label class="field">Til <select data-locale-preview>'+options.map(function(locale){
       return '<option value="'+esc(locale.code)+'" lang="'+esc(locale.code)+'" dir="'+esc(locale.dir)+'">'
     +esc(locale.name)+'</option>';
-    }).join('')+'</select></label><div data-locale-content></div>'
-    +'<button type="button" class="btn btn-block" data-locale-guide hidden>Foydalanish qo‘llanmasi</button>',{onMount:function(root){
+    }).join('')+'</select></label>'
+    +'<button type="button" class="btn btn-block" data-locale-guide hidden>Foydalanish qo‘llanmasi</button><div data-locale-content></div>',{onMount:function(root){
       var select=root.querySelector('[data-locale-preview]');
       var content=root.querySelector('[data-locale-content]');
       var guideButton=root.querySelector('[data-locale-guide]');
@@ -2629,6 +2632,11 @@ function openLocalePreview(){
         var locale=options.find(function(item){return item.code===select.value;});
         if(!locale)return;
         var request=++previewRequest;
+        guideButton.hidden=!Object.hasOwn(window.ALLWALLET_GUIDES || {},locale.code);
+        if(!guideButton.hidden){
+          guideButton.lang=locale.code;
+          guideButton.textContent=GUIDE_LABELS[locale.code][0];
+        }
         var index=catalog.locales.indexOf(locale);
         var reviewed=(catalog.reviewed || {})[locale.code] || {};
         var entries={};
@@ -2647,7 +2655,6 @@ function openLocalePreview(){
         var values=Object.values(entries);
         content.lang=values.length?locale.code:'uz';
         content.dir=values.length?locale.dir:'ltr';
-        guideButton.hidden=!Object.hasOwn(window.ALLWALLET_GUIDES || {},locale.code);
         content.innerHTML=values.length?'<p class="note" dir="ltr">'+values.length+' / '+Object.keys(I18N).length+'</p><ul>'+
           Object.entries(entries).map(function(row){
             return '<li><span>'+esc(row[1])+'</span><br><small lang="uz" dir="ltr">'+esc(row[0])+'</small></li>';
@@ -9048,6 +9055,9 @@ mountFns.settings = function(){
   if(cur) cur.addEventListener('change', function(){ state.currency=cur.value; commit(); });
 };
 var GUIDE_LABELS={
+  ja:['利用ガイド','章を検索','目次','前の章','次の章','該当する章はありません。'],
+  ko:['사용 설명서','장 검색','목차','이전 장','다음 장','일치하는 장이 없습니다.'],
+  'zh-CN':['使用指南','搜索章节','目录','上一章','下一章','未找到相关章节。'],
   uz:['Foydalanish qo‘llanmasi','Bo‘limlarni qidirish','Mundarija','Oldingi','Keyingi','Bo‘lim topilmadi.'],
   en:['User guide','Search chapters','Contents','Previous','Next','No chapters found.'],
   ru:['Руководство пользователя','Поиск по главам','Содержание','Назад','Далее','Главы не найдены.'],
@@ -9074,7 +9084,7 @@ function openUserGuide(localeOverride){
   var last=-1;
   try{ last=parseInt(ST.get(chapterKey),10); }catch(e){}
   openModal(title,(locale!==requested?'<p lang="uz">Qo‘llanma o‘zbek tilida ochildi.</p>':'')
-    +'<label>'+searchLabel+' <input type="search" data-guide-search></label>'
+    +'<label class="field">'+searchLabel+' <input type="search" data-guide-search></label>'
     +'<div data-guide-content></div>',{onMount:function(root){
       var sheet=root.querySelector('.sheet');
       sheet.lang=locale;
@@ -10477,7 +10487,7 @@ function openBusinessAssistant(){
           '<p class="note">'+text('Prognoz uchun ma’lumot yetarli emas.')+'</p>';
         return '<details class="card biz-card"><summary>'+esc(row.name)+' · '+quantity(row.qty)+' '+esc(row.unit)+'</summary>'
           +alerts+metric('Kirim',quantity(row.inbound))+metric('Chiqim',quantity(row.outbound))
-          +metric('Sotilgan miqdor',quantity(row.sold))+metric('Qaytarilgan',quantity(row.returned))
+          +metric('Sotilgan miqdor',quantity(row.sold))+metric('Xaridordan qaytish',quantity(row.returned))
           +metric('FIFO tannarxi',money(row.cogs))+metric('O‘rtacha sotuv narxi',money(row.price))
           +metric('Yalpi foyda',money(row.gross))+metric('Sotuv tezligi',quantity(row.velocity)+' / '+text('Kun'))
           +metric('Oxirgi sotuv',row.last?esc(row.last):'—')+metric('Ombor aylanmasi',quantity(row.turnover))

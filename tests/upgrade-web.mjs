@@ -38,7 +38,9 @@ try{
   await page.waitForSelector('#screen .balance-hero');
   assert.notEqual(await page.evaluate(()=>window.BIRGA_BUILD),prev);
   assert.deepEqual(await snapshot('browser upgraded'),before);
+  await page.context().setOffline(true);
   await screens(page.evaluate.bind(page),async label=>{if(process.env.AW_SHOTS)await page.screenshot({path:process.env.AW_SHOTS+'/'+label+'.png'});},['ja','ko','zh-CN']);
+  await page.context().setOffline(false);
   await page.reload();
   await page.waitForSelector('#screen .balance-hero');
   assert.deepEqual(await snapshot('browser restarted'),before);

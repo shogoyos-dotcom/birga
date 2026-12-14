@@ -167,6 +167,9 @@
     .app{border-left:1px solid var(--line);border-right:1px solid var(--line)}
   }
   #screen{padding:0 16px 132px}
+  [data-guide-content]{overflow-wrap:anywhere}
+  [data-guide-content] .link{text-align:start;white-space:normal}
+  .sheet:lang(ko) [data-guide-content]{word-break:keep-all}
 
   .topbar{
     position:sticky;top:0;z-index:20;background:var(--ground);

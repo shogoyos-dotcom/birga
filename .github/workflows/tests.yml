@@ -109,6 +109,14 @@ jobs:
           done
           curl -sf -o /dev/null http://127.0.0.1:8099/index.html
 
+      - name: Browser storage upgrade from v0.5.14
+        env:
+          BIRGA_URL: http://127.0.0.1:8099
+          PLAYWRIGHT_PATH: ${{ github.workspace }}/node_modules/playwright/index.mjs
+        run: |
+          git fetch --depth=1 origin cc820dbfb370cb37a090b2cf1b011fb53fc27f35
+          node tests/upgrade-web.mjs
+
       - name: Mahalliy OCR — sintetik chek
         working-directory: tests
         env:

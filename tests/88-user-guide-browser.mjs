@@ -27,6 +27,24 @@ try {
   await page.goto(base.href);
   await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDES?.uz?.length===41);
   assert.equal(await page.evaluate(()=>window.ALLWALLET_GUIDES.en.length),41);
+  // Check the bundled guide, including headings previously mistranslated as a boat and ads.
+  const guides=await page.evaluate(()=>Object.fromEntries(['fr','bn','vi','de','ja','ko','zh-CN'].map(k=>[k,window.ALLWALLET_GUIDES[k]])));
+  for(const [locale,chapters] of Object.entries(guides)){
+    assert.equal(chapters.length,41,locale);
+    assert.match(chapters[17].join(' '),/FIFO/);
+    assert.match(chapters[31].join(' '),/Emerald Glass/);
+    assert.match(chapters[36].join(' '),/SHA-256/);
+    assert.match(chapters[38].join(' '),/DELETE/);
+    const body=chapters.flat().join(' ');
+    assert.doesNotMatch(body,/[\uFFFD\u2047]|Wiederherstellen und Wiederherstellen|A qui le business/i);
+    if(locale!=='ko')assert.doesNotMatch(body,/\p{Script=Hangul}/u);
+  }
+  assert.match(guides.bn[3][0],/নেভিগেশন/);
+  assert.match(guides.bn[30][0],/বিজ্ঞপ্তি/);
+  assert.match(guides.bn[36][0],/ব্যাকআপ.*পুনরুদ্ধার/);
+  assert.match(guides.fr[25][0],/AI Business/);
+  assert.match(guides.de[35][0],/synchronisieren/i);
+  assert.match(guides.de[36][0],/sichern.*wiederherstellen/i);
   const financial=()=>page.evaluate(()=>localStorage.getItem('birga_v1'));
   const before=await financial();
   await context.setOffline(true);
@@ -85,6 +103,7 @@ try {
   for(const [locale, label, direction] of [
     ['ar','الإعدادات','rtl'],['ur','ترتیبات','rtl'],['es','Ajustes','ltr'],
     ['hi','सेटिंग्स','ltr'],['pt-BR','Configurações','ltr'],['id','Pengaturan','ltr'],['tr','Ayarlar','ltr'],
+    ['ja','設定','ltr'],['ko','설정','ltr'],['zh-CN','设置','ltr'],
     ['fr','Paramètres','ltr'],['bn','সেটিংস','ltr'],['vi','Cài đặt','ltr'],['de','Einstellungen','ltr'],
   ]){
     await page.locator('[data-locale-preview]').selectOption(locale);
@@ -109,13 +128,19 @@ try {
     assert.equal(await guide.evaluate(el=>getComputedStyle(el).direction),direction);
     assert.equal(await guide.locator('li').count(),41);
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
-    if(['hi','pt-BR','id','tr','fr','bn','vi','de'].includes(locale)){
+    if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN'].includes(locale)){
       const search=guide.locator('[data-guide-search]');
       await context.setOffline(true);
+      const cjk={ja:['章を検索','目次'],ko:['장 검색','목차'],'zh-CN':['搜索章节','目录']}[locale];
+      if(cjk)assert.equal((await search.evaluate(el=>el.labels[0].innerText)).trim(),cjk[0]);
       await search.fill('FIFO');
       await guide.locator('[data-guide-index="17"]').click();
       assert.match(await guide.locator('[data-guide-content]').innerText(),/160[,.\s]000|১৬০[,.\s]০০০/u);
       assert.equal(await guide.getByRole('button',{name:'Mundarija',exact:true}).count(),0);
+      if(cjk){
+        assert.equal(await guide.locator('[data-guide-index="-1"]').innerText(),cjk[1]);
+        assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      }
       await guide.locator('[data-guide-index="18"]').click();
       await page.evaluate(locale=>window.guideTestOpen(locale),locale);
       assert.ok((await guide.locator('[data-guide-content] h3').innerText()).startsWith('19.'));

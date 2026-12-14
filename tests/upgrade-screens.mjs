@@ -24,12 +24,13 @@ export async function screens(evaluate,shot,locales){
   await visible('#screen .balance-hero .big');
   assert.equal(await evaluate(()=>document.querySelector('#screen .balance-hero .big').innerText.replace(/\D/g,'')),'530000');
   await shot('home');
-  const checks={tx:'[data-act=filter]',ombor:'.kv',groups:'[data-act=refresh], #screen .topbar h1',reports:'[data-act=reptab]',profil:'[data-screen=settings]'};
+  const checks={tx:'[data-act=filter]',ombor:'.kv',groups:'.topbar h1',reports:'[data-act=reptab]',profil:'[data-screen=settings]'};
   for(const [screen,expected] of Object.entries(checks)){
     await click('#tabbar [data-screen='+screen+']');
     await visible('#tabbar [aria-current=page][data-screen='+screen+']');
     await visible('#screen '+expected);
     if(screen==='groups')assert.match(await evaluate(()=>document.querySelector('#screen h1').innerText),/Guruhlar/);
+    if(screen==='ombor')assert.equal(await evaluate(()=>document.querySelectorAll('#screen .kv b')[1].innerText.replace(/\D/g,'')),'36000');
     await shot(screen);
   }
   await click('#screen [data-screen=settings]');
@@ -40,8 +41,7 @@ export async function screens(evaluate,shot,locales){
       sel.value=code;
       sel.dispatchEvent(new Event('change',{bubbles:true}));
     },locale);
-    await visible('[data-locale-content][lang="'+locale+'"] li');
-    await click('[data-locale-guide]');
+    await click('[data-locale-guide][lang="'+locale+'"]');
     await visible('.sheet[lang="'+locale+'"] [data-guide-content] li');
     assert.equal(await evaluate(()=>document.querySelectorAll('[data-guide-content] li').length),41);
     await evaluate(()=>{
@@ -59,5 +59,5 @@ export async function screens(evaluate,shot,locales){
   }
   await click('#tabbar [data-screen=home]');
   await visible('#screen .balance-hero .big');
-  console.log('PASS real navigation; offline guides',locales);
+  console.log('PASS dashboard, navigation and guides',locales);
 }
