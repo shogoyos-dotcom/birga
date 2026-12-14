@@ -23,6 +23,7 @@ function shot(label){
   assert.ok(data.length>10000 && data.readUInt32BE(0)===0x89504e47,'No PNG for '+label);
   writeFileSync(dir+'/'+label+'.png',data);
   execFileSync('python3',['-c','import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert("RGB")\nassert min(im.size)>300 and len(set(im.getdata()))>500 and im.convert("L").entropy()>1, "blank screenshot"',dir+'/'+label+'.png']);
+  return data;
 }
 const stop=()=>shell('am','force-stop',pkg);
 function install(apk,expected,replace=false){
@@ -40,9 +41,25 @@ function snapshot(label){
   const data=Object.fromEntries(Object.keys(entries).map(k=>[k,JSON.parse(sql('select v from kv where k='+quote(k)+';'))]));
   return verifySnapshot(data,label);
 }
-function tree(){
-  shell('uiautomator','dump','/sdcard/allwallet-qa.xml');
-  const xml=shell('cat','/sdcard/allwallet-qa.xml');
+let dumpNumber=0;
+async function tree(){
+  // API 36 can kill UiAutomation with status 137 in Binder teardown.
+  // Retry the read only, never a tap, and never reuse a previous dump.
+  let xml;
+  for(let attempt=0;attempt<3;attempt++){
+    const path='/sdcard/allwallet-qa-'+(++dumpNumber)+'.xml';
+    try{
+      shell('uiautomator','dump',path);
+      xml=shell('cat',path);
+      if(xml.includes('</hierarchy>'))break;
+    }catch(error){
+      if(error.status!==137 || attempt===2)throw error;
+      console.warn('UiAutomation dump exited 137, checking the foreground app before retry');
+      assert.ok(shell('dumpsys','activity','activities').split('\n').some(line=>/ResumedActivity|topResumedActivity/.test(line) && line.includes(pkg)), 'Lost the foreground app');
+    }
+    await wait(1200);
+  }
+  assert.ok(xml?.includes('</hierarchy>'),'No complete UI hierarchy');
   writeFileSync(dir+'/last.xml',xml);
   return [...xml.matchAll(/<node\b([^>]+)>/g)].map(([,s])=>{
     const fields=Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([,k,v])=>[k,v]));
@@ -52,7 +69,7 @@ function tree(){
 }
 async function find(pattern,{scroll=false,tab=false,tries=4,aboveNav=false}={}){
   for(let i=0;i<tries;i++){
-    const nodes=tree();
+    const nodes=await tree();
     const match=nodes.find(n=>(!tab||n.y>height*.73)&&pattern.test(n.text));
     // WebView exposes content underneath the fixed bottom tabs. A tap on
     // such a node would change tabs instead of opening the preview.
@@ -86,10 +103,15 @@ async function navigate(){
     console.log('PASS navigation',name);
   }
 }
+const cjk=['ja','ko','zh-CN'];
+function readChapter(locale){
+  assert.ok(cjk.includes(locale));
+  return sql('select v from kv where k='+quote('allwallet.guide.'+locale+'.chapter')+';');
+}
 async function guides(){
   await tap(await find(/Profil/i,{tab:true}));
   await tap(await find(/Sozlamalar/i));
-  for(const [language,guide,chapter] of [['日本語','利用ガイド',/AllWallet でできること/],['한국어','사용 설명서',/AllWallet 소개/],['简体中文','使用指南',/认识 AllWallet/]]){
+  for(const [locale,language,guide,chapter] of [['ja','日本語','利用ガイド',/AllWallet でできること/],['ko','한국어','사용 설명서',/AllWallet 소개/],['zh-CN','简体中文','使用指南',/认识 AllWallet/]]){
     const preview=await find(/^Tarjima namunalari/i,{scroll:true,tries:10,aboveNav:true});
     shot('settings-'+language);
     await tap(preview);
@@ -100,11 +122,17 @@ async function guides(){
     await find(new RegExp(language));
     await tap(await find(new RegExp('^'+guide)));
     await find(chapter);
-    shot('contents-'+language);
+    const contents=shot('contents-'+language);
+    // On API 36 the focused h3 may remove the sheet body from the accessibility
+    // dump. Verify the selected chapter via the real SQLite store and PNG.
+    assert.equal(readChapter(locale),'','Expected a first visit');
     await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:10}));
-    await find(/160[, .]?000/,{scroll:true});
-    await find(/60[, .]?000\s*UZS/,{scroll:true});
-    shot('FIFO-'+language);
+    for(let i=0;i<10 && readChapter(locale)!=='17';i++)await wait(400);
+    assert.equal(readChapter(locale),'17','Expected FIFO at index 17');
+    await find(new RegExp('^'+guide));
+    const fifo=shot('FIFO-'+language);
+    assert.ok(!contents.equals(fifo),'Chapter view did not change');
+    console.log('SQLite guide',locale,'chapter 18');
     await tap(await find(/^(Yopish|✕)/));
     console.log('PASS offline guide',guide);
   }
@@ -140,6 +168,8 @@ try{
     await start('after-guides',true);
     stop();
     assert.deepEqual(snapshot('SQLite after guides'),before);
+    for(const locale of cjk)assert.equal(readChapter(locale),'17');
+    console.log('PASS three FIFO chapters retained on restart');
   }
   console.log('PASS native runtime and SQLite. Upgrade tested:',!!old);
 }catch(e){
