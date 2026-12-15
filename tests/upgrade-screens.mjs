@@ -1,3 +1,4 @@
+import {normalizeNumbers} from './localization-quality.mjs';
 import assert from 'node:assert/strict';
 import {release} from './upgrade-config.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
@@ -56,7 +57,7 @@ export async function screens(evaluate,shot,locales){
     await click('[data-guide-index="17"]');
     const body=await evaluate(()=>document.querySelector('[data-guide-content]').innerText);
     assert.match(body,/^18\..*FIFO/iu);
-    const numeric=body.replace(/[০-৯]/gu,d=>String(d.codePointAt(0)-0x09e6));
+    const numeric=normalizeNumbers(body);
     assert.match(numeric,/(?<!\d)160[\s,.]?000(?!\d)/u);
     await shot('fifo-'+locale);
     await click('[data-guide-index="18"]');

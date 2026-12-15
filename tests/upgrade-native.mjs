@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {writeFileSync,readFileSync} from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
-import {release,installedPair} from './upgrade-config.mjs';
+import {release,installedPair,escapeLabel} from './upgrade-config.mjs';
 import {entries,verifySnapshot,profile} from './upgrade-fixture.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS,'true');
@@ -102,8 +102,8 @@ async function start(label,seeded){
   console.log('PASS dashboard',label);
 }
 async function navigate(){
-  for(const [name,proof] of [['Amaliyotlar',/Hammasi|Qidirish/],['Ombor',/36\s?000/],['Guruhlar',/QA Group|Jami xarajat/],['Hisobotlar',/AI Business/],['Profil',new RegExp(profile)]]){
-    await tap(await find(new RegExp('^'+name,'i'),{tab:true}));
+  for(const [name,proof] of [['Amaliyotlar',/Hammasi|Qidirish/],['Ombor',/36\s?000/],['Guruhlar',/QA Group|Jami xarajat/],['Hisobotlar',/AI Business/],['Profil',new RegExp(escapeLabel(profile))]]){
+    await tap(await find(new RegExp('^'+escapeLabel(name),'i'),{tab:true}));
     await find(proof);
     shot(name);
     console.log('PASS navigation',name);
@@ -126,12 +126,12 @@ async function guides(restore){
     await find(/Sinov katalogi/i);
     if(!restore)shot('preview-'+locale);
     await tap(await find(/हिन्दी|हिंदी/));
-    await tap(await find(new RegExp(language),{scroll:true,tries:7}));
-    await find(new RegExp(language));
-    await tap(await find(new RegExp('^'+guide)));
+    await tap(await find(new RegExp(escapeLabel(language)),{scroll:true,tries:7}));
+    await find(new RegExp(escapeLabel(language)));
+    await tap(await find(new RegExp('^'+escapeLabel(guide))));
     let contents;
     if(!restore){
-      await find(new RegExp('^01\\.\\s*'+first.split(' ').slice(0,2).join(' ').replace('?','\\?')));
+      await find(new RegExp('^01\\.\\s*'+escapeLabel(first.split(' ').slice(0,2).join(' '))));
       contents=shot('contents-'+locale);
       assert.equal(readChapter(locale),'','Expected a first visit');
       await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:10}));

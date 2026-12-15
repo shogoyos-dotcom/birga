@@ -6,6 +6,9 @@ const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 export const release=JSON.parse(read('upgrade-release.json'));
 const gradle=read('../android/app/build.gradle');
 const exec=(cmd,...args)=>execFileSync(cmd,args,{encoding:'utf8'}).trim();
+// Android accessibility labels contain literal punctuation such as (Brasil).
+export const escapeLabel=text=>text.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&');
+
 export function checkRelease({baseline,target,packageId,certificate,guides},build=gradle){
   assert.equal(packageId,'uz.birga.hamyon.debug');
   assert.match(certificate,/^[a-f0-9]{64}$/);

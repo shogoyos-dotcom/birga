@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
-import {release,checkRelease,installedPair,verifyRef,checkQaDiff} from './upgrade-config.mjs';
+import {release,checkRelease,installedPair,verifyRef,checkQaDiff,escapeLabel} from './upgrade-config.mjs';
+
+const brazil=new RegExp(escapeLabel('Português (Brasil)'));
+assert.ok(brazil.test('Português (Brasil)'));
+assert.ok(!brazil.test('Português Brasil'));
+const heading='01. A+B [FIFO] (R$) ? {2} | ^ * \\';
+assert.ok(new RegExp('^'+escapeLabel(heading)+'$').test(heading));
+assert.equal(escapeLabel("l'utilisateur"),"l'utilisateur");
 
 const {baseline,target,cleanApk}=release;
 const {commit,sha256}=baseline;

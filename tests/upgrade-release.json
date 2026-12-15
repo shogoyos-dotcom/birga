@@ -1,41 +1,41 @@
 {
   "baseline": {
-    "version": "0.5.19",
-    "code": 519,
-    "tag": "allwallet-v0.5.19-debug",
-    "apk": "signed/baseline/allwallet-debug.apk",
-    "commit": "2566a91923f8f1490fa65d9f58d87085ab9856e5",
-    "sha256": "9318442fcd84e7f9dd2aa2b837dde41ccb30bf25d024da60e3c6ebb42fabb934"
-  },
-  "target": {
     "version": "0.5.20",
     "code": 520,
     "tag": "allwallet-v0.5.20-debug",
+    "apk": "signed/baseline/allwallet-debug.apk",
+    "commit": "1e54efa711ddadb07d12f9f415633575691d59f0",
+    "sha256": "4623585013a742b08fe61a431e8d852b79291a380022f8e60a47dd5a2297a97d"
+  },
+  "target": {
+    "version": "0.5.21",
+    "code": 521,
+    "tag": "allwallet-v0.5.21-debug",
     "apk": "signed/target/allwallet-debug.apk"
   },
   "cleanApk": "apk-out/birga-hamyon-debug.apk",
   "packageId": "uz.birga.hamyon.debug",
   "certificate": "eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3",
   "guides": {
-    "fr": {
-      "name": "Français",
-      "title": "Guide utilisateur",
-      "query": "bénéfice"
+    "hi": {
+      "name": "हिन्दी",
+      "title": "उपयोगकर्ता मार्गदर्शिका",
+      "query": "लागत"
     },
-    "bn": {
-      "name": "বাংলা",
-      "title": "ব্যবহারকারী নির্দেশিকা",
-      "query": "মুনাফা"
+    "pt-BR": {
+      "name": "Português (Brasil)",
+      "title": "Guia do usuário",
+      "query": "lucro"
     },
-    "vi": {
-      "name": "Tiếng Việt",
-      "title": "Hướng dẫn sử dụng",
-      "query": "lợi nhuận"
+    "id": {
+      "name": "Bahasa Indonesia",
+      "title": "Panduan pengguna",
+      "query": "laba"
     },
-    "de": {
-      "name": "Deutsch",
-      "title": "Benutzerhandbuch",
-      "query": "Gewinn"
+    "tr": {
+      "name": "Türkçe",
+      "title": "Kullanım kılavuzu",
+      "query": "kâr"
     }
   }
 }
