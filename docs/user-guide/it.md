@@ -1,6 +1,6 @@
 # Guida all’uso di AllWallet
 
-AllWallet 0.5.16 · Nomi, prodotti e importi degli esempi sono di fantasia.
+AllWallet 0.5.18 · Nomi, prodotti e importi degli esempi sono di fantasia.
 
 ## 01. A cosa serve AllWallet?
 Puoi registrare entrate e uscite, dividere una spesa tra più persone e tenere sotto controllo il magazzino. I suggerimenti per saldare i debiti o riordinare i prodotti non avviano bonifici né inviano ordini.
@@ -29,13 +29,15 @@ Scegli «Entrata» per il denaro che ricevi o «Uscita» per quello che spendi. 
 Gestisci le categorie dal profilo. Nel modulo di un’operazione, tocca «+» accanto alla categoria per aggiungerne una del tipo corretto o scegli una voce esistente. Se cambi il simbolo della valuta nelle impostazioni, gli importi non vengono convertiti. Confronta valori nella stessa valuta.
 
 ## 09. Tastiera con calcolatrice
-Tocca un campo per l’importo, la quantità o il prezzo. Digita 100000 × 5 senza inserire i separatori delle migliaia e tocca «=». Controlla il risultato di 500.000 e conferma per inserirlo nel campo e chiudere la tastiera. Per registrare l’operazione, tocca «Salva» nel modulo.
+Tocca un campo per l’importo, la quantità o il prezzo. Digita 100000 × 5 senza inserire i separatori delle migliaia e tocca «=». Verifica che il risultato sia 500.000. Tocca «Fatto» per inserirlo nel campo e chiudere la tastiera. Per registrare l’operazione, tocca «Salva» nel modulo.
 
 ## 10. Creare un gruppo
 Apri Gruppi, crea un gruppo e assegnagli un nome. Per collaborare su più dispositivi, verifica che il gruppo sia contrassegnato dalla nuvola. Prima di aggiungere spese, controlla il nome del gruppo in alto.
 
 ## 11. Invitare i membri
-Apri l’elenco dei membri del gruppo nel cloud e scegli l’opzione di invito. Invia il link solo alla persona interessata. Quando entra nel gruppo, controlla il suo nome e i permessi assegnati.
+Se sei il proprietario del gruppo nel cloud, apri «Membri» e tocca «Membro + invito». Inserisci il nome, tocca «Aggiungi» e invia il link solo alla persona indicata. Quando si unisce al gruppo, verifica il nome e i permessi.
+
+Se puoi modificare il gruppo e vedi la sezione «Note», usa «Nota +» per annotare un accordo. Tutti i membri potranno leggerlo.
 
 ## 12. Permessi del gruppo
 Il proprietario e i membri con permessi di modifica possono gestire il magazzino e la cassa del gruppo. Per consultare le giacenze, chi ha accesso in sola lettura deve ricevere anche il permesso «Visualizza il magazzino». Questo permesso non dà accesso alla cassa. Per cambiare i permessi rivolgiti al proprietario del gruppo.
@@ -59,7 +61,7 @@ Cerca il prodotto per nome o codice a barre. Se non esiste, seleziona «Aggiungi
 ## 17. Carichi e scarichi
 Scegli il prodotto e il tipo di movimento. Controlla data, quantità e prezzo unitario. Se acquisti 100.000 etichette a 5 UZS l’una, il carico vale 500.000 UZS. Se poi ne vendi 20.000, in magazzino ne restano 80.000.
 
-Con 2 pezzi, se cambi prodotto e il prezzo suggerito passa da 10.000 a 15.000 UZS, il totale e il pagamento completo passano da 20.000 a 30.000 UZS. Ricontrolla l’eventuale prezzo inserito a mano e il pagamento parziale. Rimangono quelli che hai indicato.
+Se selezioni 2 pezzi e cambi prodotto, controlla il prezzo suggerito. Se sale da 10.000 a 15.000 UZS, il totale e il pagamento completo passano da 20.000 a 30.000 UZS. Il prezzo inserito a mano e il pagamento parziale restano invariati. Se il pagamento supera il nuovo totale, correggilo prima di salvare.
 
 ## 18. Metodo FIFO e utile
 Il metodo FIFO attribuisce alle vendite il costo dei lotti più vecchi ancora disponibili. Quando vendi un lotto in più riprese, il costo di acquisto arrotondato viene ripartito tra le vendite. L’ultima assorbe il costo residuo del lotto.
@@ -81,19 +83,21 @@ Seleziona periodo e valuta. Dove previsto, filtra per magazzino o categoria. Per
 Applica i filtri e scegli il formato. Il PDF contiene al massimo 2.500 righe. Per un report più lungo, restringi il periodo oppure scegli XLSX o CSV. Prima di condividere il file, confronta i totali con quelli sullo schermo.
 
 ## 23. AI Smart Check
-In una nuova spesa di gruppo apri AI Smart Check. Fotografa lo scontrino o scegli un’immagine dalla galleria. La lettura OCR parte sul dispositivo appena l’immagine è pronta. Confronta con lo scontrino il nome di ogni piatto, la quantità, il prezzo unitario e il totale. Se necessario, ritaglia l’immagine e ripeti la lettura.
+In una nuova spesa di gruppo apri AI Smart Check. Fotografa lo scontrino o scegli un’immagine di massimo 20 MB dalla galleria. La lettura OCR parte sul dispositivo appena l’immagine è pronta. Confronta con lo scontrino il nome di ogni piatto, la quantità, il prezzo unitario e il totale. Se necessario, ritaglia l’immagine e ripeti la lettura.
 
 Sotto ciascun piatto seleziona chi l’ha consumato. Per due porzioni da 45.000 UZS scegli Sardor e Izzat. Per un tè da 12.000 UZS scegli tutti e tre i partecipanti, compreso Ali. Il totale è di 102.000 UZS. Sardor e Izzat devono contribuire con 49.000 UZS ciascuno e Ali con 4.000 UZS.
 
 Controlla gli sconti e la base di calcolo del servizio. Ripartisci il costo del servizio in parti uguali o in proporzione alla quota dei piatti. Se l’imposta è inclusa nei prezzi, evita di sommarla di nuovo. Indica quanto ha pagato ciascuno, verifica che le quote e i pagamenti coincidano con il totale, spunta la casella di conferma e salva.
 
 ## 24. AI Voice
-Tocca il microfono nel modulo e autorizzane l’uso. La disponibilità del riconoscimento locale dipende dal dispositivo. Se scegli il servizio di sistema, leggi l’avviso sul possibile invio dell’audio tramite Internet prima di dare il consenso.
+Tocca il microfono nel modulo e autorizzane l’uso. Quando compare «In ascolto», detta una voce alla volta. Puoi toccare «Pausa» e poi «Riprendi». Al termine scegli «Interrompi».
 
-Detta il tipo di operazione, l’importo e il conto in una lingua supportata. Per una spesa di gruppo indica chi ha pagato e nomina uno per uno i partecipanti. In caso di omonimi o nomi non riconosciuti, scegli la persona nell’elenco. Controlla la bozza, correggi eventuali errori e tocca «Salva» solo dopo aver verificato data e importi.
+In «Bozza vocale» scegli la lingua del riconoscimento vocale (uzbeco, russo o inglese). Se disponibile, scegli «Registra sul dispositivo». Per «Registra tramite il servizio Android» leggi prima l’avviso sul possibile invio dell’audio tramite Internet e decidi se acconsentire.
+
+Detta il tipo di operazione, l’importo e il conto. Per una spesa di gruppo indica chi ha pagato e nomina uno per uno i partecipanti. In caso di omonimi o nomi non riconosciuti, scegli la persona nell’elenco. Se usi «Bozza vocale», correggi il testo riconosciuto e tocca «Verifica la bozza». Controlla data e importi nel modulo prima di toccare «Salva».
 
 ## 25. Assistente finanziario
-Apri l’analisi per il periodo e la valuta desiderati. Confronta i risultati con le operazioni del report. Se trovi una differenza, controlla prima il profilo, i filtri e la completezza dei dati.
+Apri «Assistente AI», scrivi una domanda e scegli il periodo. Con «In base alla domanda» il periodo dipende dalla richiesta. Tocca «Ottieni risposta». Confronta i risultati con le operazioni del report nella stessa valuta. Se trovi una differenza, controlla prima il profilo, i filtri e la completezza dei dati.
 
 ## 26. AI Business
 Seleziona il magazzino e il periodo. Confronta i ricavi delle vendite con il costo del venduto e i costi operativi. Distingui le spese personali da quelle dell’attività. Solo le spese contrassegnate per l’attività entrano nella stima dell’utile netto. Se i dati locali sono incompleti, aspetta che termini la sincronizzazione.
@@ -125,7 +129,7 @@ In «Piani e abbonamento» controlla il piano attuale e la data di scadenza. La 
 Nelle impostazioni di sicurezza imposta un PIN o una sequenza di sblocco. Conserva il metodo di sblocco scelto per poter accedere anche se la verifica biometrica non riesce. Su un telefono compatibile, registra nelle impostazioni di sistema l’impronta digitale o un altro metodo biometrico forte supportato. Attiva quindi lo sblocco biometrico in AllWallet e segui le istruzioni del sistema.
 
 ## 35. Lavorare senza connessione
-Puoi consultare i dati personali salvati sul dispositivo. Per i gruppi nel cloud potresti vedere una copia locale non aggiornata. Quando torna la connessione, aggiorna il gruppo e controlla l’esito delle operazioni in sospeso prima di riprovare.
+Puoi consultare i dati personali salvati sul dispositivo. Per i gruppi nel cloud potresti vedere una copia locale non aggiornata. Quando torna la connessione, apri «Gruppi» e tocca «Aggiorna». Attendi la fine dell’aggiornamento e controlla l’esito delle operazioni in sospeso prima di riprovare.
 
 ## 36. Sincronizzare più dispositivi
 Per ritrovare un gruppo nel cloud, accedi allo stesso account sul secondo dispositivo e aggiorna l’elenco dei gruppi. L’accesso da solo non trasferisce il portafoglio personale. Per spostare i dati locali usa la procedura del capitolo 37.
@@ -154,5 +158,7 @@ Se la richiesta di eliminazione è disponibile nelle impostazioni, accedi con un
 
 ## 41. Risoluzione dei problemi
 Se la fotocamera non si apre, verifica le autorizzazioni Android. Se un file esportato non si apre, scegli un’app che ne supporti il formato. Se un gruppo non si aggiorna, controlla la connessione e l’account.
+
+Se vedi «Vuoi uscire senza salvare?», tocca «Continua a modificare» per non perdere ciò che hai inserito. Se invece l’app chiede se vuoi chiuderla, scegli «Resta» per tenerla aperta.
 
 Per segnalare un problema, annota versione, schermata, azione e messaggio di errore. Evita di condividere dati personali, credenziali o copie di backup.

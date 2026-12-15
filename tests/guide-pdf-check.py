@@ -126,7 +126,7 @@ for code in manifest:
     if code in {'ja','ko','zh-CN'}:
         chars = lambda s:re.findall(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]',s)
         assert chars(''.join(texts[2:]))==chars(body), code
-    if code in current or code in {'th','ar','ur','it','fil'}:
+    if code in current or code in {'th','ar','ur','it','fil','es'}:
         if code in current:
             assert edition==release['target']['version'], code
         reference = rtl_reference if code in {'ar','ur'} else compact

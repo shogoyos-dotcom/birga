@@ -1,6 +1,6 @@
 # Gabay sa paggamit ng AllWallet
 
-AllWallet 0.5.16 · Kathang-isip ang mga pangalan, produkto at halaga sa mga halimbawa.
+AllWallet 0.5.18 · Kathang-isip ang mga pangalan, produkto at halaga sa mga halimbawa.
 
 ## 01. Para saan ang AllWallet?
 Gamitin ang AllWallet para itala ang kita at gastos, hatiin ang gastos ng grupo at subaybayan ang imbentaryo. Maaari itong magmungkahi kung paano magbayaran o kung ilang produkto ang bibilhin. Ikaw pa rin ang maglilipat ng pera o magpapadala ng order.
@@ -29,13 +29,13 @@ Piliin kung kita o gastos ang itatala. Suriin ang halaga, petsa at account bago 
 Pamahalaan ang mga kategorya ng kita at gastos sa profile. Habang nagtatala, pindutin ang + sa tabi ng kategorya para pumili ng dati nang kategorya o magdagdag ng bago. Ang pagpapalit ng simbolo ng salapi sa mga setting ay walang epekto sa halaga. Paghambingin lang ang mga tala na iisa ang salaping gamit.
 
 ## 09. Paggamit ng kalkulador
-Pindutin ang puwang para sa halaga, dami o presyo. Ipasok ang 100000 × 5 gamit ang mga pindutan at pindutin ang =. Kapag 500,000 ang resulta, pindutin ang pindutan sa ibaba para mailagay ito sa puwang. Hiwalay na pindutin ang “I-save” para maitala ang transaksiyon.
+Pindutin ang puwang para sa halaga, dami o presyo. Ipasok ang 100000 × 5 gamit ang mga pindutan at pindutin ang =. Kapag 500,000 ang resulta, pindutin ang “Tapos na” para mailagay ito sa puwang. Hiwalay na pindutin ang “I-save” para maitala ang transaksiyon.
 
 ## 10. Paggawa ng grupo
-Sa seksiyon ng mga grupo, gumawa at magpangalan ng bagong grupo. Kung magtatala kayo mula sa iba’t ibang device, hanapin ang simbolo ng ulap na tanda ng grupo sa cloud. Bago magdagdag ng gastos, basahin ang pangalan ng grupong nasa itaas.
+Sa “Mga grupo”, pindutin ang + at pangalanan ang bagong grupo. Kung magtatala kayo mula sa iba’t ibang device, hanapin ang simbolo ng ulap na tanda ng grupo sa cloud. Bago magdagdag ng gastos, basahin ang pangalan ng grupong nasa itaas.
 
 ## 11. Pag-imbita ng miyembro
-Buksan ang listahan ng mga miyembro ng grupo sa cloud. Piliin ang opsiyon sa pag-imbita at ipadala ang link sa taong nais mong isali. Kapag nakasali na siya, tingnan sa listahan ang pangalan at tungkulin niya.
+Sa grupo sa cloud, buksan ang “Mga miyembro” at piliin ang “Miyembro + imbitasyon”. Ipadala ang link sa taong nakapangalan sa imbitasyon. Para sa kaniya lang ang link. Kapag nakasali na siya, tingnan sa listahan ang pangalan at tungkulin niya.
 
 ## 12. Mga pahintulot ng miyembro
 Ang may-ari at mga miyembrong puwedeng mag-edit ang makapagtatala sa imbentaryo at kaha ng grupo. Kung puwede ka lang tumingin, humingi ng hiwalay na pahintulot sa may-ari para makita ang imbentaryo. Kahit makita mo na ito, kailangan mo pa rin ng kaukulang pahintulot para sa kaha.
@@ -51,13 +51,13 @@ Kung 1,000,000 UZS ang halaga ng biniling stock at 400,000 UZS pa lang ang ibina
 ## 15. Personal na imbentaryo at imbentaryo ng grupo
 Tingnan muna ang aktibong profile at pangalan ng imbentaryo. Nasa device lang ang personal na imbentaryo. Hindi ito kusang ibinabahagi sa pagsali mo sa grupo. Ang imbentaryo ng grupo ay nakikita lang ng mga miyembrong may pahintulot. Kahit pareho ang pangalan ng produkto, maaaring magkaiba ang natitirang dami sa dalawang imbentaryo. Hiwalay din ang kaha ng grupo sa personal mong pitaka.
 
-## 16. Pagdagdag ng produkto
+## 16. Pagdaragdag ng produkto
 Hanapin muna ang produkto para hindi ito madoble. Kung wala pa, piliin ang “Magdagdag ng produkto”. Ilagay ang pangalan at yunit, gaya ng piraso o kilo. Kung kailangan mo ng babala kapag kaunti na lang ang natitira, itakda ang minimum na stock.
 
 ## 17. Pasok at labas ng stock
 Piliin ang produkto at ilagay ang petsa, dami at presyo bawat yunit. Kung bumili ka ng 100,000 etiketa sa halagang 5 UZS bawat isa, 500,000 UZS ang kabuuan. Kapag naibenta ang 20,000 etiketa, 80,000 pa ang matitira.
 
-Para sa 2 piraso, kung lumipat ka sa ibang produkto at nagbago ang iminungkahing presyo mula 10,000 tungong 15,000 UZS, dapat ding magbago ang kabuuan at buong bayad mula 20,000 tungong 30,000 UZS. Suriin ulit ang presyong ikaw ang naglagay at ang bahagyang bayad dahil pinananatili ang mga ito.
+Para sa 2 piraso, kung lumipat ka sa ibang produkto at nagbago ang iminungkahing presyo mula 10,000 tungong 15,000 UZS, dapat ding magbago ang kabuuan at buong bayad mula 20,000 tungong 30,000 UZS. Kung ikaw ang nagtakda ng presyo o naglagay ng bahagyang bayad, suriin ulit ang mga ito. Hindi kusang nagbabago ang mga halagang ito.
 
 ## 18. Gastos at tubo sa FIFO
 Sa FIFO, ang puhunan sa mga unang pumasok na produkto ang unang ibinabawas sa benta. Kapag unti-unting ibinenta ang isang pangkat ng produkto, ipinapamahagi ang puhunan nito matapos ang pagbilog ng halaga. Sa huling benta isinasama ang natitirang bahagi para tumugma ang kabuuang puhunan.
@@ -65,7 +65,7 @@ Sa FIFO, ang puhunan sa mga unang pumasok na produkto ang unang ibinabawas sa be
 Sa halimbawa sa kabanata 17, kung 8 UZS bawat isa ang 20,000 etiketang naibenta, 160,000 UZS ang halaga ng benta. Ibawas ang puhunang 100,000 UZS para makuha ang kabuuang tubo na 60,000 UZS. May natitira pang stock na nagkakahalaga ng 400,000 UZS. Ibawas sa kabuuang tubo ang mga kaugnay na gastos sa pagpapatakbo para matantiya ang netong tubo.
 
 ## 19. Pagsasauli ng produkto at pagbabalik ng pera
-Sa kaha ng grupo, buksan ang orihinal na paggalaw at tingnan ang produkto at dami. Ang isinauli ng mamimili ay babalik sa stock. Ang isinauli sa tagapagtustos ay lalabas sa stock. Sa ganap na pagbawi ng transaksiyon, mababawasan ang netong benta o binili sa petsa ng pagbawi. Makikita pa rin ang orihinal na tala.
+Sa kaha ng grupo, buksan ang orihinal na paggalaw at tingnan ang produkto at dami. Ang isinauli ng mamimili ay babalik sa stock. Ang isinauli sa tagapagtustos ay lalabas sa stock. Kapag binawi ang buong transaksiyon, ibabawas ang halaga sa netong benta o sa netong pagbili sa petsa ng pagbawi. Makikita pa rin ang orihinal na tala.
 
 Sa “Perang ibinalik”, ilagay lang ang aktuwal nang naibalik. Hindi ito puwedeng lumampas sa ibinayad. Kung wala pang naibabalik, ilagay ang 0. Matapos kumpirmahin, tingnan ang natitirang stock at utang sa kaha.
 
@@ -79,17 +79,17 @@ Piliin ang panahon at salapi. Kung may opsiyon, salain ang ulat ayon sa imbentar
 Salain ang ulat, saka piliin ang uri ng file. Hanggang 2,500 linya ang puwede sa PDF. Kung mas marami, paikliin ang saklaw ng petsa o piliin ang XLSX o CSV. Bago ibahagi ang file, ihambing ang mga kabuuan dito sa mga halaga sa screen.
 
 ## 23. AI Smart Check
-Sa bagong gastos ng grupo, buksan ang AI Smart Check. Kunan ng larawan ang resibo o pumili ng larawan sa galeriya. Kapag handa na ang larawan, awtomatikong babasahin ito ng OCR sa device. Itapat sa resibo ang pangalan, dami, presyo at kabuuan ng bawat pagkain. Kung kailangan, gupitin ang larawan sa paligid ng resibo at ipabasa ulit.
+Sa bagong gastos ng grupo, buksan ang AI Smart Check. Kunan ng larawan ang resibo o pumili sa galeriya ng larawang hindi lalampas sa 20 MB. Kapag handa na ang larawan, awtomatikong babasahin ito ng OCR sa device. Ihambing sa resibo ang pangalan, dami, presyo at kabuuan ng bawat pagkain. Kung kailangan, piliin ang “I-crop ang larawan” at ipabasa ulit ang resibo.
 
-Sa ilalim ng bawat pagkain, piliin ang mga kumain nito. Halimbawa, maghahati sina Sardor at Izzat sa dalawang order na tig-45,000 UZS. Para sa tsaang 12,000 UZS na pinagsaluhan nilang dalawa at ni Ali, piliin ang lahat. Sa kabuuang 102,000 UZS, tig-49,000 UZS sina Sardor at Izzat at 4,000 UZS si Ali.
+Sa ilalim ng bawat pagkain, piliin ang mga kumain nito. Halimbawa, maghahati sina Sardor at Izzat sa dalawang order na tig-45,000 UZS. Para sa tsaang 12,000 UZS na pinagsaluhan nilang dalawa at ni Ali, pindutin ang “Lahat” sa ilalim ng tsaa. Sa kabuuang 102,000 UZS, tig-49,000 UZS sina Sardor at Izzat at 4,000 UZS si Ali.
 
 Suriin ang diskuwento at kung kailan ikinuwenta ang bayad sa serbisyo. Hatiin ang bayad na ito nang pantay o ayon sa bahagi ng bawat isa sa pagkain. Huwag idagdag ulit ang buwis kung kasama na sa presyo. Ilagay ang aktuwal na ibinayad ng bawat nagbayad. Kapag magkatugma ang mga bahagi, bayad at kabuuan sa resibo, lagyan ng tsek ang kumpirmasyon at i-save.
 
 ## 24. AI Voice
-Pindutin ang mikropono sa form at pahintulutan ang paggamit nito. Sabihin ang uri ng transaksiyon, halaga at account sa isang suportadong wika. Nakasalalay sa device ang pagkilala sa boses. Sa grupo, isa-isahin ang mga kalahok. Kung hindi kilala ang nagbayad o may magkapangalan, piliin ang tamang miyembro sa listahan. Suriin ang petsa, halaga at mga pangalan sa burador. Ikaw ang pipindot sa “I-save” para maitala ang transaksiyon.
+Sa Android, pindutin ang mikropono sa form at pahintulutan ang paggamit nito. Kapag lumitaw ang “Nakikinig”, sabihin nang paisa-isa ang uri ng transaksiyon, halaga at account sa isang suportadong wika. Pindutin ang “I-pause” kung kailangan at “Ipagpatuloy” kapag handa ka na. Sa “Burador mula sa boses”, piliin ang “Magrekord sa device” kung magagamit ito. Kung serbisyo ng Android ang gagamitin, maaaring maipadala ang boses sa internet. Basahin muna ang kahilingan sa pahintulot. Sa grupo, isa-isahin ang mga kalahok. Kung hindi kilala ang nagbayad o may magkapangalan, piliin ang tamang miyembro sa listahan. Suriin ang petsa, halaga at mga pangalan sa burador. Ikaw ang pipindot sa “I-save” para maitala ang transaksiyon.
 
 ## 25. Katulong sa pagsusuri ng pananalapi
-Buksan ang pagsusuri para sa napiling panahon at salapi. Ihambing ang resulta sa mga transaksiyon sa ulat. Kapag may pagkakaiba, suriin ang profile at mga panala bago gumawa ng pasiya.
+Buksan ang “Katulong na AI” at pumili ng halimbawang tanong o maglagay ng tanong sa suportadong wika. Piliin ang panahon, saka pindutin ang “Kunin ang sagot”. Ihambing ang resulta sa ulat para sa parehong panahon at salapi. Kapag may pagkakaiba, suriin ang profile at mga panala bago gumawa ng pasiya.
 
 ## 26. AI Business at pagsusuri ng negosyo
 Piliin ang imbentaryo at panahon. Ihambing ang halaga ng benta sa puhunan sa mga naibentang produkto at sa gastos sa pagpapatakbo. Ihiwalay ang personal na gastos at markahan lang ang gastusing para sa negosyo. Kung kulang ang lokal na datos, hintaying matapos ang pag-sync bago gamitin ang resulta.
@@ -121,10 +121,10 @@ Sa mga setting, tingnan ang kasalukuyang plano at bisa ng suskripsiyon. Depende 
 Sa mga setting ng seguridad, magtakda ng PIN o pattern ng kandado. Tandaan ito para may ibang paraan ng pagbukas. Kung suportado ng device, magrehistro ng bakas ng daliri o ibang tinatanggap na paraan sa mga setting ng telepono. I-on ang biometrikong pagbukas sa AllWallet at sundin ang mga tagubilin ng system.
 
 ## 35. Paggamit nang offline
-Mababasa mo ang personal na datos na na-save sa device. Sa mga grupo sa cloud, maaaring lumang lokal na kopya ang makita mo. Kapag may internet na ulit, i-refresh ang grupo at tingnan ang resulta ng mga nakabinbing transaksiyon.
+Mababasa mo ang personal na datos na na-save sa device. Sa mga grupo sa cloud, maaaring lumang lokal na kopya ang makita mo. Kapag may internet na ulit, pindutin ang “I-refresh” sa “Mga grupo”. Hintaying matapos ang pag-sync at tingnan ang resulta ng mga nakabinbing transaksiyon.
 
 ## 36. Pag-sync sa maraming device
-Sa pangalawang device, mag-sign in sa parehong account at i-refresh ang listahan ng mga grupo para makita ang grupo sa cloud. Para ilipat ang personal na pitaka, gumamit ng backup gaya ng nasa kabanata 37. Hindi naililipat sa pag-sign in lang ang lokal na datos na ito.
+Sa pangalawang device, mag-sign in sa parehong account. Sa “Mga grupo”, pindutin ang “I-refresh” para makita ang grupo sa cloud. Para ilipat ang personal na pitaka, gumamit ng backup gaya ng nasa kabanata 37. Hindi naililipat sa pag-sign in lang ang lokal na datos na ito.
 
 ## 37. Pag-backup at pagbabalik ng datos
 Sa mga setting, buksan ang “Mag-export / mag-import ng datos” at i-save sa ligtas na lugar ang backup na JSON. Magtabi ng kopya sa labas ng telepono. Hiwalay na kinukuha sa pag-sync ang mga grupo sa cloud.
@@ -143,4 +143,4 @@ Kung may opsiyon sa mga setting para humiling na burahin ang account, mag-sign i
 **Bakit iba ang balanse?** Suriin ang profile, account, salapi at panahon. **Bakit walang kabuuan sa resibo?** Ayusin ang pagkakagupit ng larawan, ipabasa ulit at ihambing ang resulta sa resibo. **Magbabago ba ang halaga kapag nagpalit ng wika?** Mananatili ang mga halaga. Ang paraan lang ng pagpapakita ang magbabago.
 
 ## 41. Paglutas ng problema
-Kung ayaw bumukas ng kamera, tingnan ang mga pahintulot sa Android. Kung hindi mabuksan ang na-export na file, pumili ng app na tumatanggap ng ganoong uri ng file. Kung hindi ma-update ang grupo, tingnan ang koneksiyon at account. Itala ang bersiyon, screen, ginawa mo at mensahe ng error. Huwag ibahagi ang personal na datos o backup mo.
+Kung ayaw bumukas ng kamera, tingnan ang mga pahintulot sa Android. Kung hindi mabuksan ang na-export na file, pumili ng app na tumatanggap ng ganoong uri ng file. Kung hindi ma-update ang grupo, tingnan ang koneksiyon at account, saka pindutin muli ang “I-refresh”. Itala ang bersiyon, screen, ginawa mo at mensahe ng error. Huwag ibahagi ang personal na datos o backup mo.

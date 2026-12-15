@@ -9,7 +9,13 @@
 | 01 | hi, pt-BR, id, tr | 4 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
 | 02 | fr, bn, vi, de | 4 × 41 bob | 164 bob manba va amaldagi ekranlar bilan qayta solishtirildi | 34 sahifa, 164 manzil, tanlangan sahifalar vizual ko‘rildi |
 | 03 | ja, ko, zh-CN | 3 × 41 bob | 123 yangi bob, UI amallari va misollar solishtirildi | 26 sahifa, 123 manzil, CJK harflari va tanlangan sahifalar tekshirildi |
-| 04 | it, th, fil | 3 × 41 bob | 123 bob va misollar AI yordamida tekshirildi | 27 sahifa ochib ko‘rildi, 123 manzil va asosiy matn manba bilan solishtirildi |
+| 04 · F.7 tahriri | it, th, fil | 3 × 41 bob | 123 bob va misollar AI yordamida solishtirildi | 28 sahifa, 123 manzil, matn va shriftlar |
+
+## 06.1F.7 tekshiruvlari
+
+- IT, TH, FIL nashrlari 0.5.18 uchun yangilandi. Guruhga taklif qilish, chek rasmini tanlash, ovoz, yangilash va chiqish amallari yangi atamalarga moslashtirildi. Boshqa 17 nashr saqlandi.
+- [PDF testi](../../tests/guide-pdf-check.py) 20 PDF, 173 sahifa, 820 ta mundarija manzili va A4 chegaralarini tekshirdi. Uch yangi nashrning matni, sarlavhalari, shriftlari tekshirildi. IT, TH, FIL dagi FIFO misollari va tay yozuvi [sahifa tasvirlarida](../../screenshots/phase06.1F.7/) ko‘rildi.
+- [Brauzer](../../tests/88-user-guide-browser.mjs) 320 px da 150% matn, oflayn qidiruv va bobni qayta ochishni tekshiradi. [RTL sinovi](../../tests/106-rtl-preview.mjs) AR va UR qidiruvini reliz tillaridan mustaqil bajaradi. To‘liq interfeys tillari hozircha UZ, RU va EN.
 
 ## 06.1F.6 tekshiruvlari
 
