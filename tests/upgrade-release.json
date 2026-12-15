@@ -1,36 +1,36 @@
 {
   "baseline": {
-    "version": "0.5.16",
-    "code": 516,
-    "tag": "allwallet-v0.5.16-debug",
-    "apk": "signed/baseline/allwallet-debug.apk",
-    "commit": "41e919cc3126c2a01b1e66d110a0d7de8d9f274e",
-    "sha256": "c3f4dd93f16a08b6b6ff6a45f45514dc512d17bf8966ea457516445af27368bc"
-  },
-  "target": {
     "version": "0.5.17",
     "code": 517,
     "tag": "allwallet-v0.5.17-debug",
+    "apk": "signed/baseline/allwallet-debug.apk",
+    "commit": "ee42f95d3da9d33075826bbcc362c7eed3e1aca0",
+    "sha256": "97b0c3a65ea97cb9b64f1f06d5d930cd11361fbff3ce9be108096a51dad7c837"
+  },
+  "target": {
+    "version": "0.5.18",
+    "code": 518,
+    "tag": "allwallet-v0.5.18-debug",
     "apk": "signed/target/allwallet-debug.apk"
   },
   "cleanApk": "apk-out/birga-hamyon-debug.apk",
   "packageId": "uz.birga.hamyon.debug",
   "certificate": "eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3",
   "guides": {
-    "es": {
-      "name": "Español",
-      "title": "Guía de uso",
-      "query": "beneficio"
+    "it": {
+      "name": "Italiano",
+      "title": "Guida all’uso",
+      "query": "utile"
     },
-    "ar": {
-      "name": "العربية",
-      "title": "دليل الاستخدام",
-      "query": "الربح"
+    "th": {
+      "name": "ไทย",
+      "title": "คู่มือการใช้งาน",
+      "query": "กำไร"
     },
-    "ur": {
-      "name": "اردو",
-      "title": "صارف کی رہنما کتاب",
-      "query": "منافع"
+    "fil": {
+      "name": "Filipino",
+      "title": "Gabay sa paggamit",
+      "query": "tubo"
     }
   }
 }

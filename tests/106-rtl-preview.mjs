@@ -5,7 +5,8 @@ import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from './browser.mjs';
 import {entries,verifySnapshot} from './upgrade-fixture.mjs';
-import {release} from './upgrade-config.mjs';
+// Always exercise these native-script searches, even when the release rotates guides.
+const rtlSearch={ar:'الربح',ur:'منافع'};
 
 const base=new URL(process.env.BIRGA_URL||'http://127.0.0.1:8099');
 assert.equal(base.hostname,'127.0.0.1');
@@ -98,7 +99,7 @@ async function check(page,code,width,scale){
   }
   assert.equal(await guide.locator('li').count(),41);
   await layout('contents');await shot('contents');
-  await search.fill(release.guides[code].query);
+  await search.fill(rtlSearch[code]);
   await guide.locator('[data-guide-index="17"]').click();
   await layout('FIFO');
   const text=await guide.textContent();
