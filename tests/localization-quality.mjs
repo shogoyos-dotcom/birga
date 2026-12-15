@@ -11,6 +11,15 @@ const documentedTerms=new Map([
   ['tr/Siz qaytarasiz','Geri ödeyeceksiniz'],
   ['pt-BR/Sizga qaytariladi','Você receberá de volta'],
   ['id/Barmoq izi / Face ID','Sidik jari / Face ID'],
+  ['it/Yangilash','Aggiorna'],
+  ['it/Yangilanmoqda…','Aggiornamento in corso…'],
+  ['it/Zametkalar','Note'],
+  ['th/Yangilash','รีเฟรช'],
+  ['th/Yangilanmoqda…','กำลังรีเฟรช…'],
+  ['th/Qolish','อยู่ในแอปต่อ'],
+  ['fil/Yangilash','I-refresh'],
+  ['fil/Qolish','Manatili sa app'],
+  ['fil/20 MB gacha rasm tanlang.','Pumili ng larawang hindi lalampas sa 20 MB.'],
 ]);
 
 function tokens(text){

@@ -84,10 +84,21 @@ const catalogRows=new Map(locales.map(({code},index)=>[
   code,new Map(Object.entries(messages).map(([key,values])=>[key,values[index]]))
 ]));
 const phaseF6=JSON.parse(read('../docs/localization/reviewed-phase06.1F.6.json'));
+const phaseF7=JSON.parse(read('../docs/localization/reviewed-phase06.1F.7.json'));
 const completeLocales=['es','ar','ur'];
+const completedNow=['it','th','fil'];
 // Spanish cognates, abbreviations and literal platform names. Every allowed
 // match must still pass the per-key digest of its effective reviewed text.
 function literal(code,key,value) {
+  // Natural month abbreviations and borrowed UI labels in the AI-reviewed subset.
+  // Require the exact reviewed value and its source digest, even for a literal.
+  if(phaseF7.locales[code]?.[key]){
+    const identical={
+      it:['fev','mar','apr','noy','Android (Chrome)','Havola','Asosiy','Ilova'],
+      fil:['Android (Chrome)','Havola','Profil','Email','Ilova'],
+    };
+    return identical[code]?.includes(key);
+  }
   if(!phaseF6.locales[code]?.[key])return false;
   if(key==='Android (Chrome)')return value===key;
   return code==='es' && ['Tarif','yo‘q','+ shaxsiy','Jami','YAKUNIY emas','fev','mar','may','iyn','iyl','okt','noy','Xatolik:','Qo‘lda'].includes(key);
@@ -127,7 +138,7 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
     }
   }
   assert.ok(packet.size>=100 && packet.size<=200, `Invalid packet size: ${filename}/${packet.size}`);
-  console.log(`PASS — draft packet ${filename}, ${packet.size} source keys; quality review pending`);
+  console.log(`PASS — draft packet ${filename}, ${packet.size} source keys; automatic checks`);
 }
 
 const reviewedKeys=new Set([...reviewed.keys,...Object.keys(reviewed.terms)]);
@@ -137,11 +148,20 @@ const phaseF5=JSON.parse(read('../docs/localization/reviewed-phase06.1F.5.json')
 const phaseF4=JSON.parse(read('../docs/localization/reviewed-phase06.1F.4.json'));
 assert.equal(phaseF4.sourceCommit,'cc820dbfb370cb37a090b2cf1b011fb53fc27f35');
 assert.deepEqual(Object.keys(phaseF4.locales),['ja','ko','zh-CN']);
-const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6];
+const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6,phaseF7];
 assert.equal(phaseF6.sourceCommit,'2d6e8c671d52a7f105d66c295c109baa03d71f40');
 const allTopics=Object.values(phaseF6.topics).flat();
 assert.deepEqual(allTopics.slice().sort(),declaredKeys.slice().sort(),'Every key must have exactly one context');
 for(const code of completeLocales)assert.deepEqual(Object.keys(phaseF6.locales[code]),allTopics);
+assert.equal(phaseF7.sourceCommit,'ee42f95d3da9d33075826bbcc362c7eed3e1aca0');
+assert.deepEqual(Object.keys(phaseF7.locales),completedNow);
+for(const code of completedNow){
+  const earlier=new Set(reviewSets.slice(0,-1).flatMap(p=>Object.keys(p.locales[code]||{})));
+  const remaining=Object.entries(phaseF6.topics)
+    .map(([topic,keys])=>[topic,keys.filter(key=>!earlier.has(key))]).filter(([,keys])=>keys.length);
+  assert.deepEqual(phaseF7.topics,Object.fromEntries(remaining),code+' context mismatch');
+  assert.deepEqual(Object.keys(phaseF7.locales[code]),remaining.flatMap(([,keys])=>keys),code+' pending reviews');
+}
 const trialKeys=['Bepul sinov','Sinov','30 kunlik bepul sinov','Premium ni 30 kun sinash','Business ni 30 kun sinash','Qolgan kun','kun qoldi','bepul','ishlatilgan'];
 assert.deepEqual(phaseF6.trialKeys,trialKeys);
 for(const code of draftLocales){
@@ -210,13 +230,17 @@ const coverage=[...draftLocales].map(code=>{
           key==='Har bir a’zoga summa yoki 0 kiriting.'?['0']:protectedValues(pair[1]);
         assert.deepEqual(protectedValues(value),expected,`CJK functional tokens: ${code}/${key}`);
       }
-      if(phase===phaseF5 || phase===phaseF6){
+      if(phase===phaseF5 || phase===phaseF6 || phase===phaseF7){
         // Italian thousands grouping differs from English. The amount prompt
         // spells out zero in English, the old report key only lists FIFO in uz.
         const tokens=text=>(text.replace(/2[., ]500/g,'2500').match(preservedTokens)||[]).sort();
         const origin=key==='Har bir a’zoga summa yoki 0 kiriting.' || key.startsWith('Umumiy natija = sotuv +') ? key : pair[1];
         assert.deepEqual(tokens(value),tokens(origin),'Functional tokens: '+code+'/'+key);
         assert.doesNotMatch(value,/\b(?:Owed|your|yourself|sign up|free trial|please|income|revenue|inventory|debt|yours|qaytariladi|sinov|zaxira|mahsulot)\b|\p{Script=Han}/iu,code+'/'+key);
+      }
+      if(phase===phaseF7){
+        const markers=s=>(s.match(/⟳|✓|°|\bMB\b|Samsung Internet|Safari|<[^>]*>/gu)||[]).sort();
+        assert.deepEqual(markers(value),markers(pair[1]),'UI tokens: '+code+'/'+key);
       }
       if(phase===phaseF6){
         assert.doesNotMatch(value,/[\u202a-\u202e\u2066-\u2069]/u,'Use markup for bidi isolation');
@@ -228,7 +252,7 @@ const coverage=[...draftLocales].map(code=>{
   }
   const missing=[...legacyKeys].filter(key=>!combined.has(key));
   const draft=combined.size-legacy.size-hashed.size;
-  if(completeLocales.includes(code)){
+  if(completeLocales.includes(code)||completedNow.includes(code)){
     assert.deepEqual([draft,hashed.size,legacy.size,missing.length],[0,total,0,0],code);
   }
   app.state.settings.lang=code;
@@ -294,7 +318,12 @@ for(const [code,key,value] of [['ja','Ombor','発明'],['ja','+ Yangi ombor','+ 
 for(const [code,key,value] of [['it','Bepul sinov','Il processo libero'],['th','Sizga qaytariladi','โซฟาสําหรับคุณ'],['fil','Zaxira va tiklash','Backup at pag-aaral']]){
   assert.ok(qualityFlags(code,key,value,english.get(key)).includes('reviewed-meaning'));
 }
-for(const [code,key,bad] of [['es','Sizga qaytariladi','Oved a ti'],['ur','Men qaytaraman','میں چاہتا ہوں'],['ar','Yalpi foyda','الربح الكبير'],['ar','Bepul sinov','محاكمة مجانية'],['fr','Sinov','procès'],['id','Sinov','Pengadilan']]){
+for(const [code,key,bad] of [
+  ['it','Yangilash','Rifresco'],['it','Yangilanmoqda…','Riflessioni...'],['it','Zametkalar','Notizie'],
+  ['th','Yangilash','การทําความสะอาด'],['th','Yangilanmoqda…','การทําความเย็น'],['th','Qolish','อื่น ๆ'],
+  ['fil','Yangilash','Mga Refrigerator'],['fil','Qolish','Tingnan'],
+  ['fil','20 MB gacha rasm tanlang.','Mag-aalis ng isang larawan hanggang sa 20 MB.'],
+  ['es','Sizga qaytariladi','Oved a ti'],['ur','Men qaytaraman','میں چاہتا ہوں'],['ar','Yalpi foyda','الربح الكبير'],['ar','Bepul sinov','محاكمة مجانية'],['fr','Sinov','procès'],['id','Sinov','Pengadilan']]){
   assert.ok(qualityFlags(code,key,bad,english.get(key)).includes('reviewed-meaning'));
 }
 for(const code of [...Object.keys(phaseF4.locales),...Object.keys(phaseF5.locales),...completeLocales]){

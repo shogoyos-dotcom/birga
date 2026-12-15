@@ -1740,7 +1740,7 @@
     "Faqat belgilangan xarajatlar biznes hisobiga kiradi.": "Solo le spese contrassegnate sono incluse nei risultati dell’attività.",
     "Xarid ro‘yxati tavsiya. Prognoz taxminiy.": "L’elenco degli acquisti è un suggerimento. La previsione è una stima.",
     "Talab": "Domanda",
-    "Fayl turi": "Il formato file",
+    "Fayl turi": "Formato del file",
     "Tovar harakatlari": "Movimenti di magazzino",
     "Savdo va foyda": "Vendite e utile",
     "Hisobot filtrlari mos emas.": "I filtri del report non corrispondono.",
@@ -1812,7 +1812,7 @@
     "Hisoblarning hozirgi qoldig‘i qo‘shildi.": "Sono stati sommati i saldi attuali dei conti.",
     "Guruh to‘lovlari, ulushlar va qaytarilgan qarzlar hisoblandi.": "Sono stati inclusi i pagamenti, le quote e i debiti saldati nel gruppo.",
     "Shaxsiy amaliyot va guruhdagi ulush hisoblandi.": "Sono state considerate le operazioni personali e la tua quota nel gruppo.",
-    "AI Yordamchi": "Aiuto di"
+    "AI Yordamchi": "Assistente AI"
   },
   "th": {
     "So‘rov hisobga ta’sir qiladi. Avval zaxira oling va obunani Google Play orqali boshqaring. Guruh yozuvlari boshqa a’zolarga tegishli bo‘lishi mumkin.": "คำขอนี้มีผลต่อบัญชีของคุณ โปรดสำรองข้อมูลก่อนและจัดการการสมัครสมาชิกผ่าน Google Play รายการของกลุ่มอาจเป็นของสมาชิกคนอื่น",
@@ -1821,7 +1821,7 @@
     "So‘rov qabul qilindi. Hisob tekshiruvdan keyin ko‘rib chiqiladi.": "ได้รับคำขอแล้ว เราจะพิจารณาคำขอหลังจากตรวจสอบบัญชี",
     "So‘rov qabul qilinmadi. Parol va ulanishni tekshiring.": "ระบบไม่รับคำขอ โปรดตรวจสอบรหัสผ่านและการเชื่อมต่อ",
     "PDF 2 500 qatorgacha. Kattaroq hisobot uchun XLSX yoki CSV tanlang yoki davrni qisqartiring.": "PDF รองรับได้สูงสุด 2,500 แถว หากรายงานยาวกว่านี้ ให้เลือก XLSX หรือ CSV หรือย่อช่วงวันที่",
-    "Aqlli vositalar": "เครื่องมือที่สมาร์ท",
+    "Aqlli vositalar": "เครื่องมืออัจฉริยะ",
     "To‘lov tavsiyalari": "คำแนะนำการชำระหนี้",
     "Balanslarni tekshiring.": "ตรวจสอบยอดคงเหลือ",
     "Haqiqiy xarajat": "รายจ่ายจริง",
@@ -1863,7 +1863,7 @@
     "Faqat belgilangan xarajatlar biznes hisobiga kiradi.": "ผลประกอบการรวมเฉพาะรายจ่ายที่ทำเครื่องหมายไว้",
     "Xarid ro‘yxati tavsiya. Prognoz taxminiy.": "รายการซื้อเป็นเพียงคำแนะนำ ยอดคาดการณ์เป็นค่าประมาณ",
     "Talab": "ความต้องการ",
-    "Fayl turi": "ไฟล์รูปแบบ",
+    "Fayl turi": "รูปแบบไฟล์",
     "Tovar harakatlari": "ความเคลื่อนไหวของสินค้า",
     "Savdo va foyda": "ยอดขายและกำไร",
     "Hisobot filtrlari mos emas.": "ตัวกรองรายงานไม่สอดคล้องกัน",
@@ -1935,7 +1935,7 @@
     "Hisoblarning hozirgi qoldig‘i qo‘shildi.": "รวมยอดคงเหลือปัจจุบันของทุกบัญชีแล้ว",
     "Guruh to‘lovlari, ulushlar va qaytarilgan qarzlar hisoblandi.": "รวมยอดชำระเงิน ส่วนแบ่ง และการชำระหนี้ในกลุ่มแล้ว",
     "Shaxsiy amaliyot va guruhdagi ulush hisoblandi.": "รวมรายการส่วนตัวและส่วนแบ่งในกลุ่มแล้ว",
-    "AI Yordamchi": "A พนักงาน"
+    "AI Yordamchi": "ผู้ช่วย AI"
   },
   "fil": {
     "So‘rov hisobga ta’sir qiladi. Avval zaxira oling va obunani Google Play orqali boshqaring. Guruh yozuvlari boshqa a’zolarga tegishli bo‘lishi mumkin.": "Maaapektuhan ng kahilingan ang account mo. Mag-backup muna at pamahalaan ang subscription mo sa Google Play. Maaaring may kinalaman sa ibang miyembro ang mga tala ng grupo.",
@@ -1944,7 +1944,7 @@
     "So‘rov qabul qilindi. Hisob tekshiruvdan keyin ko‘rib chiqiladi.": "Natanggap ang kahilingan mo. Susuriin muna namin ito bago aksiyunan.",
     "So‘rov qabul qilinmadi. Parol va ulanishni tekshiring.": "Hindi tinanggap ang kahilingan. Suriin ang password at koneksiyon mo.",
     "PDF 2 500 qatorgacha. Kattaroq hisobot uchun XLSX yoki CSV tanlang yoki davrni qisqartiring.": "Hanggang 2,500 linya ang puwede sa PDF. Para sa mas mahabang ulat, piliin ang XLSX o CSV, o paikliin ang saklaw ng petsa.",
-    "Aqlli vositalar": "Mga Smart Tools",
+    "Aqlli vositalar": "Mga matalinong kasangkapan",
     "To‘lov tavsiyalari": "Mga mungkahing pagbabayad",
     "Balanslarni tekshiring.": "Suriin ang mga balanse.",
     "Haqiqiy xarajat": "Aktuwal na gastos",
@@ -1986,7 +1986,7 @@
     "Faqat belgilangan xarajatlar biznes hisobiga kiradi.": "Mga minarkahang gastos lang ang kasama sa resulta ng negosyo.",
     "Xarid ro‘yxati tavsiya. Prognoz taxminiy.": "Mungkahi lang ang listahan ng bibilhin. Tantiya lang ang inaasahang pangangailangan.",
     "Talab": "Daming kailangan",
-    "Fayl turi": "Mga file format",
+    "Fayl turi": "Format ng file",
     "Tovar harakatlari": "Mga paggalaw ng stock",
     "Savdo va foyda": "Benta at tubo",
     "Hisobot filtrlari mos emas.": "Hindi magkatugma ang mga panala ng ulat.",
@@ -2057,6 +2057,6 @@
     "Hisoblarning hozirgi qoldig‘i qo‘shildi.": "Pinagsama ang mga kasalukuyang balanse ng account.",
     "Guruh to‘lovlari, ulushlar va qaytarilgan qarzlar hisoblandi.": "Kasama sa kuwenta ang mga bayad, bahagi at pagbabayad ng utang sa grupo.",
     "Shaxsiy amaliyot va guruhdagi ulush hisoblandi.": "Kasama sa kuwenta ang mga personal na transaksiyon at mga bahagi sa grupo.",
-    "AI Yordamchi": "ang assistant"
+    "AI Yordamchi": "Katulong na AI"
   }
 }
