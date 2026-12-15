@@ -8,8 +8,14 @@
 | F.6 tahriri | es, ar, ur | 3 × 41 bob | Qarz, kassa, FIFO, qaytarish, obuna, o‘chirish va zaxira ko‘rsatmalari AI yordamida solishtirildi | 27 sahifa va 123 manzil, matn va shriftlar |
 | 01 | hi, pt-BR, id, tr | 4 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
 | 02 | fr, bn, vi, de | 4 × 41 bob | 164 bob manba va amaldagi ekranlar bilan qayta solishtirildi | 34 sahifa, 164 manzil, tanlangan sahifalar vizual ko‘rildi |
-| 03 | ja, ko, zh-CN | 3 × 41 bob | 123 yangi bob, UI amallari va misollar solishtirildi | 26 sahifa, 123 manzil, CJK harflari va tanlangan sahifalar tekshirildi |
+| 03 · F.8 tahriri | ja, ko, zh-CN | 3 × 41 bob | Avvalgi 123 bobda yangilangan UI atamalari moslashtirildi | 27 sahifa, 123 manzil, CJK shriftlari va FIFO sahifalari tekshirildi |
 | 04 · F.7 tahriri | it, th, fil | 3 × 41 bob | 123 bob va misollar AI yordamida solishtirildi | 28 sahifa, 123 manzil, matn va shriftlar |
+
+## 06.1F.8 tekshiruvlari
+
+JA, KO va zh-CN nashrlari 0.5.19. Oflayn matn va PDF bir xil Markdown manbadan yig‘ildi. Chek, ovozli qoralama va hisob natijalariga oid atamalar yangilandi. [Brauzerda](../../screenshots/phase06.1F.8/) oflayn qidiruv, 18–19-boblar navigatsiyasi va bobni tiklash tekshirildi. QA namunalari ilova tilini o‘zgartirmaydi.
+
+[PDF tekshiruvi](../../tests/guide-pdf-check.py) 20 tilda 174 sahifani ochdi, A4 chegaralari va 820 mundarija manzilini tekshirdi. Uch nashrning to‘liq matni, sarlavhalari va ichki shriftlari, jumladan PDFga chizma sifatida joylangan belgilar tekshirildi. Har biridagi 5-sahifa vizual ko‘rildi. Bu tekshiruv ona tili mutaxassisi tasdig‘ini anglatmaydi.
 
 ## 06.1F.7 tekshiruvlari
 

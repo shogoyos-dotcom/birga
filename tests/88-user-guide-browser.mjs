@@ -18,7 +18,8 @@ for(const file of readdirSync(dir).filter(name=>/^reviewed-phase06\.1F\.(?:[3-9]
     }
   }
 }
-const focus=['it','th','fil'];
+const eastAsian=['ja','ko','zh-CN'];
+const focus=['it','th','fil',...eastAsian];
 const complete=['es','ar','ur',...focus];
 // Scale fixed-pixel controls too, without overriding the real wrapping rules.
 async function largeText(panel,locale,stage){
@@ -39,6 +40,13 @@ async function largeText(panel,locale,stage){
       if(el.clientWidth && el.scrollWidth>el.clientWidth+2)bad.push([el.tagName,el.textContent.slice(0,32),el.scrollWidth,el.clientWidth]);
       if(el.matches('button,h2,h3') && el.clientHeight && el.scrollHeight>el.clientHeight+2)bad.push(['height',el.textContent.slice(0,32)]);
     }
+    const buttons=[...root.querySelectorAll('[data-guide-index]')].map(el=>el.getBoundingClientRect());
+    for(const [i,a] of buttons.entries()){
+      if(a.left<-.5||a.right>innerWidth+.5)bad.push(['button clipped',i]);
+      for(const b of buttons.slice(i+1)){
+        if(Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1)bad.push(['button overlap',i]);
+      }
+    }
     const title=root.querySelector('h2')?.getBoundingClientRect();
     const close=root.querySelector('.close-x')?.getBoundingClientRect();
     if(title&&close&&Math.min(title.right,close.right)>Math.max(title.left,close.left)+1)bad.push(['overlap']);
@@ -57,6 +65,20 @@ try {
     return route.continue();
   });
   const page=await context.newPage();
+  // Record the fonts Chromium actually used on the screenshot host. A CSS
+  // family declaration alone cannot confirm fallback or CJK glyph coverage.
+  const fonts=screenshots?await context.newCDPSession(page):null;
+  if(fonts){
+    await fonts.send('DOM.enable');
+    await fonts.send('CSS.enable');
+  }
+  async function checkTitleFont(locale){
+    const {root}=await fonts.send('DOM.getDocument');
+    const {nodeId}=await fonts.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#modal .sheet h2'});
+    const {fonts:used}=await fonts.send('CSS.getPlatformFontsForNode',{nodeId});
+    assert.ok(used.some(f=>f.glyphCount>0&&!/lastresort/i.test(f.familyName)),locale+' rendered title');
+    console.log('CJK title',locale,used.map(f=>f.familyName+' '+f.glyphCount).join(', '));
+  }
   await page.route(/app\.[a-f0-9]+\.js/,async route=>{
     const response=await route.fetch();
     const body=(await response.text()).replace('function openUserGuide(localeOverride){',
@@ -179,8 +201,9 @@ try {
     if(focus.includes(locale)){
       await largeText(sample,locale,'catalog');
       if(screenshots){
-        const refresh=sample.locator('small').getByText('Yangilash',{exact:true});
-        await refresh.evaluate(el=>el.scrollIntoView({block:'center'}));
+        const key=eastAsian.includes(locale)?'Rasmni kesish':'Yangilash';
+        const label=sample.locator('small').getByText(key,{exact:true});
+        await label.evaluate(el=>el.scrollIntoView({block:'center'}));
         await page.waitForTimeout(300);
       }
     }
@@ -194,6 +217,7 @@ try {
       // Capture the list only after the sheet finishes sliding into view.
       await guide.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
       await largeText(guide,locale,'contents');
+      if(fonts&&eastAsian.includes(locale))await checkTitleFont(locale);
     }
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
     if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN','it','th','fil','es','ar','ur'].includes(locale)){
@@ -203,9 +227,13 @@ try {
       if(cjk)assert.equal((await search.evaluate(el=>el.labels[0].innerText)).trim(),cjk[0]);
       const current=release.guides[locale];
       if(current)assert.equal(await guide.locator('h2').innerText(),current.title);
-      await search.fill(current?.query || 'FIFO');
+      const query=current?.query||{it:'utile',th:'กำไร',fil:'tubo',ja:'利益',ko:'이익','zh-CN':'利润'}[locale]||'FIFO';
+      await search.fill(query);
       assert.ok(await guide.locator('li').count()<41);
       if(focus.includes(locale))await largeText(guide,locale,'search results');
+      if(eastAsian.includes(locale)){
+        assert.ok((await guide.locator('[data-guide-index="17"]').innerText()).includes(query),locale+' native search');
+      }
       if(screenshots&&focus.includes(locale)){
         await guide.locator('[data-guide-index="17"]').scrollIntoViewIfNeeded();
         await page.screenshot({path:join(screenshots,'search-'+locale+'.png'),animations:'disabled'});

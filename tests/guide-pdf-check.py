@@ -79,6 +79,13 @@ def current_text(file, reader, code):
         for page, layout in zip(reader.pages[1:], pdf.pages[1:], strict=True):
             for item in page['/Resources']['/Font'].values():
                 font = item.get_object()
+                # Chromium also embeds CJK glyphs directly as Type 3 drawing programs.
+                if code in {'ja','ko','zh-CN'} and font['/Subtype']=='/Type3':
+                    glyphs = font['/CharProcs']
+                    names = {n for n in font['/Encoding']['/Differences'] if isinstance(n,str)}
+                    assert names and names <= glyphs.keys() and font['/ToUnicode'].get_data(), code
+                    assert all(glyphs[name].get_data().strip() for name in names), code
+                    continue
                 if '/DescendantFonts' in font:
                     font = font['/DescendantFonts'][0].get_object()
                 assert any(f'/FontFile{x}' in font['/FontDescriptor'] for x in ['', '2', '3']), code
@@ -94,7 +101,8 @@ count = latest = 0
 for code in manifest:
     file = root/'pdf'/f'AllWallet-User-Guide-{code.upper()}.pdf'
     source = (root/(code+'.md')).read_text(encoding='utf-8')
-    edition = re.search(r'\b\d+\.\d+\.\d+\b', source.split('## 01.')[0])[0]
+    # A Korean particle can follow the version without a space.
+    edition = re.search(r'(?<![\d.])\d+\.\d+\.\d+(?!\d|\.\d)', source.split('## 01.')[0])[0]
     titles = re.findall(r'^## (\d\d\. .+)$', source, re.M)
     assert [title[:2] for title in titles] == [f'{n:02}' for n in range(1,42)], code
     reader = PdfReader(file)
@@ -126,7 +134,7 @@ for code in manifest:
     if code in {'ja','ko','zh-CN'}:
         chars = lambda s:re.findall(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]',s)
         assert chars(''.join(texts[2:]))==chars(body), code
-    if code in current or code in {'th','ar','ur','it','fil','es'}:
+    if code in current or code in {'th','ar','ur','it','fil','es','ja','ko','zh-CN'}:
         if code in current:
             assert edition==release['target']['version'], code
         reference = rtl_reference if code in {'ar','ur'} else compact
