@@ -1,13 +1,13 @@
 # STATUS — AllWallet
 
-**QA nashri** v0.5.19 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
+**QA nashri** v0.5.20 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
 ## Hozirgi bosqich
 
-**PHASE 06.1F.8 — v0.5.19 (519) QA.** JA, KO va zh-CN da 972 qoralama tekshirildi. 749 tasi tuzatildi, 223 tasi saqlandi. Uchala tilda barcha kalitlar xeshli. 20 tilda 820 bob. [Hisob](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinovlar](../screenshots/phase06.1F.8/).
+**PHASE 06.1F.9 — v0.5.20 (520) QA.** FR, BN, VI, DE uchun 4 176 matn tekshirildi. 3 398 tasi tuzatildi, 778 tasi saqlandi. Har birida 1 082 ta xeshli qiymat. 20 tilda 820 bob. [Hisob](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinovlar](../screenshots/phase06.1F.9/).
 
-Faol tillar UZ, RU va EN. 17 til faqat QA namunalari, jumladan ES, AR, UR, IT, TH va FIL. Ona tili mutaxassisi tasdig‘i olinmagan. ADB’da Xiaomi aniqlanmadi. Navbatdagi taklif FR, BN, VI va DE. [518 → 519 natijalari](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.19-debug) relizdagi jurnal bilan tekshiriladi. [Oldingi bosqichlar](CHANGELOG.md).
+Faol tillar UZ, RU va EN. 17 til faqat QA namunalari, 13 ta katalog to‘liq xeshli. Ona tili mutaxassisi tasdig‘i olinmagan. ADB’da Xiaomi aniqlanmadi. Keyingi paket HI, PT-BR, ID va TR. [519 → 520 natijalari](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.20-debug) relizdagi jurnal bilan tekshiriladi. [Oldingi bosqichlar](CHANGELOG.md).
 
 **PHASE 06.1E.4 — v0.5.11 QA.** Sahifadan mustaqil kassa qoralamasi, FIFO sinxron tartibi, sof qaytarish hisobi va ovozli apostroflar. [Regressiya](../tests/100-financial-consistency.mjs) · [Brauzer](../tests/101-consistency-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.4/).
 
