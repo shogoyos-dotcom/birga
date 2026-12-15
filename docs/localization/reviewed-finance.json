@@ -121,11 +121,11 @@
       "নিশ্চিত করে সংরক্ষণ করুন",
       "অ্যাকাউন্ট মুছে ফেলার অনুরোধ",
       "ঋণের অনুস্মারক",
-      "পণ্যের খরচের চেয়ে কম দামে বিক্রি হয়েছে",
-      "যাচাইকৃত ইমেইলসহ অ্যাকাউন্টে সাইন ইন করুন।",
+      "ক্রয়মূল্যের চেয়ে কম দামে বিক্রি",
+      "যাচাই করা ইমেইল দিয়ে অ্যাকাউন্টে লগইন করুন।",
       "আপনি কি AllWallet থেকে বের হতে চান?",
       "AllWallet — আমন্ত্রণ",
-      "পিন কোড"
+      "PIN কোড"
     ],
     "vi": [
       "Kiểm tra số lượng tồn kho hiện có.",
@@ -144,7 +144,7 @@
       "Geben Sie zur Bestätigung DELETE ein",
       "Bestätigen und speichern",
       "Antrag auf Kontolöschung",
-      "Schuldenerinnerungen",
+      "Erinnerungen an offene Schulden",
       "Unter Einstandskosten verkauft",
       "Melden Sie sich bei einem Konto mit bestätigter E-Mail-Adresse an.",
       "Möchten Sie AllWallet schließen?",

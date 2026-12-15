@@ -133,7 +133,7 @@
       "Hesaplar",
       "Comptes",
       "اکاؤنٹس",
-      "অ্যাকাউন্ট",
+      "হিসাবসমূহ",
       "Tài khoản"
     ],
     "Kirim": [
@@ -181,7 +181,7 @@
       "Nakit",
       "Espèces",
       "نقد رقم",
-      "নগদ",
+      "নগদ টাকা",
       "Tiền mặt"
     ],
     "Ombor": [
@@ -191,10 +191,10 @@
       "Inventaris",
       "المخزون",
       "Stok",
-      "Stock",
+      "Stocks",
       "گودام",
-      "গুদাম",
-      "Kho hàng"
+      "মজুত",
+      "Kho"
     ],
     "Tovarlar": [
       "उत्पाद",
@@ -203,10 +203,10 @@
       "Produk",
       "المنتجات",
       "Ürünler",
-      "Produits",
+      "Articles",
       "اشیا",
       "পণ্য",
-      "Sản phẩm"
+      "Mặt hàng"
     ],
     "Tovar nomi": [
       "उत्पाद का नाम",
@@ -215,10 +215,10 @@
       "Nama produk",
       "اسم المنتج",
       "Ürün adı",
-      "Nom du produit",
+      "Nom de l’article",
       "شے کا نام",
       "পণ্যের নাম",
-      "Tên sản phẩm"
+      "Tên mặt hàng"
     ],
     "Miqdor": [
       "मात्रा",
@@ -239,9 +239,9 @@
       "Barang masuk",
       "إدخال إلى المخزون",
       "Stok girişi",
-      "Entrée en stock",
+      "Entrée de stock",
       "اسٹاک میں آمد",
-      "মজুতে প্রবেশ",
+      "পণ্য আসা",
       "Nhập kho"
     ],
     "Rasxod": [
@@ -253,7 +253,7 @@
       "Stok çıkışı",
       "Sortie de stock",
       "اسٹاک سے اخراج",
-      "মজুত থেকে বহির্গমন",
+      "পণ্য বের হওয়া",
       "Xuất kho"
     ],
     "Foyda": [
@@ -265,7 +265,7 @@
       "Kâr",
       "Bénéfice",
       "منافع",
-      "লাভ",
+      "মুনাফা",
       "Lợi nhuận"
     ],
     "Summa": [
@@ -433,7 +433,7 @@
       "Oturum aç",
       "Se connecter",
       "سائن ان کریں",
-      "সাইন ইন করুন",
+      "লগইন করুন",
       "Đăng nhập"
     ],
     "Chiqish": [
@@ -445,7 +445,7 @@
       "Oturumu kapat",
       "Se déconnecter",
       "سائن آؤٹ کریں",
-      "সাইন আউট করুন",
+      "বের হন",
       "Đăng xuất"
     ],
     "Parol": [

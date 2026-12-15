@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {qualityFlags} from './localization-quality.mjs';
+import {qualityFlags,normalizeNumbers} from './localization-quality.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('../docs/localization/catalog-04-13.json');
@@ -86,13 +86,30 @@ const catalogRows=new Map(locales.map(({code},index)=>[
 const phaseF6=JSON.parse(read('../docs/localization/reviewed-phase06.1F.6.json'));
 const phaseF7=JSON.parse(read('../docs/localization/reviewed-phase06.1F.7.json'));
 const phaseF8=JSON.parse(read('../docs/localization/reviewed-phase06.1F.8.json'));
+const phaseF9=JSON.parse(read('../docs/localization/reviewed-phase06.1F.9.json'));
+const packet9=['fr','bn','vi','de'];
 const completeLocales=['es','ar','ur'];
 const packet7=['it','th','fil'];
 const cjk=['ja','ko','zh-CN'];
-const allComplete=new Set([...completeLocales,...packet7,...cjk]);
+const allComplete=new Set([...completeLocales,...packet7,...cjk,...packet9]);
 // Spanish cognates, abbreviations and literal platform names. Every allowed
 // match must still pass the per-key digest of its effective reviewed text.
+const sourcePairs=new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
+  .map(([,key,pair])=>[JSON.parse(key),JSON.parse(pair)]));
 function literal(code,key,value) {
+  // These labels are identical across languages. Never exempt an unreviewed
+  // spelling, a masked draft with different text, or a different source pair.
+  if(phaseF9.locales[code]?.[key]){
+    const identical={
+      fr:['Klient','Jami',"so'm",'— qoldiq','litr','Manba','Restoran','Pauza','Sana',
+          'Android (Chrome)','Animatsiya','Zametkalar','Zametka','Zametka +','Profil','Izoh','Turi'],
+      vi:["so'm",'Android (Chrome)'],
+      de:['Tarif','qop','Sentabr','Avgust','Noyabr','Aprel','Oltin','Holati','Havola',
+          'Profil','Nomi (A → Z)','Nomi (Z → A)','Ilova','Ism']
+    };
+    return !!identical[code]?.includes(key) &&
+      reviewHash(key,sourcePairs.get(key),value)===phaseF9.locales[code][key];
+  }
   // Natural month abbreviations and borrowed UI labels in the AI-reviewed subset.
   // Require the exact reviewed value and its source digest, even for a literal.
   if(phaseF7.locales[code]?.[key]){
@@ -127,7 +144,7 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
       assert.ok(!/\bDELETE\b/.test(english.get(key)) || /\bDELETE\b/.test(value), 'Account confirmation token changed');
       if(['09.json','10.json'].includes(filename)){
         const requiredTokens=english.get(key).match(preservedTokens)||[];
-        const actual=value.match(preservedTokens)||[];
+        const actual=(code==='bn'?normalizeNumbers(value):value).match(preservedTokens)||[];
         for(const token of new Set(requiredTokens)){
           assert.ok(actual.filter(item=>item===token).length>=requiredTokens.filter(item=>item===token).length,
             `Changed protected token ${token}: ${code}/${key}`);
@@ -151,7 +168,7 @@ const phaseF5=JSON.parse(read('../docs/localization/reviewed-phase06.1F.5.json')
 const phaseF4=JSON.parse(read('../docs/localization/reviewed-phase06.1F.4.json'));
 assert.equal(phaseF4.sourceCommit,'cc820dbfb370cb37a090b2cf1b011fb53fc27f35');
 assert.deepEqual(Object.keys(phaseF4.locales),['ja','ko','zh-CN']);
-const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6,phaseF7,phaseF8];
+const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6,phaseF7,phaseF8,phaseF9];
 assert.equal(phaseF6.sourceCommit,'2d6e8c671d52a7f105d66c295c109baa03d71f40');
 const allTopics=Object.values(phaseF6.topics).flat();
 assert.deepEqual(allTopics.slice().sort(),declaredKeys.slice().sort(),'Every key must have exactly one context');
@@ -160,7 +177,8 @@ assert.equal(phaseF7.sourceCommit,'ee42f95d3da9d33075826bbcc362c7eed3e1aca0');
 assert.equal(phaseF8.sourceCommit,'9a912340df0530a3ade4713d5599b8d13c674d80');
 // Reconstruct the outstanding keys at the time of each review. Later
 // packets cannot fill holes in earlier reviews or count a key twice.
-for(const [packet,codes] of [[phaseF7,packet7],[phaseF8,cjk]]){
+assert.equal(phaseF9.sourceCommit,'2566a91923f8f1490fa65d9f58d87085ab9856e5');
+for(const [packet,codes] of [[phaseF7,packet7],[phaseF8,cjk],[phaseF9,packet9]]){
   assert.deepEqual(Object.keys(packet.locales),codes);
   const prior=reviewSets.slice(0,reviewSets.indexOf(packet));
   for(const code of codes){
@@ -198,8 +216,6 @@ for(const [code,rows] of Object.entries(phaseF5.locales)){
 }
 assert.match(phaseF3.sourceCommit,/^[0-9a-f]{40}$/);
 assert.deepEqual(Object.keys(phaseF3.locales),['fr','bn','vi','de']);
-const sourcePairs=new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
-  .map(([,key,pair])=>[JSON.parse(key),JSON.parse(pair)]));
 assert.equal(sourcePairs.get('+ shaxsiy')[1],'+ personal');
 assert.deepEqual(Object.keys(financialReview),['hi','pt-BR','id','tr']);
 const total=legacyKeys.size;
@@ -214,11 +230,24 @@ function reviewHash(key,sources,value){
 }
 const monthLabels=new Map();
 for(const names of ['yan fev mar apr may iyn iyl avg sen okt noy dek','Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr']){
+  const short=names.startsWith('yan ');
+  const fr=short?'janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.':'janvier février mars avril mai juin juillet août septembre octobre novembre décembre';
+  const bn=short?'জানু ফেব মার্চ এপ্রি মে জুন জুলাই আগ সেপ্টে অক্টো নভে ডিসে':'জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর';
+  const de=short?'Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.':'Januar Februar März April Mai Juni Juli August September Oktober November Dezember';
   const chinese='一 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ');
   names.split(' ').forEach((key,i)=>monthLabels.set(key,{
+    fr:fr.split(' ')[i],bn:bn.split(' ')[i],de:de.split(' ')[i],vi:(short?'thg ':'Tháng ')+(i+1),
     ja:(i+1)+'月',ko:(i+1)+'월','zh-CN':(names.startsWith('yan ')?i+1:chinese[i])+'月',
   }));
 }
+function f9Tokens(text){
+  const normalized=normalizeNumbers(text);
+  return [...(normalized.match(preservedTokens)||[]),
+    ...(normalized.match(/⟳|✓|°|\bMB\b|Samsung Internet|Safari|iPhone|iPad|SETUP\.md|=|%|−|AI Business|🔒/gu)||[])].sort();
+}
+assert.deepEqual(f9Tokens('১৬০,০০০ UZS + ১০% = ০'),f9Tokens('160,000 UZS + 10% = 0'));
+assert.notDeepEqual(f9Tokens('১০ − ১'),f9Tokens('10 + 1'));
+assert.notDeepEqual(f9Tokens('১০ − ১'),f9Tokens('10 − 2'));
 const coverage=[...draftLocales].map(code=>{
   const legacy=new Set([...reviewedKeys,...(financialReview[code]||[])]);
   const combined=catalogRows.get(code);
@@ -236,6 +265,19 @@ const coverage=[...draftLocales].map(code=>{
       const pair=sourcePairs.get(key);
       assert.equal(reviewHash(key,pair,value),digest,`Source or translation changed; re-review ${code}/${key}`);
       assert.doesNotMatch(value,/\bOwed\b|\p{Script=Cyrillic}/u,`Foreign wording in semantic review: ${code}/${key}`);
+      if(phase===phaseF9){
+        if([key,pair[1]].some(text=>text.toLowerCase()===value.toLowerCase()))
+          assert.ok(literal(code,key,value),'Unreviewed literal '+code+'/'+key);
+        const month=monthLabels.get(key);
+        if(month)assert.equal(value,month[code],code+' calendar '+key);
+        else{
+          // Preserve the explicit zero and legacy calculation from the Uzbek UI.
+          const origin=key==='Har bir a’zoga summa yoki 0 kiriting.' || key.startsWith('Umumiy natija = sotuv +') ? key : pair[1];
+          assert.deepEqual(f9Tokens(value),f9Tokens(origin),'Functional tokens '+code+'/'+key);
+        }
+        if(key.startsWith('Nomi ('))assert.equal(value.match(/[AZ] → [AZ]/u)?.[0],key.slice(6,-1),key);
+        assert.doesNotMatch(value,/\b(?:Owed|yourself|sign up|free trial|please|income|inventory|yours|qaytariladi|sinov|zaxira|mahsulot)\b|\p{Script=Han}/iu,code+'/'+key);
+      }
       if(phase===phaseF4){
         const residual=value.replace(/AI Smart Check|AI Voice|AI Business|Face ID|Google Play|Premium|Business|AllWallet|DELETE|PIN|OCR|UZS|FIFO|AI|XLSX|CSV|PDF/gu,'');
         assert.doesNotMatch(residual,/[A-Za-z]/u,`Unexpected untranslated text: ${code}/${key}`);
@@ -294,6 +336,13 @@ const coverage=[...draftLocales].map(code=>{
   const suspicious=[...combined].filter(([key,value])=>qualityFlags(code,key,value,english.get(key)||key).length).length;
   return {code,draft,hashed:hashed.size,legacy:legacy.size,upgraded,suspicious,missing,integrated:active?combined.size:0};
 });
+const newlyBound=coverage.filter(({code})=>packet9.includes(code));
+assert.equal(newlyBound.length,packet9.length);
+for(const {code,upgraded} of newlyBound){
+  for(const key of reviewedKeys)assert.ok(Object.hasOwn(phaseF9.locales[code],key),code+' unbound legacy '+key);
+  assert.equal(upgraded,reviewedKeys.size,code+' legacy count');
+}
+assert.equal(newlyBound.reduce((n,r)=>n+r.upgraded,0),60);
 const missingTotal=coverage.reduce((sum,row)=>sum+row.missing.length,0);
 const missingKeys=new Set(coverage.flatMap(row=>row.missing));
 if(process.argv.includes('--require-full')){
@@ -354,6 +403,10 @@ for(const [code,key,value] of [['it','Bepul sinov','Il processo libero'],['th','
 for(const [code,key,bad] of [
   ['ja','Rasmni kesish','植物イメージ'],['ko','Rasmni kesish','식물 이미지'],['zh-CN','Rasmni kesish','植物图像'],
   ['ja','O‘ng','正しい'],['zh-CN','O‘ng','正确的'],['ja','YAKUNIY emas','予防'],['zh-CN','YAKUNIY emas','预防性'],
+  ['fr','Yangilash','Réfrigérer'],['fr','Yangilanmoqda…','Réfrigérations...'],
+  ['fr','Pauza','Pâques'],['fr','Davom etish','Résumé'],
+  ['bn','Yangi bildirishnomalar yo‘q.','নতুন কোনো বিজ্ঞাপন নেই।'],
+  ['vi','mar','biển'],['de','YAKUNIY emas','Vorbeugung'],
   ['ja','Davom etish','リズム'],['ko','Davom etish','리스본'],['zh-CN','Davom etish','回复'],
   ['ja','Oxirgi o‘zgarishni qaytarish','最後の変化'],['ko','Oxirgi o‘zgarishni qaytarish','마지막 변화'],
   ['zh-CN','Oxirgi o‘zgarishni qaytarish','最后的变化'],

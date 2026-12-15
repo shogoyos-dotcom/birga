@@ -7,6 +7,16 @@ const expectedScript={
   ko:/\p{Script=Hangul}/u, 'zh-CN':/\p{Script=Han}/u, th:/\p{Script=Thai}/u,
 };
 const documentedTerms=new Map([
+  ['fr/Yangilash','Actualiser'],['fr/Yangilanmoqda…','Actualisation en cours…'],
+  ['fr/Davom etish','Reprendre'],['fr/Pauza','Pause'],
+  ['bn/Yangi bildirishnomalar yo‘q.','নতুন কোনো বিজ্ঞপ্তি নেই।'],
+  ['bn/Balansni ko‘rsatish','ব্যালেন্স দেখান'],['bn/Balansni yashirish','ব্যালেন্স লুকান'],
+  ['bn/Saqlamasdan chiqasizmi?','সংরক্ষণ না করেই বের হবেন?'],
+  ['vi/mar','thg 3'],['de/YAKUNIY emas','Vorläufiges Ergebnis'],
+  ['fr/Oxirgi o‘zgarishni qaytarish','Annuler la dernière modification'],
+  ['bn/Oxirgi o‘zgarishni qaytarish','শেষ পরিবর্তনটি আগের অবস্থায় ফিরিয়ে নিন'],
+  ['vi/Oxirgi o‘zgarishni qaytarish','Hoàn tác thay đổi gần nhất'],
+  ['de/Oxirgi o‘zgarishni qaytarish','Letzte Änderung rückgängig machen'],
   // Crop handles, provisional totals and speech controls refer to distinct actions.
   ['ja/Rasmni kesish','画像を切り抜く'],['ko/Rasmni kesish','이미지 자르기'],['zh-CN/Rasmni kesish','裁剪图片'],
   ['ja/O‘ng','右'],['zh-CN/O‘ng','右侧'],
@@ -33,11 +43,13 @@ const documentedTerms=new Map([
   ['fil/20 MB gacha rasm tanlang.','Pumili ng larawang hindi lalampas sa 20 MB.'],
 ]);
 
-function tokens(text){
-  const normalized=text.replace(/[০-৯٠-٩۰-۹०-९]/gu,digit=>String(
+export function normalizeNumbers(text){
+  return text.replace(/[০-৯٠-٩۰-۹०-९]/gu,digit=>String(
     digit.codePointAt(0)-[0x09e6,0x0660,0x06f0,0x0966].find(zero=>digit.codePointAt(0)>=zero&&digit.codePointAt(0)<zero+10)
   )).replace(/\b2[.,\u00a0\u202f ]500\b/g,'2500');
-  return normalized.match(protectedToken)||[];
+}
+function tokens(text){
+  return normalizeNumbers(text).match(protectedToken)||[];
 }
 
 // These flags require language review. A clean score does not establish meaning.
