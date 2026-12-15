@@ -75,4 +75,5 @@ for i in {1..8}; do
 done
 device shell input keyevent KEYCODE_HOME
 echo "PASS system UI without APK for 80 s"
-timeout 780 node tests/upgrade-native.mjs "$mode"
+# Five locale changes, full offline restarts and guide restores via UI Automator.
+timeout 1650 node tests/upgrade-native.mjs "$mode"

@@ -152,7 +152,7 @@ jobs:
     name: Android 16 / 16 KB emulator smoke
     needs: apk
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -178,7 +178,7 @@ jobs:
     name: Signed release upgrade (required)
     needs: apk
     runs-on: ubuntu-24.04
-    timeout-minutes: 33
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:

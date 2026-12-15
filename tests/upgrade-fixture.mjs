@@ -18,7 +18,7 @@ export const entries={
     items:[{id:'i',name:'QA Item',unit:'dona'}],
     stock:[{id:'qa-m',itemId:'i',type:'in',qty:3,price:12000,date}],
     groups:[{id:'g',name:'QA Group',currency:'UZS',members:[{id:'qa',name:profile},{id:'b',name:'QA 2'}],
-      expenses:[{id:'e',amount:80000,paidBy:'qa',splits:[{memberId:'b',share:80000}],date}],
+      expenses:[{id:'e',type:'expense',amount:80000,paidBy:'qa',splits:[{memberId:'b',share:80000}],date}],
       settlements:[{id:'s',from:'b',to:'qa',amount:10000,date}]}],
     settings:{lang:'uz',theme:'dark',omborScope:'local',glassDefault:'emerald'}
   },
@@ -31,13 +31,16 @@ function canonical(value){
   if(value && typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));
   return value;
 }
-export function verifySnapshot(data,label){
-  assert.deepEqual(data,entries,label+' stored records changed');
+export function verifySnapshot(data,label,locale='uz'){
+  // Compare every field. Only the explicit language selection may change.
+  const expected=structuredClone(entries);
+  expected.birga_v1.settings.lang=locale;
+  assert.deepEqual(data,expected,label+' stored records changed');
   const hash=value=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
   const {me,settings,...finance}=data.birga_v1;
   const group=finance.groups[0];
   const result={
-    finance:hash(finance),all:hash(data),profile:me.name,theme:data.birga_appearance_v1.theme,
+    finance:hash(finance),all:hash(data),lang:settings.lang,profile:me.name,theme:data.birga_appearance_v1.theme,
     cash:finance.accounts[0].opening+finance.transactions[0].amount,stock:finance.stock[0].qty,
     debt:group.expenses[0].splits[0].share-group.settlements[0].amount,pending:JSON.parse(data[pending].signature).p_amount
   };

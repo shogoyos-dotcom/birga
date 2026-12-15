@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {release,checkRelease,installedPair,verifyRef,checkQaDiff,escapeLabel} from './upgrade-config.mjs';
 
+import {entries,verifySnapshot} from './upgrade-fixture.mjs';
+
 const brazil=new RegExp(escapeLabel('Português (Brasil)'));
 assert.ok(brazil.test('Português (Brasil)'));
 assert.ok(!brazil.test('Português Brasil'));
@@ -9,6 +11,19 @@ assert.ok(new RegExp('^'+escapeLabel(heading)+'$').test(heading));
 assert.equal(escapeLabel("l'utilisateur"),"l'utilisateur");
 
 const {baseline,target,cleanApk}=release;
+const changed=structuredClone(entries);
+changed.birga_v1.settings.lang='ru';
+const reference=verifySnapshot(changed,'contract ru','ru');
+assert.throws(()=>verifySnapshot(changed,'wrong locale','ar'),/stored records changed/);
+changed.birga_v1.settings.lang='ar';
+const arabic=verifySnapshot(changed,'contract ar','ar');
+assert.equal(arabic.finance,reference.finance);
+assert.notEqual(arabic.all,reference.all);
+changed.birga_appearance_v1.theme='emerald';
+assert.throws(()=>verifySnapshot(changed,'unexpected theme','ar'),/stored records changed/);
+const incomplete=structuredClone(release);
+delete Object.values(incomplete.guides)[0].wallet;
+assert.throws(()=>checkRelease(incomplete),/missing wallet/);
 const {commit,sha256}=baseline;
 const asset={name:'allwallet-debug.apk',digest:'sha256:'+sha256};
 assert.equal(verifyRef(baseline,commit,commit,asset),sha256);

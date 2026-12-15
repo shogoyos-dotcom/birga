@@ -29,6 +29,12 @@ export function checkRelease({baseline,target,packageId,certificate,guides},buil
   assert.equal(Number(build.match(/^\s*versionCode (\d+)/m)?.[1]),target.code);
   assert.equal(build.match(/^\s*versionName "([^"]+)"/m)?.[1],target.version);
   assert.ok(Object.keys(guides).length);
+  for(const [locale,labels] of Object.entries(guides)){
+    assert.match(locale,/^[a-z]{2,3}(?:-[A-Z]{2})?$/);
+    for(const field of ['name','title','query','wallet','tx','form','amount','close','settings','home','profile','add','guideAction']){
+      assert.ok(typeof labels[field]==='string' && labels[field].trim(),locale+' missing '+field);
+    }
+  }
 }
 checkRelease(release);
 export function installedPair(mode,exists=existsSync){

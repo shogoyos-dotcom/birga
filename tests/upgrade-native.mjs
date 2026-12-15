@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {writeFileSync,readFileSync} from 'node:fs';
 import {setTimeout as wait} from 'node:timers/promises';
 import {release,installedPair,escapeLabel} from './upgrade-config.mjs';
+import {normalizeNumbers} from './localization-quality.mjs';
 import {entries,verifySnapshot,profile} from './upgrade-fixture.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS,'true');
@@ -43,9 +44,9 @@ function sql(text){
   return adb(['shell','-T','run-as',pkg,'sqlite3','-batch','-bail','databases/'+db],text+'\n').toString().trim();
 }
 const quote=v=>"'"+v.replaceAll("'","''")+"'";
-function snapshot(label){
+function snapshot(label,locale){
   const data=Object.fromEntries(Object.keys(entries).map(k=>[k,JSON.parse(sql('select v from kv where k='+quote(k)+';'))]));
-  return verifySnapshot(data,label);
+  return verifySnapshot(data,label,locale);
 }
 let dumpNumber=0;
 async function tree(){
@@ -69,88 +70,144 @@ async function tree(){
   writeFileSync(dir+'/last.xml',xml);
   return [...xml.matchAll(/<node\b([^>]+)>/g)].map(([,s])=>{
     const fields=Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map(([,k,v])=>[k,v]));
-    const [x,y,r,b]=(fields.bounds.match(/\d+/g)||[]).map(Number);
-    return {text:(fields.text+' '+fields['content-desc']).replace(/[\u061c\u200e\u200f\u2066-\u2069]/g,'').trim().replace(/\s+/g,' '),x:Math.floor((x+r)/2),y:Math.floor((y+b)/2),w:r-x,h:b-y,kind:fields.class};
+    const [x,y,r,b]=(fields.bounds.match(/-?\d+/g)||[]).map(Number);
+    return {id:fields['resource-id'],text:(fields.text+' '+fields['content-desc']).replace(/[\u061c\u200e\u200f\u2066-\u2069]/g,'').trim().replace(/\s+/g,' '),x:Math.floor((x+r)/2),y:Math.floor((y+b)/2),w:r-x,h:b-y,kind:fields.class};
   }).filter(n=>n.h>1&&n.w>1);
 }
-async function find(pattern,{dialog=false,scroll=false,tab=false,tries=4,aboveNav=false}={}){
+const russian={name:'Русский',profile:'Профиль',settings:'Настройки',home:'Главная',wallet:'Мои деньги — наличные'};
+const uzbek={profile:'Profil',settings:'Sozlamalar',home:'Asosiy',wallet:'Pulim — naqd'};
+const labels={uz:uzbek,ru:russian,...release.guides};
+const literal=s=>new RegExp('^'+escapeLabel(s),'iu');
+const number=(value,n)=>new RegExp('(?:^|\\D)'+String(n).split('').join('[\\s,.٬]?')+'(?!\\d)').test(normalizeNumbers(value));
+
+async function find(pattern,{id,dialog=false,scroll=false,tab=false,tries=5,aboveNav=false,button=false}={}){
   for(let i=0;i<tries;i++){
     const nodes=await tree();
-    const match=nodes.find(n=>(!dialog||n.kind.endsWith('.Dialog'))&&(!tab||n.y>height*.73)&&pattern.test(n.text));
-    // WebView exposes content underneath the fixed bottom tabs. A tap on
-    // such a node would change tabs instead of opening the preview.
-    const nav=aboveNav && nodes.find(n=>n.y>height*.73 && /^Asosiy/i.test(n.text));
-    const bottom=nav ? nav.y-nav.h/2-12 : height*.82;
+    const candidates=nodes.filter(n=>(!dialog||n.kind.endsWith('.Dialog'))&&(!button||n.kind.endsWith('Button'))&&(!tab||n.y>height*.73));
+    const byId=id && candidates.find(n=>n.id===id);
+    const match=byId || candidates.find(n=>pattern.test(n.text));
+    // Fixed bottom navigation can cover controls that WebView still reports.
+    const nav=aboveNav && nodes.find(n=>n.id==='tabbar' && n.y>height*.73);
+    const bottom=nav ? nav.y-nav.h/2-7 : height*.82;
     const covered=match && aboveNav && match.y>=bottom;
     if(match && !covered)return match;
     if(scroll){
       const x=Math.floor(width*.6);
-      shell('input','swipe',x,Math.floor(height*.70),x,Math.floor(height*(covered ? .44 : .35)),520);
+      shell('input','swipe',x,Math.floor(height*.70),x,Math.floor(height*(covered ? .46 : .34)),490);
     }
-    await wait(700);
+    await wait(550);
   }
-  throw Error('Missing visible control '+pattern);
+  throw Error('Missing visible control '+(id||'')+' '+pattern);
 }
-async function tap(node){shell('input','tap',node.x,node.y);await wait(900)}
-async function start(label,seeded){
+async function tap(node){shell('input','tap',node.x,node.y);await wait(800)}
+async function tab(screen,label){
+  const name=literal(label);
+  const node=await find(name,{tab:true,id:'tab-'+screen});
+  assert.match(node.text,name);
+  await tap(node);
+}
+async function dashboard(locale,seeded,label){
+  const ui=labels[locale];
+  for(let i=0;i<5;i++){
+    const nodes=await tree();
+    if(nodes.some(n=>literal(ui.wallet).test(n.text)) &&
+       nodes.some(n=>n.y>height*.73 && literal(ui.home).test(n.text)) &&
+       (!seeded || nodes.some(n=>number(n.text,530000)))){
+      shot(label);
+      console.log('PASS dashboard',label,locale,ui.wallet,seeded?'530000':'fresh');
+      return;
+    }
+    await wait(850);
+  }
+  throw Error('Dashboard label, navigation or amount missing: '+locale);
+}
+async function start(label,seeded,locale='uz'){
   console.log(shell('am','start','-W','-n',pkg+'/uz.birga.hamyon.MainActivity'));
-  await wait(4500);
-  await find(/Pulim.*naqd/i);
-  await find(/^Asosiy/i,{tab:true});
-  if(seeded)await find(/530\s?000/);
-  shot(label);
-  console.log('PASS dashboard',label);
+  await wait(4200);
+  await dashboard(locale,seeded,label);
 }
 async function navigate(){
-  for(const [name,proof] of [['Amaliyotlar',/Hammasi|Qidirish/],['Ombor',/36\s?000/],['Guruhlar',/QA Group|Jami xarajat/],['Hisobotlar',/AI Business/],['Profil',new RegExp(escapeLabel(profile))]]){
-    await tap(await find(new RegExp('^'+escapeLabel(name),'i'),{tab:true}));
+  for(const [screen,name,proof,file] of [
+    ['tx','Операции',/Все|Поиск/,'Amaliyotlar'],
+    ['ombor','Склад',/36\s?000/,'Ombor'],
+    ['groups','Группы',/QA Group|Всего расходов/,'Guruhlar'],
+    ['reports','Отчёты',/AI Business/,'Hisobotlar'],
+    ['profil',russian.profile,new RegExp(escapeLabel(profile)),'Profil']
+  ]){
+    await tab(screen,name);
     await find(proof);
-    shot(name);
+    shot(file);
     console.log('PASS navigation',name);
   }
 }
-const guideLocales=Object.keys(release.guides);
+async function settings(locale){
+  await tab('profil',labels[locale].profile);
+  await tap(await find(literal(labels[locale].settings),{id:'open-settings'}));
+}
+async function selectLanguage(locale,previous){
+  await settings(previous);
+  const ui=labels[locale];
+  const chip=await find(literal(ui.name),{id:'set-lang-'+locale,scroll:true,aboveNav:true,tries:12});
+  assert.match(chip.text,literal(ui.name));
+  shot('settings-'+locale);
+  await tap(chip);
+  // Wait for the real native save to finish, not just a change of button state.
+  for(let i=0;i<15;i++){
+    const state=JSON.parse(sql("select v from kv where k='birga_v1';"));
+    if(state.settings.lang===locale){
+      await tab('home',ui.home);
+      await dashboard(locale,true,'dashboard-'+locale);
+      console.log('PASS settings language',previous,'->',locale,ui.name);
+      return;
+    }
+    await wait(400);
+  }
+  throw Error('Language not persisted: '+locale);
+}
+async function transaction(locale){
+  const ui=labels[locale];
+  await tab('tx',ui.tx);
+  const search=await find(literal(ui.tx),{id:'txsearch'});
+  assert.ok(search.y<height*.73,'Expected transaction content above the navigation tabs');
+  await tap(await find(literal(ui.add),{id:'fab',tab:true}));
+  await find(literal(ui.form),{dialog:true});
+  await find(literal(ui.amount));
+  shot('form-'+locale);
+  await tap(await find(literal(ui.close),{id:'close-sheet'}));
+  console.log('PASS offline navigation and transaction form',locale,ui.form,ui.amount);
+}
 function readChapter(locale){
-  assert.ok(guideLocales.includes(locale));
+  assert.ok(Object.hasOwn(release.guides,locale));
   return sql('select v from kv where k='+quote('allwallet.guide.'+locale+'.chapter')+';');
 }
-async function guides(restore){
-  await tap(await find(/Profil/i,{tab:true}));
-  await tap(await find(/Sozlamalar/i));
-  for(const [locale,{name:language,title:guide}] of Object.entries(release.guides)){
-    const prefix=restore?'restored-':'';
+async function guide(locale,restore){
+  const ui=labels[locale],prefix=restore?'restored-':'';
+  await settings(locale);
+  const button=await find(literal(ui.guideAction),{id:'open-guide',scroll:true,tries:12,aboveNav:true,button:true});
+  assert.match(button.text,literal(ui.guideAction));
+  await tap(button);
+  let contents;
+  if(!restore){
     const first=readFileSync('docs/user-guide/'+locale+'.md','utf8').match(/^## 01\. (.+)$/m)[1];
-    const preview=await find(/^Tarjima namunalari/i,{scroll:true,tries:10,aboveNav:true});
-    if(!restore)shot('settings-'+locale);
-    await tap(preview);
-    await find(/Sinov katalogi/i);
-    if(!restore)shot('preview-'+locale);
-    await tap(await find(/हिन्दी|हिंदी/));
-    await tap(await find(new RegExp(escapeLabel(language)),{scroll:true,tries:7}));
-    await find(new RegExp(escapeLabel(language)));
-    await tap(await find(new RegExp('^'+escapeLabel(guide))));
-    let contents;
-    if(!restore){
-      await find(new RegExp('^01\\.\\s*'+escapeLabel(first.split(' ').slice(0,2).join(' '))));
-      contents=shot('contents-'+locale);
-      assert.equal(readChapter(locale),'','Expected a first visit');
-      await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:10}));
-      for(let i=0;i<10 && readChapter(locale)!=='17';i++)await wait(400);
-    }
-    // After a process restart, go directly from the preview to the saved
-    // chapter without tapping an index item. A list containing 18 is not proof.
-    assert.equal(readChapter(locale),'17','Expected FIFO at index 17');
-    const heading=await find(/18\..*FIFO/i,{dialog:true});
-    assert.ok(heading.text.includes(guide));
-    const fifo=shot(prefix+'FIFO-'+locale);
-    if(restore){
-      execFileSync('python3',['tests/upgrade-chapter.py',dir+'/FIFO-'+locale+'.png',
-        dir+'/restored-FIFO-'+locale+'.png'],{stdio:'inherit'});
-    }else assert.ok(!contents.equals(fifo),'Chapter view did not change');
-    console.log('SQLite and visible FIFO chapter 18',locale,restore?'restored':'selected');
-    await tap(await find(/^(Yopish|✕)/));
-    console.log('PASS offline guide',locale,guide,restore?'restored':'selected');
+    await find(literal('01. '+first),{button:true});
+    contents=shot('contents-'+locale);
+    assert.equal(readChapter(locale),'','Expected a first visit');
+    await tap(await find(/^18\..*FIFO/i,{scroll:true,tries:12,button:true}));
+    for(let i=0;i<10 && readChapter(locale)!=='17';i++)await wait(400);
   }
+  // Reopen the actual guide in the selected language. Never press an index
+  // item on the restore path, where a list containing chapter 18 is no proof.
+  assert.equal(readChapter(locale),'17','Expected FIFO at index 17');
+  const heading=await find(/18\..*FIFO/i,{dialog:true});
+  assert.ok(heading.text.includes(ui.title),heading.text);
+  const fifo=shot(prefix+'FIFO-'+locale);
+  if(restore){
+    execFileSync('python3',['tests/upgrade-chapter.py',dir+'/FIFO-'+locale+'.png',
+      dir+'/restored-FIFO-'+locale+'.png'],{stdio:'inherit'});
+  }else assert.ok(!contents.equals(fifo),'Chapter view did not change');
+  console.log('SQLite and visible FIFO chapter 18',locale,restore?'restored':'selected');
+  await tap(await find(literal(ui.close),{id:'close-sheet'}));
+  console.log('PASS offline guide',locale,ui.title,restore?'restored':'selected');
 }
 
 try{
@@ -164,30 +221,42 @@ try{
   sql(['begin immediate;',...inserts,'commit;'].join('\n'));
   await start('seeded',true);
   await find(/36\s?000/);
+  const initial=snapshot('SQLite seeded','uz');
+  await selectLanguage('ru','uz');
   stop();
-  const before=snapshot('SQLite before');
+  const before=snapshot('SQLite before','ru');
+  assert.equal(initial.finance,before.finance);
+  assert.notEqual(initial.all,before.all);
   if(upgrading){
     install(current,code,true);
-    assert.deepEqual(snapshot('SQLite after install -r'),before);
+    assert.deepEqual(snapshot('SQLite after install -r','ru'),before);
   }
-  await start('home',true);
+  await start('home',true,'ru');
   await navigate();
   stop();
-  await start('restart',true);
-  stop();
-  assert.deepEqual(snapshot('SQLite restart'),before);
+  await start('restart',true,'ru');
+  assert.deepEqual(snapshot('SQLite restart','ru'),before);
   console.log('PASS restart and SQLite. Upgrade tested:',upgrading);
-  {
-    await start('offline',true);
-    await guides(false);
+  let previous='ru';
+  for(const locale of Object.keys(release.guides)){
+    await selectLanguage(locale,previous);
+    const changed=snapshot('SQLite selected '+locale,locale);
+    assert.equal(changed.finance,before.finance);
+    assert.notEqual(changed.all,before.all);
+    await transaction(locale);
+    await guide(locale,false);
     stop();
-    await start('after-guides',true);
-    await guides(true);
-    stop();
-    assert.deepEqual(snapshot('SQLite after guides'),before);
-    for(const locale of guideLocales)assert.equal(readChapter(locale),'17');
-    console.log('PASS selected FIFO chapters visibly restored after restart');
+    await start('restart-'+locale,true,locale);
+    await guide(locale,true);
+    assert.deepEqual(snapshot('SQLite restored '+locale,locale),changed);
+    await tab('home',labels[locale].home);
+    previous=locale;
   }
+  await dashboard(previous,true,'after-guides');
+  stop();
+  snapshot('SQLite after guides',previous);
+  for(const locale of Object.keys(release.guides))assert.equal(readChapter(locale),'17');
+  console.log('PASS selected FIFO chapters visibly restored after restart');
   console.log('PASS native runtime and SQLite. Upgrade tested:',upgrading);
 }catch(e){
   try{shot('diagnostic')}catch{}

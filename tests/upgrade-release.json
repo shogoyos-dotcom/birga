@@ -1,41 +1,96 @@
 {
   "baseline": {
-    "version": "0.5.20",
-    "code": 520,
-    "tag": "allwallet-v0.5.20-debug",
-    "apk": "signed/baseline/allwallet-debug.apk",
-    "commit": "1e54efa711ddadb07d12f9f415633575691d59f0",
-    "sha256": "4623585013a742b08fe61a431e8d852b79291a380022f8e60a47dd5a2297a97d"
-  },
-  "target": {
     "version": "0.5.21",
     "code": 521,
     "tag": "allwallet-v0.5.21-debug",
+    "apk": "signed/baseline/allwallet-debug.apk",
+    "commit": "e86996c3bcda4eca84d8f146e958523ecd3df7c1",
+    "sha256": "42ec4f14e6f8545e2c616381b0a39559bf95fc41578e2746d676ddff6e1375b0"
+  },
+  "target": {
+    "version": "0.5.22",
+    "code": 522,
+    "tag": "allwallet-v0.5.22-debug",
     "apk": "signed/target/allwallet-debug.apk"
   },
   "cleanApk": "apk-out/birga-hamyon-debug.apk",
   "packageId": "uz.birga.hamyon.debug",
   "certificate": "eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3",
   "guides": {
-    "hi": {
-      "name": "हिन्दी",
-      "title": "उपयोगकर्ता मार्गदर्शिका",
-      "query": "लागत"
-    },
     "pt-BR": {
       "name": "Português (Brasil)",
       "title": "Guia do usuário",
-      "query": "lucro"
+      "query": "lucro",
+      "wallet": "Meu dinheiro — saldo em caixa",
+      "tx": "Transações",
+      "form": "Nova transação",
+      "amount": "Valor",
+      "close": "Fechar",
+      "settings": "Configurações",
+      "home": "Início",
+      "profile": "Perfil",
+      "add": "Adicionar",
+      "guideAction": "Guia do usuário"
     },
-    "id": {
-      "name": "Bahasa Indonesia",
-      "title": "Panduan pengguna",
-      "query": "laba"
+    "hi": {
+      "name": "हिन्दी",
+      "title": "उपयोगकर्ता मार्गदर्शिका",
+      "query": "लागत",
+      "wallet": "मेरे पैसे — नकद",
+      "tx": "लेनदेन",
+      "form": "नया लेनदेन",
+      "amount": "राशि",
+      "close": "बंद करें",
+      "settings": "सेटिंग्स",
+      "home": "होम",
+      "profile": "प्रोफ़ाइल",
+      "add": "जोड़ें",
+      "guideAction": "उपयोगकर्ता मार्गदर्शिका"
     },
-    "tr": {
-      "name": "Türkçe",
-      "title": "Kullanım kılavuzu",
-      "query": "kâr"
+    "ja": {
+      "name": "日本語",
+      "title": "利用ガイド",
+      "query": "利益",
+      "wallet": "手持ちの現金",
+      "tx": "取引",
+      "form": "新しい取引",
+      "amount": "金額",
+      "close": "閉じる",
+      "settings": "設定",
+      "home": "ホーム",
+      "profile": "プロフィール",
+      "add": "追加",
+      "guideAction": "利用ガイド"
+    },
+    "ar": {
+      "name": "العربية",
+      "title": "دليل الاستخدام",
+      "query": "الربح",
+      "wallet": "أموالي النقدية",
+      "tx": "العمليات",
+      "form": "عملية جديدة",
+      "amount": "المبلغ",
+      "close": "إغلاق",
+      "settings": "الإعدادات",
+      "home": "الرئيسية",
+      "profile": "الملف الشخصي",
+      "add": "إضافة",
+      "guideAction": "دليل الاستخدام"
+    },
+    "ur": {
+      "name": "اردو",
+      "title": "صارف کی رہنما کتاب",
+      "query": "منافع",
+      "wallet": "میری نقد رقم",
+      "tx": "لین دین",
+      "form": "نیا لین دین",
+      "amount": "رقم",
+      "close": "بند کریں",
+      "settings": "ترتیبات",
+      "home": "ہوم",
+      "profile": "پروفائل",
+      "add": "شامل کریں",
+      "guideAction": "استعمال کی رہنمائی"
     }
   }
 }
