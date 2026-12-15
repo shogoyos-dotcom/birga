@@ -1,20 +1,35 @@
 // Birga Hamyon — yig'ilgan fayl. MANBASI: src/sw.js
 // Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi.
 // Birga Hamyon — service worker (oflayn qobiq)
-const CACHE = 'birga-743936c075';
+const CACHE = 'birga-5871288c40';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
-  './app.743936c075.js', './app.743936c075.css',
-  './icon-192.png', './icon-512.png', './icon-180.png', './allwallet-180.png', './allwallet-192.png', './allwallet-512.png', './allwallet-maskable.png'];
+  './app.5871288c40.js', './app.5871288c40.css',
+  './icon-192.png', './icon-512.png', './icon-180.png', './allwallet-180.png', './allwallet-192.png', './allwallet-512.png', './allwallet-maskable.png', './locale-ar.700a5d1a8d.json', './locale-bn.5a70eaaf7e.json', './locale-de.4ed478a828.json', './locale-es.9c0b9a04f4.json', './locale-fil.237435e345.json', './locale-fr.6217b03411.json', './locale-hi.6d6974760e.json', './locale-id.76c69fd3d3.json', './locale-it.119e7e898f.json', './locale-ja.73f5de55e2.json', './locale-ko.a27f1ff719.json', './locale-pt-BR.7434bfb2d1.json', './locale-th.f1d67894aa.json', './locale-tr.9c6a6c6399.json', './locale-ur.42e619d6cf.json', './locale-vi.45f7cccded.json', './locale-zh-CN.6783fff506.json'];
 
 // YANGI VERSIYA TO'LIQ YUKLANMAGUNCHA eskisi ishlayveradi (PHASE 03).
 // Avval `catch` xatoni yutardi: `addAll` yarmida uzilsa ham install
 // MUVAFFAQIYATLI hisoblanib, yangi SW yarim kesh bilan ishga tushardi —
 // oflaynda ilova ochilmay qolishi mumkin edi. Endi xato o'tkaziladi:
 // install yiqiladi, eski (ishlaydigan) SW joyida qoladi.
+// Reject partial/corrupt language packs before activating or advancing a shell.
+function checkLocaleAsset(name,response){
+  var m=name.match(/locale-[a-zA-Z-]+\.([0-9a-f]{10})\.json$/);
+  if(!m)return Promise.resolve();
+  if(!response||!response.ok)return Promise.reject(Error('locale'));
+  return response.clone().arrayBuffer().then(function(bytes){
+    return crypto.subtle.digest('SHA-256',bytes);
+  }).then(function(digest){
+    var hex=Array.from(new Uint8Array(digest),function(b){return b.toString(16).padStart(2,'0');}).join('');
+    if(!hex.startsWith(m[1]))throw Error('locale digest');
+  });
+}
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE)
-      .then(function (c) { return c.addAll(SHELL); })
+      .then(function (c) { return c.addAll(SHELL).then(function(){
+        return Promise.all(SHELL.filter(function(file){return file.startsWith('./locale-');})
+          .map(function(file){return c.match(file).then(function(r){return checkLocaleAsset(file,r);});}));
+      }); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -109,15 +124,15 @@ self.addEventListener('activate', function (e) {
 // chaqiruvchi eski (ishlaydigan) HTML ga qaytadi.
 function withAssets(req, resp) {
   return resp.clone().text().then(function (body) {
-    var names = body.match(/app\.[0-9a-f]{10}\.(?:js|css)/g) || [];
+    var names = body.match(/(?:app\.[0-9a-f]{10}\.(?:js|css)|locale-[a-zA-Z-]+\.[0-9a-f]{10}\.json)/g) || [];
     var uniq = names.filter(function (n, i) { return names.indexOf(n) === i; });
     return caches.open(CACHE).then(function (c) {
       return Promise.all(uniq.map(function (n) {
         return c.match('./' + n).then(function (hit) {
-          if (hit) return true;
+          if (hit) return checkLocaleAsset(n,hit);
           return fetch('./' + n).then(function (r) {
             if (!r || !r.ok) throw new Error('to\'liqsiz: ' + n);
-            return c.put('./' + n, r.clone());
+            return checkLocaleAsset(n,r).then(function(){return c.put('./' + n, r.clone());});
           });
         });
       })).then(function () {
@@ -151,7 +166,7 @@ function shellFrom(cacheName, req) {
     }).then(function (r) {
       if (!r) return null;
       return r.clone().text().then(function (body) {
-        var names = body.match(/app\.[0-9a-f]{10}\.(?:js|css)/g) || [];
+        var names = body.match(/(?:app\.[0-9a-f]{10}\.(?:js|css)|locale-[a-zA-Z-]+\.[0-9a-f]{10}\.json)/g) || [];
         var uniq = names.filter(function (n, i) { return names.indexOf(n) === i; });
         if (!uniq.length) return r;
         return Promise.all(uniq.map(function (n) { return c.match('./' + n); }))

@@ -9,7 +9,7 @@ import {chromium} from './browser.mjs';
 
 const reviews={};
 const dir=new URL('../docs/localization/',import.meta.url);
-for(const file of readdirSync(dir).filter(name=>/^reviewed-phase06\.1F\.(?:[3-9]|\d{2,})\.json$/.test(name))){
+for(const file of readdirSync(dir).filter(name=>/^reviewed-phase06\.1(?:F\.(?:[3-9]|\d{2,})|G)\.json$/.test(name))){
   const {locales}=JSON.parse(readFileSync(new URL(file,dir)));
   for(const [locale,entries] of Object.entries(locales)){
     const row=reviews[locale]??={};
@@ -64,7 +64,7 @@ try {
   const context=await browser.newContext({viewport:{width:320,height:720},serviceWorkers:'block'});
   await context.route('**/*', route=>{
     if(new URL(route.request().url()).origin!==base.origin)return route.abort();
-    if(new URL(route.request().url()).pathname==='/config.js')return route.fulfill({body:'',contentType:'application/javascript'});
+    if(new URL(route.request().url()).pathname==='/config.js')return route.fulfill({body:'window.ALLWALLET_QA_LANGUAGES=true;',contentType:'application/javascript'});
     return route.continue();
   });
   const page=await context.newPage();
@@ -301,7 +301,7 @@ try {
   }
   assert.equal(await page.locator('[data-act=set-lang][data-l=ru]').getAttribute('aria-pressed'),'true');
   assert.equal(await financial(),languageBeforePreview);
-  assert.deepEqual(await page.locator('[data-act=set-lang]').evaluateAll(buttons=>buttons.map(button=>button.dataset.l)),['uz','ru','en']);
+  assert.deepEqual(await page.locator('[data-act=set-lang]').evaluateAll(buttons=>buttons.map(button=>button.dataset.l)),JSON.parse(readFileSync(new URL('../docs/user-guide/locales.json',import.meta.url))));
   for(const theme of ['emerald','mint','gold','royal','amethyst','titanium','pearl','ocean']){
     await page.evaluate(theme=>window.guideTestSettings(theme),theme);
     assert.equal(await page.locator('html').getAttribute('data-glass'),theme);

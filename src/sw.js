@@ -8,10 +8,25 @@ const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
 // MUVAFFAQIYATLI hisoblanib, yangi SW yarim kesh bilan ishga tushardi —
 // oflaynda ilova ochilmay qolishi mumkin edi. Endi xato o'tkaziladi:
 // install yiqiladi, eski (ishlaydigan) SW joyida qoladi.
+// Reject partial/corrupt language packs before activating or advancing a shell.
+function checkLocaleAsset(name,response){
+  var m=name.match(/locale-[a-zA-Z-]+\.([0-9a-f]{10})\.json$/);
+  if(!m)return Promise.resolve();
+  if(!response||!response.ok)return Promise.reject(Error('locale'));
+  return response.clone().arrayBuffer().then(function(bytes){
+    return crypto.subtle.digest('SHA-256',bytes);
+  }).then(function(digest){
+    var hex=Array.from(new Uint8Array(digest),function(b){return b.toString(16).padStart(2,'0');}).join('');
+    if(!hex.startsWith(m[1]))throw Error('locale digest');
+  });
+}
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE)
-      .then(function (c) { return c.addAll(SHELL); })
+      .then(function (c) { return c.addAll(SHELL).then(function(){
+        return Promise.all(SHELL.filter(function(file){return file.startsWith('./locale-');})
+          .map(function(file){return c.match(file).then(function(r){return checkLocaleAsset(file,r);});}));
+      }); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -106,15 +121,15 @@ self.addEventListener('activate', function (e) {
 // chaqiruvchi eski (ishlaydigan) HTML ga qaytadi.
 function withAssets(req, resp) {
   return resp.clone().text().then(function (body) {
-    var names = body.match(/app\.[0-9a-f]{10}\.(?:js|css)/g) || [];
+    var names = body.match(/(?:app\.[0-9a-f]{10}\.(?:js|css)|locale-[a-zA-Z-]+\.[0-9a-f]{10}\.json)/g) || [];
     var uniq = names.filter(function (n, i) { return names.indexOf(n) === i; });
     return caches.open(CACHE).then(function (c) {
       return Promise.all(uniq.map(function (n) {
         return c.match('./' + n).then(function (hit) {
-          if (hit) return true;
+          if (hit) return checkLocaleAsset(n,hit);
           return fetch('./' + n).then(function (r) {
             if (!r || !r.ok) throw new Error('to\'liqsiz: ' + n);
-            return c.put('./' + n, r.clone());
+            return checkLocaleAsset(n,r).then(function(){return c.put('./' + n, r.clone());});
           });
         });
       })).then(function () {
@@ -148,7 +163,7 @@ function shellFrom(cacheName, req) {
     }).then(function (r) {
       if (!r) return null;
       return r.clone().text().then(function (body) {
-        var names = body.match(/app\.[0-9a-f]{10}\.(?:js|css)/g) || [];
+        var names = body.match(/(?:app\.[0-9a-f]{10}\.(?:js|css)|locale-[a-zA-Z-]+\.[0-9a-f]{10}\.json)/g) || [];
         var uniq = names.filter(function (n, i) { return names.indexOf(n) === i; });
         if (!uniq.length) return r;
         return Promise.all(uniq.map(function (n) { return c.match('./' + n); }))

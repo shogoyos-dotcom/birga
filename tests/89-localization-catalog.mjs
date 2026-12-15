@@ -181,10 +181,31 @@ const phaseF5=JSON.parse(read('../docs/localization/reviewed-phase06.1F.5.json')
 const phaseF4=JSON.parse(read('../docs/localization/reviewed-phase06.1F.4.json'));
 assert.equal(phaseF4.sourceCommit,'cc820dbfb370cb37a090b2cf1b011fb53fc27f35');
 assert.deepEqual(Object.keys(phaseF4.locales),['ja','ko','zh-CN']);
-const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6,phaseF7,phaseF8,phaseF9,phaseF10];
+const phaseG=JSON.parse(read('../docs/localization/reviewed-phase06.1G.json'));
+const extension=JSON.parse(read('../docs/localization/ui-g.json'));
+assert.equal(phaseG.sourceCommit,'e86996c3bcda4eca84d8f146e958523ecd3df7c1');
+const gKeys=Object.values(phaseG.topics).flat();
+assert.deepEqual(gKeys,Object.keys(extension));
+assert.deepEqual(Object.keys(phaseG.locales),[...draftLocales]);
+for(const code of draftLocales)assert.deepEqual(Object.keys(phaseG.locales[code]),gKeys);
+for(const [key,translations] of Object.entries(extension)){
+  assert.deepEqual(Object.keys(translations),[...draftLocales]);
+  for(const [code,text] of Object.entries(translations)){
+    assert.ok(!catalogRows.get(code).has(key) && !reviewedKeys.has(key));
+    assert.ok(text.trim() && !/[<>�⁇]/u.test(text));
+    const pair=sourcePairs.get(key);
+    assert.ok(pair?.every(t=>t.trim()));
+    assert.equal(reviewHash(key,pair,text),phaseG.locales[code][key],code+'/'+key);
+    assert.deepEqual(f9Tokens(text),f9Tokens(pair[1]),code+'/'+key+' functional tokens');
+    inspect(code,key,text);
+    catalogRows.get(code).set(key,text);
+  }
+}
+const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6,phaseF7,phaseF8,phaseF9,phaseF10,phaseG];
 assert.equal(phaseF6.sourceCommit,'2d6e8c671d52a7f105d66c295c109baa03d71f40');
 const allTopics=Object.values(phaseF6.topics).flat();
-assert.deepEqual(allTopics.slice().sort(),declaredKeys.slice().sort(),'Every key must have exactly one context');
+assert.equal(allTopics.length,1082,'historical F.6 source set');
+assert.deepEqual([...allTopics,...gKeys].sort(),declaredKeys.slice().sort(),'Every key must have exactly one context');
 for(const code of completeLocales)assert.deepEqual(Object.keys(phaseF6.locales[code]),allTopics);
 assert.equal(phaseF7.sourceCommit,'ee42f95d3da9d33075826bbcc362c7eed3e1aca0');
 assert.equal(phaseF8.sourceCommit,'9a912340df0530a3ade4713d5599b8d13c674d80');
@@ -233,7 +254,10 @@ assert.deepEqual(Object.keys(phaseF3.locales),['fr','bn','vi','de']);
 assert.equal(sourcePairs.get('+ shaxsiy')[1],'+ personal');
 assert.deepEqual(Object.keys(financialReview),['hi','pt-BR','id','tr']);
 const total=legacyKeys.size;
-const app=vm.createContext({state:{settings:{lang:'uz'}}});
+const qaContext=enabled=>vm.createContext({window:{ALLWALLET_QA_LANGUAGES:enabled,ALLWALLET_LOCALE_CATALOG:{locales}},state:{settings:{lang:'uz'}}});
+const app=qaContext(true),publicApp=qaContext(false);
+vm.runInContext(source.slice(source.indexOf('var LANGS ='),source.indexOf('/* harf hisoblanadigan')),publicApp);
+assert.deepEqual(Array.from(publicApp.LANGS,row=>row[0]),['uz','ru','en']);
 vm.runInContext(source.slice(source.indexOf('var LANGS ='),source.indexOf('/* harf hisoblanadigan')),app);
 const guideManifest=JSON.parse(read('../docs/user-guide/locales.json'));
 assert.deepEqual(guideManifest,['uz','ru','en',...draftLocales]);
@@ -353,9 +377,10 @@ const coverage=[...draftLocales].map(code=>{
   if(allComplete.has(code)){
     assert.deepEqual([draft,hashed.size,legacy.size,missing.length],[0,total,0,0],code);
   }
+  app.readyLanguages.set(code,Object.fromEntries(combined));
   app.state.settings.lang=code;
   const active=app.LANGS.some(([locale])=>locale===code)&&app.lang()===code;
-  assert.equal(active,false,code+' is restricted to QA preview');
+  assert.equal(active,true,code+' not selectable in QA');
   const suspicious=[...combined].filter(([key,value])=>qualityFlags(code,key,value,english.get(key)||key).length).length;
   return {code,draft,hashed:hashed.size,legacy:legacy.size,upgraded,suspicious,missing,integrated:active?combined.size:0};
 });
@@ -411,7 +436,7 @@ const table=[
   total+' noyob UI kalit · '+coverage.length+' yangi til · '+total*coverage.length+' zarur qiymat · '+totals.draft+
     ' qoralama · '+totals.hashed+' xeshli · '+totals.legacy+' eski qayd · '+missingTotal+' yetishmaydi · '+missingKeys.size+' ochiq kalit.',
   '',
-  '| Til | Qoralama | Xeshli | Eski qayd | Shubhali | Yetishmaydi | Faol i18n | Qo‘llanma | PDF |',
+  '| Til | Qoralama | Xeshli | Eski qayd | Shubhali | Yetishmaydi | QA interfeysi | Qo‘llanma | PDF |',
   '|---|---:|---:|---:|---:|---:|---:|---|---|',
   ...guideManifest.slice(0,3).map(code=>'| '+code+' | — | — | — | — | 0 | '+total+' | '+guideColumns(code)+' |'),
   ...coverage.map(row=>'| '+row.code+' | '+row.draft+' | '+row.hashed+' | '+row.legacy+' | '+row.suspicious+' | '+row.missing.length+' | '+row.integrated+' | '+guideColumns(row.code)+' |'),

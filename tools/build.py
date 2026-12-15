@@ -66,9 +66,18 @@ def build():
                 drafts.setdefault(locale, {}).update(rows)
     locale_assets = {}
     catalog['draftAssets'] = {}
+    with io.open(os.path.join(ROOT, 'docs/localization/ui-g.json'), encoding='utf-8') as extra:
+        extensions = json.load(extra)
+    catalog['digests'] = {}
     for locale, rows in drafts.items():
+        # Identical, complete and digest-bound payload for preview, PWA and native.
+        core = next((i for i, item in enumerate(catalog['locales']) if item['code'] == locale), None)
+        base = {k: v[core] for k, v in catalog['messages'].items()} if core is not None else {}
+        rows = {**base, **rows, **catalog['reviewed'][locale],
+                **{k: row[locale] for k, row in extensions.items()}}
         body = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
-        digest = hashlib.sha256(body.encode('utf-8')).hexdigest()[:10]
+        catalog['digests'][locale] = hashlib.sha256(body.encode('utf-8')).hexdigest()
+        digest = catalog['digests'][locale][:10]
         name = f'locale-{locale}.{digest}.json'
         locale_assets[name] = body
         catalog['draftAssets'][locale] = name
@@ -127,6 +136,8 @@ def build():
     # qat'iy CSP
     out = re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">',
                  '<meta http-equiv="Content-Security-Policy" content="%s">' % CSP, out)
+    # The active worker can verify a future shell before returning it to a client.
+    out = out.replace('<title>', '<meta name="allwallet-locales" content="' + ' '.join(sorted(locale_assets)) + '">\n<title>', 1)
     # build markeri HTML tomonda ham
     out = out.replace('<title>', '<meta name="birga-build" content="%s">\n<title>' % h, 1)
 
@@ -135,6 +146,7 @@ def build():
     shell = ("const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',\n"
              "  './%s', './%s',\n"
              "  './icon-192.png', './icon-512.png', './icon-180.png', './allwallet-180.png', './allwallet-192.png', './allwallet-512.png', './allwallet-maskable.png'];" % (js_name, css_name))
+    shell = shell[:-2] + ', ' + ', '.join(repr('./' + name) for name in sorted(locale_assets)) + '];'
     sw = re.sub(r"const SHELL = \[[^\]]*\];", shell, sw, flags=re.S)
     sw = ("// Birga Hamyon — yig'ilgan fayl. MANBASI: src/sw.js\n"
           "// Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi.\n") + sw

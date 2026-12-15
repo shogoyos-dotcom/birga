@@ -17,3 +17,4 @@ window.BIRGA_CONFIG = {
   apiUrl:  "",
   anonKey: ""
 };
+window.ALLWALLET_QA_LANGUAGES = true;

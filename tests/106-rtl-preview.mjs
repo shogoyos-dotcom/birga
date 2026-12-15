@@ -126,13 +126,14 @@ try{
       const url=new URL(route.request().url());
       if(url.origin!==base.origin)return route.abort();
       if(url.pathname==='/config.js')return route.fulfill({body:'',contentType:'application/javascript'});
-      const locale=url.pathname.match(/^\/locale-(ar|ur)\./)?.[1];
-      if(locale){
-        // Exercise signed amounts and dates via the actual preview renderer.
-        // No data is written to the app. The original debt rows stay intact.
-        const res=await route.fetch(), rows=await res.json();
-        rows['Sana (QA)']=debts[locale][0]+' · '+sample;
-        return route.fulfill({response:res,json:rows});
+      if(/\/app\.[a-f\d]+\.js$/.test(url.pathname)){
+        // Add the synthetic bidi fixture after package validation, before rendering.
+        const res=await route.fetch();
+        const hook='entries=await loadLanguage(locale.code);';
+        const body=await res.text();
+        assert.ok(body.includes(hook));
+        return route.fulfill({response:res,body:body.replace(hook,hook+
+          'if(locale.dir==="rtl")entries={...entries,"Sana (QA)":entries["Sizga qaytariladi"]+" · "+'+JSON.stringify(sample)+'};')});
       }
       return route.continue();
     });

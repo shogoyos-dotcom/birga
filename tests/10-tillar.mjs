@@ -14,10 +14,10 @@ await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq b
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(y => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
-  accounts: [{ id: 'a', name: 'Naqd pul', opening: 0 }],
+  accounts: [{ id: 'a_cash', name: 'Naqd pul', opening: 0 }],
   categories: [{ id: 'c1', name: 'Oziq-ovqat', kind: 'expense' }, { id: 'c2', name: 'Oylik', kind: 'income' }],
-  transactions: [{ id: 't1', accountId: 'a', categoryId: 'c2', amount: 2000000, type: 'income', note: '', date: y + '-05' },
-                 { id: 't2', accountId: 'a', categoryId: 'c1', amount: 450000, type: 'expense', note: '', date: y + '-06' }],
+  transactions: [{ id: 't1', accountId: 'a_cash', categoryId: 'c2', amount: 2000000, type: 'income', note: '', date: y + '-05' },
+                 { id: 't2', accountId: 'a_cash', categoryId: 'c1', amount: 450000, type: 'expense', note: '', date: y + '-06' }],
   budget: { monthly: 0 }, groups: [],
   items: [{ id: 'i1', name: 'Shakar', unit: 'kg', min: 0 }],
   stock: [{ id: 's1', itemId: 'i1', type: 'in', qty: 100, price: 10000, date: y + '-05', note: '', txId: null },
@@ -36,7 +36,7 @@ must(/Bu oy sof natija/.test(await scr()), 'O‘zbekcha ekran');
 // ---------- til kartasi ----------
 await pg.click('[data-screen="profil"]'); await pg.waitForTimeout(400);
 await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTimeout(500);
-must(await pg.locator('[data-act="set-lang"]').count() === 3, 'Profilda 3 ta til tugmasi');
+must(await pg.locator('[data-act="set-lang"]').count() === (await pg.evaluate(()=>window.ALLWALLET_QA_LANGUAGES===true)?20:3), 'Til tugmalari yig‘ilishga mos');
 must(/O‘zbek/.test(await scr()) && /Русский/.test(await scr()) && /English/.test(await scr()), 'Uchala til nomi ko‘rinadi');
 
 // ---------- RUSCHA ----------
