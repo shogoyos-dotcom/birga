@@ -1,7 +1,7 @@
 # HANDOFF — AllWallet
 
-**06.1F.10 · 521 QA** · [PR #47](https://github.com/shogoyos-dotcom/birga/pull/47). [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md), [DATA_SAFETY](DATA_SAFETY.md).
+**06.1G · 522 QA** · [PR #47](https://github.com/shogoyos-dotcom/birga/pull/47). [STATUS](STATUS.md), [TOKEN_RULES](TOKEN_RULES.md), [DATA_SAFETY](DATA_SAFETY.md).
 
-[17 ta QA katalogi](localization/LOCALIZATION-STATUS.md) to‘liq xeshli. Manba yoki ko‘rsatiladigan matn almashsa, mazmunni qayta tekshiring. Ommaviy UZ/RU/EN saqlangan. Keyingi ishlar mutaxassis tahriri, dinamik ekranlar va RTL. Ombordagi ovozli qoralama va harakatlar eksportida Kirim/Chiqim yorliqlarining kontekstini integratsiya vaqtida tekshiring. [20 ta qo‘llanma](localization/USER-GUIDE-PACKETS.md) tayyor.
+[QA til sinovi va ochiq ishlar](localization/QA-06.1G.md). QA rejimida 20 til, ommaviy tanlov va ovoz/OCR menyularida UZ/RU/EN. [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) hamda PDFlar 0.5.22. Asosiy manba src/index.html. Generatsiya uchun tools/build.py ishlating. UI satri o‘zgarsa, [xeshlarni](localization/LOCALIZATION-STATUS.md) mazmuniy tekshiruvdan keyingina yangilang. F paketlari tarixini saqlang.
 
-[Yangilanish](../tests/upgrade-release.json) 520 manbasi 1e54efa, 521 imzoli reliz. [Sinov dalillari](../screenshots/phase06.1F.10/). Har bosqichda CI APKni [doimiy kalit](DEBUG-BACKUP-RESTORE.md) bilan imzolang, GitHub QA pre-release ga APK va SHA-256 faylini alohida joylang va ustidan yangilashni tekshiring. Xiaomi faqat alohida QA profilida. Production, haqiqiy hisob, main va Play taqiqlangan.
+[Yangilanish](../tests/upgrade-release.json) uchun 521 manbasi e86996c. [Yakuniy imzoli reliz](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.22-debug) jurnalida brauzer, emulyator va install -r natijalarini ajrating. Ochiq ishlar — mutaxassislar tahriri, barcha xato oynalarini qo‘lda ko‘rish va ajratilgan Xiaomi QA profilida yangilash, kamera, mikrofon hamda biometrika. Production, Play va main o‘zgartirilmaydi.

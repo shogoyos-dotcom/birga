@@ -1,11 +1,9 @@
 # Panduan Pengguna AllWallet
 
-AllWallet 0.5.21 · Nama, produk, dan nominal dalam contoh bersifat fiktif.
+AllWallet 0.5.22 · Nama, produk, dan nominal dalam contoh bersifat fiktif.
 
 ## 01. Tentang AllWallet
 Gunakan AllWallet untuk mencatat pemasukan dan pengeluaran pribadi, membagi biaya grup, serta memantau persediaan. Saran pembayaran dan pembelian tidak memindahkan uang atau membuat pesanan.
-
-Untuk membuka panduan ini di aplikasi, buka Pengaturan → Pratinjau terjemahan. Pilih Bahasa Indonesia lalu ketuk “Panduan pengguna”. Pratinjau tidak mengubah bahasa aplikasi. Antarmuka utama tersedia dalam bahasa Uzbek, Rusia, dan Inggris.
 
 ## 02. Memasang aplikasi
 Unduh APK Android dan berkas SHA-256 dari halaman rilis resmi. Sebelum memasang, cocokkan nilai SHA-256 APK dengan nilai yang diterbitkan. Jika tanda tangan aplikasi berbeda, pertahankan aplikasi lama dan ikuti langkah di bab 38.
@@ -17,6 +15,8 @@ Buka Profil → Pengaturan → Akun. Untuk mempertahankan akun saat ini beserta 
 
 ## 04. Beranda dan navigasi
 Periksa periode di Beranda sebelum membaca saldo, pemasukan, pengeluaran, dan transaksi terbaru. Ketuk ikon mata untuk menyembunyikan atau menampilkan saldo. Gunakan “Perbarui” untuk memuat data terbaru. Buka Persediaan, Grup, atau Laporan dari bilah navigasi. Ketuk tombol + untuk menambah transaksi.
+
+Di versi uji, buka Profil → Pengaturan → Bahasa dan pilih salah satu dari 20 bahasa. Nominal dan nama yang Anda masukkan tetap sama. Panduan terbuka dalam bahasa pilihan Anda. Untuk perintah suara dan pemindaian struk, pilih bahasa Uzbek, Rusia, atau Inggris secara terpisah.
 
 ## 05. Dompet pribadi
 Pilih Profil pribadi sebelum mencatat transaksi pribadi. Jika transaksi tidak terlihat, periksa profil aktif dan periode laporan. Transaksi yang hanya dicatat di grup tidak mengubah saldo kas pribadi.

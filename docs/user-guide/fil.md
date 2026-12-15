@@ -1,6 +1,6 @@
 # Gabay sa paggamit ng AllWallet
 
-AllWallet 0.5.18 · Kathang-isip ang mga pangalan, produkto at halaga sa mga halimbawa.
+AllWallet 0.5.22 · Kathang-isip ang mga pangalan, produkto at halaga sa mga halimbawa.
 
 ## 01. Para saan ang AllWallet?
 Gamitin ang AllWallet para itala ang kita at gastos, hatiin ang gastos ng grupo at subaybayan ang imbentaryo. Maaari itong magmungkahi kung paano magbayaran o kung ilang produkto ang bibilhin. Ikaw pa rin ang maglilipat ng pera o magpapadala ng order.
@@ -15,6 +15,8 @@ Buksan ang profile at pumili ng magagamit na paraan ng pagpaparehistro o pag-sig
 
 ## 04. Pangunahing screen at mga seksiyon
 Tingnan ang napiling panahon, balanse, kita, gastos at mga pinakahuling transaksiyon. Sa ibabang hanay ng mga pindutan, mabubuksan mo ang imbentaryo, mga grupo at mga ulat. Pindutin ang + sa gitna para magsimula ng bagong transaksiyon.
+
+Sa bersyong pansubok, buksan ang mga setting sa profile at pumili sa 20 wika. Hindi magbabago ang mga halaga at pangalang inilagay mo. Bubukas ang gabay sa pinili mong wika. Para sa mga utos na pasalita at pagbasa ng resibo, hiwalay na piliin ang Uzbek, Russian o English.
 
 ## 05. Personal na pitaka
 Bago magtala ng pansariling gastos, tiyaking aktibo ang personal mong profile. Kung may hinahanap kang tala na wala sa ulat, tingnan muna kung ulat pala ng grupo ang nakabukas.

@@ -1,6 +1,6 @@
 # AllWallet – Benutzerhandbuch
 
-AllWallet 0.5.20 · Alle Personen, Artikel und Beträge in den Beispielen sind frei erfunden.
+AllWallet 0.5.22 · Alle Personen, Artikel und Beträge in den Beispielen sind frei erfunden.
 
 ## 01. Wofür eignet sich AllWallet?
 Mit AllWallet erfassen Sie persönliche Einnahmen und Ausgaben, teilen Gruppenkosten auf und verwalten Warenbestände. Vorschläge zum Schuldenausgleich oder Einkauf lösen weder Überweisungen noch Bestellungen aus.
@@ -13,6 +13,8 @@ Laden Sie die Android-APK und die zugehörige SHA-256-Datei von der offiziellen 
 
 ## 04. Startseite und Navigation
 Die Startseite zeigt den Kontostand, Einnahmen, Ausgaben und die letzten Buchungen. Prüfen Sie den eingestellten Zeitraum. Mit dem Augensymbol können Sie den Kontostand ausblenden und wieder anzeigen. „Aktualisieren“ lädt den aktuellen Stand. Über die untere Leiste gelangen Sie zum Lager, zu den Gruppen und zu den Berichten. Mit der mittleren Schaltfläche beginnen Sie eine neue Buchung.
+
+Öffnen Sie in der Testversion Profil → Einstellungen → Sprache und wählen Sie eine der 20 Sprachen. Beträge und eingegebene Namen bleiben erhalten. Die Hilfe erscheint in der gewählten Sprache. Für Sprachbefehle und die Belegerkennung wählen Sie separat Usbekisch, Russisch oder Englisch.
 
 ## 05. Persönliche Geldbörse
 Prüfen Sie vor einer privaten Buchung, ob Ihre persönliche Geldbörse ausgewählt ist. Fehlt eine Buchung im Bericht, prüfen Sie zuerst, ob Sie gerade einen Gruppenbericht ansehen.

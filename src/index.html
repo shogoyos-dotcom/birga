@@ -1144,6 +1144,40 @@ var I18N = {
   "Keyinroq qayta urinib ko‘ring.":["Повторите попытку позже.","Try again later."],
   "Obuna avtomatik yangilanadi. Bekor qilmaguningizcha har davr uchun pul yechiladi.":["Подписка продлевается автоматически. Пока вы её не отмените, плата взимается каждый период.","Your subscription renews automatically. You’ll be charged each period until you cancel."],
   "Huquq faqat server tekshirganidan keyin ochiladi.":["Доступ откроется только после проверки на сервере.","Access starts only after server verification."],
+  "Oldingi oy":["Предыдущий месяц","Previous month"],
+  "Keyingi oy":["Следующий месяц","Next month"],
+  "Oldingi yil":["Предыдущий год","Previous year"],
+  "Keyingi yil":["Следующий год","Next year"],
+  "Bildirishnomalar":["Уведомления","Notifications"],
+  "Kun":["День","Day"],
+  "FIFO foyda + toza kassa + guruh ulushi. Aylanma ham, qarz ham kirmaydi.":["Прибыль по FIFO + чистый денежный поток + ваша доля в группе. Оборот и долги исключены.","FIFO profit + net cash flow + your group share. Excludes turnover and debts."],
+  "To‘langan":["Оплачено","Paid"],
+  "Summani tekshiring.":["Проверьте сумму.","Check the amount."],
+  "Tanlang":["Выберите","Select"],
+  "Kechki ovqat…":["Ужин…","Dinner…"],
+  "Qo‘lda hisob-kitob":["Расчёт вручную","Manual settlement"],
+  "Naqd, Karta…":["Наличные, карта…","Cash, card…"],
+  "masalan: Shakar":["например, сахар","e.g. Sugar"],
+  "Hisobot":["Отчёт","Report"],
+  "Ombor qoldig‘i":["Остаток на складе","Stock on hand"],
+  "Byudjet":["Бюджет","Budget"],
+  "Sof natija":["Чистый результат","Net result"],
+  "Yuklab olish":["Скачать","Download"],
+  "Shaxsiy ma‘lumot":["Личные данные","Personal data"],
+  "Bu faqat shaxsiy hamyoningiz (hisoblar, kategoriyalar, amaliyotlar, ombor). Guruhlar bulutda — boshqa telefonda o‘sha taklif havolasi bilan kirasiz.":["Здесь только личный кошелёк (счета, категории, операции и склад). Группы хранятся в облаке. На другом телефоне откройте ту же ссылку-приглашение.","This backup includes only your personal wallet (accounts, categories, transactions and inventory). Groups are in the cloud. On another phone, use the same invitation link."],
+  "Qulf kodi va barmoq izi zaxiraga tushmaydi.":["Код блокировки и отпечаток пальца не входят в резервную копию.","The backup excludes the lock code and fingerprint."],
+  "Nusxaning SHA-256 xeshi:":["Хеш SHA-256 копии:","Backup SHA-256 hash:"],
+  "joylashdan oldin ilova shu xeshni qayta hisoblab solishtiradi.":["перед импортом приложение пересчитает и сравнит хеш.","the app recalculates and compares this hash before importing."],
+  "Faylga saqlash":["Сохранить в файл","Save to file"],
+  "Fayldan tanlash (JSON)":["Выбрать файл (JSON)","Choose file (JSON)"],
+  "Bu brauzerda SHA-256 hisoblanmadi — nusxa xeshsiz saqlanadi.":["Не удалось вычислить SHA-256 в этом браузере. Копия будет сохранена без хеша.","This browser could not calculate SHA-256. The backup will be saved without a hash."],
+  "Nusxa juda katta (":["Слишком большая копия (","The backup is too large ("],
+  "MB) — matn maydoniga chiqarilmadi.":["МБ), поэтому она не показана в текстовом поле.","MB) to display in the text box."],
+  "«Faylga saqlash»":["«Сохранить в файл»","“Save to file”"],
+  "tugmasidan foydalaning: ilova to‘g‘ridan-to‘g‘ri faylga yozadi.":["— нажмите эту кнопку, чтобы записать данные прямо в файл.","writes the backup directly to a file."],
+  "Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.":["Файл слишком большой. Похоже, это не резервная копия.","The file is too large and does not appear to be a backup."],
+  "Faylni o‘qib bo‘lmadi.":["Не удалось прочитать файл.","Could not read the file."],
+  "Avval nusxani joylang.":["Сначала вставьте резервную копию.","Paste the backup first."],
   "Til": ["Язык", "Language"],
   "Tarjima tayyorlanmoqda.": ["Перевод готовится.", "Translation in progress."],
   "Sinov katalogi. Ilova tili o‘zgarmaydi.": ["Тестовый каталог. Язык приложения не изменится.", "Test catalog. The app language stays the same."],
@@ -10790,13 +10824,13 @@ function openBusinessAssistant(){
       itemList.innerHTML=rows.slice(0,limit).map(function(row){
         var alerts=row.alerts.length?'<p class="note">'+row.alerts.map(text).join(' · ')+'</p>':'';
         var forecast=row.forecast, prediction=forecast?
-          metric('Prognoz',quantity(forecast.projected)+' '+esc(row.unit))
-          +metric('Tavsiya etilgan buyurtma',quantity(forecast.order)+' '+esc(row.unit))
+          metric('Prognoz',quantity(forecast.projected)+' '+esc(UNITS.includes(row.unit)?message(row.unit,lang()):row.unit))
+          +metric('Tavsiya etilgan buyurtma',quantity(forecast.order)+' '+esc(UNITS.includes(row.unit)?message(row.unit,lang()):row.unit))
           +metric('Tarixiy kunlik o‘rtacha',quantity(forecast.average))
           +metric('Sotuv tendensiyasi',quantity(100*forecast.trend)+'%')
           +'<p class="note">'+text(forecast.seasonal?'Hafta kuni ta’siri hisoblandi.':'Mavsumiylik uchun tarix yetarli emas.')+'</p>':
           '<p class="note">'+text('Prognoz uchun ma’lumot yetarli emas.')+'</p>';
-        return '<details class="card biz-card"><summary>'+escData(row.name)+' · '+quantity(row.qty)+' '+esc(row.unit)+'</summary>'
+        return '<details class="card biz-card"><summary>'+escData(row.name)+' · '+quantity(row.qty)+' '+esc(UNITS.includes(row.unit)?message(row.unit,lang()):row.unit)+'</summary>'
           +alerts+metric('Tovar kirimi',quantity(row.inbound))+metric('Tovar chiqimi',quantity(row.outbound))
           +metric('Sotilgan miqdor',quantity(row.sold))+metric('Xaridordan qaytish',quantity(row.returned))
           +metric('FIFO tannarxi',money(row.cogs))+metric('O‘rtacha sotuv narxi',money(row.price))

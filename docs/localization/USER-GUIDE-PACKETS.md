@@ -1,6 +1,10 @@
 # AllWallet qo‘llanmalari
 
-20 tilda 41 bobdan, jami 820 bob. [Markdown manbalari](../user-guide/) va [A4 PDFlar](../user-guide/pdf/) bir xil bob tartibidan foydalanadi. Sozlamalar → Tarjima namunalari orqali tegishli qo‘llanma ochiladi. Ilovaning asosiy tillari o‘zbek, rus va ingliz.
+20 tilda 41 bobdan, jami 820 bob. [Markdown manbalari](../user-guide/) va [A4 PDFlar](../user-guide/pdf/) bir xil bob tartibidan foydalanadi. QA yig‘ilishida Profil → Sozlamalar → Til orqali tanlangan tilga mos yordam ochiladi. Namuna oynasi ham mavjud.
+
+## 06.1G · 0.5.22
+
+20 nashrning 04-bobida tilni tanlash, foydalanuvchi matni va ovoz/OCR chegarasi tushuntirildi. 20 PDF qayta yig‘ildi. [Sinov](../../tests/guide-pdf-check.py) 181 sahifani ochdi va 820 bob manzilini tekshirdi. Besh nashrning 46 sahifasi kengaytirilgan tekshiruvdan o‘tdi. AR, UR, HI, JA va PT-BR 04-bob sahifalari ko‘zdan kechirildi. [Mutaxassis tahriri](QA-06.1G.md) ochiq.
 
 | Paket | Tillar | Manba, oflayn va PDF | Mazmuniy tekshiruv | PDF ko‘rinishi |
 |---|---|---|---|---|

@@ -1,11 +1,9 @@
 # Guia do usuário do AllWallet
 
-AllWallet 0.5.21 · Os nomes, produtos e valores dos exemplos são fictícios. A moeda dos exemplos é o som uzbeque (UZS).
+AllWallet 0.5.22 · Os nomes, produtos e valores dos exemplos são fictícios. A moeda dos exemplos é o som uzbeque (UZS).
 
 ## 01. Para que serve o AllWallet
 Registre receitas e despesas pessoais, divida gastos com outras pessoas e acompanhe o estoque. As sugestões de pagamento e de reposição ajudam a planejar seus próximos passos. O aplicativo não transfere dinheiro nem faz pedidos.
-
-Nesta versão de teste, o português do Brasil está disponível para prévia. Os nomes dos controles no guia estão em português e podem aparecer em outro idioma nas telas do aplicativo.
 
 ## 02. Instalar o aplicativo
 No Android, baixe o APK e o arquivo SHA-256 na página oficial da versão. Antes de instalar, compare o código SHA-256 do APK baixado com o publicado. Se forem diferentes, interrompa a instalação. Se o Android avisar que as assinaturas são incompatíveis, mantenha o aplicativo antigo e consulte o capítulo 38. Na versão web, use a opção de instalação do navegador para adicionar o aplicativo à tela inicial.
@@ -15,6 +13,8 @@ Para manter sua conta atual, abra Configurações e escolha “Adicionar e-mail 
 
 ## 04. Início e navegação
 Na tela inicial, confira o mês, o saldo, as receitas, as despesas e as transações recentes. Use a barra inferior para abrir Estoque, Grupos ou Relatórios. O botão central abre o formulário de uma nova transação.
+
+Na versão de teste, abra Perfil → Configurações → Idioma e escolha um dos 20 idiomas. Os valores e nomes digitados não mudam. A ajuda abre no idioma escolhido. Para comandos de voz e leitura de recibos, selecione separadamente uzbeque, russo ou inglês.
 
 ## 05. Carteira pessoal
 Antes de registrar uma despesa pessoal, confira se o perfil pessoal está ativo. Se uma transação não aparecer no relatório, verifique primeiro se você está consultando os dados do grupo ou os da carteira pessoal.

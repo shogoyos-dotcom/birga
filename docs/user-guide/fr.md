@@ -1,6 +1,6 @@
 # Guide d’utilisation d’AllWallet
 
-AllWallet 0.5.20 · Les noms, les articles et les montants des exemples sont fictifs. Les montants sont exprimés en soums ouzbeks (UZS).
+AllWallet 0.5.22 · Les noms, les articles et les montants des exemples sont fictifs. Les montants sont exprimés en soums ouzbeks (UZS).
 
 ## 01. À quoi sert AllWallet ?
 Enregistrez vos revenus et vos dépenses, répartissez les frais d’un groupe et suivez vos stocks. Les suggestions de règlement ou de réapprovisionnement ne déclenchent ni virement bancaire ni commande.
@@ -13,6 +13,8 @@ Dans Profil, choisissez « Ajouter une adresse e-mail et un mot de passe » pour
 
 ## 04. Accueil et navigation
 À l’accueil, vérifiez la période sélectionnée, le solde, les revenus, les dépenses et les opérations récentes. La barre du bas donne accès aux stocks, aux groupes et aux rapports. Le bouton central ouvre une nouvelle opération.
+
+Dans la version de test, ouvrez Profil → Paramètres → Langue et choisissez parmi 20 langues. Les montants et les noms saisis restent inchangés. Le guide s’ouvre dans la langue choisie. Pour les commandes vocales et la lecture des reçus, sélectionnez séparément l’ouzbek, le russe ou l’anglais.
 
 ## 05. Portefeuille personnel
 Avant d’enregistrer une dépense privée, vérifiez que le portefeuille personnel est actif. Si une opération manque dans un rapport, regardez d’abord si vous avez ouvert celui du groupe.

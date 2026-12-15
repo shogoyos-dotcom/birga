@@ -1,6 +1,6 @@
 # AllWallet kullanım kılavuzu
 
-AllWallet 0.5.21. Örneklerdeki kişiler, ürünler ve tutarlar kurgusaldır. Türkçe kılavuz, çeviri önizlemesinden çevrimdışı açılabilir. Kılavuzu açmak uygulama dilini değiştirmez.
+AllWallet 0.5.22. Örneklerdeki kişiler, ürünler ve tutarlar kurgusaldır. Türkçe kılavuz, çeviri önizlemesinden çevrimdışı açılabilir. Kılavuzu açmak uygulama dilini değiştirmez.
 
 ## 01. AllWallet hakkında
 Kişisel gelir ve giderleri kaydedin, grup harcamalarını paylaşın ve stokları izleyin. Borç kapatma veya satın alma önerisi para göndermez ve sipariş oluşturmaz.
@@ -13,6 +13,8 @@ Profilde sunulan oturum açma yöntemlerinden birini seçin. Doğrulama e-postas
 
 ## 04. Ana ekran ve gezinme
 Ana ekrandaki bakiye, gelir, gider ve son işlemleri seçili döneme göre inceleyin. Gezinme çubuğundan Stok, Gruplar ve Raporlar ekranlarını, ortadaki düğmeden yeni işlemi açın.
+
+Test sürümünde Profil → Ayarlar → Dil yolunu izleyip 20 dilden birini seçin. Tutarlar ve girdiğiniz adlar değişmez. Yardım seçilen dilde açılır. Sesli komutlar ve fiş okuma için ayrıca Özbekçe, Rusça veya İngilizce seçin.
 
 ## 05. Kişisel cüzdan
 Kişisel işlem eklemeden önce kişisel cüzdanın etkin olduğunu doğrulayın. Grup raporu ile kişisel rapor farklı kayıtlar gösterebilir.

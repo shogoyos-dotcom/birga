@@ -1,6 +1,6 @@
 # AllWallet user guide
 
-Draft for AllWallet 0.5.13. All examples use fictional people, products, and amounts.
+Draft for AllWallet 0.5.22. All examples use fictional people, products, and amounts.
 
 ## 01. About AllWallet
 Use AllWallet to record personal income and expenses, split group costs, and manage inventory. A settlement or purchase suggestion does not move money or place an order.
@@ -13,6 +13,8 @@ Open Profile and choose an available sign-in option. If you receive a verificati
 
 ## 04. Dashboard and navigation
 The dashboard shows the balance, income, expenses, and recent entries. Check the selected period. Use the navigation bar for Inventory, Groups, and Reports, or the center button for a new entry.
+
+In the QA build, open Profile → Settings → Language and choose one of 20 languages. Amounts and names you entered stay the same. Help opens in the selected language. For voice commands and receipt scanning, choose Uzbek, Russian or English separately.
 
 ## 05. Personal wallet
 Check that the personal wallet is active before adding a personal entry. Group and personal reports can show different records.

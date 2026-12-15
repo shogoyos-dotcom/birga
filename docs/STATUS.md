@@ -1,10 +1,12 @@
 # STATUS — AllWallet
 
-**QA nashri** v0.5.21 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
+**QA nashri** v0.5.22 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
-## Hozirgi bosqich
+## PHASE 06.1G · 522 QA
 
-**PHASE 06.1F.10 — v0.5.21 (521) QA.** HI, PT-BR, ID, TR uchun 4 292 ta matn tekshirildi, 3 378 tasi tuzatildi va 914 tasi saqlandi. Har tilda 35 eski qayd xeshga bog‘landi. [17 ta QA katalogida](localization/LOCALIZATION-STATUS.md) jami 18 394 xeshli matn. [20 qo‘llanma](localization/USER-GUIDE-PACKETS.md) va 820 bob. [Brauzer va PDF](../screenshots/phase06.1F.10/).
+Sozlamalar orqali 20 til faol. Ommaviy tanlov UZ, RU va EN. [1 214 kalit, 20 638 xeshli qiymat](localization/LOCALIZATION-STATUS.md). [20 qo‘llanma va PDF](localization/USER-GUIDE-PACKETS.md) 820 bobni qamraydi.
 
-Faqat UZ, RU va EN faol. AI tahriridan keyin mutaxassis tasdig‘i, ekranlarga ulash va to‘liq RTL qolgan. [520 → 521 natijalari](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.21-debug) reliz jurnalida tekshiriladi. Xiaomi ADB’da aniqlanmadi. [Oldingi bosqichlar](CHANGELOG.md).
+Mahalliy PASS — 20 til tanlovi va qayta ochish, AR/UR yo‘nalishi, zaxira, oflayn til paketi, katalog hamda PDF tekshiruvlari. [Sinov chegaralari va mutaxassislar ro‘yxati](localization/QA-06.1G.md). [521 → 522 va yakuniy CI dalillari](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.22-debug) reliz jurnalida alohida beriladi.
+
+Xiaomi ADB orqali aniqlanmadi. Kamera, haqiqiy ovoz, biometrika va ona tili mutaxassislari tasdig‘i NOT VERIFIED. [Tarix](CHANGELOG.md).

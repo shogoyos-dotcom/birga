@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng AllWallet
 
-AllWallet 0.5.20 · Tên người, mặt hàng và số tiền trong các ví dụ đều là giả định. Đơn vị tiền tệ trong các ví dụ là som Uzbekistan (UZS).
+AllWallet 0.5.22 · Tên người, mặt hàng và số tiền trong các ví dụ đều là giả định. Đơn vị tiền tệ trong các ví dụ là som Uzbekistan (UZS).
 
 ## 01. AllWallet dùng để làm gì?
 Bạn có thể ghi chép thu chi cá nhân, chia chi phí trong nhóm và theo dõi hàng tồn kho. Khi ứng dụng gợi ý trả nợ hoặc nhập thêm hàng, bạn vẫn cần tự chuyển tiền hoặc đặt hàng.
@@ -15,6 +15,8 @@ Mở Hồ sơ và chọn một phương thức đăng nhập. Nếu muốn giữ
 
 ## 04. Trang chủ và thanh điều hướng
 Trên trang chủ, kiểm tra kỳ đang chọn, số dư, các khoản thu chi và giao dịch gần đây. Dùng thanh dưới cùng để vào Kho, Nhóm hoặc Báo cáo. Nhấn nút ở giữa để tạo giao dịch.
+
+Trong bản thử nghiệm, mở Hồ sơ → Cài đặt → Ngôn ngữ và chọn một trong 20 ngôn ngữ. Số tiền và tên bạn nhập không thay đổi. Hướng dẫn sẽ mở bằng ngôn ngữ đã chọn. Với lệnh thoại và quét hóa đơn, hãy chọn riêng tiếng Uzbek, Nga hoặc Anh.
 
 ## 05. Ví cá nhân
 Trước khi ghi khoản chi riêng, kiểm tra xem bạn đã chọn ví cá nhân chưa. Nếu thiếu giao dịch trong báo cáo, hãy kiểm tra xem bạn có đang xem báo cáo của nhóm không.

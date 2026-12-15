@@ -70,7 +70,8 @@ must(!!OLD_CACHE && !!NEW_CACHE && OLD_CACHE !== NEW_CACHE,
 const DIR = join(tmpdir(), 'birga-sw-' + process.pid);
 rmSync(DIR, { recursive: true, force: true });
 mkdirSync(DIR, { recursive: true });
-['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'allwallet-180.png', 'allwallet-192.png', 'allwallet-512.png', 'allwallet-maskable.png'].forEach(f => {
+[...readdirSync('..').filter(name=>/^locale-[A-Za-z-]+\.[a-f\d]{10}\.json$/.test(name)),
+ 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'allwallet-180.png', 'allwallet-192.png', 'allwallet-512.png', 'allwallet-maskable.png'].forEach(f => {
   if (existsSync('../' + f)) copyFileSync('../' + f, join(DIR, f));
 });
 writeFileSync(join(DIR, 'config.js'), 'window.BIRGA_CONFIG={supabaseUrl:"",supabaseAnonKey:""};');

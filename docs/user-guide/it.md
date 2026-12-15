@@ -1,6 +1,6 @@
 # Guida all’uso di AllWallet
 
-AllWallet 0.5.18 · Nomi, prodotti e importi degli esempi sono di fantasia.
+AllWallet 0.5.22 · Nomi, prodotti e importi degli esempi sono di fantasia.
 
 ## 01. A cosa serve AllWallet?
 Puoi registrare entrate e uscite, dividere una spesa tra più persone e tenere sotto controllo il magazzino. I suggerimenti per saldare i debiti o riordinare i prodotti non avviano bonifici né inviano ordini.
@@ -15,6 +15,8 @@ Apri il profilo e scegli una delle modalità di accesso disponibili. Se ricevi u
 
 ## 04. Schermata iniziale e navigazione
 Controlla il periodo selezionato, il saldo, le entrate, le uscite e le operazioni recenti. Dalla barra in basso puoi passare alle operazioni, al magazzino, ai gruppi e ai report. Il pulsante centrale «+» apre il modulo per una nuova operazione.
+
+Nella versione di prova apri Profilo → Impostazioni → Lingua e scegli una delle 20 lingue. Gli importi e i nomi inseriti restano invariati. La guida si apre nella lingua scelta. Per i comandi vocali e la lettura degli scontrini scegli separatamente uzbeko, russo o inglese.
 
 ## 05. Portafoglio personale
 Prima di registrare una spesa privata, controlla di aver selezionato il profilo personale e il conto giusto. Se la spesa non compare nel report, verifica il periodo e assicurati di non avere aperto il report del gruppo.

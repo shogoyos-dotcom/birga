@@ -1,6 +1,6 @@
 # AllWallet foydalanish qo‘llanmasi
 
-Qo‘llanma loyihasi · AllWallet 0.5.13 · Misollardagi odamlar, tovarlar va summalar sun’iy.
+Qo‘llanma loyihasi · AllWallet 0.5.22 · Misollardagi odamlar, tovarlar va summalar sun’iy.
 
 ## 01. AllWallet haqida
 
@@ -17,6 +17,8 @@ Profil orqali ilovada ko‘rsatilgan kirish usulidan foydalaning. Email tasdiqla
 ## 04. Dashboard va navigatsiya
 
 Bosh sahifada balans, kirim, chiqim va so‘nggi amaliyotlarni ko‘ring. Davr filtrini tekshiring. Pastki navigatsiyadan Ombor, Guruhlar yoki Hisobotlarga o‘ting, markazdagi yangi amaliyot tugmasidan yozuv boshlang.
+
+QA versiyasida Profil → Sozlamalar → Til orqali 20 tildan birini tanlang. Til o‘zgarsa, summa va nomlar saqlanadi. Yordam yangi tilda ochiladi. Ovozli buyruq va chek uchun o‘zbek, rus yoki ingliz tilini alohida tanlang.
 
 ## 05. Shaxsiy hamyon
 

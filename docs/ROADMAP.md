@@ -6,9 +6,9 @@ Monetizatsiya va AI rejasi **alohida**:
 
 ## Davom etmoqda
 
-**PHASE 06.1F.10.** [20 tildagi oflayn qo‘llanma va PDF](localization/USER-GUIDE-PACKETS.md) 820 bobni qamraydi. Yangi 17 ta katalogda AI mazmuniy tahriri va xeshli tekshiruv bajarildi. Ommaviy tanlovda faqat UZ, RU va EN.
+**PHASE 06.1G.** [20 tildagi qo‘llanma va PDF](localization/USER-GUIDE-PACKETS.md) 820 bobni qamraydi. QA ilovasida 20 til, ommaviy tanlovda UZ, RU va EN.
 
-- [17 ta QA katalogi](localization/LOCALIZATION-STATUS.md) matnlarini ilovaning haqiqiy ekran va amallariga ulash, dinamik satrlarni ham tekshirish.
+- [Mutaxassislar uchun tekshiruv](localization/QA-06.1G.md) va kam uchraydigan dinamik xabarlarni tekshirish.
 - Ona tili mutaxassislari bilan tekshirish, ommaviy til tanlovidan oldin to‘liq interfeys va RTL oqimlari, Play materiallari.
 - Alohida QA profilida Xiaomi yangilanishi, oflayn qayta ochish, kamera va OCR, ovozli tuzatishlar hamda biometrikadan muqobil qulfga qaytish.
 

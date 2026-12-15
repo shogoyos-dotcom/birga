@@ -1,6 +1,6 @@
 # Guía de uso de AllWallet
 
-AllWallet 0.5.17 · Versión de prueba. Las personas, los productos y las cantidades de los ejemplos son ficticios.
+AllWallet 0.5.22 · Versión de prueba. Las personas, los productos y las cantidades de los ejemplos son ficticios.
 
 ## 01. Acerca de AllWallet
 Registra ingresos y gastos personales, reparte gastos de grupo y organiza el inventario. Las sugerencias de liquidación y de compra no transfieren dinero ni hacen pedidos.
@@ -13,6 +13,8 @@ Abre Perfil y selecciona una opción disponible. Si recibes un correo de verific
 
 ## 04. Inicio y navegación
 La pantalla de inicio muestra saldo, ingresos, gastos y actividad reciente. Comprueba el periodo seleccionado. Usa la barra inferior para ir a Inventario, Grupos o Informes. El botón central abre un nuevo movimiento.
+
+En la versión de prueba abre Perfil → Ajustes → Idioma y elige uno de los 20 idiomas. Los importes y nombres introducidos se conservan. La ayuda se abre en el idioma elegido. Para la voz y los recibos elige aparte uzbeko, ruso o inglés.
 
 ## 05. Cartera personal
 Antes de anotar un ingreso o un gasto, comprueba el perfil y la cuenta. La cartera personal recoge tus operaciones. Para consultar las de un grupo, abre el grupo correspondiente y revisa sus saldos.
