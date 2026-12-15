@@ -4,7 +4,7 @@
 
 Sozlamalar → Til endi 20 tilda haqiqiy interfeysni almashtiradi. Ommaviy tanlov UZ, RU, EN. Tarjima namunasi alohida. [Ko‘rsatmalar va inson tekshiruvi ro‘yxati](QA-06.1G.md).
 
-Asosiy katalog, 01–10 paketlar va ustuvor moliyaviy lug‘atga [132 kalit](ui-g.json) qo‘shildi. [2 244 ta yangi xesh](reviewed-phase06.1G.json) AI tahririga tegishli. Ona tili mutaxassislari hali tasdiqlamagan. Joriy jadval 89-test orqali yangilanadi. Quyidagi F bo‘limlari o‘sha paytdagi nashrlar tarixidir.
+Asosiy katalog, 01–10 paketlar va ustuvor moliyaviy lug‘atga [160 kalit](ui-g.json) qo‘shildi. [2 720 ta yangi xesh](reviewed-phase06.1G.json) AI tahririga tegishli. Ona tili mutaxassislari hali tasdiqlamagan. Joriy jadval 89-test orqali yangilanadi. Quyidagi F bo‘limlari o‘sha paytdagi nashrlar tarixidir.
 
 ## PHASE 06.1F.10 · HI, PT-BR, ID va TR
 
@@ -85,30 +85,30 @@ Avtomatik auditda [89-test](../../tests/89-localization-catalog.mjs) kalitlarnin
 | Tarif va xavfsizlik | Bepul sinov, to‘lov kutilishi, avtomatik uzaytirishni bekor qilish, pul qaytarilishi va huquq bekor bo‘lishi ajratildi. PIN, biometrika, guruh huquqlari, zaxira, tiklash hamda DELETE buyrug‘i tekshirildi. |
 
 <!-- localization-coverage -->
-1214 noyob UI kalit · 17 yangi til · 20638 zarur qiymat · 0 qoralama · 20638 xeshli · 0 eski qayd · 0 yetishmaydi · 0 ochiq kalit.
+1242 noyob UI kalit · 17 yangi til · 21114 zarur qiymat · 0 qoralama · 21114 xeshli · 0 eski qayd · 0 yetishmaydi · 0 ochiq kalit.
 
 | Til | Qoralama | Xeshli | Eski qayd | Shubhali | Yetishmaydi | QA interfeysi | Qo‘llanma | PDF |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| uz | — | — | — | — | 0 | 1214 | 41 bob | Mavjud |
-| ru | — | — | — | — | 0 | 1214 | 41 bob | Mavjud |
-| en | — | — | — | — | 0 | 1214 | 41 bob | Mavjud |
-| hi | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| es | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| pt-BR | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| id | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| ar | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| tr | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| fr | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| ur | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| bn | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| vi | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| de | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| ja | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| ko | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| zh-CN | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| it | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| th | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
-| fil | 0 | 1214 | 0 | 0 | 0 | 1214 | 41 bob | Mavjud |
+| uz | — | — | — | — | 0 | 1242 | 41 bob | Mavjud |
+| ru | — | — | — | — | 0 | 1242 | 41 bob | Mavjud |
+| en | — | — | — | — | 0 | 1242 | 41 bob | Mavjud |
+| hi | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| es | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| pt-BR | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| id | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| ar | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| tr | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| fr | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| ur | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| bn | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| vi | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| de | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| ja | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| ko | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| zh-CN | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| it | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| th | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
+| fil | 0 | 1242 | 0 | 0 | 0 | 1242 | 41 bob | Mavjud |
 <!-- /localization-coverage -->
 
 Jadvalni yangilash uchun `node tests/89-localization-catalog.mjs --write-status`. CI `--check-status` orqali tafovutni topadi. `--require-full` 17 tilning har biri uchun to‘liq xeshli qamrovni tekshiradi.

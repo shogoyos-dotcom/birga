@@ -1,10 +1,10 @@
 // Birga Hamyon — yig'ilgan fayl. MANBASI: src/sw.js
 // Qo'lda tahrirlamang: `python3 tools/build.py` qayta yozadi.
 // Birga Hamyon — service worker (oflayn qobiq)
-const CACHE = 'birga-0aa397fabd';
+const CACHE = 'birga-53ebe1e8ee';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
-  './app.0aa397fabd.js', './app.0aa397fabd.css',
-  './icon-192.png', './icon-512.png', './icon-180.png', './allwallet-180.png', './allwallet-192.png', './allwallet-512.png', './allwallet-maskable.png', './locale-ar.498b9f8d23.json', './locale-bn.e0e92b17eb.json', './locale-de.5de505014d.json', './locale-es.cb1c899134.json', './locale-fil.c70b2e97ed.json', './locale-fr.59753a7cdf.json', './locale-hi.811dcaf763.json', './locale-id.de3fa47f9d.json', './locale-it.077630bb57.json', './locale-ja.e3310f31f6.json', './locale-ko.cd56a65099.json', './locale-pt-BR.36f913b30a.json', './locale-th.48ecd03066.json', './locale-tr.cf59d474be.json', './locale-ur.45d9ef81b9.json', './locale-vi.29c6b2bf68.json', './locale-zh-CN.bfdc6c24d1.json'];
+  './app.53ebe1e8ee.js', './app.53ebe1e8ee.css',
+  './icon-192.png', './icon-512.png', './icon-180.png', './allwallet-180.png', './allwallet-192.png', './allwallet-512.png', './allwallet-maskable.png', './locale-ar.00035d11fc.json', './locale-bn.35dff4ee6f.json', './locale-de.ea56a904ae.json', './locale-es.d6740f7654.json', './locale-fil.5938a0ab23.json', './locale-fr.4e4d6f9068.json', './locale-hi.7b2b94e293.json', './locale-id.ed9d7f153e.json', './locale-it.1c14bfb421.json', './locale-ja.334b33b09c.json', './locale-ko.13e11cdca1.json', './locale-pt-BR.714de731fa.json', './locale-th.bd8c98eab5.json', './locale-tr.d5d3244862.json', './locale-ur.90923afa15.json', './locale-vi.a920da43ac.json', './locale-zh-CN.34764a6b96.json'];
 
 // YANGI VERSIYA TO'LIQ YUKLANMAGUNCHA eskisi ishlayveradi (PHASE 03).
 // Avval `catch` xatoni yutardi: `addAll` yarmida uzilsa ham install

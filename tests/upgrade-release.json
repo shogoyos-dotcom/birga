@@ -10,10 +10,9 @@
   "target": {
     "version": "0.5.22",
     "code": 522,
-    "tag": "allwallet-v0.5.22-debug",
+    "tag": "allwallet-v0.5.22-debug-r2",
     "apk": "signed/target/allwallet-debug.apk",
-    "commit": "0988f4bb041848f46fddc4d20112accef75a18e5",
-    "sha256": "da44e1e411c0027b1ccf088d82901abf39eea1355f1387e0a109f9b5d28d9422"
+    "revision": 2
   },
   "cleanApk": "apk-out/birga-hamyon-debug.apk",
   "packageId": "uz.birga.hamyon.debug",

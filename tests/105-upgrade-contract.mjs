@@ -21,6 +21,9 @@ for(const key of ['apiUrl','anonKey']){
   const configured=offline.replace(key+': ""',key+': "not-empty"');
   assert.throws(()=>checkOfflineConfig(configured,configured));
 }
+const revised={...target,revision:2,tag:'allwallet-v'+target.version+'-debug-r2'};
+checkRelease({...release,target:revised});
+for(const revision of [1,3,2.5,undefined])assert.throws(()=>checkRelease({...release,target:{...revised,revision}}));
 const changed=structuredClone(entries);
 changed.birga_v1.settings.lang='ru';
 const reference=verifySnapshot(changed,'contract ru','ru');

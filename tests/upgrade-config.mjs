@@ -23,7 +23,9 @@ export function checkRelease({baseline,target,packageId,certificate,guides},buil
   }
   for(const [name,app] of Object.entries({baseline,target})){
     assert.match(app.version,/^\d+\.\d+\.\d+$/);
-    assert.equal(app.tag,'allwallet-v'+app.version+'-debug');
+    // A corrective QA binary must use a distinct tag, even on the same Android version.
+    if(app.revision!==undefined)assert.ok(Number.isSafeInteger(app.revision)&&app.revision>=2);
+    assert.equal(app.tag,'allwallet-v'+app.version+'-debug'+(app.revision?'-r'+app.revision:''));
     assert.equal(app.apk,'signed/'+name+'/allwallet-debug.apk');
   }
   assert.equal(Number(build.match(/^\s*versionCode (\d+)/m)?.[1]),target.code);

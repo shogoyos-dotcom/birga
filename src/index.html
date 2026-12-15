@@ -1046,6 +1046,34 @@ function applyStyles(root){
 })();
 
 var I18N = {
+  "Faylni o‘qib bo‘lmadi — bu AllWallet zaxirasiga o‘xshamaydi.":["Не удалось прочитать файл. Похоже, это не резервная копия AllWallet.","Could not read the file. It does not appear to be an AllWallet backup."],
+  "Bu fayl AllWallet zaxirasiga o‘xshamaydi. Ichida «version» maydoni bo‘lishi kerak.":["Файл не похож на резервную копию AllWallet. В нём должно быть поле «version».","This does not look like an AllWallet backup. It must contain the “version” field."],
+  "Zaxiraning tuzilishi noto‘g‘ri — joylanmadi.":["Неверная структура резервной копии. Импорт отменён.","Invalid backup structure. Nothing was imported."],
+  "Faylda xavfli kalitlar bor (__proto__ va shunga o‘xshash) — joylanmadi.":["Файл содержит опасные ключи, например __proto__. Импорт отменён.","The file contains unsafe keys such as __proto__. Nothing was imported."],
+  "Mavjud ma‘lumotingizga tegilmadi.":["Ваши данные не изменились.","Your existing data was not changed."],
+  "Faylning SHA-256 xeshi mos kelmadi — nusxa buzilgan yoki o‘zgartirilgan.":["Хеш SHA-256 не совпадает. Копия повреждена или изменена.","SHA-256 mismatch. The backup is damaged or has been changed."],
+  "Kutilgan:":["Ожидалось:","Expected:"],
+  "Topilgan:":["Получено:","Actual:"],
+  "Bu nusxada SHA-256 xeshi yo‘q (eski zaxira) — mazmuni tekshirib bo‘lmadi.":["У этой старой резервной копии нет хеша SHA-256. Проверить содержимое не удалось.","This older backup has no SHA-256 hash. Its contents could not be verified."],
+  "Davom etilsinmi?":["Продолжить?","Continue?"],
+  "Joylanadi:":["После импорта:","After import:"],
+  "Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi. Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).":["Эта копия заменит повреждённые данные на устройстве. Копия исходных данных останется доступна для скачивания.","This backup will replace the damaged data on the device. A copy of the damaged original will remain available for download."],
+  "Bu AYNAN SHU nusxa allaqachon joylangan. Qayta joylash yozuvlarni TAKRORLAMAYDI (ustiga yoziladi), lekin keyingi o‘zgarishlaringiz yo‘qoladi.":["Вы уже импортировали эту копию. Повторный импорт перезапишет записи без дубликатов, но все последующие изменения будут потеряны.","This exact backup was already imported. Importing it again will overwrite records without creating duplicates. Changes made since then will be lost."],
+  "DIQQAT: hozirgi ma‘lumot BUTUNLAY almashtiriladi.":["Внимание! Текущие данные будут полностью заменены.","Warning! All current data will be replaced."],
+  "Hozir:":["Сейчас:","Currently:"],
+  "Bu amalni ortga qaytarib bo‘lmaydi. Avval «Nusxa olish» tugmasi bilan hozirgisini saqlab oling.":["Действие необратимо. Сначала сохраните текущие данные кнопкой «Копировать».","This cannot be undone. Use “Copy” to save your current data first."],
+  "Aniqmisiz? Quyidagi yozuvlar almashtiriladi.":["Вы уверены? Будут заменены следующие записи.","Are you sure? These records will be replaced."],
+  "Tiklash bajarilmadi — qurilma xotirasiga yozib bo‘lmadi.":["Восстановление не удалось. Не удалось записать данные на устройство.","Restore failed. Could not write to device storage."],
+  "DIQQAT: joylangandan keyingi yozuvlar soni fayldagidan farq qiladi.":["Внимание! Количество записей после импорта не совпадает с количеством в файле.","Warning! The number of imported records differs from the number in the file."],
+  "Faylda:":["В файле:","In the file:"],
+  "Qurilmada:":["На устройстве:","On the device:"],
+  "Zaxira nusxangizni saqlab qo‘ying va qaytadan urinib ko‘ring.":["Сохраните резервную копию и повторите попытку.","Keep your backup and try again."],
+  "Joylandi:":["Импортировано:","Imported:"],
+  "Xesh tekshirildi:":["Хеш проверен:","Hash verified:"],
+  "Qayta o‘qish tahrirlangan chek qiymatlarini almashtirsinmi?":["Заменить исправленные данные чека результатами повторного сканирования?","Replace your edited receipt details with the new scan results?"],
+  "Tekshirdim":["Я проверил данные","I’ve checked the details"],
+  "Noto‘g‘ri. Urinishlar soni":["Неверно. Число попыток","Incorrect. Attempts so far"],
+  "Saqlanmoqda…":["Сохранение…","Saving…"],
   "Til yuklanmadi. Qayta urinib ko‘ring.":["Язык не загрузился. Повторите попытку.","Could not load the language. Try again."],
   "Hisob va xavfsizlik":["Аккаунт и безопасность","Account and security"],
   "Xizmatlar":["Сервисы","Services"],
@@ -12912,7 +12940,13 @@ function stateCounts(st){
   c.any = !!(c.tx || c.acc || c.cat || c.items || c.stock);
   return c;
 }
-function countsText(c){
+function countsText(c,locale){
+  if(locale&&locale!=='uz'){
+    var format=new Intl.NumberFormat(locale);
+    function count(key,n){return message(key,locale)+': '+isolateNumber(format.format(n));}
+    return [count('Amaliyotlar',c.tx),count('Hisoblar',c.acc),count('Kategoriyalar',c.cat),
+            count('Tovarlar',c.items),count('Tovar harakatlari',c.stock)].join(' · ');
+  }
   return c.tx + ' ta amaliyot, ' + c.acc + ' ta hisob, ' + c.cat + ' ta kategoriya, '
        + c.items + ' ta tovar, ' + c.stock + ' ta ombor harakati';
 }
@@ -13091,30 +13125,40 @@ function openDataIO(){
    esa natijani SOLISHTIRISH. Bir qadam yiqilsa — eski ma‘lumot
    joyida qoladi (PHASE 04 E). */
 function importBackup(raw){
+  function rejectImport(reason,original){
+    if(lang()==='uz')return alert(original);
+    window.alert(tr(reason)+'\n\n'+tr('Mavjud ma‘lumotingizga tegilmadi.'));
+  }
   if(!raw.trim()){ alert('Avval nusxani joylang.'); return; }
   if(raw.length > MAX_IMPORT){ alert('Fayl juda katta — bu zaxira nusxaga o‘xshamaydi.'); return; }
   var bk = readBackup(raw);
   if(!bk){
-    alert('Faylni o‘qib bo‘lmadi — bu AllWallet zaxirasiga o‘xshamaydi.\n\nMavjud ma‘lumotingizga tegilmadi.');
+    rejectImport('Faylni o‘qib bo‘lmadi — bu AllWallet zaxirasiga o‘xshamaydi.', 'Faylni o‘qib bo‘lmadi — bu AllWallet zaxirasiga o‘xshamaydi.\n\nMavjud ma‘lumotingizga tegilmadi.');
     return;
   }
   var obj = bk.data;
   /* ---- TEKSHIRUV: avval hamma narsa, keyin yozish ---- */
   if(typeof obj !== 'object' || Array.isArray(obj) || !obj.version){
-    alert('Bu fayl AllWallet zaxirasiga o‘xshamaydi.\n\nIchida «version» maydoni bo‘lishi kerak. Mavjud ma‘lumotingizga tegilmadi.');
+    rejectImport('Bu fayl AllWallet zaxirasiga o‘xshamaydi. Ichida «version» maydoni bo‘lishi kerak.', 'Bu fayl AllWallet zaxirasiga o‘xshamaydi.\n\nIchida «version» maydoni bo‘lishi kerak. Mavjud ma‘lumotingizga tegilmadi.');
     return;
   }
   if(badShape(obj)){
-    alert('Zaxiraning tuzilishi noto‘g‘ri — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
+    rejectImport('Zaxiraning tuzilishi noto‘g‘ri — joylanmadi.', 'Zaxiraning tuzilishi noto‘g‘ri — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
     return;
   }
   if(hasBadKeys(obj)){
-    alert('Faylda xavfli kalitlar bor (__proto__ va shunga o‘xshash) — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
+    rejectImport('Faylda xavfli kalitlar bor (__proto__ va shunga o‘xshash) — joylanmadi.', 'Faylda xavfli kalitlar bor (__proto__ va shunga o‘xshash) — joylanmadi.\n\nMavjud ma‘lumotingiz o‘z joyida qoldi.');
     return;
   }
   /* ---- KANONIK XESH: fayl buzilmaganini ISBOTLAYDI ---- */
   sha256Hex(canonJson(obj), function(got){
     if(bk.sha && got && got !== bk.sha){
+      if(lang()!=='uz'){
+        window.alert(tr('Faylning SHA-256 xeshi mos kelmadi — nusxa buzilgan yoki o‘zgartirilgan.')+'\n\n'
+          +tr('Kutilgan:')+' '+isolateNumber(String(bk.sha).slice(0,16))+'…\n'
+          +tr('Topilgan:')+' '+isolateNumber(got.slice(0,16))+'…\n\n'+tr('Mavjud ma‘lumotingizga tegilmadi.'));
+        return;
+      }
       alert('Faylning SHA-256 xeshi mos kelmadi — nusxa buzilgan yoki o‘zgartirilgan.\n\n'
           + 'Kutilgan: ' + bk.sha.slice(0,16) + '…\nTopilgan: ' + got.slice(0,16) + '…\n\n'
           + 'HECH NARSA joylanmadi, mavjud ma‘lumotingiz o‘z joyida qoldi.');
@@ -13126,18 +13170,26 @@ function importBackup(raw){
 }
 
 function applyImport(obj, sha, noSha){
+  // Keep prompts in the language in which the import began, even if
+  // restoring preferences changes the UI. Do not translate interpolated data.
+  var locale=lang(), localized=locale!=='uz';
+  function label(key){return message(key,locale);}
+  var noHash=label('Bu nusxada SHA-256 xeshi yo‘q (eski zaxira) — mazmuni tekshirib bo‘lmadi.');
+  var warning=noSha?'\n\n'+noHash:'';
+  var proceed='\n\n'+label('Davom etilsinmi?');
   /* ---- OGOHLANTIRISH: nima o‘rnini nima egallaydi ---- */
   var was = stateCounts(state), will = stateCounts(obj);
   var wasCash = walletTotal();
+  var after=label('Joylanadi:')+' '+countsText(will,locale);
   /* XESHSIZ nusxa — mazmunini tekshirib bo‘lmadi, shuning uchun
      hisob BO‘SH bo‘lsa ham bir marta so‘raymiz (PHASE 04 E). */
   if(noSha && !bootIssue && !was.any){
-    if(!confirm('Bu nusxada SHA-256 xeshi yo‘q (eski zaxira) — mazmuni '
+    if(!window.confirm(localized?noHash+'\n\n'+after+proceed:'Bu nusxada SHA-256 xeshi yo‘q (eski zaxira) — mazmuni '
               + 'tekshirib bo‘lmadi.\n\nJoylanadi: ' + countsText(will)
               + '\n\nDavom etilsinmi?')) return;
   }
   if(bootIssue){
-    if(!confirm('Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi.\n\n'
+    if(!window.confirm(localized?label('Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi. Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).')+'\n\n'+after+warning+proceed:'Qurilmadagi buzilgan yozuv o‘rniga shu nusxa joylanadi.\n\n'
               + 'Buzilgan aslning nusxasi saqlanib qoladi («Buzilgan nusxani yuklab olish»).\n\n'
               + 'Joylanadi: ' + countsText(will) + noSha + '\n\nDavom etilsinmi?')) return;
   }else if(was.any){
@@ -13145,15 +13197,19 @@ function applyImport(obj, sha, noSha){
        almashtiradi (qo‘shmaydi), ya‘ni takrorlanish BO‘LMAYDI; lekin
        foydalanuvchi bekorga qayta yozmasin. */
     var same = sha && state.settings && state.settings.lastImport === sha;
-    if(same && !confirm('Bu AYNAN SHU nusxa allaqachon joylangan.\n\n'
+    if(same && !window.confirm(localized?label('Bu AYNAN SHU nusxa allaqachon joylangan. Qayta joylash yozuvlarni TAKRORLAMAYDI (ustiga yoziladi), lekin keyingi o‘zgarishlaringiz yo‘qoladi.')+proceed:'Bu AYNAN SHU nusxa allaqachon joylangan.\n\n'
               + 'Qayta joylash yozuvlarni TAKRORLAMAYDI (ustiga yoziladi), '
               + 'lekin keyingi o‘zgarishlaringiz yo‘qoladi.\n\nDavom etilsinmi?')) return;
-    if(!confirm('DIQQAT: hozirgi ma‘lumot BUTUNLAY almashtiriladi.\n\n'
+    if(!window.confirm(localized?label('DIQQAT: hozirgi ma‘lumot BUTUNLAY almashtiriladi.')+'\n\n'
+              +label('Hozir:')+' '+countsText(was,locale)+'\n'+after+'\n\n'
+              +label('Bu amalni ortga qaytarib bo‘lmaydi. Avval «Nusxa olish» tugmasi bilan hozirgisini saqlab oling.')+warning+proceed:'DIQQAT: hozirgi ma‘lumot BUTUNLAY almashtiriladi.\n\n'
               + 'Hozir: ' + countsText(was) + '\n'
               + 'Bo‘ladi: ' + countsText(will) + '\n\n'
               + 'Bu amalni ortga qaytarib bo‘lmaydi. Avval «Nusxa olish» tugmasi bilan hozirgisini saqlab oling.'
               + noSha + '\n\nDavom etilsinmi?')) return;
-    if(!confirm('Aniqmisiz?\n\n' + was.tx + ' ta amaliyot va ' + was.stock
+    if(!window.confirm(localized?label('Aniqmisiz? Quyidagi yozuvlar almashtiriladi.')+'\n\n'
+              +label('Amaliyotlar')+': '+fmtNum(was.tx)+'\n'
+              +label('Tovar harakatlari')+': '+fmtNum(was.stock):'Aniqmisiz?\n\n' + was.tx + ' ta amaliyot va ' + was.stock
               + ' ta ombor harakati o‘rniga yangisi yoziladi.')) return;
   }
   /* ---- YOZISH: BITTA TRANZAKSIYADA (PHASE 04 D/E) ----
@@ -13174,7 +13230,7 @@ function applyImport(obj, sha, noSha){
   if(!okWrite){
     try{ if(prevRaw != null) ST.set(STORE_KEY, prevRaw); }catch(e){}
     state = prevState; bootIssue = prevIssue;
-    alert('Tiklash bajarilmadi — qurilma xotirasiga yozib bo‘lmadi.\n\nEski ma‘lumotingiz o‘z joyida qoldi.');
+    window.alert(localized?label('Tiklash bajarilmadi — qurilma xotirasiga yozib bo‘lmadi.')+'\n\n'+label('Mavjud ma‘lumotingizga tegilmadi.'):'Tiklash bajarilmadi — qurilma xotirasiga yozib bo‘lmadi.\n\nEski ma‘lumotingiz o‘z joyida qoldi.');
     return;
   }
   if(bootIssue){ try{ keepBroken(prevRaw); }catch(e){} bootIssue = null; }
@@ -13189,12 +13245,18 @@ function applyImport(obj, sha, noSha){
               && now.items === will.items && now.stock === will.stock;
   closeModal(); go('home');
   if(!okCounts){
-    alert('DIQQAT: joylangandan keyingi yozuvlar soni fayldagidan farq qiladi.\n\n'
+    window.alert(localized?label('DIQQAT: joylangandan keyingi yozuvlar soni fayldagidan farq qiladi.')+'\n\n'
+        +label('Faylda:')+' '+countsText(will,locale)+'\n'
+        +label('Qurilmada:')+' '+countsText(now,locale)+'\n\n'
+        +label('Zaxira nusxangizni saqlab qo‘ying va qaytadan urinib ko‘ring.'):'DIQQAT: joylangandan keyingi yozuvlar soni fayldagidan farq qiladi.\n\n'
         + 'Faylda: ' + countsText(will) + '\nQurilmada: ' + countsText(now) + '\n\n'
         + 'Zaxira nusxangizni saqlab qo‘ying va qaytadan urinib ko‘ring.');
     return;
   }
-  alert('Joylandi: ' + countsText(now) + '.\n\n'
+  window.alert(localized?label('Joylandi:')+' '+countsText(now,locale)+'\n\n'
+      +label('Pul qoldig‘i')+': '+fmtMoney(wasCash)+' → '+fmtMoney(walletTotal())+'\n'
+      +(sha&&!noSha?label('Xesh tekshirildi:')+' '+isolateNumber(sha.slice(0,16))+'…':noHash)
+      :'Joylandi: ' + countsText(now) + '.\n\n'
       + 'Pul qoldig‘i: ' + fmtMoney(wasCash) + ' → ' + fmtMoney(walletTotal()) + '.'
       + (sha ? '\nXesh tekshirildi: ' + sha.slice(0,16) + '…'
              : '\nDIQQAT: nusxada xesh yo‘q edi — mazmuni tekshirilmadi.'));
@@ -15934,7 +15996,8 @@ function lockShow(){
     lockHash(v, cfg.salt, function(h){
       if(h === cfg.hash){ lockHide(); return; }
       tries++; pin = '';
-      draw(tries >= 3 ? ('Noto‘g‘ri · '+tries+' marta urindingiz') : 'Noto‘g‘ri — qaytadan', true);
+      draw(tries >= 3 ? (lang()==='uz' ? 'Noto‘g‘ri · '+tries+' marta urindingiz'
+        : tr('Noto‘g‘ri. Urinishlar soni')+': '+fmtNum(tries)) : 'Noto‘g‘ri — qaytadan', true);
     });
   };
   draw();
