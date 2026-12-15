@@ -93,7 +93,9 @@ def current_text(file, reader, code):
                 if '/DescendantFonts' in font:
                     font = font['/DescendantFonts'][0].get_object()
                 assert any(f'/FontFile{x}' in font['/FontDescriptor'] for x in ['', '2', '3']), code
-            if code in {'th','ar','ur','bn'}:
+            # Devanagari clusters (for example में) use ActualText too.
+            # Simple glyph extraction loses vowel marks or inserts NULs.
+            if code in {'th','ar','ur','bn','hi'}:
                 pages.append(compact(shaped_text(page, layout.chars, code in {'ar','ur'})))
                 continue
             raw = page.extract_text()
@@ -138,7 +140,7 @@ for code in manifest:
     if code in {'ja','ko','zh-CN'}:
         chars = lambda s:re.findall(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]',s)
         assert chars(''.join(texts[2:]))==chars(body), code
-    if code in current or code in {'th','ar','ur','it','fil','es','ja','ko','zh-CN','fr','bn','vi','de'}:
+    if code in current or code not in {'uz','ru','en'}:
         if code in current:
             assert edition==release['target']['version'], code
         reference = rtl_reference if code in {'ar','ur'} else compact

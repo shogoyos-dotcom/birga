@@ -1,135 +1,154 @@
-# Guia de usuário AllWallet
+# Guia do usuário do AllWallet
 
-Draft para AllWallet 0.5.14. Todos os exemplos usam pessoas, produtos e quantidades ficcionais.
+AllWallet 0.5.21 · Os nomes, produtos e valores dos exemplos são fictícios. A moeda dos exemplos é o som uzbeque (UZS).
 
-## 01. Sobre o AllWallet
-Registre receitas e despesas pessoais, divida gastos de grupo e acompanhe o estoque. Uma sugestão de pagamento ou compra não transfere dinheiro nem faz pedidos.
+## 01. Para que serve o AllWallet
+Registre receitas e despesas pessoais, divida gastos com outras pessoas e acompanhe o estoque. As sugestões de pagamento e de reposição ajudam a planejar seus próximos passos. O aplicativo não transfere dinheiro nem faz pedidos.
+
+Nesta versão de teste, o português do Brasil está disponível para prévia. Os nomes dos controles no guia estão em português e podem aparecer em outro idioma nas telas do aplicativo.
 
 ## 02. Instalar o aplicativo
-Baixe o APK Android e o arquivo SHA-256 no lançamento oficial. Se as assinaturas forem diferentes, faça e verifique um backup no aplicativo antigo antes de prosseguir. Em um navegador compatível, instale a PWA para adicionar o aplicativo à tela inicial.
+No Android, baixe o APK e o arquivo SHA-256 na página oficial da versão. Antes de instalar, compare o código SHA-256 do APK baixado com o publicado. Se forem diferentes, interrompa a instalação. Se o Android avisar que as assinaturas são incompatíveis, mantenha o aplicativo antigo e consulte o capítulo 38. Na versão web, use a opção de instalação do navegador para adicionar o aplicativo à tela inicial.
 
-## 03. Entrar ou criar uma conta
-Abra o Perfil e escolha um método de acesso. Se receber um e-mail de verificação, confira o endereço e siga o link. Faça uma cópia dos registros locais antes de trocar de dispositivo.
+## 03. Criar uma conta ou entrar
+Para manter sua conta atual, abra Configurações e escolha “Adicionar e-mail e senha”. Confira o endereço e siga o link de verificação enviado por e-mail. Ao escolher “Entrar em uma conta existente”, você muda de conta e deixa de ver os grupos da anterior. Faça backup dos dados locais antes de trocar de aparelho.
 
-## 04. Painel e navegação
-O painel mostra saldo, receitas, despesas e lançamentos recentes. Confira o período selecionado. Use a barra de navegação para abrir Estoque, Grupos e Relatórios ou o botão central para adicionar um lançamento.
+## 04. Início e navegação
+Na tela inicial, confira o mês, o saldo, as receitas, as despesas e as transações recentes. Use a barra inferior para abrir Estoque, Grupos ou Relatórios. O botão central abre o formulário de uma nova transação.
 
 ## 05. Carteira pessoal
-Confira se a carteira pessoal está ativa antes de lançar uma despesa ou receita pessoal. Relatórios pessoais e do grupo podem mostrar registros diferentes.
+Antes de registrar uma despesa pessoal, confira se o perfil pessoal está ativo. Se uma transação não aparecer no relatório, verifique primeiro se você está consultando os dados do grupo ou os da carteira pessoal.
 
 ## 06. Contas de dinheiro e cartão
-Acesse Perfil → Contas → Adicionar. Dê a cada conta um nome reconhecível. No lançamento, selecione a conta de onde o dinheiro saiu ou em que de fato entrou.
+Em Perfil → Contas, toque em “Adicionar” e dê um nome diferente a cada conta. Ao registrar uma compra, selecione a conta usada no pagamento. Por exemplo, escolha “Dinheiro em espécie” se pagou em dinheiro, mesmo que costume usar o cartão.
 
 ## 07. Receitas e despesas
-No novo lançamento, confira o tipo, o valor, a data e a conta antes de salvar. Partindo do zero, receitas de UZS 5.000.000 menos despesas de UZS 1.500.000 deixam um saldo de UZS 3.500.000.
+Escolha “Receita” para o dinheiro recebido ou “Despesa” para o dinheiro gasto. Confira o valor, a data e a conta antes de tocar em “Salvar”. Com saldo inicial zero, uma receita de UZS 5.000.000 e uma despesa de UZS 1.500.000 deixam UZS 3.500.000 na conta.
 
 ## 08. Categorias e moedas
-Em Perfil → Categorias, gerencie categorias de receitas e despesas. O botão de adição ao lado da categoria permite criar uma opção sem fechar o formulário. Reutilize categorias existentes quando apropriado. Alterar a moeda nas Configurações não converte os valores registrados.
+Gerencie as categorias de receitas e despesas em Perfil → Categorias. Para criar uma categoria sem fechar o formulário de transação, toque em “+” ao lado do campo. Em Configurações, mudar a moeda altera o símbolo exibido e mantém os valores originais. Compare transações na mesma moeda.
 
 ## 09. Teclado da calculadora
-Toque no campo de valor, quantidade ou preço para abrir o teclado numérico. Digite a expressão e toque em =. Por exemplo, 100.000 × 5 = 500.000. Confirme para preencher o campo e salve o lançamento separadamente.
+Toque no campo de valor, quantidade ou preço. Digite, por exemplo, 100000 × 5 e toque em “=”. Confira o resultado de 500.000 e confirme para preencher o campo. Depois, salve a transação.
 
-## 10. Crie um grupo
-Abra grupos, crie um grupo e dê-lhe um nome. Verifique se é um grupo em nuvem se outras pessoas precisam de acesso. Verifique o título da tela antes de gravar um custo.
+## 10. Criar um grupo
+Em Grupos, toque em “+” e dê um nome ao grupo. Para trabalhar com outras pessoas, confira se aparece o símbolo de nuvem. Antes de lançar uma despesa, verifique o nome do grupo no alto da tela.
 
-## 11. Convidar os membros do grupo
-Abra a lista de membros do grupo na nuvem e use a ação de convite disponível. Envie o convite à pessoa desejada e confirme que ela aparece na lista.
+## 11. Convidar membros
+Como proprietário do grupo na nuvem, abra “Membros” e toque em “Membro + convite”. Informe o nome e envie o link apenas à pessoa convidada. Cada link vale para uma pessoa. Quando ela entrar, confira o nome e as permissões na lista de membros.
 
-## 12. Permissões Membros
-Verifique a lista de membros do grupo para ver quem é o proprietário do grupo. Pergunte ao proprietário sobre quais ações o seu papel não pode acessar.
+## 12. Permissões dos membros
+O proprietário e os membros com permissão de edição podem gerenciar o estoque e o caixa do grupo. Em “Permissões”, o proprietário pode marcar “Consulta o estoque” para um membro com acesso somente para visualização. Essa opção permite ver produtos, saldos e movimentações. Para alterar o estoque ou acessar o caixa, peça ao proprietário permissão para editar.
 
 ## 13. Dividir uma despesa do grupo
-Adicione um lançamento ao grupo e escolha quem pagou e quem participou da despesa. Confira se a soma das partes corresponde ao total antes de salvar.
+Em “Quem pagou”, selecione quem fez o pagamento. Escolha como dividir a despesa e marque quem participa. Uma conta de UZS 150.000 dividida igualmente entre três pessoas dá UZS 50.000 por pessoa. Para dividir por valores individuais, informe, por exemplo, UZS 80.000, 40.000 e 30.000. Confira se a soma corresponde ao total.
 
-## 14. Smart Debt e quitação de dívidas
-Confira quem paga, quem recebe e a moeda de cada sugestão. Ali tem UZS 60.000 a receber, e Dilnoza, UZS 40.000. Bek e Lola devem UZS 30.000 cada, e Otabek deve UZS 40.000. Bek e Lola podem pagar a Ali, e Otabek, a Dilnoza. Confirme somente depois do pagamento real.
+## 14. Smart Debt e pagamentos parciais
+“Eu devo” mostra quanto você precisa pagar. “Tenho a receber” mostra quanto outras pessoas devem a você. Se Bek e Lola devem UZS 30.000 cada a Ali, ele tem UZS 60.000 a receber. Confira quem paga, quem recebe e a moeda de cada sugestão. Confirme o acerto somente depois do pagamento.
 
-No Caixa do grupo, registre o valor realmente pago. Pagamentos parciais deixam saldo em aberto. Se estiver sem conexão, reabra o rascunho salvo e tente de novo depois de se reconectar.
+Em uma compra pelo caixa do grupo de UZS 1.000.000, escolha “Pagamento parcial” se pagou apenas UZS 400.000. Informe esse valor em “Valor efetivamente pago”. Saem UZS 400.000 do caixa e restam UZS 600.000 a pagar. Abra a movimentação para registrar o pagamento seguinte. Se a confirmação falhar, confira o saldo e reenvie o mesmo rascunho quando a conexão voltar.
 
-## 15. Inventário pessoal e de grupo
-Verifique o perfil ativo ao abrir o inventário. Produtos com o mesmo nome podem ter balanços de estoque separados em diferentes inventários.
+## 15. Estoque pessoal e estoque do grupo
+Confira o perfil ativo e o estoque selecionado. “Meu estoque” fica no aparelho e continua privado quando você entra em um grupo. Apenas membros autorizados veem o estoque do grupo. Produtos de mesmo nome podem ter saldos diferentes em cada estoque. O caixa do grupo é separado da carteira pessoal.
 
-## 16. Criar um produto
-Em Estoque, abra o formulário de produto adicional e entre o nome e unidade. Busque a lista primeiro para evitar um produto duplicado.
+## 16. Adicionar um produto
+Em Estoque, busque o produto pelo nome para evitar duplicatas. Se não o encontrar, toque em “Adicionar produto” e informe o nome e a unidade de medida. Preencha “Estoque mínimo” para receber um aviso quando a quantidade atingir esse limite.
 
 ## 17. Entrada e saída de estoque
-Selecione produto, quantidade, preço e data. A entrada de 100.000 etiquetas térmicas a UZS 5 por unidade custa UZS 500.000. A venda de 20.000 deixa 80.000 unidades em estoque se não houver devoluções.
+Na entrada ou saída, confira o produto, a data, a quantidade e o preço unitário. Comprar 100.000 etiquetas térmicas a UZS 5 cada custa UZS 500.000. Após a venda de 20.000 etiquetas, restam 80.000.
 
-Duas unidades a UZS 10.000 somam UZS 20.000. Ao trocar para o produto de UZS 15.000, o total sugerido e o pagamento integral passam a UZS 30.000. O preço digitado e o pagamento parcial são mantidos.
+No grupo, “Apenas saldo em estoque” altera só a quantidade. Para registrar também o dinheiro, selecione “Compra pelo caixa” ou “Venda pelo caixa”. Escolha “Pagamento integral”, “Pagamento parcial” ou “A prazo”, conforme o valor efetivamente pago.
 
-## 18. Custo e lucro pelo FIFO
-O FIFO atribui às saídas o custo das compras mais antigas disponíveis. Nas vendas parciais, distribui o custo arredondado de cada lote; a última venda absorve o custo restante. Vender 20.000 etiquetas a UZS 8 gera UZS 160.000 de receita, UZS 100.000 de custo e UZS 60.000 de lucro bruto. Desconte as despesas operacionais aplicáveis para estimar o lucro líquido. O estorno integral reduz as vendas ou compras líquidas na data do estorno. O Caixa do grupo mostra o valor efetivamente devolvido.
+Para duas unidades, se a troca de produto mudar o preço sugerido de UZS 10.000 para UZS 15.000, o total e o pagamento integral passam de UZS 20.000 para UZS 30.000. Confira os preços digitados e os pagamentos parciais, que são mantidos.
 
-## 19. Devolução de produtos
-Confira o movimento original, a quantidade devolvida e o estoque. Compare os relatórios depois da devolução. Um estorno integral desfaz o efeito do lançamento sobre o estoque e a venda. No caixa, informe o valor efetivamente reembolsado. Um reembolso parcial pode deixar um saldo a pagar.
+## 18. Custo e lucro pelo método FIFO
+O método FIFO segue a ordem de entrada. Para calcular o custo da venda, o aplicativo usa primeiro os lotes mais antigos disponíveis. Nas vendas parciais, o custo arredondado de cada lote é distribuído entre as vendas. A última absorve o valor restante.
 
-## 20. Leitor de código de barras
-Enquadre todo o código de barras no leitor de Estoque. Se a leitura falhar, melhore a iluminação ou procure o produto na lista. Preserve os zeros à esquerda.
+A venda de 20.000 etiquetas a UZS 8 cada gera UZS 160.000 de receita. O custo pelo método FIFO é de UZS 100.000. A diferença de UZS 60.000 é o lucro bruto. Desconte as despesas operacionais marcadas para estimar o lucro líquido.
+
+## 19. Devoluções, estornos e reembolsos
+Em “Caixa do grupo”, abra a movimentação original e confira o produto e a quantidade. O estorno integral inverte a movimentação de estoque e reduz as compras ou vendas líquidas na data do estorno. A devolução de uma venda aparece como “Devolução do cliente”. A de uma compra aparece como “Devolução ao fornecedor”.
+
+Em “Valor reembolsado”, informe somente o que já foi devolvido, até o limite pago. Se não houve reembolso, informe 0. Toque em “Confirmar estorno” e confira o estoque e o saldo devedor. Um reembolso parcial pode deixar uma dívida em aberto.
+
+## 20. Ler um código de barras
+Abra Relatórios → Ferramentas inteligentes → Código de barras. Enquadre o código inteiro no leitor. Se a leitura falhar, melhore a iluminação ou digite o código sem retirar os zeros à esquerda. Antes de vincular o código, confira se o produto está correto.
 
 ## 21. Relatórios e gráficos
-Selecione o período de relatório, moeda e os filtros disponíveis de inventário ou categoria. Use os mesmos filtros ao comparar o gráfico e a tabela.
+Selecione o período e a moeda. O relatório inclui as datas de início e fim. Os saldos atuais e as dívidas calculadas com base em todo o histórico independem desse período. Ao comparar uma tabela com o gráfico correspondente, use os mesmos filtros de estoque e categoria.
 
-## 22. Exportar CSV, XLSX ou PDF
-Filtre o relatório e escolha um formato. Acima do limite de 2.500 linhas do PDF, use XLSX ou CSV ou reduza o período. Compare os totais exportados com o relatório antes de compartilhar.
+## 22. Exportar em CSV, XLSX ou PDF
+Em Relatórios → Ferramentas inteligentes, abra “Exportação de relatórios”. Aplique os filtros e escolha o formato em “Formato de arquivo”. O PDF aceita até 2.500 linhas. Para relatórios maiores, reduza o período ou escolha XLSX ou CSV. Antes de compartilhar, compare os totais do arquivo com os da tela.
 
 ## 23. AI Smart Check
-Em um novo lançamento do grupo, abra o AI Smart Check. Fotografe o comprovante ou escolha uma imagem da galeria, recorte o fundo e faça a leitura local. Compare o rascunho com o comprovante e corrija campos incorretos.
+Em uma nova despesa de grupo, abra o AI Smart Check. Fotografe o recibo ou escolha uma imagem da galeria. O aparelho processa localmente a imagem e o texto reconhecido por OCR. Compare os itens, as quantidades, os preços e o total com o recibo. Se necessário, use “Recortar imagem” e repita a leitura.
 
-Quatro pessoas pedem pratos de UZS 40.000, 30.000, 20.000 e 10.000 e dividem um prato de UZS 20.000. As partes antes da taxa de serviço são 45.000, 35.000, 25.000 e 15.000. Uma taxa de 10% sem desconto soma 12.000. Dividida igualmente, acrescenta 3.000 por pessoa. Se for proporcional, acrescenta 4.500, 3.500, 2.500 e 1.500.
+Marque quem consumiu cada prato. Quatro pessoas pedem pratos de UZS 40.000, 30.000, 20.000 e 10.000 e dividem outro de UZS 20.000. Antes da taxa de serviço, as partes são UZS 45.000, 35.000, 25.000 e 15.000. Sem desconto, a taxa de 10% soma UZS 12.000. Em partes iguais, cada pessoa acrescenta UZS 3.000 à sua parte. Na divisão proporcional, os acréscimos são UZS 4.500, 3.500, 2.500 e 1.500.
 
-Se houver desconto, confira se a taxa incide antes ou depois dele. Na divisão igual da taxa sem desconto, se as duas primeiras pessoas pagaram 80.000 e 52.000, devem receber 32.000 e 14.000. As outras devem 28.000 e 18.000. Informe os pagamentos reais, marque a confirmação de revisão e salve. A leitura local começa assim que a imagem estiver pronta.
+Se houver desconto, confira se a taxa incide antes ou depois dele. No exemplo sem desconto, com a taxa dividida igualmente, as duas primeiras pessoas pagaram UZS 80.000 e 52.000. Elas têm a receber UZS 32.000 e 14.000. As outras devem UZS 28.000 e 18.000. Em “Pagamentos efetuados”, informe quanto cada pessoa pagou. A soma deve ser igual ao total do recibo. Marque a confirmação de revisão e toque em “Confirmar e salvar”.
 
 ## 24. AI Voice
-Autorize o microfone no formulário e descreva o lançamento. O reconhecimento depende do dispositivo e do idioma. Antes de confirmar, confira o valor, a conta e o tipo. Separe os nomes dos membros por vírgulas ou por “e”. Se o pagador não for identificado ou houver nomes iguais, escolha a pessoa correta na lista antes de salvar.
+Toque no microfone do formulário e autorize o acesso. Escolha um idioma compatível. Se o reconhecimento local estiver indisponível, digite o texto. O serviço do Android pode enviar o áudio pela internet. Use essa opção somente se concordar com o envio.
 
-## 25. Assistente Financeiro
-Abre a análise para o período e moeda relevantes. Compare o resultado com o relatório. Se o resultado não for claro, consulte os filtros e use o relatório padrão.
+Dite o tipo de transação, o valor e a conta. Toque em “Pausa” para interromper o ditado e em “Retomar” para continuar. Use “Desfazer a última alteração” para corrigir a entrada mais recente. Em grupos, diga os nomes dos participantes separadamente. Se o pagador não for identificado ou houver nomes iguais, selecione a pessoa na lista. Confira o rascunho antes de salvar.
+
+## 25. Assistente de IA
+Em Relatórios, abra “Assistente de IA”. Escolha o período e a moeda da análise. Faça uma pergunta em um idioma compatível e abra “Como foi feito o cálculo?” para conferir os dados usados. Se o valor divergir do relatório, confira o perfil e os filtros. Uma simulação de economia não garante o resultado.
 
 ## 26. AI Business
-Confira o estoque e o período ao analisar vendas, custo das mercadorias e despesas operacionais. Mantenha as despesas pessoais separadas. Se os dados locais estiverem incompletos, aguarde a sincronização.
+Em Relatórios, abra “AI Business” e selecione o estoque e o período. Compare a receita de vendas com o custo das mercadorias vendidas e as despesas operacionais. Marque apenas as despesas do negócio para calcular o lucro líquido estimado. Se os registros locais estiverem incompletos, aguarde a sincronização.
 
-## 27. Orçamento inteligente
-Estabelecer um orçamento mensal e limites por categoria. Para um limite de UZS 1.000.000, UZS 500.000, UZS 800.000 e UZS 1.000.000 representam os limites de 50%, 80%, e 100%. Um alerta ajuda você a revisar os gastos.
+## 27. Orçamento mensal
+Abra Relatórios → Ferramentas inteligentes → Smart Budget. Defina o limite mensal geral e os limites por categoria. Para um orçamento de UZS 1.000.000, os avisos de 50%, 80% e 100% correspondem a gastos de UZS 500.000, 800.000 e 1.000.000. Use os avisos para rever as despesas. Você ainda poderá registrar gastos.
 
-## 28. Objetivos de poupança
-Insira uma quantia-alvo e uma data-alvo quando disponível. economizar UZS 500.000 cada mês alcançaria UZS 3.000.000 em cerca de seis meses a partir de zero. Compare a estimativa com economias reais.
+## 28. Meta de economia
+Em Smart Budget, abra “Meta de economia” e escolha “Nova meta”. Informe o nome, o valor da meta, quanto já economizou e quanto pretende guardar por mês. Partindo de zero e guardando UZS 500.000 por mês, você atingiria UZS 3.000.000 em seis meses. Atualize o valor economizado para acompanhar o prazo estimado.
 
-## 29. Compras Inteligentes
-Revise a taxa de vendas, estoque atual, estoque mínimo, e demanda estimada em 7, 14, e 30 dias. Em 20 unidades por dia, as demandas estimadas são 140, 280, e 600 unidades. Com 100 unidades em mão e 30 para manter em reserva, a estimativa de planejamento de sete dias é 70 mais. Decida se pedir por si mesmo.
+## 29. Planejar a reposição de estoque
+Abra Relatórios → Ferramentas inteligentes → Smart Purchase. Com vendas constantes de 20 unidades por dia, a demanda estimada para 7, 14 e 30 dias é de 140, 280 e 600 unidades. A lista de compras considera também o estoque mínimo. Para cobrir sete dias e manter 30 unidades de reserva, com 100 em estoque, a sugestão é de 140 + 30 − 100 = 70 unidades. Você decide se faz o pedido.
 
 ## 30. Lembretes de pagamentos recorrentes
-Defina a frequência e a data. No vencimento, adie o lembrete ou confirme um pagamento realizado. Se houver interrupção, consulte os lançamentos antes de confirmar novamente.
+Em Relatórios → Ferramentas inteligentes, abra “Pagamentos recorrentes”. Informe o nome do pagamento, a data e a frequência. No vencimento, toque em “Adiar por um dia” ou, se já tiver pago, em “Confirmar pagamento”. Se houver uma interrupção, consulte as transações antes de confirmar de novo.
 
 ## 31. Notificações
-Ative os tipos desejados em Configurações. Se um aviso não chegar, confira a permissão do Android e o controle desse tipo de notificação.
+Abra as notificações em Relatórios → Ferramentas inteligentes. Ative os avisos desejados, como os de estoque mínimo ou de pagamentos próximos. Se um aviso não chegar, confira a permissão de notificações do Android e a opção correspondente no AllWallet.
 
-## 32. Oito temas de design
-Uma instalação nova abre no Emerald Glass escuro, que é gratuito. Veja os oito temas em Configurações → Temas de design. Os demais temas exigem uma assinatura paga Premium ou Business verificada. O teste gratuito não libera os temas pagos. Quando o acesso termina, o aplicativo volta ao Emerald Glass e guarda a escolha anterior. Ao renovar, a escolha é restaurada. Os modos claro, escuro e automático e os controles de animação são gratuitos.
+## 32. Oito temas visuais
+Após uma nova instalação, o aplicativo abre com o tema gratuito Emerald Glass no modo escuro. Veja os oito temas em Configurações → Temas visuais. Os outros sete exigem uma assinatura paga e verificada do Premium ou Business. O teste gratuito não libera esses temas.
 
-## 33. Free, Premium e Business
-Consulte seu plano em Configurações → Planos e assinatura. Os preços e as compras dependem da disponibilidade aprovada. Se o relógio do aparelho atrasar muito ou a data local da assinatura ficar inválida, conecte-se à internet para verificar a assinatura novamente. A verificação sem conexão vale por até sete dias após a última confirmação do servidor.
+Quando o acesso termina, o aplicativo volta ao Emerald Glass e guarda sua escolha para a renovação. Os modos “Claro”, “Escuro” e “Seguir o sistema” e o controle de animação continuam gratuitos.
+
+## 33. Planos Free, Premium e Business
+Em Configurações → Planos e assinatura, consulte o plano atual, a validade e a renovação automática. As opções de compra dependem da versão. Para verificar uma compra anterior, use “Restaurar compra”. Para gerenciar a assinatura, abra o Google Play.
+
+O acesso offline vale por até sete dias após a última confirmação do servidor. Se o relógio do celular atrasar muito ou a verificação local falhar, conecte-se à internet para verificar a assinatura novamente.
 
 ## 34. PIN e biometria
-Gerencie o bloqueio do aplicativo nas Configurações. Primeiro, cadastre a impressão digital ou outro método compatível nas configurações do aparelho.
+Em Configurações, toque em “Ativar bloqueio”. Crie um PIN de 4 a 6 dígitos ou um padrão com pelo menos 4 pontos. Memorize esse método de desbloqueio para usá-lo se a biometria falhar.
 
-## 35. Uso sem conexão
-Os registros pessoais continuam disponíveis no dispositivo. Os grupos em nuvem podem mostrar dados armazenados localmente. Quando a conexão voltar, verifique se há atualizações do grupo.
+Em um aparelho compatível, cadastre a impressão digital ou outro método biométrico aceito nas configurações do celular. Ative o desbloqueio biométrico no AllWallet, siga as instruções do sistema e use “Testar biometria”.
 
-## 36. Sincronização entre dispositivos
-Grupos em nuvem exigem conexão e sessão válida. Para transferir a carteira pessoal, exporte um backup e restaure-o no outro aparelho.
+## 35. Usar o aplicativo offline
+Os registros pessoais ficam disponíveis no aparelho. Os grupos na nuvem podem exibir uma cópia local desatualizada. Quando a conexão voltar, toque em “Atualizar” e confira as operações pendentes antes de tentar enviá-las novamente.
+
+## 36. Sincronizar vários dispositivos
+Para acessar os grupos na nuvem em outro aparelho, entre na mesma conta e atualize a lista de grupos. A carteira pessoal e o estoque local ficam no aparelho de origem. Para transferi-los, use o backup descrito no capítulo 37.
 
 ## 37. Backup e restauração
-Use a opção de transferência de dados das Configurações para exportar e guardar uma cópia de segurança. Antes de importar, faça backup dos registros atuais e leia a confirmação de restauração.
+Em Configurações, abra “Exportar / importar dados”. Salve o arquivo JSON em um local seguro e mantenha uma cópia fora do celular. Os grupos na nuvem voltam pela sincronização. O backup não inclui o código de bloqueio nem os dados biométricos.
+
+Antes de restaurar, faça também um backup dos dados do aparelho de destino. Selecione o arquivo JSON ou cole o conteúdo da cópia. “Colar e substituir” substitui os dados locais sem mesclá-los. Leia os avisos e compare a quantidade de transações antes de confirmar. Se o código SHA-256 não conferir, use uma cópia íntegra. Se o backup antigo não tiver esse código, verifique a procedência do arquivo.
 
 ## 38. Migrar do Birga Hamyon para o AllWallet
-Exporte um backup no aplicativo antigo. Quando as assinaturas coincidem, o Android pode atualizar a instalação existente. Se precisar importar, selecione o backup antigo no AllWallet e compare o saldo e o número de lançamentos.
+Exporte um backup no aplicativo antigo e verifique se o arquivo está acessível. Se o identificador do aplicativo e a assinatura forem compatíveis, atualize pelo Android sem desinstalar a versão anterior. Em caso de conflito, interrompa a instalação e mantenha o aplicativo antigo. Para transferir os dados por arquivo, siga o capítulo 37. Ao terminar, compare os saldos, as quantidades em estoque e o número de transações.
 
-## 39. Privacidade e exclusão de conta
-Leia a Política de Privacidade para saber o que fica no aparelho e quando o servidor é usado. Salve os registros necessários e verifique os efeitos sobre os grupos antes de solicitar a exclusão nas Configurações.
+## 39. Privacidade e exclusão da conta
+Leia a política de privacidade e faça backup dos dados que deseja guardar. Alguns registros do grupo também pertencem a outros membros. Gerencie sua assinatura separadamente no Google Play.
+
+Se a opção estiver disponível, entre em uma conta com e-mail verificado e abra “Solicitação de exclusão da conta” em Configurações. Somente se quiser prosseguir, informe sua senha, digite DELETE em letras maiúsculas e toque em “Enviar solicitação”. O pedido será analisado antes de qualquer exclusão.
 
 ## 40. Perguntas frequentes
-Saldo diferente? Confira período, perfil, conta e moeda. Total do comprovante em branco? Recorte o fundo, digitalize novamente e confira o original. Mudar de idioma altera a apresentação dos valores. A conversão é uma operação separada.
+**O saldo está diferente do esperado?** Confira o perfil, a conta, a moeda e o período. **Falta o total do recibo?** Recorte a imagem, repita a leitura e compare com o original. **Mudar de idioma converte os valores?** Não. Muda apenas a forma de exibi-los.
 
 ## 41. Solução de problemas
-Verifique as permissões do Android quando a câmera falhar. Para arquivos exportados, use um aplicativo compatível com o formato. Se o grupo parar de atualizar, confira a conexão e a conta. Se persistir, registre a versão, a tela, a ação e o erro. Proteja os dados da conta e os backups.
-
+Se a câmera não abrir, confira as permissões do Android. Para abrir um arquivo exportado, escolha um aplicativo compatível com o formato. Se um grupo parar de atualizar, confira a conexão e a conta. Se o problema persistir, anote a versão, a tela, a ação e a mensagem de erro. Não divulgue senhas, backups nem dados pessoais.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {normalizeNumbers} from './localization-quality.mjs';
 import {release} from './upgrade-config.mjs';
 import {join} from 'node:path';
 import {chromium} from './browser.mjs';
@@ -20,7 +21,8 @@ for(const file of readdirSync(dir).filter(name=>/^reviewed-phase06\.1F\.(?:[3-9]
 }
 const eastAsian=['ja','ko','zh-CN'];
 const packet9=['fr','bn','vi','de'];
-const focus=['it','th','fil',...eastAsian,...packet9];
+const packet10=['hi','pt-BR','id','tr'];
+const focus=['it','th','fil',...eastAsian,...packet9,...packet10];
 const complete=['es','ar','ur',...focus];
 // Scale fixed-pixel controls too, without overriding the real wrapping rules.
 async function largeText(panel,locale,stage){
@@ -94,7 +96,7 @@ try {
   await page.waitForFunction(()=>window.guideTestSettings && window.ALLWALLET_GUIDES?.uz?.length===41);
   assert.equal(await page.evaluate(()=>window.ALLWALLET_GUIDES.en.length),41);
   // Check the bundled guide, including headings previously mistranslated as a boat and ads.
-  const guides=await page.evaluate(()=>Object.fromEntries(['fr','bn','vi','de','ja','ko','zh-CN','it','th','fil','es','ar','ur'].map(k=>[k,window.ALLWALLET_GUIDES[k]])));
+  const guides=await page.evaluate(codes=>Object.fromEntries(codes.map(k=>[k,window.ALLWALLET_GUIDES[k]])),complete);
   for(const [locale,chapters] of Object.entries(guides)){
     assert.equal(chapters.length,41,locale);
     assert.match(chapters[17].join(' '),/FIFO/);
@@ -174,6 +176,9 @@ try {
     ['fr','Paramètres','ltr'],['bn','সেটিংস','ltr'],['vi','Cài đặt','ltr'],['de','Einstellungen','ltr'],
   ]){
     await page.locator('[data-locale-preview]').selectOption(locale);
+    if(release.guides[locale]){
+      assert.equal(await page.locator('[data-locale-preview] option:checked').textContent(),release.guides[locale].name);
+    }
     const sample=page.locator('[data-locale-content]');
     const expectedCount=Number((await sample.locator('p.note').innerText()).split('/')[1]);
     assert.equal(await sample.locator('li').count(),expectedCount);
@@ -181,7 +186,7 @@ try {
     assert.equal(await sample.evaluate(el=>getComputedStyle(el).direction),direction);
     const settingsRow=sample.locator('li').filter({has:page.locator('small').getByText('Sozlamalar',{exact:true})});
     assert.equal(await settingsRow.locator('span').innerText(),label);
-    if(complete.includes(locale))assert.ok(reviews[locale],locale+' missing review records');
+    assert.ok(complete.includes(locale)&&reviews[locale],locale+' missing review records');
     if(reviews[locale]){
       if(complete.includes(locale))assert.equal(Object.keys(reviews[locale]).length,expectedCount);
       const rendered=await sample.locator('li').evaluateAll(nodes=>Object.fromEntries(nodes.map(node=>{
@@ -202,7 +207,8 @@ try {
     if(focus.includes(locale)){
       await largeText(sample,locale,'catalog');
       if(screenshots){
-        const key=eastAsian.includes(locale)?'Rasmni kesish':'Yangilash';
+        const key={hi:'Rasmni kesish',tr:'Saqlamasdan chiqish','pt-BR':'Davom etish'}[locale] ||
+          (eastAsian.includes(locale)?'Rasmni kesish':'Yangilash');
         const label=sample.locator('small').getByText(key,{exact:true});
         await label.evaluate(el=>el.scrollIntoView({block:'center'}));
         await page.waitForTimeout(300);
@@ -218,20 +224,22 @@ try {
       // Capture the list only after the sheet finishes sliding into view.
       await guide.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
       await largeText(guide,locale,'contents');
-      if(fonts&&(eastAsian.includes(locale)||packet9.includes(locale)))await checkTitleFont(locale);
+      if(fonts&&(eastAsian.includes(locale)||packet9.includes(locale)||packet10.includes(locale)))await checkTitleFont(locale);
     }
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
-    if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN','it','th','fil','es','ar','ur'].includes(locale)){
+    if(complete.includes(locale)){
       const search=guide.locator('[data-guide-search]');
       await context.setOffline(true);
       const labels={
+        hi:['अध्याय खोजें','विषय-सूची'],'pt-BR':['Buscar capítulos','Sumário'],
+        id:['Cari bab','Daftar isi'],tr:['Bölüm ara','İçindekiler'],
         fr:['Rechercher un chapitre','Sommaire'],bn:['অধ্যায় খুঁজুন','সূচিপত্র'],
         vi:['Tìm chương','Mục lục'],de:['Kapitel suchen','Inhaltsverzeichnis'],
         ja:['章を検索','目次'],ko:['장 검색','목차'],'zh-CN':['搜索章节','目录']}[locale];
       if(labels)assert.equal((await search.evaluate(el=>el.labels[0].innerText)).trim(),labels[0]);
       const current=release.guides[locale];
       if(current)assert.equal(await guide.locator('h2').innerText(),current.title);
-      const query=current?.query||{fr:'bénéfice',bn:'মুনাফা',vi:'lợi nhuận',de:'Gewinn',it:'utile',th:'กำไร',fil:'tubo',ja:'利益',ko:'이익','zh-CN':'利润'}[locale]||'FIFO';
+      const query=current?.query||{hi:'लागत','pt-BR':'lucro',id:'laba',tr:'kâr',fr:'bénéfice',bn:'মুনাফা',vi:'lợi nhuận',de:'Gewinn',it:'utile',th:'กำไร',fil:'tubo',ja:'利益',ko:'이익','zh-CN':'利润'}[locale]||'FIFO';
       await search.fill(query);
       assert.ok(await guide.locator('li').count()<41);
       if(focus.includes(locale))await largeText(guide,locale,'search results');
@@ -244,14 +252,16 @@ try {
         await page.screenshot({path:join(screenshots,'search-'+locale+'.png'),animations:'disabled'});
       }
       await guide.locator('[data-guide-index="17"]').click();
-      assert.match(await guide.locator('[data-guide-content]').innerText(),/160[,.\s]000|১৬০[,.\s]০০০/u);
+      assert.match(normalizeNumbers(await guide.locator('[data-guide-content]').innerText()),/(?<!\d)160[,.\s]000(?!\d)/u);
       assert.equal(await guide.getByRole('button',{name:'Mundarija',exact:true}).count(),0);
       if(labels){
         assert.equal(await guide.locator('[data-guide-index="-1"]').innerText(),labels[1]);
         assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
       }
-      if(packet9.includes(locale)){
+      if(packet9.includes(locale)||packet10.includes(locale)){
         const [prev,next]={
+          hi:['पिछला','अगला'],'pt-BR':['Anterior','Próximo'],
+          id:['Sebelumnya','Berikutnya'],tr:['Önceki','Sonraki'],
           fr:['Précédent','Suivant'],bn:['আগেরটি','পরেরটি'],
           vi:['Trước','Tiếp theo'],de:['Zurück','Weiter']
         }[locale];
@@ -301,6 +311,7 @@ try {
     }
     if(screenshots)await page.screenshot({path:join(screenshots,`settings-${theme}.png`),fullPage:true});
   }
+  assert.deepEqual(new Set(Object.keys(reviews)),new Set(complete));
   console.log('PASS resolved preview digests',Object.values(reviews).reduce((n,values)=>n+Object.keys(values).length,0));
   console.log('PASS — 41 chapters, offline search, chapter navigation, resume and unchanged financial storage');
 } finally {
