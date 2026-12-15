@@ -32,12 +32,16 @@ def compact(text):
 
 def shaped_text(page, glyphs, rtl):
     # Chromium maps joined glyphs to logical clusters using ActualText.
-    lines = {}
+    lines = []
     start = None
     pos = 0
     for args, op in page.get_contents().operations:
         if op == b'Tm':
+            # Use consecutive text runs. Two columns can have the same y
+            # coordinate on different links, including wrapped Bengali titles.
             y = round(float(args[-1]))
+            if not lines or lines[-1][0] != y:
+                lines.append((y, []))
         if op == b'Tf':
             font = page['/Resources']['/Font'][args[0]]
             assert font['/Subtype'] == '/Type0' and font['/Encoding'] == '/Identity-H'
@@ -52,17 +56,17 @@ def shaped_text(page, glyphs, rtl):
                 assert len(raw) % 2 == 0
                 end = pos + len(raw)//2
                 if start is None:
-                    lines.setdefault(y, []).extend(g['text'] for g in glyphs[pos:end])
+                    lines[-1][1].extend(g['text'] for g in glyphs[pos:end])
                 pos = end
         if op == b'EMC' and start is not None:
             assert pos > start
-            lines.setdefault(y, []).append(replacement)
+            lines[-1][1].append(replacement)
             start = None
     assert start is None and pos == len(glyphs), (pos, len(glyphs))
     # The page counter is the last printed line on each body page.
-    footer = lines.pop(next(reversed(lines)))
+    _, footer = lines.pop()
     assert re.fullmatch(r'\d+/\d+', compact(''.join(footer)))
-    return ''.join(''.join(reversed(line) if rtl else line) for line in lines.values())
+    return ''.join(''.join(reversed(line) if rtl else line) for _, line in lines)
 
 
 def rtl_reference(text):
@@ -89,8 +93,8 @@ def current_text(file, reader, code):
                 if '/DescendantFonts' in font:
                     font = font['/DescendantFonts'][0].get_object()
                 assert any(f'/FontFile{x}' in font['/FontDescriptor'] for x in ['', '2', '3']), code
-            if code in {'th','ar','ur'}:
-                pages.append(compact(shaped_text(page, layout.chars, code!='th')))
+            if code in {'th','ar','ur','bn'}:
+                pages.append(compact(shaped_text(page, layout.chars, code in {'ar','ur'})))
                 continue
             raw = page.extract_text()
             pages.append(compact(re.sub(r'\d+\s*/\s*\d+\s*$', '', raw)))
@@ -134,7 +138,7 @@ for code in manifest:
     if code in {'ja','ko','zh-CN'}:
         chars = lambda s:re.findall(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]',s)
         assert chars(''.join(texts[2:]))==chars(body), code
-    if code in current or code in {'th','ar','ur','it','fil','es','ja','ko','zh-CN'}:
+    if code in current or code in {'th','ar','ur','it','fil','es','ja','ko','zh-CN','fr','bn','vi','de'}:
         if code in current:
             assert edition==release['target']['version'], code
         reference = rtl_reference if code in {'ar','ur'} else compact

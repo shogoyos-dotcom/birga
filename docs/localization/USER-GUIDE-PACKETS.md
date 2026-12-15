@@ -7,9 +7,15 @@
 | Avvalgi | uz, ru, en | 3 × 41 bob | Avvalgi nashr | A4 va manzillar |
 | F.6 tahriri | es, ar, ur | 3 × 41 bob | Qarz, kassa, FIFO, qaytarish, obuna, o‘chirish va zaxira ko‘rsatmalari AI yordamida solishtirildi | 27 sahifa va 123 manzil, matn va shriftlar |
 | 01 | hi, pt-BR, id, tr | 4 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
-| 02 | fr, bn, vi, de | 4 × 41 bob | 164 bob manba va amaldagi ekranlar bilan qayta solishtirildi | 34 sahifa, 164 manzil, tanlangan sahifalar vizual ko‘rildi |
+| 02 · F.9 tahriri | fr, bn, vi, de | 4 × 41 bob | UI atamalari, ombor, kassa va ovozli qoralama yo‘riqlari yangilandi | 36 sahifa, 164 manzil, matn va ichki shriftlar |
 | 03 · F.8 tahriri | ja, ko, zh-CN | 3 × 41 bob | Avvalgi 123 bobda yangilangan UI atamalari moslashtirildi | 27 sahifa, 123 manzil, CJK shriftlari va FIFO sahifalari tekshirildi |
 | 04 · F.7 tahriri | it, th, fil | 3 × 41 bob | 123 bob va misollar AI yordamida solishtirildi | 28 sahifa, 123 manzil, matn va shriftlar |
+
+## 06.1F.9 tekshiruvlari
+
+0.5.20 nashridagi FR, BN, VI, DE qo‘llanmalari va PDFlar bir xil Markdown manbadan tayyorlandi. Qolgan nashrlar o‘zgarmadi. [Ko‘rinish sinovi](../../screenshots/phase06.1F.9/) 320 px, 150% matn, oflayn qidiruv, boblar bo‘ylab yurish va qayta ochishni qamraydi.
+
+[PDF tekshiruvi](../../tests/guide-pdf-check.py) 176 ta A4 sahifa va 820 mundarija manzilini qamradi. Yangi to‘rtta PDFda sarlavhalar, matn va ichki shriftlar tekshirildi. Bengalcha mundarijaning ikki ustunidagi matnni ajratishda bir xil balandlikdagi turli satrlarni qo‘shib yuborish tuzatildi. Har bir nashrdagi 5-sahifa va BN mundarijasi vizual tekshirildi.
 
 ## 06.1F.8 tekshiruvlari
 

@@ -19,7 +19,8 @@ for(const file of readdirSync(dir).filter(name=>/^reviewed-phase06\.1F\.(?:[3-9]
   }
 }
 const eastAsian=['ja','ko','zh-CN'];
-const focus=['it','th','fil',...eastAsian];
+const packet9=['fr','bn','vi','de'];
+const focus=['it','th','fil',...eastAsian,...packet9];
 const complete=['es','ar','ur',...focus];
 // Scale fixed-pixel controls too, without overriding the real wrapping rules.
 async function largeText(panel,locale,stage){
@@ -77,7 +78,7 @@ try {
     const {nodeId}=await fonts.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#modal .sheet h2'});
     const {fonts:used}=await fonts.send('CSS.getPlatformFontsForNode',{nodeId});
     assert.ok(used.some(f=>f.glyphCount>0&&!/lastresort/i.test(f.familyName)),locale+' rendered title');
-    console.log('CJK title',locale,used.map(f=>f.familyName+' '+f.glyphCount).join(', '));
+    console.log('Guide title',locale,used.map(f=>f.familyName+' '+f.glyphCount).join(', '));
   }
   await page.route(/app\.[a-f0-9]+\.js/,async route=>{
     const response=await route.fetch();
@@ -217,22 +218,26 @@ try {
       // Capture the list only after the sheet finishes sliding into view.
       await guide.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));
       await largeText(guide,locale,'contents');
-      if(fonts&&eastAsian.includes(locale))await checkTitleFont(locale);
+      if(fonts&&(eastAsian.includes(locale)||packet9.includes(locale)))await checkTitleFont(locale);
     }
     if(screenshots)await page.screenshot({path:join(screenshots,`guide-${locale}.png`)});
     if(['hi','pt-BR','id','tr','fr','bn','vi','de','ja','ko','zh-CN','it','th','fil','es','ar','ur'].includes(locale)){
       const search=guide.locator('[data-guide-search]');
       await context.setOffline(true);
-      const cjk={ja:['章を検索','目次'],ko:['장 검색','목차'],'zh-CN':['搜索章节','目录']}[locale];
-      if(cjk)assert.equal((await search.evaluate(el=>el.labels[0].innerText)).trim(),cjk[0]);
+      const labels={
+        fr:['Rechercher un chapitre','Sommaire'],bn:['অধ্যায় খুঁজুন','সূচিপত্র'],
+        vi:['Tìm chương','Mục lục'],de:['Kapitel suchen','Inhaltsverzeichnis'],
+        ja:['章を検索','目次'],ko:['장 검색','목차'],'zh-CN':['搜索章节','目录']}[locale];
+      if(labels)assert.equal((await search.evaluate(el=>el.labels[0].innerText)).trim(),labels[0]);
       const current=release.guides[locale];
       if(current)assert.equal(await guide.locator('h2').innerText(),current.title);
-      const query=current?.query||{it:'utile',th:'กำไร',fil:'tubo',ja:'利益',ko:'이익','zh-CN':'利润'}[locale]||'FIFO';
+      const query=current?.query||{fr:'bénéfice',bn:'মুনাফা',vi:'lợi nhuận',de:'Gewinn',it:'utile',th:'กำไร',fil:'tubo',ja:'利益',ko:'이익','zh-CN':'利润'}[locale]||'FIFO';
       await search.fill(query);
       assert.ok(await guide.locator('li').count()<41);
       if(focus.includes(locale))await largeText(guide,locale,'search results');
-      if(eastAsian.includes(locale)){
-        assert.ok((await guide.locator('[data-guide-index="17"]').innerText()).includes(query),locale+' native search');
+      if(labels){
+        const fifoTitle=await guide.locator('[data-guide-index="17"]').textContent();
+        assert.ok(fifoTitle.toLocaleLowerCase(locale).includes(query.toLocaleLowerCase(locale)),locale+' native search');
       }
       if(screenshots&&focus.includes(locale)){
         await guide.locator('[data-guide-index="17"]').scrollIntoViewIfNeeded();
@@ -241,9 +246,19 @@ try {
       await guide.locator('[data-guide-index="17"]').click();
       assert.match(await guide.locator('[data-guide-content]').innerText(),/160[,.\s]000|১৬০[,.\s]০০০/u);
       assert.equal(await guide.getByRole('button',{name:'Mundarija',exact:true}).count(),0);
-      if(cjk){
-        assert.equal(await guide.locator('[data-guide-index="-1"]').innerText(),cjk[1]);
+      if(labels){
+        assert.equal(await guide.locator('[data-guide-index="-1"]').innerText(),labels[1]);
         assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      }
+      if(packet9.includes(locale)){
+        const [prev,next]={
+          fr:['Précédent','Suivant'],bn:['আগেরটি','পরেরটি'],
+          vi:['Trước','Tiếp theo'],de:['Zurück','Weiter']
+        }[locale];
+        for(const [index,label] of [[16,prev],[18,next]]){
+          assert.equal(await guide.locator('[data-guide-index="'+index+'"]').innerText(),label);
+        }
+        await largeText(guide,locale,'FIFO controls');
       }
       await guide.locator('[data-guide-index="18"]').click();
       if(current||focus.includes(locale)){

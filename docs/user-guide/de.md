@@ -1,6 +1,6 @@
 # AllWallet – Benutzerhandbuch
 
-AllWallet 0.5.15 · Alle Personen, Artikel und Beträge in den Beispielen sind frei erfunden.
+AllWallet 0.5.20 · Alle Personen, Artikel und Beträge in den Beispielen sind frei erfunden.
 
 ## 01. Wofür eignet sich AllWallet?
 Mit AllWallet erfassen Sie persönliche Einnahmen und Ausgaben, teilen Gruppenkosten auf und verwalten Warenbestände. Vorschläge zum Schuldenausgleich oder Einkauf lösen weder Überweisungen noch Bestellungen aus.
@@ -12,7 +12,7 @@ Laden Sie die Android-APK und die zugehörige SHA-256-Datei von der offiziellen 
 Öffnen Sie Ihr Profil und wählen Sie eine der angebotenen Anmeldemethoden. Prüfen Sie bei einer Bestätigungsmail die Empfängeradresse, bevor Sie dem Link folgen. Sichern Sie lokale Daten vor einem Gerätewechsel.
 
 ## 04. Startseite und Navigation
-Die Startseite zeigt den Kontostand, Einnahmen, Ausgaben und die letzten Buchungen. Prüfen Sie den eingestellten Zeitraum. Über die untere Leiste gelangen Sie zum Lager, zu den Gruppen und zu den Berichten. Mit der mittleren Schaltfläche beginnen Sie eine neue Buchung.
+Die Startseite zeigt den Kontostand, Einnahmen, Ausgaben und die letzten Buchungen. Prüfen Sie den eingestellten Zeitraum. Mit dem Augensymbol können Sie den Kontostand ausblenden und wieder anzeigen. „Aktualisieren“ lädt den aktuellen Stand. Über die untere Leiste gelangen Sie zum Lager, zu den Gruppen und zu den Berichten. Mit der mittleren Schaltfläche beginnen Sie eine neue Buchung.
 
 ## 05. Persönliche Geldbörse
 Prüfen Sie vor einer privaten Buchung, ob Ihre persönliche Geldbörse ausgewählt ist. Fehlt eine Buchung im Bericht, prüfen Sie zuerst, ob Sie gerade einen Gruppenbericht ansehen.
@@ -36,7 +36,7 @@ Legen Sie im Bereich Gruppen eine Gruppe an und benennen Sie sie. Soll sie auf m
 Öffnen Sie die Mitgliederliste der Cloud-Gruppe und wählen Sie die Einladungsfunktion. Geben Sie den Link nur an die vorgesehene Person weiter. Prüfen Sie nach dem Beitritt den Namen und die Rolle in der Liste.
 
 ## 12. Zugriffsrechte
-Der Gruppeneigentümer und Mitglieder mit Bearbeitungsrechten können Lager und Gruppenkasse verwalten. Mitglieder mit Leserechten sehen das Lager nur nach gesonderter Freigabe. Diese Freigabe berechtigt nicht zum Zugriff auf die Gruppenkasse. Wenden Sie sich bei fehlenden Rechten an den Gruppeneigentümer.
+Der Gruppeninhaber und Mitglieder mit Bearbeitungsrechten können Lager und Gruppenkasse verwalten. Mitglieder mit Leserechten sehen das Lager nur nach gesonderter Freigabe. Diese Freigabe berechtigt nicht zum Zugriff auf die Gruppenkasse. Wenden Sie sich bei fehlenden Rechten an den Gruppeninhaber.
 
 ## 13. Gruppenausgaben aufteilen
 Legen Sie getrennt fest, wer bezahlt hat und wer die Kosten trägt. Bei gleichmäßiger Aufteilung von 150.000 UZS auf drei Personen entfallen 50.000 UZS auf jede Person. Bei exakter Aufteilung geben Sie etwa 80.000, 40.000 und 30.000 UZS ein. Die Summe muss vor dem Speichern dem Gesamtbetrag entsprechen.
@@ -77,14 +77,14 @@ Wählen Sie Zeitraum und Währung und grenzen Sie die Ansicht nach Lager oder Ka
 Filtern Sie den Bericht und wählen Sie das Ausgabeformat. Für PDF gilt eine Grenze von 2.500 Zeilen. Wählen Sie bei größeren Berichten XLSX oder CSV oder verkürzen Sie den Zeitraum. Vergleichen Sie die Summen in der Datei mit der Anzeige, bevor Sie die Datei weitergeben.
 
 ## 23. AI Smart Check
-Öffnen Sie bei einer neuen Gruppenausgabe AI Smart Check. Fotografieren Sie den Beleg oder wählen Sie ihn aus der Galerie. Die Texterkennung startet auf dem Gerät, sobald das Bild bereit ist. Vergleichen Sie Gerichte, Mengen, Preise und Gesamtsumme mit dem Beleg. Schneiden Sie das Bild bei Bedarf zu und starten Sie die Erkennung erneut.
+Öffnen Sie bei einer neuen Gruppenausgabe AI Smart Check. Fotografieren Sie den Beleg oder wählen Sie ihn aus der Galerie. Die Texterkennung startet auf dem Gerät, sobald das Bild bereit ist. Vergleichen Sie Gerichte, Mengen, Preise und Gesamtsumme mit dem Beleg. Über „Bild zuschneiden“ können Sie die Ränder des Fotos anpassen. Starten Sie danach die Erkennung erneut.
 
 Wählen Sie unter jedem Gericht die Personen aus, die davon gegessen haben. Zwei Portionen zu je 45.000 UZS und ein Tee für 12.000 UZS kosten zusammen 102.000 UZS. Teilen sich zwei Personen die Portionen und alle drei den Tee, betragen die Anteile 49.000, 49.000 und 4.000 UZS.
 
 Prüfen Sie Rabatte und die Berechnungsgrundlage der Servicegebühr. Verteilen Sie die Gebühr gleichmäßig oder im Verhältnis zu den Essenskosten. Tragen Sie die tatsächlichen Zahlungen ein, gleichen Sie die Summen ab, setzen Sie das Häkchen zur Bestätigung und speichern Sie.
 
 ## 24. AI Voice
-Tippen Sie im Formular auf das Mikrofon und erlauben Sie den Zugriff. Nennen Sie Buchungsart, Betrag und Konto in einer unterstützten Sprache. Die Erkennung hängt vom Gerät ab. Nennen Sie Gruppenmitglieder einzeln. Ist die zahlende Person unbekannt oder der Name mehrdeutig, wählen Sie die richtige Person aus der Liste. Prüfen Sie den Entwurf einschließlich Datum und Betrag und speichern Sie ihn selbst.
+Tippen Sie im Formular auf das Mikrofon und erlauben Sie den Zugriff. Nennen Sie Buchungsart, Betrag und Konto in einer unterstützten Sprache. Die Erkennung hängt vom Gerät ab. Nennen Sie Gruppenmitglieder einzeln. Ist die zahlende Person unbekannt oder der Name mehrdeutig, wählen Sie die richtige Person aus der Liste. Mit „Pausieren“ unterbrechen Sie die Eingabe. „Aufnahme fortsetzen“ setzt sie fort. Mit „Letzte Änderung rückgängig machen“ nehmen Sie die letzte Änderung zurück. Prüfen Sie vor dem Speichern des Sprachentwurfs alle Felder, insbesondere Datum und Betrag. Erst „Speichern“ bestätigt die Buchung.
 
 ## 25. Finanzassistent
 Öffnen Sie die Auswertung für den gewünschten Zeitraum und die passende Währung. Vergleichen Sie das Ergebnis mit den Buchungen im Bericht. Prüfen Sie bei Abweichungen zuerst Profil und Filter.
@@ -117,13 +117,13 @@ Prüfen Sie Tarif und Laufzeit in den Abonnementeinstellungen. Ob Sie einen Tari
 Richten Sie in den Sicherheitseinstellungen eine PIN oder ein Entsperrmuster als Ausweichmöglichkeit ein. Registrieren Sie auf einem geeigneten Telefon einen Fingerabdruck oder ein anderes unterstütztes biometrisches Merkmal in den Systemeinstellungen. Aktivieren Sie die Funktion danach in AllWallet und folgen Sie der Systemabfrage.
 
 ## 35. Offline arbeiten
-Lokal gespeicherte persönliche Buchungen können Sie auch ohne Internet einsehen. In Cloud-Gruppen ist möglicherweise ein älterer Stand sichtbar. Aktualisieren Sie die Gruppe nach dem Wiederverbinden und prüfen Sie ausstehende Vorgänge.
+Lokal gespeicherte persönliche Buchungen können Sie auch ohne Internet einsehen. In Cloud-Gruppen ist möglicherweise ein älterer Stand sichtbar. „Vorläufiges Ergebnis“ kennzeichnet eine noch nicht endgültige Auswertung. Wählen Sie nach dem Wiederverbinden „Aktualisieren“. Prüfen Sie offene Vorgänge und senden Sie bei unbestätigter Zahlung denselben Entwurf erneut.
 
 ## 36. Daten zwischen Geräten synchronisieren
 Melden Sie sich auf dem zweiten Gerät mit demselben Konto an und aktualisieren Sie die Liste der Cloud-Gruppen. Die persönliche Geldbörse wird bei der Anmeldung nicht automatisch übertragen. Nutzen Sie dafür die Datensicherung aus Kapitel 37.
 
 ## 37. Daten sichern und wiederherstellen
-Öffnen Sie die Datenübertragung in den Einstellungen. Speichern Sie die Sicherung als JSON-Datei an einem geschützten Ort und bewahren Sie eine Kopie außerhalb des Telefons auf. Cloud-Gruppen werden gesondert synchronisiert.
+Wählen Sie in den Einstellungen „Daten exportieren / importieren“. Speichern Sie die Sicherung als JSON-Datei an einem geschützten Ort und bewahren Sie eine Kopie außerhalb des Telefons auf. Cloud-Gruppen werden gesondert synchronisiert.
 
 Sichern Sie vor der Dateiauswahl auch die aktuellen Daten des Zielgeräts. Beim Import werden die lokalen Daten ersetzt und nicht zusammengeführt. Lesen Sie die Hinweise, vergleichen Sie die Anzahl der Buchungen und bestätigen Sie nur den gewünschten Austausch. Bei abweichender SHA-256-Prüfsumme benötigen Sie eine intakte Kopie. Prüfen Sie bei alten Sicherungen ohne Prüfsumme besonders sorgfältig, woher die Datei stammt.
 
