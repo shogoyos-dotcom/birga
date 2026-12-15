@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {release,checkRelease,installedPair,verifyRef,checkQaDiff,escapeLabel} from './upgrade-config.mjs';
+import {release,checkRelease,installedPair,verifyRef,checkQaDiff,escapeLabel,checkOfflineConfig} from './upgrade-config.mjs';
 
 import {entries,verifySnapshot} from './upgrade-fixture.mjs';
 
@@ -11,6 +11,16 @@ assert.ok(new RegExp('^'+escapeLabel(heading)+'$').test(heading));
 assert.equal(escapeLabel("l'utilisateur"),"l'utilisateur");
 
 const {baseline,target,cleanApk}=release;
+const offline='window.BIRGA_CONFIG = {\n  apiUrl: "",\n  anonKey: ""\n};\n';
+const multilingual=offline+'window.ALLWALLET_QA_LANGUAGES = true;\n';
+checkOfflineConfig(offline,offline);
+checkOfflineConfig(multilingual.replaceAll('\n','\r\n'),multilingual);
+assert.throws(()=>checkOfflineConfig(offline,multilingual));
+assert.throws(()=>checkOfflineConfig(multilingual,offline));
+for(const key of ['apiUrl','anonKey']){
+  const configured=offline.replace(key+': ""',key+': "not-empty"');
+  assert.throws(()=>checkOfflineConfig(configured,configured));
+}
 const changed=structuredClone(entries);
 changed.birga_v1.settings.lang='ru';
 const reference=verifySnapshot(changed,'contract ru','ru');

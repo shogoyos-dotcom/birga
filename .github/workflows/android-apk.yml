@@ -190,7 +190,9 @@ jobs:
       - name: Verify both tagged releases and download their exact APKs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/fetch-upgrade-apks.mjs
+        run: |
+          git fetch --depth=1 origin "$(node -p "require('./tests/upgrade-release.json').baseline.commit")"
+          node tools/fetch-upgrade-apks.mjs
       - name: Require an in-place upgrade of the signed baseline
         run: bash tools/android-emulator-qa.sh upgrade
       - uses: actions/upload-artifact@v4

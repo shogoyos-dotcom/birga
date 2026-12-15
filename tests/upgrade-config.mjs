@@ -37,6 +37,14 @@ export function checkRelease({baseline,target,packageId,certificate,guides},buil
   }
 }
 checkRelease(release);
+// The baseline was compiled with its own offline settings (before the
+// 20-language flag). Do not relax the byte comparison or accept a live URL.
+export function checkOfflineConfig(actual,expected){
+  const normalize=text=>text.replaceAll('\r','');
+  assert.match(expected,/^\s*apiUrl:\s*""\s*,?\s*$/m);
+  assert.match(expected,/^\s*anonKey:\s*""\s*,?\s*$/m);
+  assert.ok(normalize(actual)===normalize(expected),'Expected the offline config of the matching release');
+}
 export function installedPair(mode,exists=existsSync){
   assert.ok(['clean','upgrade'].includes(mode),'Explicit clean or upgrade mode required');
   const files=mode==='clean'?[release.cleanApk]:[release.target.apk,release.baseline.apk];
@@ -62,7 +70,7 @@ export function sourceCommit(){
 export function checkQaDiff(paths){
   const allowed=new Set(['tests/upgrade-native.mjs','tests/upgrade-chapter.py',
     'tests/upgrade-release.json','tests/upgrade-config.mjs','tests/105-upgrade-contract.mjs',
-    '.github/workflows/android-apk.yml','tools/fetch-upgrade-apks.mjs',
+    '.github/workflows/android-apk.yml','tools/fetch-upgrade-apks.mjs','tools/verify-upgrade-apks.mjs',
     'docs/HANDOFF.md','screenshots/phase06.1F.5/README.md']);
   for(const path of paths)assert.ok(allowed.has(path),'Not a QA-only change: '+path);
 }
