@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1F.10 — v0.5.21 QA** | 4 292 matn tekshirildi, 3 378 tuzatildi. 140 eski qayd xeshga bog‘landi. To‘rt oflayn qo‘llanma va A4, hindcha matn tekshiruvi, Android til tanlovi hamda 520 → 521 sinovi yangilandi. | [Dalillar](../screenshots/phase06.1F.10/) |
 | **PHASE 06.1F.9 — v0.5.20 QA** | FR, BN, VI va DE kataloglari, oflayn qo‘llanmalar va A4 PDFlar yangilandi. Eski 60 qayd qayta tekshirildi. 519 → 520 sinovi to‘rtta qo‘llanmani qamraydi. | [Dalillar](../screenshots/phase06.1F.9/) |
 | **PHASE 06.1F.8 — v0.5.19 QA** | JA, KO va zh-CN matnlari, uch oflayn qo‘llanma va A4 PDF yangilandi. 518 → 519 uchun yangilash sinovi sozlandi. | [Dalillar](../screenshots/phase06.1F.8/) |
 | **PHASE 06.1F.7 — v0.5.18 QA** | IT, TH, FIL dagi 753 matn ko‘rib chiqildi, 606 tasi tuzatildi. Uchta A4 va oflayn nashr, 150% matn hamda DOM xesh tekshiruvlari yangilandi. AR va UR qidiruvi joriy reliz tillaridan ajratildi. | [Dalillar](../screenshots/phase06.1F.7/) |

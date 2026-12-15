@@ -6,10 +6,14 @@
 |---|---|---|---|---|
 | Avvalgi | uz, ru, en | 3 × 41 bob | Avvalgi nashr | A4 va manzillar |
 | F.6 tahriri | es, ar, ur | 3 × 41 bob | Qarz, kassa, FIFO, qaytarish, obuna, o‘chirish va zaxira ko‘rsatmalari AI yordamida solishtirildi | 27 sahifa va 123 manzil, matn va shriftlar |
-| 01 | hi, pt-BR, id, tr | 4 × 41 bob | Avvalgi nashr, F.4 da qayta tahrirlanmadi | A4 va havolalar soni qayta tekshirildi |
+| 01 · F.10 tahriri | hi, pt-BR, id, tr | 4 × 41 bob | AI tahriri, UI atamalari, to‘lov, qaytarish, ovoz, tiklash va ruxsatlar | 37 sahifa, 164 manzil, manba matni va ichki shriftlar |
 | 02 · F.9 tahriri | fr, bn, vi, de | 4 × 41 bob | UI atamalari, ombor, kassa va ovozli qoralama yo‘riqlari yangilandi | 36 sahifa, 164 manzil, matn va ichki shriftlar |
 | 03 · F.8 tahriri | ja, ko, zh-CN | 3 × 41 bob | Avvalgi 123 bobda yangilangan UI atamalari moslashtirildi | 27 sahifa, 123 manzil, CJK shriftlari va FIFO sahifalari tekshirildi |
 | 04 · F.7 tahriri | it, th, fil | 3 × 41 bob | 123 bob va misollar AI yordamida solishtirildi | 28 sahifa, 123 manzil, matn va shriftlar |
+
+## 06.1F.10 tekshiruvlari
+
+HI, PT-BR, ID va TR nashrlari 0.5.21. Ilova va A4 bir xil manbadan yig‘ildi. [PDF sinovi](../../tests/guide-pdf-check.py) 20 tilda 181 sahifa va 820 bob havolasini tekshirdi. Hindcha matnda oddiy ajratish «में» belgisini yo‘qotdi. ActualText orqali qo‘shma belgilar asl tartibda solishtirildi. [Tasvirlar](../../screenshots/phase06.1F.10/) ichidagi mundarija va to‘rt tildagi FIFO sahifalari ko‘zdan kechirildi. Ona tili mutaxassisi tasdig‘i olinmagan.
 
 ## 06.1F.9 tekshiruvlari
 

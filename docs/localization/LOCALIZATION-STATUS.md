@@ -2,6 +2,22 @@
 
 Foydalanuvchi tillari — uz, ru, en. Yangi 17 til faqat QA ko‘rish rejimida. Qamrov amaldagi lug‘at, asosiy katalog, 01–10 paketlari va ilovada ustun turadigan moliyaviy lug‘at qiymatlari asosida hisoblanadi.
 
+## PHASE 06.1F.10 · HI, PT-BR, ID va TR
+
+[520 manbasi](https://github.com/shogoyos-dotcom/birga/commit/1e54efa711ddadb07d12f9f415633575691d59f0) va [F.10 qaydlari](reviewed-phase06.1F.10.json). Har til uchun avvalgi 9 xesh saqlandi. Qolgan 1 038 qoralama va 35 eski qayd o‘zbekcha kalit, RU/EN juftligi, amaldagi vazifa va moliyaviy lug‘atga solishtirildi. Eski qaydlar 15 ta lug‘at qiymati va F.2 dagi 20 ta matndan iborat. Asosiy katalog, paketlar va lug‘at ustuvorligidan so‘ng ekranga chiqadigan matnlar 520 bilan solishtirildi.
+
+| Til | Tekshirildi | Tuzatildi | Saqlandi | Eski → xeshli | Shundan tuzatildi |
+|---|---:|---:|---:|---:|---:|
+| hi | 1073 | 816 | 257 | 35 | 3 |
+| pt-BR | 1073 | 841 | 232 | 35 | 3 |
+| id | 1073 | 857 | 216 | 35 | 4 |
+| tr | 1073 | 864 | 209 | 35 | 0 |
+| Jami | 4292 | 3378 | 914 | 140 | 10 |
+
+- AI tahririda hindcha rasmni qirqish, indonezcha o‘ng tomon, portugalcha yangilash va pauzadan qaytish, turkcha saqlamasdan chiqish, to‘lov yo‘nalishi, ovozli tasdiq va ombor atamalari tuzatildi. Avvalgi «एक दिन के लिए टालें» va «स्टॉक में बची मात्रा जाँचें।» saqlandi. Tarixiy umumiy natija matnida RU/EN izohi boshqa mazmunda bo‘lgani sababli o‘zbekcha formula va FIFO saqlandi.
+- [89-test](../../tests/89-localization-catalog.mjs) har tilda 0 qoralama, 0 eski, 0 bo‘sh qiymat va barcha manba kalitlarining xeshini talab qiladi. F.9 dagi 60 va F.10 dagi 140 o‘tish alohida hisoblanadi. [88-test](../../tests/88-user-guide-browser.mjs) ekranda chiqqan matnni manba juftligi bilan xeshlaydi. [Dalillar](../../screenshots/phase06.1F.10/).
+- Bu QA kataloglari uchun mazmuniy AI tahriri va avtomatik tekshiruv. Ona tili mutaxassislari tasdig‘i olinmagan. Yangi 17 tilni barcha ilova oqimlariga ulash, to‘liq RTL va qurilma sinovlari ochiq.
+
 ## PHASE 06.1F.9 · FR, BN, VI va DE
 
 [519 manbasi](https://github.com/shogoyos-dotcom/birga/commit/2566a91923f8f1490fa65d9f58d87085ab9856e5) va [F.9 qaydi](reviewed-phase06.1F.9.json). Har tilda manba va ko‘rsatiladigan matn bilan mos 38 ta avvalgi xesh saqlandi. Qolgan 1 029 qoralama va 15 eski qayd o‘zbekcha kalit, RU/EN matnlari, amal va moliyaviy lug‘at bilan mazmunan solishtirildi. Eski qaydlar tekshirilganlar ichiga kiradi. AI tahriri bajarildi. Ona tili mutaxassisi tasdig‘i olinmagan.
@@ -17,7 +33,7 @@ Foydalanuvchi tillari — uz, ru, en. Yangi 17 til faqat QA ko‘rish rejimida. 
 - Yangilash «Réfrigérer» → «Actualiser», ovozli yozuv «Pâques» → «Pause», «Résumé» → «Reprendre». Bengalchada bildirishnoma va reklama farqlandi. Mart «biển» → «thg 3», dastlabki hisobot «Vorbeugung» → «Vorläufiges Ergebnis».
 - Pul tushumi va tovar kirimi, qarzning ikki yo‘nalishi, to‘lovchi va oluvchi, tovar qaytishi va pul qaytarilishi, qoralamani tekshirib saqlash va tasdiqlanmagan so‘rovni takrorlash farqlandi. Eski umumiy natija kalitida RU/EN izohi boshqa mazmunda. O‘zbekcha formula, FIFO va amal belgilari saqlandi.
 - [89-test](../../tests/89-localization-catalog.mjs) manba va yakuniy matn xeshi, oylar, raqamlar, maxsus belgilar va 60 ta eski qaydning bir marta hisoblanishini tekshiradi. [88-test](../../tests/88-user-guide-browser.mjs) xeshni ekranga chiqqan matndan hisoblaydi. [Dalillar](../../screenshots/phase06.1F.9/) QA namunasi va oflayn qo‘llanmaga tegishli. 17 til ommaviy tanlovga qo‘shilmadi.
-- Keyingi paket HI, PT-BR, ID va TR. Eski qaydlarni faqat qayta mazmuniy tekshiruvdan keyin xeshlash kerak.
+- F.9 dan keyin HI, PT-BR, ID va TR qoldi. F.10 da ushbu paket yakunlandi.
 
 ## PHASE 06.1F.8 · JA, KO va zh-CN
 
@@ -65,19 +81,19 @@ Avtomatik auditda [89-test](../../tests/89-localization-catalog.mjs) kalitlarnin
 | Tarif va xavfsizlik | Bepul sinov, to‘lov kutilishi, avtomatik uzaytirishni bekor qilish, pul qaytarilishi va huquq bekor bo‘lishi ajratildi. PIN, biometrika, guruh huquqlari, zaxira, tiklash hamda DELETE buyrug‘i tekshirildi. |
 
 <!-- localization-coverage -->
-1082 noyob UI kalit · 17 yangi til · 18394 zarur qiymat · 4152 qoralama · 14102 xeshli · 140 eski qayd · 0 yetishmaydi · 0 ochiq kalit.
+1082 noyob UI kalit · 17 yangi til · 18394 zarur qiymat · 0 qoralama · 18394 xeshli · 0 eski qayd · 0 yetishmaydi · 0 ochiq kalit.
 
 | Til | Qoralama | Xeshli | Eski qayd | Shubhali | Yetishmaydi | Faol i18n | Qo‘llanma | PDF |
 |---|---:|---:|---:|---:|---:|---:|---|---|
 | uz | — | — | — | — | 0 | 1082 | 41 bob | Mavjud |
 | ru | — | — | — | — | 0 | 1082 | 41 bob | Mavjud |
 | en | — | — | — | — | 0 | 1082 | 41 bob | Mavjud |
-| hi | 1038 | 9 | 35 | 0 | 0 | 0 | 41 bob | Mavjud |
+| hi | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | es | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
-| pt-BR | 1038 | 9 | 35 | 0 | 0 | 0 | 41 bob | Mavjud |
-| id | 1038 | 9 | 35 | 0 | 0 | 0 | 41 bob | Mavjud |
+| pt-BR | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
+| id | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | ar | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
-| tr | 1038 | 9 | 35 | 0 | 0 | 0 | 41 bob | Mavjud |
+| tr | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | fr | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | ur | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | bn | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
@@ -91,6 +107,6 @@ Avtomatik auditda [89-test](../../tests/89-localization-catalog.mjs) kalitlarnin
 | fil | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 <!-- /localization-coverage -->
 
-Jadvalni yangilash uchun `node tests/89-localization-catalog.mjs --write-status`. CI `--check-status` orqali tafovutni topadi. `--require-full` barcha 17 yangi tilning umumiy qamrovini tekshiradi.
+Jadvalni yangilash uchun `node tests/89-localization-catalog.mjs --write-status`. CI `--check-status` orqali tafovutni topadi. `--require-full` 17 tilning har biri uchun to‘liq xeshli qamrovni tekshiradi.
 
 Qo‘llanmalar tarixi [USER-GUIDE-PACKETS.md](USER-GUIDE-PACKETS.md) da.

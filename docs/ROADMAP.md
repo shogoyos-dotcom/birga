@@ -6,9 +6,9 @@ Monetizatsiya va AI rejasi **alohida**:
 
 ## Davom etmoqda
 
-**PHASE 06.1F.9.** 06.1C da boshlangan [oflayn qo‘llanmalar va A4 PDFlar](localization/USER-GUIDE-PACKETS.md) 20 tilda mavjud, har birida 41 bob. ES, AR, UR, IT, TH, FIL, JA, KO, zh-CN, FR, BN, VI va DE interfeys matnlari xeshli mazmuniy tekshiruvdan o‘tgan. Bu tillar ham 17 ta QA tili qatorida qoladi.
+**PHASE 06.1F.10.** [20 tildagi oflayn qo‘llanma va PDF](localization/USER-GUIDE-PACKETS.md) 820 bobni qamraydi. Yangi 17 ta katalogda AI mazmuniy tahriri va xeshli tekshiruv bajarildi. Ommaviy tanlovda faqat UZ, RU va EN.
 
-- Keyingi paket HI, PT-BR, ID va TR. Har birida qoralama va eski qaydlar bor. [Hisob](localization/LOCALIZATION-STATUS.md) katalogdan olinadi.
+- [17 ta QA katalogi](localization/LOCALIZATION-STATUS.md) matnlarini ilovaning haqiqiy ekran va amallariga ulash, dinamik satrlarni ham tekshirish.
 - Ona tili mutaxassislari bilan tekshirish, ommaviy til tanlovidan oldin to‘liq interfeys va RTL oqimlari, Play materiallari.
 - Alohida QA profilida Xiaomi yangilanishi, oflayn qayta ochish, kamera va OCR, ovozli tuzatishlar hamda biometrikadan muqobil qulfga qaytish.
 
