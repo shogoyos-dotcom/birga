@@ -73,8 +73,14 @@ try{
     return route.fulfill({response,body});
   });
   const ui=q=>page.locator(q);
-  const tap=q=>ui(q).evaluate(el=>el.click());
-  const nav=name=>tap('#tabbar [data-screen="'+name+'"]');
+  // A delayed rates refresh replaces the tabs. Locator.click resolves the live
+  // control again if it detaches, unlike calling click() on a stale node.
+  const tap=q=>ui(q).click();
+  async function nav(name){
+    const tab='#tabbar [data-screen="'+name+'"]';
+    await tap(tab);
+    await ui(tab+'[aria-current="page"]').waitFor();
+  }
   const close=()=>page.evaluate(()=>window.flowQA.modalClose());
   async function snapshot(code){
     const current=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,JSON.parse(localStorage.getItem(k))])),Object.keys(data));
@@ -224,7 +230,7 @@ try{
       const chip=ui('['+selector+']').first();
       const label=await chip.textContent();
       assert.ok(label.length>2,code+' '+action);
-      await chip.evaluate(b=>b.click());
+      await chip.click();
       assert.equal(await ui('#modal [name=question]').inputValue(),label);
       await close();
     }

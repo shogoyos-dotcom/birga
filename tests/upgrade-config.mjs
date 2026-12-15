@@ -73,7 +73,9 @@ export function checkQaDiff(paths){
   const allowed=new Set(['tests/upgrade-native.mjs','tests/upgrade-chapter.py',
     'tests/upgrade-release.json','tests/upgrade-config.mjs','tests/105-upgrade-contract.mjs',
     '.github/workflows/android-apk.yml','tools/fetch-upgrade-apks.mjs','tools/verify-upgrade-apks.mjs',
-    'docs/HANDOFF.md','screenshots/phase06.1F.5/README.md']);
+    'tests/107-language-flows.mjs','tests/108-locale-atomic.mjs','tests/109-language-import.mjs',
+    'docs/HANDOFF.md','docs/STATUS.md','docs/localization/QA-06.1G.md',
+    'screenshots/phase06.1F.5/README.md']);
   for(const path of paths)assert.ok(allowed.has(path),'Not a QA-only change: '+path);
 }
 export function binaryCommit(){

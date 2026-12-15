@@ -32,7 +32,7 @@ try{
      for(const digit of '1234')await page.click('#lockscreen button[data-k="'+digit+'"]');
      await page.waitForSelector('#lksub.bad');
    }
-   await page.waitForFunction(expected=>document.querySelector('#lksub').innerText.includes(expected),pack['Noto‘g‘ri. Urinishlar soni']);
+   await page.locator('#lksub').filter({hasText:pack['Noto‘g‘ri. Urinishlar soni']}).waitFor();
  }
  console.log('PASS first PIN prompt in',lang);
  await page.close();

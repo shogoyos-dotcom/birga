@@ -8,4 +8,6 @@
 
 Birinchi 522 APK va teg 0988f4b manbasiga tegishli. [Birinchi imzoli tekshiruv](https://github.com/shogoyos-dotcom/birga/actions/runs/49637124254/job/152876885502) 521 konfiguratsiyasini 522 bilan solishtirib o‘rnatishdan oldin to‘xtadi. Ikkala APK o‘z manbasiga mos. Faqat QA tekshiruvi tuzatildi. Har bir APK o‘z versiyasidagi config.debug.js bilan solishtiriladi. Yangilanish sinovi yangi yig‘ilgan vaqtinchalik APKni qabul qilmaydi, relizdagi ikkala xeshni talab qiladi.
 
-109-test inglizcha importda o‘zbekcha almashtirish ogohlantirishini aniqladi. Ilova matni tuzatilgani uchun **522 r2** alohida teg va yangi APK bilan tekshiriladi. Dastlabki 522 tegi o‘zgarmaydi. Asosiy yangilanish yo‘li 521 → 522 r2. Birinchi 522 dan r2 ga o‘tish sinovi alohida, NOT VERIFIED.
+109-test inglizcha importda o‘zbekcha almashtirish ogohlantirishini aniqladi. Ilova matni tuzatilgani uchun **522 r2** alohida teg va yangi APK bilan tekshirildi. Dastlabki 522 tegi o‘zgarmaydi. Asosiy yangilanish yo‘li 521 → 522 r2. Birinchi 522 dan r2 ga o‘tish sinovi alohida, NOT VERIFIED.
+
+[522 r2 manbasi](https://github.com/shogoyos-dotcom/birga/commit/98f4d8c00a69b79fb0abe34d44c133ef96f2dba0) va APK xeshi upgrade-release.json da mahkamlandi. 107–109 brauzer testlari uchun ilova o‘zgartirilmadi. Playwright 1.49.1 da 107 qayta chizilgan tugmani bosadi va tanlangan bo‘limni tekshiradi. 108 va 109 xavfsizlik siyosatini o‘zgartirmasdan kutadi. Androidda [imzoli yangilanish](https://github.com/shogoyos-dotcom/birga/actions/runs/49640183619/job/152887944897) o‘tdi.

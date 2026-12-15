@@ -25,7 +25,19 @@ async function settings(page){
   await click(page,'open-settings');
   await page.waitForSelector('#set-lang-hi');
 }
-const lang=(page,code)=>page.waitForFunction(c=>document.documentElement.lang===c&&document.querySelector('#screen').textContent.length>20,code);
+// Playwright 1.49 waitForFunction evaluates a string in the page. Keep the
+// production CSP enabled and poll the actual DOM from the test runner.
+async function until(page,condition,arg){
+  const deadline=Date.now()+12000;
+  do{
+    if(await page.evaluate(condition,arg))return;
+    await page.waitForTimeout(60);
+  }while(Date.now()<deadline);
+  throw Error('Timed out waiting for '+condition.name+' '+(arg||''));
+}
+const lang=(page,code)=>until(page,function translated(c){
+  return document.documentElement.lang===c&&document.querySelector('#screen').textContent.length>20;
+},code);
 const state=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('birga_v1')));
 async function context(sw){
   const ctx=await browser.newContext({serviceWorkers:sw?'allow':'block',viewport:{width:320,height:680}});
@@ -54,7 +66,9 @@ try{
   const first=await state(page);
   await page.evaluate(()=>['ar','ja','en'].forEach(c=>document.getElementById('set-lang-'+c).click()));
   await lang(page,'en');release();
-  await page.waitForFunction(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/locale-')).length>=2);
+  await until(page,function packsDelivered(){
+    return performance.getEntriesByType('resource').filter(r=>r.name.includes('/locale-')).length>=2;
+  });
   await page.waitForTimeout(100);
   assert.equal(late,2);
   const expected=structuredClone(first);expected.settings.lang='en';
@@ -92,7 +106,7 @@ try{
   console.log('PASS late responses, digest failure, network error, cold start, open cross-tab form and exact snapshot');
   const offline=await context(true),p=await offline.newPage();
   await p.goto(origin);
-  await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await until(p,function controlled(){return !!navigator.serviceWorker.controller;});
   const cached=await p.evaluate(async()=>{
     const c=await caches.open('birga-'+window.BIRGA_BUILD);
     return (await c.keys()).filter(r=>r.url.includes('/locale-')).length;
