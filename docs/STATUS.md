@@ -1,13 +1,13 @@
 # STATUS — AllWallet
 
-**Oxirgi nashr** v0.5.18 QA · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
+**QA nashri** v0.5.19 · **Shox:** `claude/phase-01-dashboard-hisobotlar` ·
 **PR:** [#47](https://github.com/shogoyos-dotcom/birga/pull/47) · **Main ga birlashtirilmagan**
 
 ## Hozirgi bosqich
 
-**PHASE 06.1F.7 — v0.5.18 (518) QA.** IT, TH va FIL da 753 qoralama manba va ekran kontekstiga solishtirildi. Uchala tilda barcha kalitlar xeshli. 20 tilda 820 bob. [Hisob](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinovlar](../screenshots/phase06.1F.7/).
+**PHASE 06.1F.8 — v0.5.19 (519) QA.** JA, KO va zh-CN da 972 qoralama tekshirildi. 749 tasi tuzatildi, 223 tasi saqlandi. Uchala tilda barcha kalitlar xeshli. 20 tilda 820 bob. [Hisob](localization/LOCALIZATION-STATUS.md) · [Qo‘llanmalar](localization/USER-GUIDE-PACKETS.md) · [Sinovlar](../screenshots/phase06.1F.8/).
 
-Faol tillar UZ, RU va EN. 17 til faqat QA namunalari, jumladan ES, AR, UR, IT, TH va FIL. Ona tili mutaxassisi tasdig‘i olinmagan. ADB’da Xiaomi aniqlanmadi. Keyingi paket JA, KO va zh-CN. [Oldingi bosqichlar](CHANGELOG.md).
+Faol tillar UZ, RU va EN. 17 til faqat QA namunalari, jumladan ES, AR, UR, IT, TH va FIL. Ona tili mutaxassisi tasdig‘i olinmagan. ADB’da Xiaomi aniqlanmadi. Navbatdagi taklif FR, BN, VI va DE. [518 → 519 natijalari](https://github.com/shogoyos-dotcom/birga/releases/tag/allwallet-v0.5.19-debug) relizdagi jurnal bilan tekshiriladi. [Oldingi bosqichlar](CHANGELOG.md).
 
 **PHASE 06.1E.4 — v0.5.11 QA.** Sahifadan mustaqil kassa qoralamasi, FIFO sinxron tartibi, sof qaytarish hisobi va ovozli apostroflar. [Regressiya](../tests/100-financial-consistency.mjs) · [Brauzer](../tests/101-consistency-browser.mjs) · [Skrinshotlar](../screenshots/phase06.1E.4/).
 

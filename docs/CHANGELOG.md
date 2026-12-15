@@ -7,6 +7,7 @@ PR [#47](https://github.com/shogoyos-dotcom/birga/pull/47).
 
 | Bosqich | Nima qilindi | Batafsil |
 |---|---|---|
+| **PHASE 06.1F.8 — v0.5.19 QA** | JA, KO va zh-CN matnlari, uch oflayn qo‘llanma va A4 PDF yangilandi. 518 → 519 uchun yangilash sinovi sozlandi. | [Dalillar](../screenshots/phase06.1F.8/) |
 | **PHASE 06.1F.7 — v0.5.18 QA** | IT, TH, FIL dagi 753 matn ko‘rib chiqildi, 606 tasi tuzatildi. Uchta A4 va oflayn nashr, 150% matn hamda DOM xesh tekshiruvlari yangilandi. AR va UR qidiruvi joriy reliz tillaridan ajratildi. | [Dalillar](../screenshots/phase06.1F.7/) |
 | **PHASE 06.1F.6 — v0.5.17 QA** | ES, AR, UR kataloglari va 123 bob tahriri. Obuna sinovi atamalari, mobil RTL, aralash yo‘nalishdagi sonlar va PDF nazorati. 516 → 517 uchun oldingi relizning aniq APKsi tanlandi. | [Dalillar](../screenshots/phase06.1F.6/) |
 | **PHASE 06.1F.5 — v0.5.16 QA** | IT, TH, FIL uchun 2 493 UI matni va 123 bob. Qo‘llanma va PDF qamrovi 20/20. Android sinovi ikkala imzolangan APKni talab qiladi va qayta ochilgan bobni tekshiradi. | [Dalillar](../screenshots/phase06.1F.5/) |
