@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {release} from './upgrade-config.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
 
 // Chromium only. Native UI Automator and SQLite are tested separately.
@@ -44,13 +45,19 @@ export async function screens(evaluate,shot,locales){
     await click('[data-locale-guide][lang="'+locale+'"]');
     await visible('.sheet[lang="'+locale+'"] [data-guide-content] li');
     assert.equal(await evaluate(()=>document.querySelectorAll('[data-guide-content] li').length),41);
-    await evaluate(()=>{
+    const {query,title}=release.guides[locale];
+    assert.equal(await evaluate(()=>document.querySelector('.sheet h2').innerText),title);
+    await evaluate(term=>{
       const input=document.querySelector('[data-guide-search]');
-      input.value='FIFO';
+      input.value=term;
       input.dispatchEvent(new Event('input',{bubbles:true}));
-    });
+    },query);
+    assert.ok(await evaluate(()=>document.querySelectorAll('[data-guide-content] li').length<41));
     await click('[data-guide-index="17"]');
-    assert.match(await evaluate(()=>document.querySelector('[data-guide-content]').innerText),/160[ ,.]?000/u);
+    const body=await evaluate(()=>document.querySelector('[data-guide-content]').innerText);
+    assert.match(body,/^18\..*FIFO/iu);
+    const numeric=body.replace(/[০-৯]/gu,d=>String(d.codePointAt(0)-0x09e6));
+    assert.match(numeric,/(?<!\d)160[\s,.]?000(?!\d)/u);
     await shot('fifo-'+locale);
     await click('[data-guide-index="18"]');
     await visible('[data-guide-content] h3');

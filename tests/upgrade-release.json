@@ -1,36 +1,41 @@
 {
   "baseline": {
-    "version": "0.5.18",
-    "code": 518,
-    "tag": "allwallet-v0.5.18-debug",
-    "apk": "signed/baseline/allwallet-debug.apk",
-    "commit": "9a912340df0530a3ade4713d5599b8d13c674d80",
-    "sha256": "c368d890f585b638c8e667386910bf03dcdd98773c88aa11c3377e599b68f4b8"
-  },
-  "target": {
     "version": "0.5.19",
     "code": 519,
     "tag": "allwallet-v0.5.19-debug",
+    "apk": "signed/baseline/allwallet-debug.apk",
+    "commit": "2566a91923f8f1490fa65d9f58d87085ab9856e5",
+    "sha256": "9318442fcd84e7f9dd2aa2b837dde41ccb30bf25d024da60e3c6ebb42fabb934"
+  },
+  "target": {
+    "version": "0.5.20",
+    "code": 520,
+    "tag": "allwallet-v0.5.20-debug",
     "apk": "signed/target/allwallet-debug.apk"
   },
   "cleanApk": "apk-out/birga-hamyon-debug.apk",
   "packageId": "uz.birga.hamyon.debug",
   "certificate": "eb805720a99851ce139899c0116438910599e0aa09bfdece861fcf463f803ae3",
   "guides": {
-    "ja": {
-      "name": "日本語",
-      "title": "利用ガイド",
-      "query": "利益"
+    "fr": {
+      "name": "Français",
+      "title": "Guide utilisateur",
+      "query": "bénéfice"
     },
-    "ko": {
-      "name": "한국어",
-      "title": "사용 설명서",
-      "query": "이익"
+    "bn": {
+      "name": "বাংলা",
+      "title": "ব্যবহারকারী নির্দেশিকা",
+      "query": "মুনাফা"
     },
-    "zh-CN": {
-      "name": "简体中文",
-      "title": "使用指南",
-      "query": "利润"
+    "vi": {
+      "name": "Tiếng Việt",
+      "title": "Hướng dẫn sử dụng",
+      "query": "lợi nhuận"
+    },
+    "de": {
+      "name": "Deutsch",
+      "title": "Benutzerhandbuch",
+      "query": "Gewinn"
     }
   }
 }
