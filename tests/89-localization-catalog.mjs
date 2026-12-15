@@ -87,11 +87,14 @@ const phaseF6=JSON.parse(read('../docs/localization/reviewed-phase06.1F.6.json')
 const phaseF7=JSON.parse(read('../docs/localization/reviewed-phase06.1F.7.json'));
 const phaseF8=JSON.parse(read('../docs/localization/reviewed-phase06.1F.8.json'));
 const phaseF9=JSON.parse(read('../docs/localization/reviewed-phase06.1F.9.json'));
+const phaseF10=JSON.parse(read('../docs/localization/reviewed-phase06.1F.10.json'));
+const packet10=['hi','pt-BR','id','tr'];
 const packet9=['fr','bn','vi','de'];
 const completeLocales=['es','ar','ur'];
 const packet7=['it','th','fil'];
 const cjk=['ja','ko','zh-CN'];
-const allComplete=new Set([...completeLocales,...packet7,...cjk,...packet9]);
+const allComplete=new Set([...completeLocales,...packet7,...cjk,...packet9,...packet10]);
+assert.deepEqual(allComplete,draftLocales,"Every QA language needs full hash coverage");
 // Spanish cognates, abbreviations and literal platform names. Every allowed
 // match must still pass the per-key digest of its effective reviewed text.
 const sourcePairs=new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\[\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?:[^"\\]|\\.)*"\s*\])/gm)]
@@ -99,6 +102,16 @@ const sourcePairs=new Map([...dictionary.matchAll(/^\s*("(?:[^"\\]|\\.)*"):\s*(\
 function literal(code,key,value) {
   // These labels are identical across languages. Never exempt an unreviewed
   // spelling, a masked draft with different text, or a different source pair.
+  if(phaseF10.locales[code]?.[key]){
+    const identical={
+      'pt-BR':['Android (Chrome)','Havola','Jami','Oflayn'],
+      id:['Restoran','yan','fev','mar','apr','iyn','iyl','sen','okt','noy','Android (Chrome)',
+          'Kafe / Restoran','Holati','Tahrirlash','Sentabr','Noyabr','Profil','Aprel','Email','gramm','Jami',"so'm"],
+      tr:['mar','may','Android (Chrome)','Kafe / Restoran','Profil','(siz)','gramm','Mart','litr','metr','Hafta','Tarif']
+    };
+    return !!identical[code]?.includes(key) &&
+      reviewHash(key,sourcePairs.get(key),value)===phaseF10.locales[code][key];
+  }
   if(phaseF9.locales[code]?.[key]){
     const identical={
       fr:['Klient','Jami',"so'm",'— qoldiq','litr','Manba','Restoran','Pauza','Sana',
@@ -144,7 +157,7 @@ for (const filename of existsSync(draftDir) ? readdirSync(draftDir).filter(name=
       assert.ok(!/\bDELETE\b/.test(english.get(key)) || /\bDELETE\b/.test(value), 'Account confirmation token changed');
       if(['09.json','10.json'].includes(filename)){
         const requiredTokens=english.get(key).match(preservedTokens)||[];
-        const actual=(code==='bn'?normalizeNumbers(value):value).match(preservedTokens)||[];
+        const actual=(['bn','hi'].includes(code)?normalizeNumbers(value):value).match(preservedTokens)||[];
         for(const token of new Set(requiredTokens)){
           assert.ok(actual.filter(item=>item===token).length>=requiredTokens.filter(item=>item===token).length,
             `Changed protected token ${token}: ${code}/${key}`);
@@ -168,7 +181,7 @@ const phaseF5=JSON.parse(read('../docs/localization/reviewed-phase06.1F.5.json')
 const phaseF4=JSON.parse(read('../docs/localization/reviewed-phase06.1F.4.json'));
 assert.equal(phaseF4.sourceCommit,'cc820dbfb370cb37a090b2cf1b011fb53fc27f35');
 assert.deepEqual(Object.keys(phaseF4.locales),['ja','ko','zh-CN']);
-const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6,phaseF7,phaseF8,phaseF9];
+const reviewSets=[phaseF3,phaseF4,phaseF5,phaseF6,phaseF7,phaseF8,phaseF9,phaseF10];
 assert.equal(phaseF6.sourceCommit,'2d6e8c671d52a7f105d66c295c109baa03d71f40');
 const allTopics=Object.values(phaseF6.topics).flat();
 assert.deepEqual(allTopics.slice().sort(),declaredKeys.slice().sort(),'Every key must have exactly one context');
@@ -178,7 +191,8 @@ assert.equal(phaseF8.sourceCommit,'9a912340df0530a3ade4713d5599b8d13c674d80');
 // Reconstruct the outstanding keys at the time of each review. Later
 // packets cannot fill holes in earlier reviews or count a key twice.
 assert.equal(phaseF9.sourceCommit,'2566a91923f8f1490fa65d9f58d87085ab9856e5');
-for(const [packet,codes] of [[phaseF7,packet7],[phaseF8,cjk],[phaseF9,packet9]]){
+assert.equal(phaseF10.sourceCommit,'1e54efa711ddadb07d12f9f415633575691d59f0');
+for(const [packet,codes] of [[phaseF7,packet7],[phaseF8,cjk],[phaseF9,packet9],[phaseF10,packet10]]){
   assert.deepEqual(Object.keys(packet.locales),codes);
   const prior=reviewSets.slice(0,reviewSets.indexOf(packet));
   for(const code of codes){
@@ -234,8 +248,13 @@ for(const names of ['yan fev mar apr may iyn iyl avg sen okt noy dek','Yanvar Fe
   const fr=short?'janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.':'janvier février mars avril mai juin juillet août septembre octobre novembre décembre';
   const bn=short?'জানু ফেব মার্চ এপ্রি মে জুন জুলাই আগ সেপ্টে অক্টো নভে ডিসে':'জানুয়ারি ফেব্রুয়ারি মার্চ এপ্রিল মে জুন জুলাই আগস্ট সেপ্টেম্বর অক্টোবর নভেম্বর ডিসেম্বর';
   const de=short?'Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.':'Januar Februar März April Mai Juni Juli August September Oktober November Dezember';
+  const hi=short?'जन॰ फ़र॰ मार्च अप्रैल मई जून जुल॰ अग॰ सित॰ अक्टू॰ नव॰ दिस॰':'जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर';
+  const pt=short?'jan. fev. mar. abr. mai. jun. jul. ago. set. out. nov. dez.':'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro';
+  const id=short?'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des':'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember';
+  const tr=short?'Oca Şub Mar Nis May Haz Tem Ağu Eyl Eki Kas Ara':'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık';
   const chinese='一 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ');
   names.split(' ').forEach((key,i)=>monthLabels.set(key,{
+    hi:hi.split(' ')[i],'pt-BR':pt.split(' ')[i],id:id.split(' ')[i],tr:tr.split(' ')[i],
     fr:fr.split(' ')[i],bn:bn.split(' ')[i],de:de.split(' ')[i],vi:(short?'thg ':'Tháng ')+(i+1),
     ja:(i+1)+'月',ko:(i+1)+'월','zh-CN':(names.startsWith('yan ')?i+1:chinese[i])+'月',
   }));
@@ -248,6 +267,10 @@ function f9Tokens(text){
 assert.deepEqual(f9Tokens('১৬০,০০০ UZS + ১০% = ০'),f9Tokens('160,000 UZS + 10% = 0'));
 assert.notDeepEqual(f9Tokens('১০ − ১'),f9Tokens('10 + 1'));
 assert.notDeepEqual(f9Tokens('১০ − ১'),f9Tokens('10 − 2'));
+assert.deepEqual(f9Tokens('१६०,००० UZS + १०% = ०'),f9Tokens('160,000 UZS + 10% = 0'));
+for(const changed of ['१० + १%', '१० − १', '१० − २%']){
+  assert.notDeepEqual(f9Tokens('१० − १%'),f9Tokens(changed));
+}
 const coverage=[...draftLocales].map(code=>{
   const legacy=new Set([...reviewedKeys,...(financialReview[code]||[])]);
   const combined=catalogRows.get(code);
@@ -265,7 +288,7 @@ const coverage=[...draftLocales].map(code=>{
       const pair=sourcePairs.get(key);
       assert.equal(reviewHash(key,pair,value),digest,`Source or translation changed; re-review ${code}/${key}`);
       assert.doesNotMatch(value,/\bOwed\b|\p{Script=Cyrillic}/u,`Foreign wording in semantic review: ${code}/${key}`);
-      if(phase===phaseF9){
+      if(phase===phaseF9||phase===phaseF10){
         if([key,pair[1]].some(text=>text.toLowerCase()===value.toLowerCase()))
           assert.ok(literal(code,key,value),'Unreviewed literal '+code+'/'+key);
         const month=monthLabels.get(key);
@@ -343,9 +366,26 @@ for(const {code,upgraded} of newlyBound){
   assert.equal(upgraded,reviewedKeys.size,code+' legacy count');
 }
 assert.equal(newlyBound.reduce((n,r)=>n+r.upgraded,0),60);
+const lastLegacy=coverage.filter(row=>packet10.includes(row.code));
+for(const {code,upgraded} of lastLegacy){
+  const previous=new Set([...reviewedKeys,...financialReview[code]]);
+  assert.equal(previous.size,35,code+' financial and F.2 history');
+  for(const key of previous)assert.ok(Object.hasOwn(phaseF10.locales[code],key),code+' unbound legacy '+key);
+  assert.equal(upgraded,previous.size,code+' must migrate each legacy value once');
+}
+assert.equal(lastLegacy.reduce((n,r)=>n+r.upgraded,0),140);
 const missingTotal=coverage.reduce((sum,row)=>sum+row.missing.length,0);
 const missingKeys=new Set(coverage.flatMap(row=>row.missing));
+function requireFull(rows){
+  assert.deepEqual(new Set(rows.map(row=>row.code)),draftLocales);
+  for(const {code,draft,legacy,missing,hashed} of rows){
+    assert.deepEqual([draft,legacy,missing.length,hashed],[0,0,0,total],code+' has incomplete hash coverage');
+  }
+}
 if(process.argv.includes('--require-full')){
+  requireFull(coverage);
+  // A catalog with every key present but one unreviewed value must fail.
+  assert.throws(()=>requireFull(coverage.map((r,i)=>i?r:{...r,hashed:r.hashed-1,draft:1})),/incomplete hash/);
   assert.equal(missingTotal,0,coverage.filter(row=>row.missing.length).map(row=>row.code+': '+row.missing.join(', ')).join('\n'));
 }
 function guideColumns(code){
@@ -403,6 +443,9 @@ for(const [code,key,value] of [['it','Bepul sinov','Il processo libero'],['th','
 for(const [code,key,bad] of [
   ['ja','Rasmni kesish','植物イメージ'],['ko','Rasmni kesish','식물 이미지'],['zh-CN','Rasmni kesish','植物图像'],
   ['ja','O‘ng','正しい'],['zh-CN','O‘ng','正确的'],['ja','YAKUNIY emas','予防'],['zh-CN','YAKUNIY emas','预防性'],
+  ['hi','Rasmni kesish','फसल की छवि'],['id','O‘ng','yang benar'],['tr','YAKUNIY emas','Provansal'],
+  ['id','Yangilash','Bersihkan'],['pt-BR','Yangilash','Refresco'],['pt-BR','Davom etish','Resumo'],
+  ['tr','Saqlamasdan chiqish','Değişimleri kaydetmek.'],['tr','Oxirgi o‘zgarishni qaytarish','Son Değişim'],
   ['fr','Yangilash','Réfrigérer'],['fr','Yangilanmoqda…','Réfrigérations...'],
   ['fr','Pauza','Pâques'],['fr','Davom etish','Résumé'],
   ['bn','Yangi bildirishnomalar yo‘q.','নতুন কোনো বিজ্ঞাপন নেই।'],
@@ -417,9 +460,9 @@ for(const [code,key,bad] of [
   ['fil','Yangilash','Mga Refrigerator'],['fil','Qolish','Tingnan'],
   ['fil','20 MB gacha rasm tanlang.','Mag-aalis ng isang larawan hanggang sa 20 MB.'],
   ['es','Sizga qaytariladi','Oved a ti'],['ur','Men qaytaraman','میں چاہتا ہوں'],['ar','Yalpi foyda','الربح الكبير'],['ar','Bepul sinov','محاكمة مجانية'],['fr','Sinov','procès'],['id','Sinov','Pengadilan']]){
-  assert.ok(qualityFlags(code,key,bad,english.get(key)).includes('reviewed-meaning'));
+  assert.ok(qualityFlags(code,key,bad,english.get(key)).includes('reviewed-meaning'),code+'/'+key);
 }
-for(const code of [...Object.keys(phaseF4.locales),...Object.keys(phaseF5.locales),...completeLocales]){
+for(const code of allComplete){
   const row=catalogRows.get(code);
   for(const [a,b] of [['Sizga qaytariladi','Siz qaytarasiz'],['Kim to‘ladi','Kim oldi'],['Yalpi foyda','Sof foyda (taxminiy)'],['Qaytarish','Qaytgan pul'],['Qaytarilgan','Bekor qilingan'],['Kirim','Prihod'],['Chiqim','Rasxod']]){
     assert.notEqual(row.get(a),row.get(b),code+' must distinguish '+a+' and '+b);

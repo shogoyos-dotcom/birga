@@ -185,10 +185,10 @@
       "Tiền mặt"
     ],
     "Ombor": [
-      "भंडार",
+      "माल का लेखा",
       "Inventario",
       "Estoque",
-      "Inventaris",
+      "Persediaan",
       "المخزون",
       "Stok",
       "Stocks",
@@ -224,7 +224,7 @@
       "मात्रा",
       "Cantidad",
       "Quantidade",
-      "Jumlah",
+      "Kuantitas",
       "الكمية",
       "Miktar",
       "Quantité",
@@ -245,7 +245,7 @@
       "Nhập kho"
     ],
     "Rasxod": [
-      "स्टॉक से जावक",
+      "स्टॉक से निकासी",
       "Salida de existencias",
       "Saída de estoque",
       "Barang keluar",
@@ -430,7 +430,7 @@
       "Entrar",
       "Masuk",
       "تسجيل الدخول",
-      "Oturum aç",
+      "Giriş yap",
       "Se connecter",
       "سائن ان کریں",
       "লগইন করুন",
@@ -463,7 +463,7 @@
     "Oflayn": [
       "ऑफ़लाइन",
       "Sin conexión",
-      "Off-line",
+      "Offline",
       "Luring",
       "غير متصل",
       "Çevrimdışı",

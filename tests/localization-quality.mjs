@@ -7,6 +7,12 @@ const expectedScript={
   ko:/\p{Script=Hangul}/u, 'zh-CN':/\p{Script=Han}/u, th:/\p{Script=Thai}/u,
 };
 const documentedTerms=new Map([
+  ['hi/Rasmni kesish','तस्वीर क्रॉप करें'],['hi/Oxirgi o‘zgarishni qaytarish','आखिरी बदलाव पूर्ववत करें'],
+  ['pt-BR/Yangilash','Atualizar'],['pt-BR/Davom etish','Retomar'],
+  ['pt-BR/Oxirgi o‘zgarishni qaytarish','Desfazer a última alteração'],
+  ['id/O‘ng','Kanan'],['id/Yangilash','Perbarui'],['id/Oxirgi o‘zgarishni qaytarish','Urungkan perubahan terakhir'],
+  ['tr/YAKUNIY emas','Ön sonuç (kesin değil)'],['tr/Saqlamasdan chiqish','Kaydetmeden çık'],
+  ['tr/Oxirgi o‘zgarishni qaytarish','Son değişikliği geri al'],
   ['fr/Yangilash','Actualiser'],['fr/Yangilanmoqda…','Actualisation en cours…'],
   ['fr/Davom etish','Reprendre'],['fr/Pauza','Pause'],
   ['bn/Yangi bildirishnomalar yo‘q.','নতুন কোনো বিজ্ঞপ্তি নেই।'],
