@@ -876,6 +876,12 @@
   .glass-large[data-glass-swatch] .glass-wallet{width:154px;height:136px;top:4px;right:17px}
   [data-glass] .balance-hero .big{max-width:calc(100% - 90px);font-size:clamp(20px,5.9vw,30px)!important}
   [data-glass] .balance-hero .sub{max-width:calc(100% - 80px)}
+  /* Reserve the inline end of the cash card for artwork, including in RTL. */
+  [data-glass] .balance-hero[data-wallet]{display:grid;grid-template-columns:minmax(0,1fr) clamp(64px,29%,126px);column-gap:8px;align-items:center}
+  [data-glass] .balance-hero[data-wallet]>.glass-wallet{grid-area:1/2/4/3;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:180/155;line-height:0}
+  [data-glass] .balance-hero[data-wallet]>:is(div,.big),[data-glass] .balance-hero[data-wallet] .eyebrow{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  [data-glass] .balance-hero[data-wallet]>.kv{grid-column:1/-1}
+  [data-glass] .balance-hero[data-wallet] button{flex-shrink:0}
   .tools-form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
   .tools-form [hidden]{display:none}
   .tools-card{padding:12px;margin-block:8px;overflow-wrap:anywhere}

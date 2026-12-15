@@ -111,6 +111,7 @@ try{
     assert.ok((await card.textContent()).trim().startsWith(catalog['Kirim']),code+' income card');
     assert.ok((await ui('#screen').textContent()).includes(injection),code+' literal note');
     await textIs('#screen .card-h [data-screen=tx]',catalog['Barchasi']);
+    await layout('.balance-hero','balance');
   }
   async function backup(code){
     await tap('[data-act=data-io]');
@@ -179,8 +180,17 @@ try{
       all.forEach((n,i)=>n.style.fontSize=(sizes[i]*1.5)+'px');
       const visible=selector=>[...el.querySelectorAll(selector)].filter(n=>n.offsetHeight>0);
       const row=phase==='nav'?'.tab':phase==='calc'?'[data-key]':'.sheet-h h2,.close-x,#tseg button';
-      const boxes=visible(row).map(n=>n.getBoundingClientRect());
+      const boxes=phase==='balance'?[]:visible(row).map(n=>n.getBoundingClientRect());
       const bad=[];
+      if(phase==='balance'){
+        const art=el.querySelector('.glass-wallet').getBoundingClientRect();
+        const rtl=getComputedStyle(el).direction==='rtl';
+        for(const node of el.querySelectorAll('.big,.sub,.eyebrow,.glass-eye')){
+          const r=node.getBoundingClientRect();
+          if(rtl ? r.left<art.right : r.right>art.left)bad.push('wallet crosses '+node.className);
+          if(node.scrollWidth>node.clientWidth+2)bad.push('truncated '+node.className);
+        }
+      }
       if(el.scrollWidth>el.clientWidth+2)bad.push('overflow '+el.scrollWidth+'/'+el.clientWidth);
       if(phase==='nav'&&boxes.length!==6)bad.push('Missing tab');
       for(const [i,a] of boxes.entries()){
@@ -191,7 +201,7 @@ try{
       }
       if(phase==='calc'&&boxes[0].left>=boxes[1].left)bad.push('mirrored keypad');
       if(phase==='nav'&&boxes[0].left<=boxes[1].left)bad.push('unmirrored navigation');
-      for(const n of visible(row)){
+      for(const n of phase==='balance'?[]:visible(row)){
         if(n.scrollWidth>n.clientWidth+2||n.scrollHeight>n.clientHeight+2)bad.push('truncated '+n.textContent.trim());
       }
       all.forEach((n,i)=>n.style.fontSize=original[i]);
@@ -204,6 +214,7 @@ try{
       for(const width of [320,390,460]){
         await page.setViewportSize({width,height:830});
         await layout('#tabbar','nav');
+        await layout('.balance-hero','balance');
         await tap('#fab');
         await layout('#modal .sheet','form');
         await ui('#modal [name=amount]').focus();
