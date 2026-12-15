@@ -2,6 +2,21 @@
 
 Foydalanuvchi tillari — uz, ru, en. Yangi 17 til faqat QA ko‘rish rejimida. Qamrov amaldagi lug‘at, asosiy katalog, 01–10 paketlari va ilovada ustun turadigan moliyaviy lug‘at qiymatlari asosida hisoblanadi.
 
+## PHASE 06.1F.8 · JA, KO va zh-CN
+
+[Manba 9a91234](https://github.com/shogoyos-dotcom/birga/commit/9a912340df0530a3ade4713d5599b8d13c674d80) katalogidan har tilda avval tekshirilgan 758 qiymat ajratildi. Ularning xeshlari saqlandi. [F.8 qaydi](reviewed-phase06.1F.8.json) qolgan matnlarni ekran vazifasi, o‘zbekcha kalit, RU/EN matnlari va moliyaviy lug‘at bilan solishtiradi. AI tahriri, ona tili mutaxassisi tasdig‘i olinmagan.
+
+| Til | Ko‘rib chiqildi | Tuzatildi | O‘zgarmadi |
+|---|---:|---:|---:|
+| ja | 324 | 241 | 83 |
+| ko | 324 | 256 | 68 |
+| zh-CN | 324 | 252 | 72 |
+| Jami | 972 | 749 | 223 |
+
+- Chek rasmini kesish, o‘ng tomon, oylar, natijaning dastlabki holati va ovozli yozuvdagi pauza, davom ettirish, oxirgi o‘zgarishni qaytarish hamda noaniq ism xabarlari qayta ko‘rildi. Umumiy natija formulasida o‘zbekcha manbaning FIFO va amal belgilari saqlandi.
+- [89-test](../../tests/89-localization-catalog.mjs) yakuniy katalogni, [88-test](../../tests/88-user-guide-browser.mjs) DOM matni va manba bilan bog‘langan xeshlarni tekshiradi. Han belgilari CJK yozuvining bir qismidir. [320 px va 150% matn](../../screenshots/phase06.1F.8/) sinovi namuna va qo‘llanmani qamraydi. Yangi tillar faqat QA rejimida.
+- Keyingi tavsiya etilgan paket FR, BN, VI va DE. Eski qaydlarni qayta tahrirdan keyin xeshlash kerak.
+
 ## PHASE 06.1F.7 · IT, TH va FIL
 
 [Manba ee42f95](https://github.com/shogoyos-dotcom/birga/commit/ee42f95d3da9d33075826bbcc362c7eed3e1aca0) dagi kalitlardan oldingi xeshli to‘plamlar ayirildi. Har tilda avvalgi 831 xesh saqlandi. [F.7 qaydlari](reviewed-phase06.1F.7.json) qolgan to‘qqiz mavzuni qamraydi. AI yordamida o‘zbekcha kalit, ruscha va inglizcha matn, ekrandagi vazifa va moliyaviy lug‘at solishtirildi. Ona tili mutaxassisi tasdig‘i olinmagan.
@@ -14,7 +29,7 @@ Foydalanuvchi tillari — uz, ru, en. Yangi 17 til faqat QA ko‘rish rejimida. 
 
 Yangilash buyrug‘i bilan uning bajarilayotgan holati, guruh taklifi bilan a’zo bo‘lish, ovoz yozish bilan qoralamani saqlash, chiqishni bekor qilish bilan tahrirni tashlash ajratildi. Oy qisqartmalari, Android (Chrome), App va Link kabi mos yozuvlar faqat aniq til va kalit uchun xesh bilan tekshiriladi.
 
-Avtomatik auditda [89-test](../../tests/89-localization-catalog.mjs) kalitlarning yagona kontekstga tegishliligini, yakuniy qiymat va manba xeshini hamda maxsus belgilarni tekshiradi. [88-test](../../tests/88-user-guide-browser.mjs) barcha xeshli paketlarni o‘qib, asl DOM matnlarini solishtiradi. [Namuna va qo‘llanma sinovlari](../../screenshots/phase06.1F.7/) faqat QA rejimida. Keyingi paket JA, KO, zh-CN.
+Avtomatik auditda [89-test](../../tests/89-localization-catalog.mjs) kalitlarning yagona kontekstga tegishliligini, yakuniy qiymat va manba xeshini hamda maxsus belgilarni tekshiradi. [88-test](../../tests/88-user-guide-browser.mjs) barcha xeshli paketlarni o‘qib, asl DOM matnlarini solishtiradi. [Namuna va qo‘llanma sinovlari](../../screenshots/phase06.1F.7/) faqat QA rejimida.
 
 ## PHASE 06.1F.6 · Tekshiruv manbalari
 
@@ -34,7 +49,7 @@ Avtomatik auditda [89-test](../../tests/89-localization-catalog.mjs) kalitlarnin
 | Tarif va xavfsizlik | Bepul sinov, to‘lov kutilishi, avtomatik uzaytirishni bekor qilish, pul qaytarilishi va huquq bekor bo‘lishi ajratildi. PIN, biometrika, guruh huquqlari, zaxira, tiklash hamda DELETE buyrug‘i tekshirildi. |
 
 <!-- localization-coverage -->
-1082 noyob UI kalit · 17 yangi til · 18394 zarur qiymat · 9240 qoralama · 8954 xeshli · 200 eski qayd · 0 yetishmaydi · 0 ochiq kalit.
+1082 noyob UI kalit · 17 yangi til · 18394 zarur qiymat · 8268 qoralama · 9926 xeshli · 200 eski qayd · 0 yetishmaydi · 0 ochiq kalit.
 
 | Til | Qoralama | Xeshli | Eski qayd | Shubhali | Yetishmaydi | Faol i18n | Qo‘llanma | PDF |
 |---|---:|---:|---:|---:|---:|---:|---|---|
@@ -52,9 +67,9 @@ Avtomatik auditda [89-test](../../tests/89-localization-catalog.mjs) kalitlarnin
 | bn | 1029 | 38 | 15 | 0 | 0 | 0 | 41 bob | Mavjud |
 | vi | 1029 | 38 | 15 | 0 | 0 | 0 | 41 bob | Mavjud |
 | de | 1029 | 38 | 15 | 0 | 0 | 0 | 41 bob | Mavjud |
-| ja | 324 | 758 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
-| ko | 324 | 758 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
-| zh-CN | 324 | 758 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
+| ja | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
+| ko | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
+| zh-CN | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | it | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | th | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |
 | fil | 0 | 1082 | 0 | 0 | 0 | 0 | 41 bob | Mavjud |

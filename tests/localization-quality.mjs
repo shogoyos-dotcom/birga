@@ -7,6 +7,17 @@ const expectedScript={
   ko:/\p{Script=Hangul}/u, 'zh-CN':/\p{Script=Han}/u, th:/\p{Script=Thai}/u,
 };
 const documentedTerms=new Map([
+  // Crop handles, provisional totals and speech controls refer to distinct actions.
+  ['ja/Rasmni kesish','画像を切り抜く'],['ko/Rasmni kesish','이미지 자르기'],['zh-CN/Rasmni kesish','裁剪图片'],
+  ['ja/O‘ng','右'],['zh-CN/O‘ng','右侧'],
+  ['ja/YAKUNIY emas','暫定値（未確定）'],['zh-CN/YAKUNIY emas','非最终结果'],
+  ['ja/Davom etish','再開'],['ko/Davom etish','음성 입력 재개'],['zh-CN/Davom etish','继续录音'],
+  ['ja/Oxirgi o‘zgarishni qaytarish','直前の変更を元に戻す'],
+  ['ko/Oxirgi o‘zgarishni qaytarish','마지막 변경 되돌리기'],
+  ['zh-CN/Oxirgi o‘zgarishni qaytarish','撤销上次更改'],
+  ['ko/Noaniq nom. Ro‘yxatdan tanlang.','이름을 정확히 확인할 수 없습니다. 목록에서 선택하세요.'],
+  ['ko/Ovozdan qoralama tayyorlanadi. Amaliyotni saqlashdan oldin maydonlarni tekshiring.',
+    '음성으로 초안을 만듭니다. 거래를 저장하기 전에 각 항목을 확인하세요.'],
   ['tr/Sizga qaytariladi','Size geri ödenecek'],
   ['tr/Siz qaytarasiz','Geri ödeyeceksiniz'],
   ['pt-BR/Sizga qaytariladi','Você receberá de volta'],
