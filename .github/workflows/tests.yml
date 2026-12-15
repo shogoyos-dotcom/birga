@@ -99,15 +99,26 @@ jobs:
         run: |
           app_dir="$RUNNER_TEMP/allwallet-browser-qa"
           mkdir -p "$app_dir"
-          git archive HEAD | tar -x -C "$app_dir"
+          git archive HEAD -- . ':(exclude)config.js' | tar -x -C "$app_dir"
           cp config.debug.js "$app_dir/config.js"
           cmp config.debug.js "$app_dir/config.js"
-          npx http-server -a 127.0.0.1 -p 8099 -s "$app_dir" > /tmp/http.log 2>&1 &
+          # In http-server 14 minimist consumes a positional argument after -s.
+          # Both the working directory and the explicit root must be the QA copy.
+          (
+            cd "$app_dir"
+            exec node "$GITHUB_WORKSPACE/node_modules/http-server/bin/http-server" . -a 127.0.0.1 -p 8099 -s
+          ) > /tmp/http.log 2>&1 &
+          server_pid=$!
           for i in $(seq 1 20); do
             curl -sf -o /dev/null http://127.0.0.1:8099/index.html && break
             sleep 1
           done
-          curl -sf -o /dev/null http://127.0.0.1:8099/index.html
+          kill -0 "$server_pid"
+          curl -fsS http://127.0.0.1:8099/index.html -o "$RUNNER_TEMP/served-index.html"
+          cmp "$app_dir/index.html" "$RUNNER_TEMP/served-index.html"
+          curl -fsS http://127.0.0.1:8099/config.js -o "$RUNNER_TEMP/served-config.js"
+          cmp config.debug.js "$RUNNER_TEMP/served-config.js"
+          grep -q 'ALLWALLET_QA_LANGUAGES = true' "$RUNNER_TEMP/served-config.js"
 
       - name: Browser storage upgrade from the pinned baseline
         env:

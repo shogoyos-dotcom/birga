@@ -18,6 +18,12 @@ const make=async(lang,pin)=>{
  return page;
 };
 try{
+ const configPage=await browser.newPage({serviceWorkers:'block'});
+ // Verify the delivered file before executing a page. Never log configuration data.
+ const served=await configPage.request.get(origin+'/config.js',{maxRedirects:0});
+ assert.ok(served.ok() && (await served.text()).replaceAll('\r','')===readFileSync(new URL('config.debug.js',root),'utf8').replaceAll('\r',''),
+   'Only a server with the offline QA configuration may run this test');
+ await configPage.close();
  for (const lang of langs){
  const page=await make(lang,true);
  const pack=JSON.parse(readFileSync(new URL(readdirSync(root).find(x=>x.startsWith('locale-'+lang+'.')),root)));

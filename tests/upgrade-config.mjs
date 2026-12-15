@@ -72,7 +72,7 @@ export function sourceCommit(){
 export function checkQaDiff(paths){
   const allowed=new Set(['tests/upgrade-native.mjs','tests/upgrade-chapter.py',
     'tests/upgrade-release.json','tests/upgrade-config.mjs','tests/105-upgrade-contract.mjs',
-    '.github/workflows/android-apk.yml','tools/fetch-upgrade-apks.mjs','tools/verify-upgrade-apks.mjs',
+    '.github/workflows/android-apk.yml','.github/workflows/tests.yml','tools/fetch-upgrade-apks.mjs','tools/verify-upgrade-apks.mjs',
     'tests/107-language-flows.mjs','tests/108-locale-atomic.mjs','tests/109-language-import.mjs',
     'docs/HANDOFF.md','docs/STATUS.md','docs/localization/QA-06.1G.md',
     'screenshots/phase06.1F.5/README.md']);
@@ -82,8 +82,15 @@ export function binaryCommit(){
   const head=sourceCommit();
   if(!release.target.commit || release.target.commit===head)return head;
   const pin=release.target.commit;
-  assert.equal(exec('git','rev-parse','HEAD^'),pin,'Pinned APK must come from the immediate parent');
-  checkQaDiff(exec('git','diff','--no-renames','--name-only','-z',pin,head).split('\0').filter(Boolean));
+  // A test harness fix can follow a QA-only pin. Check every intervening
+  // commit, not only the net tree, so a reverted app edit cannot slip through.
+  const chain=exec('git','rev-list','--first-parent','-3',head).split('\n');
+  const distance=chain.indexOf(pin);
+  assert.ok(distance===1||distance===2,'Expected a pinned build followed only by QA');
+  for(let i=0;i<distance;i++){
+    assert.equal(exec('git','rev-parse',chain[i]+'^@'),chain[i+1],'QA must not merge other work');
+    checkQaDiff(exec('git','diff','--no-renames','--name-only','-z',chain[i+1],chain[i]).split('\0').filter(Boolean));
+  }
   console.log('QA-only commit',head,'rechecking unmodified release',pin);
   return pin;
 }
