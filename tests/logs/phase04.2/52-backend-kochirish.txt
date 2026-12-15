@@ -1,0 +1,30 @@
+✓ «Eski server» sxemasi qo‘yildi (jadvallar, RLS, RPC)
+✓ Boshlang‘ich canonical hash olindi: 3f143f74104b
+✓ Moliyaviy sonlar to‘g‘ri: entries     | 2 | sum=800000
+✓ Ma‘lumot zaxirasi yaratildi
+✓ AUTH (foydalanuvchi ID lari) zaxiralandi
+✓ RLS siyosatlari yozib olindi: 19 ta
+✓ RPC funksiyalari yozib olindi
+✓ Hash zaxira ichida saqlandi
+✓ Zaxira olish eski bazani O‘ZGARTIRMADI
+✓ «--tasdiq» siz quruq yurish
+✓ Quruq yurishda NISHON bazaga hech narsa yozilmadi
+✓ Tiklash o‘zi solishtirdi va mos keldi
+✓ Canonical hash AYNAN bir xil: 3f143f74104b
+✓ Foydalanuvchi ID lari saqlandi: 11111111-1111-1111-1111-111111111111,222…
+✓ Amaliyot ↔ a‘zo ↔ guruh bog‘lanishi joyida
+✓ Ombor harakati ↔ tovar bog‘lanishi joyida
+✓ A‘zo o‘z UID iga bog‘langan holda keldi
+✓ Ulushlardagi a‘zo ID si ham o‘zgarmadi
+✓ RLS siyosatlari AYNAN ko‘chdi
+✓ Hamma jadvalda RLS YOQIQ
+✓ RPC funksiyalari AYNAN ko‘chdi
+✓ Ega yangi serverda o‘z guruhini KO‘RADI
+✓ Begona odam yangi serverda ham HECH NARSA ko‘rmaydi (RLS ishlayapti)
+✓ Migratsiyalangan baza ham AYNAN ko‘chdi
+✓ Taklif tokenlari jadvali ham ko‘chdi
+✓ Qat‘iy EXECUTE cheklovlari BO‘SHASHMADI: add_member=false claim_member=false invite_link=false new_invite_token=false
+✓ Tokenlar yangi serverda ham yashirin
+✓ ESKI serverning moliyaviy ma‘lumoti butun jarayonda o‘zgarmadi
+
+HAMMASI O‘TDI

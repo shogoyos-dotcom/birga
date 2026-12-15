@@ -1,0 +1,14 @@
+✓ Profilda «Hisob» kartasi bor
+✓ Bulutsiz holatda to‘g‘ri xabar
+✓ Bulutsiz holatda kirish tugmalari ko‘rsatilmaydi
+✓ Email qo‘shish oynasi ochildi
+✓ Parolni takrorlash maydoni bor
+✓ Hisob saqlanishi haqida izoh bor
+✓ Noto‘g‘ri email ushlanadi
+✓ Qisqa parol ushlanadi
+✓ Mos kelmagan parollar ushlanadi
+✓ Kirish oynasi ochildi
+✓ «Parolni unutdim» bor
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

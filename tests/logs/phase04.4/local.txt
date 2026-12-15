@@ -1,0 +1,3 @@
+HAMMASI O‘TDI — admin agregatlari, CSV va xavfsizlik konfiguratsiyasi
+HAMMASI O‘TDI — admin desktop/mobile, uch tilli interfeys, draft preview, XSS va CSV
+PASSED — isolated PostgreSQL WASM smoke: migration, session, dashboard, save draft, review, audit, rollback.

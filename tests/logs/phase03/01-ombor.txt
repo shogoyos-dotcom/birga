@@ -1,0 +1,25 @@
+✓ Tabbarda 6 bo'lim, Ombor va Hisobotlar bor: Asosiy | Amaliyotlar | Ombor | Guruhlar | Hisobotlar | Profil
+✓ Bo'sh ombor holati ko'rinadi
+✓ Tovar qo'shildi, Tovarlar ro'yxatida ko'rinadi
+✓ Kassa belgilansa hisob maydoni chiqadi
+✓ Prihod saqlandi: 50 kg
+✓ Kassaga chiqim yozildi: 600 000 (50x12000)
+✓ Tovar kategoriyasi avtomatik yaratildi
+✓ Tovarlar ro'yxatida qoldiq 50 kg
+✓ Tovar ekranida qoldiq 50 kg
+✓ Rasxod kassaga kirim bo'ldi: 720 000 (45x16000)
+✓ Qoldiq 5 kg (50-45)
+✓ Kam qoldiq ogohlantirishi chiqdi
+✓ Ombor ekranida «Kam qolgan» hisobi bor
+✓ Kassa yozuvlari Amaliyotlar ro'yxatida ko'rinadi
+✓ O'chiriladigan harakat kassaga bog'langan (out)
+✓ Harakat o'chirildi
+✓ O'chirilgan harakatning kassa yozuvi ham o'chdi
+✓ Qolgan harakatning kassa yozuvi tegilmadi
+✓ Qayta yuklangandan keyin ma'lumot joyida
+✓ «home» ekrani ishlayapti
+✓ «groups» ekrani ishlayapti
+✓ «profil» ekrani ishlayapti
+✓ Sahifada JS xatosi yo'q
+
+HAMMA TEST O'TDI (23 ta)

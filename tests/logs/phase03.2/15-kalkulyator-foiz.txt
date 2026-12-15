@@ -1,0 +1,48 @@
+✓ Amaliyot oynasi ochildi
+✓ Tugmalar fokusdan oldin yashirin
+✓ Fokusda 6 ta amal tugmasi chiqadi
+✓ Tugmalar: + − × ÷ ( )
+✓ Tugmalar maydonga belgi qo‘yadi: 3×45000+500
+✓ Tugma bilan yozilgan ifoda hisoblanadi: 3 × 45 000 + 500 = 135 500
+✓ Tugma bosilganda fokus maydonda qoladi (klaviatura yopilmaydi)
+✓ Tugma bilan yozilgani ham songa aylanadi (minglik ajratilgan)
+✓ Maydondan chiqqanda tugmalar yashirinadi
+✓ Ifoda yozilsa natija ko‘rinadi
+✓ Jonli natija: 3 × 45 000 = 135 000
+✓ Klaviaturadan yozilgan ifoda ham ishlaydi
+✓ Natija qatori yashirinadi
+✓ Oddiy songa natija qatori chiqmaydi
+✓ Chala ifodaga natija chiqmaydi
+✓ Qavs va bo‘lish ham ishlaydi: (100 000 + 50 000) ÷ 3 = 50 000
+✓ Yozayotganda minglik ajraladi: 2 500 000
+✓ Raqam qo‘shilsa qayta ajraladi: 25 000 000
+✓ Probel ustida o‘chirish raqamni o‘chiradi: 2 500 000
+✓ Ifodaga tegilmaydi: 3×45000
+✓ Kalkulyator natijasi ham ajratilgan holda yoziladi
+✓ Saqlanadigan son toza: 2500000
+✓ Miqdor maydonida ham hisoblanadi: 12 × 3 = 36
+✓ Narx maydonida ham: 8 000 + 500 = 8 500
+✓ Guruh amaliyoti oynasi ochildi (ega sifatida)
+✓ «Foiz» tugmasi bor
+✓ Har a‘zo uchun foiz maydoni
+✓ % belgisi ko‘rinadi
+✓ 15% da qolgani bo‘linmasligi aytiladi: Jami 15% (217 500 so'm) · qolgan 85% bo‘linmaydi
+✓ Aziz 10% = 145 000
+✓ Bek 5% = 72 500
+✓ Foiz yozilmaganga 0
+✓ Saqlanadigan ulushlar to‘g‘ri: [{"memberId":"m2","share":145000},{"memberId":"m3","share":72500}]
+✓ 100% da jami summa ko‘rsatiladi: Jami 100% — 1 450 000 so'm ✓
+✓ 27,5 + 27,5 + 45 = aniq 100%: Jami 100% — 66 000 so'm ✓
+✓ Men 27,5% = 18 150 (28% → 18 480 emas): 18 150 so'm
+✓ Aziz 27,5% = 18 150: 18 150 so'm
+✓ Bek 45% = 29 700: 29 700 so'm
+✓ Kasr foizdagi ulushlar saqlanadi: [{"memberId":"__me__","share":18150},{"memberId":"m2","share":18150},{"memberId":"m3","share":29700}]
+✓ Nuqta bilan ham: 27.5 → 100%: Jami 100% — 66 000 so'm ✓
+✓ 95% da qolgan 5%: Jami 95% (62 700 so'm) · qolgan 5% bo‘linmaydi
+✓ Yuzdan bir ham ko‘rinadi: Jami 95,05% (62 733 so'm) · qolgan 4,95% bo‘linmaydi
+✓ 125% da ogohlantiradi: Jami 125% — 100% dan oshib ketdi
+✓ 100% dan oshsa saqlanmaydi
+✓ Foiz maydonida ham hisoblanadi: 5+5 = 10% → 145 000
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

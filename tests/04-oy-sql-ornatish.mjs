@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import { chromium } from './browser.mjs';
 
 const BASE = process.env.BIRGA_URL || 'http://127.0.0.1:8099';
@@ -11,6 +12,7 @@ pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to l
 const now = new Date(), ym = now.toISOString().slice(0, 7);
 const back = k => { const d = new Date(now.getFullYear(), now.getMonth() - k, 10); return d.toISOString().slice(0, 10); };
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.evaluate(d => localStorage.setItem('birga_v1', JSON.stringify({
   version: 1, currency: 'UZS', me: { id: 'me', name: 'Men' },
@@ -39,10 +41,19 @@ await pg.click('[data-act="pick-ym"]'); await pg.waitForTimeout(300);
 await pg.click('[data-act="pick-month"][data-ym="' + ym + '"]'); await pg.waitForTimeout(400);
 must(new RegExp(String(yearNow)).test(await pg.locator('.month-label').textContent()), '«Shu oyga qaytish» ishlaydi');
 
-// ---------- grafik davri ----------
+// ---------- grafik davri: endi Hisobotlar ▸ Kassa da ----------
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 let t = await pg.locator('#screen').textContent();
 must(/Oxirgi 6 oy/.test(t), 'Boshida 6 oy');
-must(!/sakkiz oy oldin/.test(t) || true, '');
+/* Avval shu yerda `... || true` turgan va xabari bo'sh «tekshiruv»
+   bor edi — u HAR QANDAY holatda o'tib ketardi, ya'ni hech narsani
+   qo'riqlamasdi. O'rniga haqiqiy tekshiruv: 6 oy tanlangan bo'lsa,
+   6 oy tugmasi BOSILGAN holatda turadi va 12 oy tugmasi bosilmagan. */
+must(await pg.locator('[data-act="chmon"][data-n="6"][aria-pressed="true"]').count() === 1,
+     '«6 oy» tugmasi bosilgan holatda');
+must(await pg.locator('[data-act="chmon"][data-n="12"][aria-pressed="true"]').count() === 0,
+     '«12 oy» tugmasi bosilmagan');
 await pg.click('[data-act="chmon"][data-n="12"]'); await pg.waitForTimeout(400);
 t = await pg.locator('#screen').textContent();
 must(/Oxirgi 12 oy/.test(t), '12 oyga o‘tdi');
@@ -58,6 +69,8 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/x-12oy.png' });
 const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('birga_v1')).settings.chartMonths);
 must(saved === 12, 'Tanlov saqlanadi (chartMonths=' + saved + ')');
 await pg.reload({ waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(800);
+await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+await pg.click('[data-act="reptab"][data-t="cash"]'); await pg.waitForTimeout(500);
 must(/Oxirgi 12 oy/.test(await pg.locator('#screen').textContent()), 'Qayta yuklangandan keyin ham 12 oy');
 
 // ---------- profil: o'rnatish va SQL ----------
@@ -66,20 +79,25 @@ await pg.locator('[data-screen="settings"]').first().click(); await pg.waitForTi
 t = await pg.locator('#screen').textContent();
 must(/Ilovani o‘rnatish/.test(t), 'Profilda «Ilovani o‘rnatish» kartasi bor');
 must(/Ilovani o‘rnatish|Bosh ekranga qo‘shish/.test(t), 'Ko‘rsatma matni bor');
-must(/Serverni yangilash \(SQL\)/.test(t), '«Serverni yangilash (SQL)» tugmasi bor');
-await pg.click('[data-act="perm-sql"]'); await pg.waitForTimeout(350);
-const sql = await pg.locator('#permsql').inputValue();
-must(/g_delete/.test(sql) && /m_editor_del/.test(sql) && /m_self_del/.test(sql), 'SQL matnida uchala siyosat bor');
-must(/create table if not exists stock_items/.test(sql) && /create table if not exists stock_moves/.test(sql), 'SQL matnida ombor jadvallari ham bor');
-must(/si_write/.test(sql) && /sm_write/.test(sql), 'Ombor ruxsatlari bor');
-must(/alter table members alter column role set default 'viewer'/.test(sql), 'A‘zo roli sukut bo‘yicha viewer qilinadi');
-must(/exception when duplicate_object/.test(sql), 'Realtime qismi qayta ishga tushirilsa xato bermaydi');
-must(/create policy g_delete on groups for delete/.test(sql), 'Guruh o‘chirish siyosati to‘g‘ri yozilgan');
-await pg.screenshot({ path: (process.argv[2] || '.') + '/x-sql.png' });
-await pg.click('[data-act="copy-sql"]'); await pg.waitForTimeout(300);
-must(/Nusxa olindi/.test(await pg.locator('[data-act="copy-sql"]').textContent()), 'Nusxa olish tugmasi javob beradi');
-await pg.click('.close-x'); await pg.waitForTimeout(300);
+must(!/Serverni yangilash/.test(t), 'Sozlamalarda SQL tugmasi yo‘q');
+must(await pg.locator('[data-act="perm-sql"],[data-act="copy-sql"],#permsql').count() === 0, 'SQL boshqaruvlari DOMda yo‘q');
+const sql = await readFile(new URL('../schema.sql', import.meta.url), 'utf8');
+must(/create policy g_delete on groups for delete/i.test(sql) && /m_editor_del/.test(sql) && /m_self_del/.test(sql), 'Guruh siyosatlari migratsiyada qolgan');
+const stock = await readFile(new URL('../schema-03-indekslar.sql', import.meta.url), 'utf8');
+must(/si_write/.test(stock) && /sm_write/.test(stock), 'Ombor siyosatlari migratsiyada qolgan');
+await pg.screenshot({ path: (process.argv[2] || '.') + '/x-settings.png' });
 
+if(process.env.BIRGA_SMART_SCREENSHOTS){
+  await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/sozlamalar.png'});
+}
+await pg.locator('[data-screen="home"]').first().click();
+await pg.locator('[data-act="cloud-refresh"][data-scope="local"]').click();
+await pg.getByRole('status').filter({hasText:'Oxirgi muvaffaqiyatli yangilash'}).waitFor();
+if(process.env.BIRGA_SMART_SCREENSHOTS)await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/asosiy-yangilash.png'});
+await pg.locator('[data-screen="groups"]').first().click();
+await pg.locator('[data-act="cloud-refresh"][data-scope="groups"]').click();
+await pg.getByRole('status').filter({hasText:'Yangilanmadi'}).waitFor();
+if(process.env.BIRGA_SMART_SCREENSHOTS)await pg.screenshot({path:process.env.BIRGA_SMART_SCREENSHOTS+'/guruhlar-yangilash.png'});
 must(errs.length === 0, 'JS xatosi yo‘q' + (errs.length ? ': ' + errs[0] : ''));
 await b.close();
 console.log('\n' + (fails ? fails + ' TA YIQILDI' : 'HAMMASI O‘TDI'));

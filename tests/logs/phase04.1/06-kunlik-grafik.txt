@@ -1,0 +1,21 @@
+✓ Davr grafigi sarlavhasida tanlangan oy: Noyabr 2026
+✓ To‘rtta ustun chizilgan (4 ta yozuv bor): 4
+✓ 3-noyabr kirim 2 000 000
+✓ 3-noyabr izohida kirim ham, chiqim ham bor
+✓ 17-noyabr chiqim 900 000
+✓ 28-noyabr kirim 500 000
+✓ Noyabrning 30 kuni ham yorliqlangan: 30 ta
+✓ Sanalar ketma-ket: 1,2,3,4,5,6,7
+✓ Qiymat o‘qi alohida va surilmaydi: 0 / 1 mln / 2 mln
+✓ Grafik ekrandan keng — suriladi (728 > 268)
+✓ Ochilganda oxirgi kunlarga surilgan (scrollLeft=460)
+✓ Tarix 3 oyga o‘tdi
+✓ Tarix grafigi oylik — kunlik emas
+✓ Davr grafigi o‘zgarmadi — baribir kunlik
+✓ Yil tanlansa davr grafigi oylik bo‘ladi
+✓ Davr grafigi sarlavhasi yilga moslashdi
+✓ Ma‘lumotsiz oyda davr grafigi chiqmaydi
+✓ O‘rniga tushunarli xabar chiqadi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

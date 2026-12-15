@@ -12,11 +12,14 @@ const errs = [];
 pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
+await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 await pg.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
 await pg.waitForTimeout(800);
 
 const tabs = await pg.$$eval('.tab', els => els.map(e => e.textContent.trim()));
-must(tabs.length === 5 && tabs.some(t => /Ombor/.test(t)), 'Tabbarda 5 bo\'lim, Ombor bor: ' + tabs.join(' | '));
+must(tabs.length === 6 && tabs.some(t => /Ombor/.test(t)) && tabs.some(t => /Hisobotlar/.test(t)),
+     'Tabbarda 6 bo\'lim, Ombor va Hisobotlar bor: ' + tabs.join(' | '));
 
 await pg.click('[data-screen="ombor"]');
 await pg.waitForTimeout(250);
@@ -125,5 +128,9 @@ await pg.screenshot({ path: (process.argv[2] || '.') + '/tovar.png' });
 
 await b.close();
 console.log(log.join('\n'));
-console.log('\n' + (fails ? fails + ' TA TEST YIQILDI' : 'HAMMA TEST O\'TDI (' + log.length + ' ta)'));
+/* Yakuniy satr HAMMA to'plamda BIR XIL bo'lishi kerak: avval bu test
+   «HAMMA TEST O'TDI» deb yozardi va umumiy xulosa uni «yiqilgan» deb
+   hisoblardi (PHASE 03.1 auditi — loglardagi nomuvofiqlik). */
+console.log('\n' + (fails ? fails + ' TA YIQILDI'
+                          : 'HAMMASI O\u2018TDI (' + log.length + ' ta)'));
 process.exit(fails ? 1 : 0);

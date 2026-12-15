@@ -1,0 +1,45 @@
+✓ Oltita davr tugmasi bor
+✓ Beshta ichki bo‘lim bor
+✓ Bugun: 1 000 so'm — 1 000 so'm
+✓ Bugungi kirim 500 000
+✓ Kecha: 2 000 so'm
+✓ Kecha kirim yo‘q
+✓ Hafta (oxirgi 7 kun): 207 000 so'm
+✓ Oy: 207 000 so'm — 207 000 so'm
+✓ Yil: 1 115 000 so'm — 1 115 000 so'm
+✓ Oyning 1-kuni hisobga kiradi (200 000)
+✓ O‘tgan oyning oxirgi kuni kirmaydi (100 000)
+✓ Yilning 1-yanvari kiradi (800 000)
+✓ O‘tgan yilning 31-dekabri kirmaydi (400 000)
+✓ Oraliq: chegara kunlari ham ichida — 312 000 so'm
+✓ Teskari sana berilsa o‘rni almashadi
+✓ Naqd hisob qoldig‘i: 3 485 000 so'm
+✓ Karta qoldig‘i 2 500 000
+✓ Hisoblar jami — walletTotal bilan bir xil
+✓ Sotuv 900 000 (60 × 15 000)
+✓ Tannarx 600 000 (60 × 10 000)
+✓ FIFO foyda +300 000
+✓ Qoldiq qiymati 400 000 (40 × 10 000)
+✓ Prihod o‘tgan oyda bo‘lgan — bu oyda 0
+✓ Yil kesimida prihod 1 000 000
+✓ Qoldiq qiymati davrga bog‘liq emas
+✓ Menga qaytariladi 60 000 (Aziz ulushi)
+✓ Men hech kimga qarzdor emasman
+✓ Guruh bo‘yicha sof +60 000
+✓ Davr ichidagi ulushim 40 000
+✓ Aziz balansi −60 000
+✓ Qarz butun tarix bo‘yicha — davr o‘zgarsa ham o‘zgarmaydi
+✓ Bugungi chiqim kategoriyasi ko‘rinadi
+✓ Jami xarajat 41 000 = 1 000 kassa + 40 000 guruh ulushi: Jami xarajat41 000 so'mChiqim ka
+✓ Kirim kategoriyasi ham bor
+✓ Umumiyda pul qoldig‘i — hozirgi holat
+✓ Davr o‘zgarsa ham pul qoldig‘i o‘zgarmaydi
+✓ Birlashgan hisobot shu yerda
+✓ Dashboardda yopiq ombor raqamlari yo‘q
+✓ Ruxsatsiz a‘zoda «Ombordagi tovar» kartochkasi chiqmaydi
+✓ Hisobotlarda qulf ekrani chiqadi
+✓ Hisobot orqali ham ombor ma‘lumoti sizmaydi
+✓ Umumiy hisobotda ham ombor qatori yo‘q
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

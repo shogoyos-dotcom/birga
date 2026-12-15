@@ -1,0 +1,102 @@
+✓ schema.sql mahalliy bazaga qo‘llandi
+✓ Ega guruhni ko‘radi
+✓ Tahrirlovchi guruhni ko‘radi
+✓ Ko‘ruvchi guruhni ko‘radi
+✓ A‘zo bo‘lmagan odam guruhni KO‘RMAYDI
+✓ Anonim (kirmagan) hech narsa ko‘rmaydi
+✓ Ko‘ruvchi amaliyotlarni ko‘radi
+✓ Begona amaliyotlarni KO‘RMAYDI
+✓ Begona a‘zolar ro‘yxatini KO‘RMAYDI
+✓ Ega va tahrirlovchi omborni ko‘radi
+✓ Ruxsatsiz a‘zo omborni KO‘RMAYDI (can_stock=false)
+✓ can_stock berilgach ko‘ruvchi omborni ko‘radi
+✓ Tahrirlovchi amaliyot yozadi
+✓ Ko‘ruvchi amaliyot YOZOLMAYDI
+✓ Ko‘ruvchining UPDATE i hech narsani o‘zgartirmaydi (RLS jim to‘xtatadi)
+✓ Begona guruhga amaliyot YOZOLMAYDI
+✓ Ko‘ruvchi ombor harakatini YOZOLMAYDI
+✓ Tahrirlovchi guruh nomini O‘ZGARTIRA OLMAYDI (faqat ega)
+✓ Ko‘ruvchi o‘z rolini KO‘TARA OLMAYDI
+✓ Guruhdan chiqarilgan odam endi HECH NARSA ko‘rmaydi
+✓ ZAIFLIK (migratsiyagacha): ko‘ruvchi egallanmagan o‘rin TOKENINI o‘qiy oladi
+✓ ZAIFLIK: ko‘ruvchi shu token bilan «tahrirlovchi» o‘rnini EGALLADI
+✓ Natija: rol endi ikki qatordan tasodifiy tanlanadi — viewer
+✓ schema-02-security.sql qo‘llandi
+✓ Yozuvlar SONI o‘zgarmadi: 2/0/1/1/4/1 → 2/0/1/1/4/1
+✓ Amaliyotlar: ID va summalar BIR XIL
+✓ Hisob-kitoblar: ID va summalar bir xil
+✓ Ombor harakatlari: ID, miqdor va narx bir xil
+✓ Tovarlar bir xil
+✓ Guruhlar bir xil
+✓ A‘zolar, ism va rollari bir xil
+✓ Tokenlar `member_invites` ga ko‘chdi (yo‘qolmadi)
+✓ `members.claim_token` endi bo‘sh
+✓ TUZATILDI: ko‘ruvchi tokenni KO‘RMAYDI
+✓ Ega tokenni ko‘radi
+✓ Ega `invite_link()` orqali havolani oladi
+✓ Ko‘ruvchi `invite_link()` dan token OLOLMAYDI
+✓ Guruhda allaqachon bor odam ikkinchi o‘rinni EGALLAY OLMAYDI
+✓ Yuborilgan eski taklif havolasi ishlayveradi: 232d1320-bf66-4d9f-838b-815a5eaebdba
+✓ Taklif BIR MARTALIK — ishlatilgach o‘chadi
+✓ Rol aniq qaytadi (eng yuqorisi)
+✓ add_member(): a‘zo bo‘lmagan odam RAD etildi (NULL bilan chetlab o‘tilmadi)
+✓ add_member(): anonim RAD etildi
+✓ add_member(): ko‘ruvchi RAD etildi
+✓ add_member(): tahrirlovchi qo‘sha oladi
+✓ add_member(): ega qo‘sha oladi
+✓ add_member(): faqat ruxsati borlar qo‘shdi (2 ta)
+✓ add_member(): token SERVERDA yaratildi
+✓ add_member(): token `members` ga YOZILMADI
+✓ invite_link(): a‘zo bo‘lmagan odam RAD etildi (NULL bilan chetlab o‘tilmadi)
+✓ invite_link(): anonim RAD etildi
+✓ invite_link(): ko‘ruvchi RAD etildi
+✓ invite_link(): tahrirlovchi ham RAD etildi
+✓ invite_link(): faqat ega oladi
+✓ invite_link(): mavjud bo‘lmagan a‘zoda ham xato (id sanalmaydi)
+✓ claim_member(): anonim RAD etildi (taklif yonib ketmaydi)
+✓ claim_member(): rad etilgach taklif JOYIDA qoldi
+✓ claim_member(): anonim urinishdan keyin o‘rin BO‘SH qoldi
+✓ claim_member(): noto‘g‘ri token rad etildi
+✓ invite_preview(): noto‘g‘ri token bo‘sh qaytaradi
+✓ invite_preview(): to‘g‘ri havola bilan ko‘rinadi
+✓ invite_preview(): hali kirmagan odam ham ko‘ra oladi (havola bo‘yicha)
+✓ SECURITY DEFINER funksiyalarida PUBLIC uchun EXECUTE qolmadi
+✓ claim_member faqat authenticated ga berilgan
+✓ RLS yordamchilari anon ga ham berilgan (siyosatlar ishlashi uchun)
+✓ can_stock qiymati a‘zoga o‘z qatorida ko‘rinadi
+✓ can_stock=true bo‘lgach ombor ko‘rinadi
+✓ can_stock=false bo‘lgach ombor yana yopiladi
+✓ Ega a‘zolarning can_stock qiymatini ko‘radi (ilovaga shundan uzatiladi)
+✓ Manfiy summa YOZILMAYDI
+✓ Manfiy miqdor YOZILMAYDI
+✓ Migratsiya mavjud yozuvlarga TEGMADI
+✓ Ega ham `claim_token` ga YANGI token yoza olmaydi (ok)
+✓ Eski ilova qo‘shgan a‘zoda ham token yozilmadi (ok)
+✓ Boshqa guruh a‘zosini TO‘LOVCHI qilib bo‘lmaydi
+✓ Ulushga boshqa guruh a‘zosini yozib bo‘lmaydi
+✓ Hisob-kitobda begona a‘zo rad etiladi
+✓ Boshqa guruhning tovariga harakat yozib bo‘lmaydi
+✓ O‘z guruhidagi bog‘lanish oldingidek ishlaydi
+✓ Bitta odam bitta guruhda IKKI MARTA a‘zo bo‘la olmaydi (indeks)
+✓ Takroriy a‘zolikka qarshi indeks yaratildi
+✓ EXECUTE is_member(uuid) → anon=t (kutilgan t), authenticated=t (kutilgan t)
+✓ EXECUTE member_role(uuid) → anon=t (kutilgan t), authenticated=t (kutilgan t)
+✓ EXECUTE stock_visible(uuid) → anon=t (kutilgan t), authenticated=t (kutilgan t)
+✓ EXECUTE invite_preview(uuid, text) → anon=t (kutilgan t), authenticated=t (kutilgan t)
+✓ EXECUTE claim_member(uuid, text) → anon=f (kutilgan f), authenticated=t (kutilgan t)
+✓ EXECUTE invite_link(uuid) → anon=f (kutilgan f), authenticated=t (kutilgan t)
+✓ EXECUTE add_member(uuid, text) → anon=f (kutilgan f), authenticated=t (kutilgan t)
+✓ EXECUTE new_invite_token() → anon=f (kutilgan f), authenticated=f (kutilgan f)
+✓ EXECUTE check_entry_group() → anon=f (kutilgan f), authenticated=f (kutilgan f)
+✓ EXECUTE members_block_token() → anon=f (kutilgan f), authenticated=f (kutilgan f)
+✓ PUBLIC uchun EXECUTE hech qayerda qolmadi
+✓ Rollback: yozuvlar soni o‘zgarmadi: 2/0/1/2/8/2
+✓ Rollback: amaliyotlar ID va summalari bir xil
+✓ Rollback: ombor harakatlari bir xil
+✓ Rollback: guruhlar va tovarlar bir xil
+✓ Rollback: tokenlar `members` ga QAYTDI (yuborilgan havolalar ishlaydi)
+✓ Rollback: yangi RPC lar olib tashlandi
+✓ Rollback: `member_invites` jadvali olib tashlandi
+✓ Rollback: a‘zolar ma‘lumotni oldingidek ko‘radi
+
+HAMMASI O‘TDI

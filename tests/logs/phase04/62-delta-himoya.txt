@@ -1,0 +1,25 @@
+✓ Boshlang‘ich kursor 10
+✓ Buzilgan qatordan keyin kursor 11 ga SURILMADI: null
+✓ Ishonchli summa joyida: 480 000
+✓ Zaxira TO‘LIQ sinxron urinildi
+✓ To‘liqsiz shaklda kursor SURILMADI: null
+✓ TO‘LIQ sinxronga qaytildi
+✓ Ma‘lumot joyida
+✓ Buzilgan qator bo‘lgan sinxronda kursor QO‘YILMADI
+✓ Foydalanuvchiga «yozuv o‘qilmadi» deb aytildi
+✓ So‘rovlar bo‘ldi: rev,list,rev
+✓ Natija IZCHIL (aralash holat yo‘q): 480 000
+✓ Ilova yiqilmadi
+✓ A ning holati: 480 000
+✓ ESKI A javobi QO‘LLANMADI (111 111 yo‘q)
+✓ YANGI A holati turadi: 222 222
+✓ Kursor yangi A ning revisiyasida: {"g1":20}
+✓ Uchta Realtime hodisasi ORTIQCHA so‘rov bermadi: 1 → 2
+✓ Realtime dan keyin holat to‘g‘ri: 605 000
+✓ Bo‘laklab qayta o‘qish ishga tushdi: entries:0-499 entries:500-999
+✓ Guruhda HAMMA 600 amaliyot bor (kesilmadi): 600
+✓ Qayta o‘qish yiqilganda natija «YAKUNIY emas» deb belgilandi
+✓ Bunday javobga kursor BIRIKTIRILMADI
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI

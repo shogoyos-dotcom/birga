@@ -1,0 +1,24 @@
+✓ Bulut so‘rovi haqiqatan yuborildi
+✓ Ulangach «Sinxron»: Sinxron
+✓ Oxirgi sinxronizatsiya vaqti yozilgan: Oxirgi sinxronizatsiya: 7-dek 02:15
+✓ Yashil holatda
+✓ Bulut ulangan — «Yangilash» tugmasi bor
+✓ Xatodan keyin «Sinxron xatosi»: Sinxron xatosi
+✓ Supabase xabari tooltipda ko‘rinadi: new row violates row-level security policy for table "groups
+✓ Qizil holatda
+✓ Xato turganda «Sinxron» deb yozilmaydi
+✓ Xato ketgach yana «Sinxron»: Sinxron
+✓ Yana yashil
+✓ So‘rov ketayotganda «Sinxronlanmoqda»: Sinxronlanmoqda
+✓ Sariq, pulsatsiyali holat
+✓ Bir vaqtda BITTA so‘rov ketadi — parallel takror yo‘q (peak=1)
+✓ Parallel so‘rovdan keyin holat qotib qolmaydi: Sinxron
+✓ Parallel so‘rovlar xato bersa — xato holati: Sinxron xatosi
+✓ Foydalanuvchi almashganda guruhlar qayta o‘qiladi
+✓ Yangi foydalanuvchida ham holat to‘g‘ri: Sinxron
+✓ Chiqilgach «Oflayn»: Oflayn
+✓ Bulutsiz holatda «Yangilash» tugmasi yo‘q
+✓ Bulut ulangan bo‘lsa ham tarmoqsiz «Internet yo‘q»: Internet yo‘q
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

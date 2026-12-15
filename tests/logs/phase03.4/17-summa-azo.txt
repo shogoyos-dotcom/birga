@@ -1,0 +1,28 @@
+✓ Takrorlangan izoh bir marta: ["Nurik","Aziz erkinov"]
+✓ Eng oxirgi izoh birinchi turadi
+✓ Oldingi izohlar ham taklifda
+✓ Izoh maydoni taklif ro‘yxatiga ulangan
+✓ «Summa (jami)» maydoni bor
+✓ Narx oxirgisidan to‘lgan (7)
+✓ Miqdor yo‘q ekan — summa bo‘sh
+✓ Miqdor yozilsa summa chiqadi: 100 × 7 = 700
+✓ Narx o‘zgarsa summa ham: 100 × 8 = 800
+✓ Summa yozilsa dona narxi chiqadi: 1200 ÷ 100 = 12
+✓ Miqdor o‘zgarsa summa qayta hisoblanadi: 30 × 12 = 360
+✓ Saqlandi: {"q":30,"p":12,"n":"Nurik"}
+✓ Uchala a‘zo qatori ham bosiladi
+✓ Qatorda nechta amaliyoti yozilgan
+✓ Balansi −250 000
+✓ Qaysi tomonga qarzdorligi yozilgan
+✓ Uchala amaliyotda ham qatnashgan
+✓ U to‘lagan xarajat 300 000
+✓ Uning ulushi 550 000 (400 000 + 150 000)
+✓ Tushumni u qabul qilgan
+✓ Uchala amaliyot ro‘yxatda
+✓ Yangisidan eskisiga tartiblangan (14-dek)
+✓ Har amaliyotda uning ulushi ko‘rinadi
+✓ Amaliyot ustiga bosilsa o‘sha amaliyot ochiladi
+✓ Amaliyoti yo‘q a‘zoga tushunarli xabar
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

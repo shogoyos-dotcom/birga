@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brend ranglari BITTA joydan. `manifest.webmanifest` dagi
+     `theme_color` va ilovadagi brend o‘zgaruvchisi bilan BIR XIL bo'lishi shart:
+     aks holda ochilish ekrani bilan ilovaning foni bir-biriga
+     o'tmaydi va chaqnash ko'rinadi. -->
+<resources>
+    <color name="brandBg">#0E7C6B</color>
+    <color name="colorPrimary">#0E7C6B</color>
+    <color name="colorPrimaryDark">#0B2A24</color>
+    <color name="colorAccent">#0E7C6B</color>
+</resources>

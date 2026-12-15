@@ -1,0 +1,39 @@
+✓ Byudjet ma‘lumoti bir marta: 1 ta
+✓ Alohida byudjet kartasi olib tashlangan
+✓ Pul qoldig‘i va sof boylik BITTA kartada: Pulim — naqd4 950 000 so'mHisoblaringizdagi qoldiqSof boylik
+✓ Asosiyda bitta katta karta
+✓ Uzun izoh ekranda emas — (i) ortida
+✓ Byudjet chizig‘i kartochka ichida
+✓ Asosiy ko‘rsatkichlar birinchi ekranga sig‘adi: 621 ≤ 844
+✓ Dashboardda (i) tugmasi bor
+✓ (i) batafsil izohni ochadi
+✓ Kunlik hisobot boshida KASSA harakati −900 000: 6-Dekabr 2026 · Yakshanba−900 000 so'mKassa harakati — grafikdagi ustu
+✓ Nima ko‘rsatilayotgani yozilgan
+✓ Iqtisodiy ulush alohida: 300 000 — 300 000 so'm
+✓ «Iqtisodiy ulush» kartasi bor
+✓ Oy oxiridagi bo‘sh kunlarga surilib ketmaydi: 0 < 484
+✓ Bugungi kun ochilishda ko‘rinib turadi: ko‘rinadi
+✓ 3-sentabr (oxirgi amaliyot kuni) ochilishda ko‘rinadi
+✓ Oy oxiriga surilmagan: 0 < 460
+✓ Kamida 6 ta kategoriya rangi: 7
+✓ Hamma rang har xil: rgb(19, 111, 98) rgb(106, 163, 220) rgb(190, 106, 40) rgb(106, 74, 153) rgb(215, 177, 60) rgb(162, 51, 80) rgb(140, 148, 142)
+✓ Eng yaqin ikki rang ham aniq farq qiladi: ΔE=31.0 (rgb(19, 111, 98) / rgb(140, 148, 142))
+✓ «Qo‘shimcha hisob (foyda emas)» sarlavhasi bor
+✓ Davriy foyda yuqorida, qo‘shimcha hisob pastda — chalkashmaydi
+✓ «Umumiy natija» saqlangan
+✓ Ikkalasi har xil raqam — bir-biriga almashtirilmagan
+✓ 320px · tanlangan davr tugmasi to‘liq ko‘rinadi
+✓ 320px · tanlangan ichki bo‘lim to‘liq ko‘rinadi (eng oxirgisi ham)
+✓ 320px · yashirin tanlov borligi soya bilan ko‘rsatilgan
+✓ 320px · soya surilmaydigan o‘ramda — chetda ko‘rinadi
+✓ 360px · tanlangan davr tugmasi to‘liq ko‘rinadi
+✓ 360px · tanlangan ichki bo‘lim to‘liq ko‘rinadi (eng oxirgisi ham)
+✓ 360px · yashirin tanlov borligi soya bilan ko‘rsatilgan
+✓ 360px · soya surilmaydigan o‘ramda — chetda ko‘rinadi
+✓ 390px · tanlangan davr tugmasi to‘liq ko‘rinadi
+✓ 390px · tanlangan ichki bo‘lim to‘liq ko‘rinadi (eng oxirgisi ham)
+✓ 390px · yashirin tanlov borligi soya bilan ko‘rsatilgan
+✓ 390px · soya surilmaydigan o‘ramda — chetda ko‘rinadi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

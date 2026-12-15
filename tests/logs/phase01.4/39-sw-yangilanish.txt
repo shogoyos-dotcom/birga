@@ -1,0 +1,34 @@
+✓ Eski versiya (752abf1) olindi
+✓ Eski versiyaning boot kodi o‘z holida (avtomatik seed bor edi)
+✓ Kesh nomi yangilandi: birga-cloud-v9 → birga-cloud-v12
+✓ Eski versiyada service worker ishga tushdi
+✓ Eski versiya ishlayapti (5 bo‘limli menyu): Asosiy Amaliyotlar Ombor Guruhlar Profil
+✓ Eski versiyada 3 ta amaliyot
+✓ Boshqa ilovaning keshi yaratildi
+✓ Eski Birga keshi bor: birga-cloud-v9
+✓ Yangi versiya yuklandi (6 bo‘limli menyu): Asosiy Amaliyotlar Ombor Guruhlar Hisobotlar Profil
+✓ Yangilanishdan keyin ham service worker boshqaruvda
+✓ birga_v1 BAYT-BAYTIGACHA o‘zgarmadi
+✓ Canonical JSON hash bir xil: 5438a574e466d494
+✓ Yozuvlar soni bir xil: 3/2/1/2
+✓ Amaliyot ID lari joyida
+✓ Summalar o‘zgarmadi
+✓ Hisob qoldiqlari (ochilish) o‘zgarmadi
+✓ Ombor harakatlari o‘zgarmadi
+✓ Byudjet o‘zgarmadi
+✓ Sozlamalar o‘zgarmadi
+✓ Guruh amaliyoti ↔ kassa bog‘lanishi joyida
+✓ Kurs keshi o‘zgarmadi
+✓ Guruh keshi o‘zgarmadi
+✓ Begona kalit ham joyida
+✓ Buzilgan nusxa yaratilmadi (ma‘lumot butun edi)
+✓ Yangi kalit QO‘SHILMADI: 4 → 4
+✓ BOSHQA ilovaning keshi o‘chmadi: boshqa-ilova-v1, birga-cloud-v12
+✓ Begona keshdagi ma‘lumot ham joyida
+✓ Yangi kesh yaratildi: birga-cloud-v12
+✓ Birga ning eski keshi tozalandi: birga-cloud-v9
+✓ Amaliyotlar ekranda ko‘rinadi
+✓ JS xatosi yo‘q
+✓ Shriftdan boshqa tashqi so‘rov ketmadi
+
+HAMMASI O‘TDI

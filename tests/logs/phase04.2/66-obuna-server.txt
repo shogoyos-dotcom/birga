@@ -1,0 +1,61 @@
+✓ schema-04-obuna.sql qo‘llandi
+✓ ikkinchi marta ham qo‘llandi (idempotent)
+
+--- 1. Yangi foydalanuvchi ---
+✓ Yangi hisob — Free: free
+✓ Sinov hali ishlatilmagan
+✓ Sinov muddati yo‘q
+✓ AVTOMATIK qator YARATILMADI — `subscriptions` bo‘sh
+✓ Javobda SERVER vaqti bor (telefon soati emas)
+
+--- 2. 30 kunlik sinovni boshlash ---
+✓ Sinov tarifi — Premium
+✓ «Sinov ishlatilgan» belgisi qo‘yildi
+✓ Muddat aynan 30 kun: 30
+✓ To‘langan tarif HALI free — sinov `tier` ni o‘zgartirmaydi
+
+--- 3. Ikkinchi sinov berilmaydi ---
+✓ Tugagan sinov QAYTA boshlanmadi (muddat o‘tmishda qoldi)
+
+--- 4. Premium ↔ Business ---
+✓ Tarif Business ga almashdi
+✓ Muddat O‘ZGARMADI — yangi 30 kun berilmadi
+✓ `trial_start` ni qayta chaqirish ham muddatni uzaytirmadi
+
+--- 5. Ruxsatsiz tarif almashtirish ---
+✓ O‘ziga `business` yoza olmaydi: ERROR: permission denied for table subscriptions
+✓ Tarif baribir free
+✓ Sinov muddatini o‘zgartira olmaydi
+✓ Muddat baribir o‘sha
+✓ Boshqa odamga obuna yoza olmaydi
+✓ Tarif konfiguratsiyasini o‘zgartira olmaydi
+
+--- 6. Begona obuna ko‘rinmaydi ---
+✓ B foydalanuvchi A ning obunasini KO‘RMAYDI
+✓ B uchun holat mustaqil (Free, sinov ishlatilmagan)
+
+--- 7. Noto‘g‘ri argument ---
+✓ `free` uchun sinov so‘ralsa rad etiladi
+✓ Noma‘lum tarif rad etiladi
+✓ Rad etilgan so‘rovlardan keyin ham faqat bitta qator bor
+
+--- 8. Parallel sinov so‘rovlari ---
+✓ Oltita parallel so‘rovdan keyin ham AYNAN BITTA obuna qatori
+✓ Hamma parallel javobda muddat BIR XIL: 1 xil
+✓ Muddat baribir 30 kun (60 emas)
+
+--- 9. Hisoblagichlar ---
+✓ `feature_usage` ga mijoz yoza olmaydi
+✓ `ai_usage` ga mijoz yoza olmaydi
+✓ `ai_usage` o‘qiladi (bo‘sh)
+
+--- 10. Kirmagan foydalanuvchi ---
+✓ `anon` `sub_state()` ni chaqira olmaydi
+✓ `anon` sinov ocha olmaydi
+
+--- 11. Ma‘lumot daxlsizligi ---
+✓ Narx ustuni YO‘Q (tasdiqlanmagan narx bazaga yozilmaydi)
+✓ `subscriptions` da YOZISH siyosati umuman yo‘q
+✓ `tier_config` da ham yozish siyosati yo‘q
+
+HAMMASI O‘TDI

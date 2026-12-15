@@ -1,0 +1,27 @@
+✓ Belgilanmasa naqd pul o‘zgarmaydi: Pulim — naqd0 so'mHisoblaringizdagi qold
+✓ Qaytariladigan 51 750 ko‘rinadi
+✓ Sof boylik hozircha +51 750 (naqd yozilmagan)
+✓ Naqd pul −69 000 bo‘ldi: Pulim — naqd−69 000 so'mHisoblaringizdagi qol
+✓ Qaytariladigan baribir 51 750
+✓ Sof boylik −17 250 — aynan mening ulushim
+✓ Ombordan tashqari xarajat 69 000: 69 000 so'm
+✓ Ombordan tashqari sof −69 000: −69 000 so'm
+✓ Guruhdagi ulushim 17 250
+✓ Guruh bo‘yicha sof +51 750
+✓ UMUMIY NATIJA −17 250 — ikki marta sanalmaydi: −17 250 so'm
+✓ Tahrirlashda katakcha belgili turadi
+✓ Qaysi hisob ekani ham eslanadi
+✓ Yangi amaliyotda katakcha bor
+✓ Sukut bo‘yicha belgilanmagan
+✓ Belgilanmaganda nima bo‘lishi yozilgan: Faqat guruh hisobi: balanslar o‘zgaradi, kassangizdagi pulga tegmaydi.
+✓ Hisob tanlagichi yashirin
+✓ Belgilansa hisob tanlagichi chiqadi
+✓ Qancha yozilishi aytiladi: Amaliyotlar bo‘limiga 69 000 so'm CHIQIM yoziladi — «Pulim» shuncha o‘zgaradi.
+✓ Tushumda KIRIM deyiladi: Amaliyotlar bo‘limiga 69 000 so'm KIRIM yoziladi — «Pulim» shuncha o‘zgaradi.
+✓ Boshqa a‘zo to‘lasa katakcha o‘chiq
+✓ Va belgisi olinadi
+✓ Sababi yozilgan: Pulni boshqa a‘zo to‘lagan — kassangizdagi pulga tegmaydi.
+✓ O‘zim tanlansa yana ochiladi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

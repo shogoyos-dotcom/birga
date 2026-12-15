@@ -1,0 +1,45 @@
+✓ Ombor ekranida «Harakatlar» tugmasi bor
+✓ Uchala harakat ham ro‘yxatda
+✓ Jami prihod 1 320 000 + 500 000 = 1 820 000: Harakatlar soni3Jami prihod1 820 000 so'mSotuv (rasxod)900 000 so'mFoyda (FIFO)+300 000 so'm
+✓ Sotuv 900 000
+✓ Foyda (FIFO) +300 000 (100 000 × (9 − 6))
+✓ Tovar bo‘yicha filtr: Qog‘oz — 1 ta
+✓ Faqat Qog‘ozning prihodi
+✓ Filtr olib tashlandi
+✓ Ta‘minotchilar ro‘yxati faqat prihoddan, yangisidan eskisiga
+✓ Klientlar ro‘yxati faqat rasxoddan
+✓ Ta‘minotchi bo‘yicha: Inbazar — 1 ta
+✓ Jami ham filtrga qarab hisoblanadi
+✓ Klient tanlansa ta‘minotchi tozalanadi
+✓ Klient bo‘yicha: Shox aka — 1 ta
+✓ Shox akaga sotilgani 900 000
+✓ Oy / Yil / Davr tugmalari bor
+✓ Yil bo‘yicha ham uchalasi
+✓ Ma‘lumot oynasi: turi
+✓ Ma‘lumot oynasi: ta‘minotchi
+✓ Ma‘lumot oynasi: summa
+✓ Ma‘lumot oynasi: hozircha kassada yo‘q
+✓ Tahrirlashda ta‘minotchi tanlangan turadi
+✓ Prihodda yorliq «Kimdan (ta‘minotchi)»
+✓ Tahrirlash oynasida «Kassaga ham yozilsin» bor
+✓ Hozircha kassaga yozilmagan
+✓ Hisob tanlagich ochiladi
+✓ Qancha yozilishi aytiladi
+✓ Ta‘minotchi saqlanib qoldi
+✓ Harakat kassadagi amaliyotga bog‘landi
+✓ Kassaga 1 320 000 chiqim, Karta hisobiga: {"amount":1320000,"type":"expense","accountId":"b"}
+✓ Ro‘yxatda «kassada» deb turadi
+✓ Yangi harakatda ro‘yxat + «Yangi…» turadi
+✓ Yangi nom maydoni yashirin
+✓ «Yangi…» tanlansa maydon ochiladi
+✓ Rasxodda yorliq «Kimga (klient)»
+✓ Rasxodda klientlar ro‘yxati chiqadi
+✓ Yangi ta‘minotchi saqlandi: Yangi zavod
+✓ Izoh alohida saqlandi: sinov
+✓ Yangi ta‘minotchi filtrda ham paydo bo‘ldi
+✓ Nomsiz rasxod bo‘lsa «Tanlanmagan» qo‘shiladi
+✓ Faqat klienti yozilmagan rasxod
+✓ Uning summasi 7 × 2 000 = 14 000
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

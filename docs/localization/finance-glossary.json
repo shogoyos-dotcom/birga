@@ -1,0 +1,25 @@
+{
+  "terms": ["confirm","delete","save","debt","income","expense","cost","security","inventory","stock_on_hand","gross_profit","net_profit","snooze_day"],
+  "locales": {
+    "uz": ["Tasdiqlash","O‘chirish","Saqlash","Qarz","Kirim","Chiqim","Tannarx","Xavfsizlik","Ombor hisobi","Ombor qoldig‘i","Yalpi foyda","Sof foyda","Bir kun kechiktirish"],
+    "en": ["Confirm","Delete","Save","Debt","Income","Expense","Cost of goods","Security","Inventory","Stock on hand","Gross profit","Net profit","Snooze for one day"],
+    "ru": ["Подтвердить","Удалить","Сохранить","Долг","Доход","Расход","Себестоимость","Безопасность","Складской учёт","Остаток на складе","Валовая прибыль","Чистая прибыль","Отложить на один день"],
+    "hi": ["पुष्टि करें","हटाएँ","सहेजें","ऋण","आय","खर्च","माल की लागत","सुरक्षा","माल का लेखा","स्टॉक में बचा माल","सकल लाभ","शुद्ध लाभ","एक दिन के लिए टालें"],
+    "es": ["Confirmar","Eliminar","Guardar","Deuda","Ingreso","Gasto","Coste de los productos","Seguridad","Inventario","Existencias disponibles","Beneficio bruto","Beneficio neto","Posponer un día"],
+    "pt-BR": ["Confirmar","Excluir","Salvar","Dívida","Receita","Despesa","Custo das mercadorias","Segurança","Estoque","Saldo em estoque","Lucro bruto","Lucro líquido","Adiar por um dia"],
+    "id": ["Konfirmasi","Hapus","Simpan","Utang","Pemasukan","Pengeluaran","Harga pokok barang","Keamanan","Persediaan","Stok tersedia","Laba kotor","Laba bersih","Tunda satu hari"],
+    "ar": ["تأكيد","حذف","حفظ","دين","الدخل","المصروفات","تكلفة البضاعة","الأمان","المخزون","الرصيد المتاح في المخزون","إجمالي الربح","صافي الربح","تأجيل ليوم واحد"],
+    "tr": ["Onayla","Sil","Kaydet","Borç","Gelir","Gider","Mal maliyeti","Güvenlik","Stok","Eldeki stok","Brüt kâr","Net kâr","Bir gün ertele"],
+    "fr": ["Confirmer","Supprimer","Enregistrer","Dette","Revenu","Dépense","Coût des marchandises","Sécurité","Stocks","Stock disponible","Bénéfice brut","Bénéfice net","Reporter d’un jour"],
+    "ur": ["تصدیق کریں","حذف کریں","محفوظ کریں","قرض","آمدنی","اخراجات","سامان کی لاگت","سیکیورٹی","اسٹاک کا حساب","باقی اسٹاک","مجموعی منافع","خالص منافع","ایک دن کے لیے ملتوی کریں"],
+    "bn": ["নিশ্চিত করুন","মুছুন","সংরক্ষণ করুন","ঋণ","আয়","ব্যয়","পণ্যের ক্রয়মূল্য","নিরাপত্তা","মজুত হিসাব","অবশিষ্ট মজুত","মোট মুনাফা","নিট মুনাফা","এক দিন পিছিয়ে দিন"],
+    "vi": ["Xác nhận","Xóa","Lưu","Khoản nợ","Thu nhập","Chi tiêu","Giá vốn hàng hóa","Bảo mật","Quản lý kho","Tồn kho hiện có","Lợi nhuận gộp","Lợi nhuận ròng","Hoãn một ngày"],
+    "de": ["Bestätigen","Löschen","Speichern","Schuld","Einnahme","Ausgabe","Warenkosten","Sicherheit","Lagerverwaltung","Verfügbarer Lagerbestand","Bruttogewinn","Nettogewinn","Um einen Tag verschieben"],
+    "ja": ["確認する","削除","保存","債務","収入","支出","商品の原価","セキュリティ","在庫管理","現在庫","粗利益","純利益","1日延期する"],
+    "ko": ["확인","삭제","저장","채무","수입","지출","상품 원가","보안","재고 관리","현재 재고","매출총이익","순이익","하루 미루기"],
+    "zh-CN": ["确认","删除","保存","债务","收入","支出","商品成本","安全","库存管理","现有库存","毛利润","净利润","推迟一天"],
+    "it": ["Conferma","Elimina","Salva","Debito","Entrata","Uscita","Costo della merce","Sicurezza","Gestione delle scorte","Scorte disponibili","Utile lordo","Utile netto","Rimanda di un giorno"],
+    "th": ["ยืนยัน","ลบ","บันทึก","หนี้","รายรับ","รายจ่าย","ต้นทุนสินค้า","ความปลอดภัย","การจัดการสต็อก","สินค้าคงเหลือ","กำไรขั้นต้น","กำไรสุทธิ","เลื่อนออกไปหนึ่งวัน"],
+    "fil": ["Kumpirmahin","Burahin","I-save","Utang","Kita","Gastos","Gastos sa produkto","Seguridad","Pamamahala ng imbentaryo","Natitirang stock","Kabuuang tubo","Netong tubo","Ipagpaliban nang isang araw"]
+  }
+}

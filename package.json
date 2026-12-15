@@ -1,0 +1,36 @@
+{
+  "name": "birga-hamyon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Birga Hamyon — shaxsiy hamyon, guruh hisob-kitobi va ombor (PWA + Android)",
+  "scripts": {
+    "build": "python3 tools/build.py --dist",
+    "sync": "npm run build && npx cap sync android",
+    "apk:debug": "npm run sync:debug && cd android && ./gradlew assembleDebug",
+    "aab:release": "npm run sync && cd android && ./gradlew bundleRelease",
+    "build:debug": "python3 tools/build.py --dist --debug",
+    "sync:debug": "npm run build:debug && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/sqlite": "7.0.3",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/camera": "7.0.5",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/keyboard": "7.0.6",
+    "@capacitor/local-notifications": "7.0.7",
+    "@capacitor/network": "7.0.4",
+    "@capacitor/share": "7.0.4",
+    "@capacitor/splash-screen": "7.0.5",
+    "@capacitor/status-bar": "7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.1.5"
+    }
+  }
+}

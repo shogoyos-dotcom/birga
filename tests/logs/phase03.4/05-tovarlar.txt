@@ -1,0 +1,31 @@
+✓ Omborda «Tovarlar (3)» tugmasi bor
+✓ Tugmada kam qolgan soni ko‘rinadi
+✓ Omborda grafik bor: 3 ta ustun
+✓ Ro‘yxat va qidiruv bosh ekrandan olindi
+✓ Foyda grafigida Shakar +300 000
+✓ Zarar ham ko‘rinadi (Mix −1 800)
+✓ Foyda yashil, zarar qizil: rgb(7, 137, 122) / rgb(184, 75, 48)
+✓ Tovarlar ekranida qidiruv bor
+✓ Saralash ro‘yxatida variantlar bor: 9
+✓ Boshida alifbo tartibida: Anor, Mix, Shakar
+✓ Qoldiq ko‘pdan kamga: Mix, Shakar, Anor
+✓ Narxi qimmatdan: birinchi Shakar (10 000)
+✓ Foyda bo‘yicha: Shakar birinchi, zararli Mix oxirida
+✓ Foyda tartibida qator ostida foyda yoziladi
+✓ Qoldiq qiymati bo‘yicha: Shakar (400 000) birinchi
+✓ Saralash tanlovi saqlanadi
+✓ Kam qolgan filtri: faqat Shakar (40 < 100)
+✓ Foyda keltirgan filtri ishlaydi
+✓ Qidiruv ishlaydi
+✓ Tovar ekranidan orqaga — Tovarlar ro‘yxatiga
+✓ Davr grafigi kartasi bor
+✓ Oy tanlansa davr grafigi kunlik bo‘ladi
+✓ Tarix grafigida 3 ta davr tugmasi (3/6/12)
+✓ Profil tepasida «Sozlamalar» tugmasi bor
+✓ Sozlamalarda «Telefonga o‘rnatish» TUGMASI bor (matn emas)
+✓ O‘rnatish kartasi Sozlamalarda (5-o‘rin: Mavzu, Til · Язык · Language, Qulf)
+✓ Brauzer taklif qilmasa — ko‘rsatma oynasi ochiladi
+✓ Ko‘rsatmada qadamlar bor
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

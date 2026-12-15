@@ -1,0 +1,35 @@
+✓ Zaxirada amaliyotlar va ID lari bor
+✓ Summalar bor
+✓ Hisoblar va ochilish qoldiqlari bor
+✓ Kategoriyalar bor
+✓ Tovarlar turkumi bilan bor
+✓ Ombor harakatlari bor
+✓ Ombor ↔ kassa bog‘lanishi (txId) saqlangan
+✓ Guruh amaliyoti ↔ kassa bog‘lanishi saqlangan
+✓ Byudjet bor
+✓ Sozlamalar bor
+✓ Guruhlar zaxiraga kirmaydi (ular bulutda)
+✓ version maydoni bor
+✓ Noto‘g‘ri fayl aniq xabar bilan rad etildi
+✓ Noto‘g‘ri faylda ma‘lumot O‘ZGARMADI
+✓ «version» siz fayl rad etildi
+✓ Ma‘lumot joyida
+✓ Tuzilishi buzuq zaxira rad etildi
+✓ Ma‘lumot joyida
+✓ Prototip ifloslanishi (__proto__) bloklandi
+✓ Ma‘lumot joyida
+✓ Object.prototype ifloslanmadi
+✓ Haddan katta fayl rad etildi
+✓ Ma‘lumot joyida
+✓ Ustiga yozishdan oldin ANIQ ogohlantirish chiqdi
+✓ Ogohlantirishda hozirgi yozuvlar soni bor
+✓ Ogohlantirishda yangi yozuvlar soni bor
+✓ BEKOR qilinganda ma‘lumot o‘zgarmadi
+✓ Ikkinchi tasdiq ham so‘raladi
+✓ Ikkinchi bosqichda bekor qilinsa ham o‘zgarmadi
+✓ Tasdiqlangach zaxira tiklandi
+✓ Yozish yiqilgani aytildi: Tiklash bajarilmadi — qurilma xotirasiga
+✓ Yozish yiqilsa ESKI ma‘lumot joyida qoldi
+✓ Qayta ochilganda ham eski ma‘lumot
+
+HAMMASI O‘TDI

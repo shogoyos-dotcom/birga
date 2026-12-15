@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const src=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
+const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
+const ctx=vm.createContext({});
+vm.runInContext(cut('function isPlainNum','function fmtMoney')+cut('function parseQty','function fmtQty'),ctx);
+for(const input of ['150 000','150 000,00','150000.00'])assert.equal(ctx.parseAmount(input),150000,input);
+assert.equal(ctx.parseQty('1,5'),1.5);
+for(const input of ['1.2.3','1,2,3','1 2','1/0','20+','(10','9007199254740992'])assert.equal(ctx.calcEval(input),null,input);
+assert.equal(ctx.calcEval('0'),0);
+assert.equal(ctx.calcEval(''),null);
+assert.equal(ctx.parseAmount('150,50'),0);
+console.log('PASS — decimal money and malformed expressions');

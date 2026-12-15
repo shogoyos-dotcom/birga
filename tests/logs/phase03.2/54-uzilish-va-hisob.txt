@@ -1,0 +1,18 @@
+✓ Saqlagandan keyin oyna DARHOL yopildi — yozuv diskda: Birinchi,Yopilishdan oldin
+✓ Fonga o‘tish / to‘xtatish yozuvni yo‘qotmadi: Birinchi,Fonga o‘tishdan oldin
+✓ Internet uzilgan holda ham saqlandi: Birinchi,Oflaynda
+✓ Internet tiklangach ham joyida: Birinchi,Oflaynda
+✓ Yozuv ekranda ham ko‘rinadi
+✓ Sabab ekranda yozilgan: «LocalStorage o‘qilmadi»
+✓ Faqat o‘qish rejimi: + tugmasi ko‘rinmaydi
+✓ Diskdagi ma‘lumot USTIGA YOZILMADI (bayt-baytigacha o‘sha)
+✓ O‘qish xatosida nusxa ham olinmaydi (asl joyida turibdi)
+✓ Parallel yozuvlar birlashdi: Birinchi,Biz yozdik,Boshqa oynadan
+✓ Begona guruh DISKDA QOLDI (o‘chirilmadi)
+✓ Begona guruh EKRANDA KO‘RINMAYDI
+✓ Uning summasi ham ko‘rinmaydi
+✓ Begona guruh `GROUPS_KEPT` ga o‘tdi (ekranga emas) va shu aytildi
+✓ Aynan bitta begona guruh saqlanib turibdi
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI

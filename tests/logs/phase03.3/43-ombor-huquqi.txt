@@ -1,0 +1,12 @@
+✓ can_stock=false: tovar nomi ko‘rinmaydi
+✓ can_stock=false: sabab yozilgan
+✓ can_stock=false: «+» tugmasi yashirilgan
+✓ can_stock=true: ombor ma‘lumoti ko‘rinadi
+✓ can_stock=true: qulf ekrani yo‘q
+✓ Tahrirlovchi omborni ko‘radi (can_stock shart emas)
+✓ Tahrirlovchida «+» tugmasi bor
+✓ can_stock=false a‘zoda «ombor yopiq» yozuvi bor
+✓ Ega uchun a‘zoning ombor holati ko‘rinadi
+✓ Eski serverda (can_stock yo‘q) ko‘ruvchiga ombor YOPIQ — xavfsiz tomonga
+
+HAMMASI O‘TDI

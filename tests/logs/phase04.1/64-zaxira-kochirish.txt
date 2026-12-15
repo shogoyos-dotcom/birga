@@ -1,0 +1,41 @@
+--- 1. Zaxira konverti va SHA-256 ---
+✓ konvert `birga` versiyasi bilan
+✓ SHA-256 xeshi (64 hex) bor
+✓ xesh mustaqil hisoblangan kanonik xeshga TENG
+✓ konvertda yozuvlar soni: {"tx":2,"acc":2,"cat":2,"items":1,"stock":1,"any":true}
+✓ bo‘shliq va kalit tartibi o‘zgarsa ham xesh O‘ZGARMAYDI
+✓ sessiya tokeni faylda YO‘Q
+✓ qulf kodining xeshi va tuzi faylda YO‘Q
+✓ barmoq izi (WebAuthn credId) faylda YO‘Q
+✓ guruhlar faylga tushmaydi (bulutda)
+✓ summalar aynan saqlangan
+✓ boshlang‘ich qoldiq aynan
+✓ guruh↔kassa bog‘lanishi saqlangan
+✓ ombor harakati va `txId` bog‘lanishi saqlangan
+
+--- 2. Bir bayt o‘zgarsa — import RAD etiladi ---
+✓ xesh mos kelmagani aytildi: Faylning SHA-256 xeshi mos kelmadi — nusxa buzilga
+✓ mavjud ma‘lumot O‘Z JOYIDA qoldi
+
+--- 3. To‘g‘ri fayl: joylanadi va solishtiriladi ---
+✓ natija aytildi: Joylandi: 2 ta amaliyot, 2 ta hisob, 2 ta kategoriya, 1 ta t
+✓ yozuvlar soni fayldagi bilan BIR XIL
+✓ hamma yozuv joylandi: 2/1/1
+✓ summa aynan joylandi
+✓ bog‘lanish joylandi
+
+--- 4. Bir xil faylni ikki marta import qilish ---
+✓ aynan shu nusxa allaqachon joylangani aytildi
+✓ yozuvlar TAKRORLANMADI: 2 ta amaliyot
+✓ id lar takrorlanmadi: t1,t2
+
+--- 5. Eski zaxira nusxasi bilan moslik ---
+   (xabarlar: Bu nusxada SHA-256 xeshi yo‘q (eski zaxira) — || Joylandi: 2 ta amaliyot, 2 ta hisob, 2 ta kat)
+✓ xesh yo‘qligi OCHIQ aytildi
+✓ eski zaxira ham joylandi: 2
+
+--- 6. Tasdiq bekor qilinsa ---
+✓ bekor qilinganda ma‘lumot o‘zgarmadi
+✓ qulf sozlamasi JOYIDA (import unga tegmaydi)
+
+HAMMASI O‘TDI

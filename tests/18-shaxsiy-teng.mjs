@@ -13,12 +13,13 @@ const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
 
 // guruh egasi sifatida ishlash uchun SB_UID ni o'rnatamiz
-await pg.route('**/index.html*', async route => {
+await pg.route('**/app.*.js', async route => {
   const res = await route.fetch();
   const body = (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',");
   await route.fulfill({ response: res, body });
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const ME = '__me__';
 const grp = {
@@ -118,12 +119,12 @@ must(JSON.stringify(out) === JSON.stringify([{ memberId: '__me__', share: 38000 
                                              { memberId: 'm3', share: 31000 }]),
      'Tuzatilgandan keyin yana 38 000 / 31 000: ' + JSON.stringify(out));
 
-// boshqa rejimga o'tib qaytsa — shaxsiy maydon tozalanadi, eski xulq saqlanadi
+// Rejim almashganda shaxsiy qo‘shimcha va a’zo tanlovi saqlanadi.
 await pg.click('#modal [data-m="pct"]'); await pg.waitForTimeout(300);
 await pg.click('#modal [data-m="equal"]'); await pg.waitForTimeout(400);
-must((await pg.locator('#modal .xinput').first().inputValue()) === '', 'Rejim almashsa shaxsiy maydon tozalanadi');
+must((await pg.locator('#modal .xinput').first().inputValue()).replace(/\s/g,'') === '7000', 'Shaxsiy qo‘shimcha saqlandi');
 st = await stat();
-must(/4 kishi teng — har biriga 17 250/.test(st), 'Shaxsiysiz holat avvalgidek: ' + st);
+must(/2 kishiga teng, har biriga 31 000/.test(st), 'Avval belgilangan ikki a’zoga taqsimlandi: ' + st);
 
 // ============ SUMMA BO'SH BO'LSA — SHAXSIYLARDAN HISOBLANADI ============
 // Chek bo'yicha har kimnikini yozib chiqsa, jami o'zi chiqsin.

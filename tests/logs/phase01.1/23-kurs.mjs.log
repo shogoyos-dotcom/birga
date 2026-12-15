@@ -1,0 +1,18 @@
+✓ Markaziy bank kursi olindi va keshlandi
+✓ Sanasi ham saqlanadi
+✓ Faqat kerakli valyutalar (USD/EUR/RUB)
+✓ Kartada MB va sana
+✓ USD kursi ko‘rinadi: USD12 002.1 so'm
+✓ Nega bank kursi qo‘lda yozilishi tushuntirilgan
+✓ Bank nomi taklif qilinadi
+✓ Bank nomi kartada
+✓ Olish va sotish kursi: Valyuta kursiYangilashIpak Yo‘liDollar — olish11 965 so'mDollar — sotish12 050 so'mMarkazi
+✓ Pulim ostida dollardagi qiymat chiqadi
+✓ Qaysi kurs ishlatilgani yozilgan: Pulim — naqd7 710 000 so'mHisoblaringizdagi qoldiq≈ $640 · Ipak Yo‘li kursi bo‘yicha
+✓ Bank sotish kursi bo‘yicha hisoblanadi: 7710000 / 12050 = 640
+✓ Bank kursi o‘chsa — Markaziy bankniki: Pulim — naqd7 710 000 so'mHisoblaringizdagi qoldiq≈ $642 · Markaziy bank kursi bo‘yicha
+✓ Valyuta tanlagichi summani o‘girmasligi yozilgan
+✓ Kesh yangi — qaytadan so‘ralmaydi (1 ta so‘rov)
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

@@ -1,0 +1,51 @@
+--- 1. SQLite = yagona do‘kon ---
+✓ SQLite dagi ma‘lumot bilan ochildi
+✓ ilova LocalStorage ga `birga*` kalit YOZMADI (SQLite yagona do‘kon)
+✓ yangi amaliyot SQLite ga yozildi
+✓ summalar BUTUN SON bo‘lib qoldi (tiyin yo‘qolmadi): 12345678, 777000
+✓ yozishdan keyin ham LocalStorage toza
+✓ qayta yuklangandan keyin ham 2 ta amaliyot
+
+--- 2. Atomarlik: bitta amal, bitta tranzaksiya ---
+✓ bitta amaliyot uchun `executeSet` AYNAN bir marta: 1
+✓ holat va muhr BITTA tranzaksiyada: birga_v1, birga_v1_w, birga_v1_j
+
+--- 3. Rollback — «saqlandi» deb ko‘rinmaydi ---
+✓ boshida 1 ta amaliyot
+✓ SQLite da hech narsa o‘zgarmadi (ROLLBACK): 1
+✓ saqlanmagan amal EKRANDA qolmadi
+✓ sababi ekranda yozilgan
+
+--- 4. SQLite ochilmadi — jim eski nusxaga qaytilmaydi ---
+✓ sabab ekranda: Qurilma bazasi (SQLite) ochilmadi
+Qurilma bazasi (SQLite) oc
+✓ FAB yashirilgan — yozish yo‘li yopiq
+✓ SQLite dagi asl nusxa JOYIDA qoldi
+✓ eskirgan LocalStorage nusxasiga JIM qaytilmadi
+
+--- 5. Bo‘sh SQLite — demo ma‘lumot yo‘q ---
+✓ bo‘sh hisobga amaliyot QO‘SHILMADI
+✓ hisob ham qo‘shilmadi
+
+--- 6. Amal faqat COMMIT dan keyin saqlangan hisoblanadi ---
+✓ COMMIT kutilayotgani EKRANDA aytildi
+✓ tasdiqlanmagani ochiq yozilgan
+✓ diskda hali eski nusxa (COMMIT bo‘lmagan)
+✓ COMMIT dan keyin belgi yo‘qoldi
+✓ COMMIT dan keyin diskda 2 ta amaliyot
+
+--- 7. Yozish xatosi navbatni tashlab yuboradi ---
+✓ diskda FAQAT eski nusxa — yarim holat yo‘q: 1
+✓ saqlanmagan ikkala amal ham ekranda qolmadi
+✓ sabab aytildi
+
+--- 8. Token Keystore himoyasidagi bazada ---
+✓ Keystore ga 32 bayt (64 hex) tasodifiy parol yozildi: {"secretLen":64,"stored":64}
+✓ oddiy `kv` jadvalida token YO‘Q: birga_v1
+
+--- 9. Ketma-ket ikki saqlash ---
+✓ uchala amaliyot ham diskda: 3
+✓ ikkala yangi summa ham joyida: 12345678,81000,82000
+✓ navbat bo‘shagach belgi yo‘qoldi
+
+HAMMASI O‘TDI

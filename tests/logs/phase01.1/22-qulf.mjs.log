@@ -1,0 +1,30 @@
+✓ Qulf qo‘yilmagan — ilova darrov ochiladi
+✓ Profilda «Qulf» kartasi bor
+✓ Ikki xil qulf taklif qilinadi
+✓ Raqam klaviaturasi: 0–9, ⌫, OK
+✓ 3 raqamga rozi bo‘lmaydi
+✓ Ikkinchi marta so‘raydi
+✓ Mos kelmasa boshidan
+✓ Qo‘yilgani aytiladi
+✓ PIN va uzunligi saqlandi
+✓ Kod ochiq saqlanmaydi — SHA-256 va tuz
+✓ Qayta ochilganda qulf chiqadi
+✓ Nuqtalar soni PIN uzunligicha
+✓ Noto‘g‘ri kod rad etiladi: Noto‘g‘ri — qaytadan
+✓ Qulf ochilmaydi
+✓ To‘g‘ri kodda ochiladi — OK bosish shart emas
+✓ Ilova ishlayapti
+✓ 3×3 nuqta
+✓ Chizib kiritish ishlaydi
+✓ Grafik kalit saqlandi
+✓ Qulfda chizish maydoni chiqadi
+✓ Boshqa shakl ochmaydi
+✓ To‘g‘ri shakl ochadi
+✓ Bosilgan nuqtalar belgilanadi
+✓ Birma-bir bosib ham ochiladi («Tayyor»)
+✓ Qulfni o‘chirish tugmasi bor
+✓ Qulf o‘chdi
+✓ Endi so‘ramaydi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

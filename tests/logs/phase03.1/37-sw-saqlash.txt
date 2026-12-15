@@ -1,0 +1,15 @@
+✓ sw.js da kesh prefiksi belgilangan
+✓ Faqat birga- keshlari o‘chiriladi
+✓ Ochiq oyna ishlatayotgan kesh saqlanadi
+✓ sw.js kodida localStorage, IndexedDB va sessionStorage umuman ishlatilmaydi
+✓ sw.js hech narsani tozalamaydi (clear yo‘q)
+✓ Service worker ro‘yxatdan o‘tdi
+✓ Sinov keshlari qo‘yildi: birga-72ae2a5fad, color-land-v3, birga-cloud-v1
+✓ BOSHQA ilovaning keshi o‘chmadi: birga-72ae2a5fad, color-land-v3
+✓ Birga Hamyonning ESKI keshi tozalandi
+✓ Joriy birga keshi bor: birga-72ae2a5fad, color-land-v3
+✓ Boshqa ilovaning localStorage ma‘lumoti tegilmadi
+✓ IndexedDB bazasi joyida
+✓ SW qayta ishga tushsa ham ilovaning ma‘lumoti o‘zgarmadi
+
+HAMMASI O‘TDI

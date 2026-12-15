@@ -9,11 +9,12 @@ const pg = await b.newPage({ viewport: { width: 390, height: 1800 }, hasTouch: t
                              serviceWorkers: 'block' });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
-await pg.route('**/index.html*', async r0 => {
+await pg.route('**/app.*.js', async r0 => {
   const res = await r0.fetch();
   await r0.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1'," )});
 });
 await pg.route('**/supabase*.js', r => r.abort());
+await pg.route('**/cbu.uz/**', r => r.abort());   // tashqi tarmoqqa bog‘liq bo‘lmasin
 
 const ME = '__me__';
 const grp = {

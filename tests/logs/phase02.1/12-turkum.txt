@@ -1,0 +1,21 @@
+✓ «Turkumlar» kartasi bor
+✓ Tovar turkumi: 2 ta · 2 500 000
+✓ Oziq-ovqat turkumi: 1 ta · 1 800 000
+✓ Turkumsiz: 1 ta · 30 000
+✓ JAMI hammasi birga: 4 330 000
+✓ Jami «Ombor qiymati» bilan mos
+✓ Har turkum uchun ustun bor
+✓ Turkum chiplari: Hamma + 3 ta
+✓ Boshida hamma tovar
+✓ Qatorda turkum yozilgan
+✓ «Tovar» filtri: 2 ta qoldi
+✓ Faqat shu turkum tovarlari
+✓ «Hamma turkum» qaytardi
+✓ Tovar oynasida «Turkum» maydoni bor
+✓ Turkum takliflari bor
+✓ Yangi tovar o‘z turkumiga tushdi
+✓ Turkum tahrirlashda ko‘rinadi
+✓ Bitta turkum bo‘lsa karta chiqmaydi
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

@@ -1,0 +1,24 @@
+✓ Jurnalda aynan bitta oyna bo‘limi bor: ["15cddd57"]
+✓ Yangi yozuv jurnalga tushdi: ["w6tc5x2q"]
+✓ BOSHQA oyna ham jurnalni DISKDAN ko‘radi (1)
+✓ Ikki oyna yozdi — ikkalasi ham saqlandi: A dan,B dan,Birinchi
+✓ To‘rtta yozuv ham joyida: A dan,A yana,B dan,B yana,Birinchi
+✓ Jurnal cheksiz o‘smaydi — tasdiqlanganlar chiqadi (qoldi: 1)
+✓ Avval to‘g‘ri javob keldi: 605 000
+✓ `undefined` massiv javobni RAD etdi, kesh joyida: 605 000
+✓ Foydalanuvchiga ogohlantirish ko‘rsatildi
+✓ Avval ikkala amaliyot ham o‘qildi: 605 000
+✓ O‘qilmagan moliyaviy qator ISHONCHLI keshni almashtirmadi: 605 000
+✓ Kesilgan ro‘yxat ekranga chiqmadi
+✓ Sabab ekranda yozilgan
+✓ u1 da o‘zgarmagan — to‘liq sinxron yo‘q
+✓ Hisob almashgach TO‘LIQ sinxron bo‘ldi (yolg‘on «o‘zgarmagan» emas): 1 → 2
+✓ Oldingi hisobning summasi ko‘rinmaydi
+✓ Guruh ko‘rinadi
+✓ Kesh yozilgan
+✓ Huquq bekor qilingach guruh EKRANDAN ketdi
+✓ Kesh ham bo‘shatildi (guruh keshda qolmadi)
+✓ Qayta yuklangandan keyin ham ESKI KESH orqali qaytmadi
+✓ JS xatolari yo‘q
+
+HAMMASI O‘TDI

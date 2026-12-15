@@ -1,0 +1,34 @@
+{
+  "appId": "uz.birga.hamyon",
+  "appName": "AllWallet",
+  "webDir": "dist",
+  "android": {
+    "loggingBehavior": "none",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "backgroundColor": "#03120F",
+    "adjustMarginsForEdgeToEdge": "auto",
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#03120F",
+      "androidSplashResourceName": "allwallet_splash",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false
+    },
+    "CapacitorSQLite": {
+      "androidIsEncryption": true,
+      "androidBiometric": {
+        "biometricAuth": false,
+        "biometricTitle": "AllWallet",
+        "biometricSubTitle": "Sessiya kalitiga kirish"
+      }
+    }
+  }
+}

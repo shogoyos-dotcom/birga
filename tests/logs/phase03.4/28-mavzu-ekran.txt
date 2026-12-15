@@ -1,0 +1,75 @@
+✓ Uchta mavzu tugmasi (auto/yorug‘/qorong‘i)
+✓ Oltita rang mavzusi: 6
+✓ Yorug‘ rejim qo‘yildi
+✓ Qorong‘i rejim qo‘yildi
+✓ Yorug‘ va qorong‘i fon rangi har xil: rgb(246, 245, 240) / rgb(16, 19, 15)
+✓ Rang «yashil» qo‘yildi
+✓ Rang qiymati takrorlanmaydi: #4FC4AE
+✓ theme-color meta ham yangilanadi
+✓ Rang «blue» qo‘yildi
+✓ Rang qiymati takrorlanmaydi: #6FB6EE
+✓ theme-color meta ham yangilanadi
+✓ Rang «indigo» qo‘yildi
+✓ Rang qiymati takrorlanmaydi: #9A92E8
+✓ theme-color meta ham yangilanadi
+✓ Rang «clay» qo‘yildi
+✓ Rang qiymati takrorlanmaydi: #E08E6B
+✓ theme-color meta ham yangilanadi
+✓ Rang «gold» qo‘yildi
+✓ Rang qiymati takrorlanmaydi: #DDB15C
+✓ theme-color meta ham yangilanadi
+✓ Rang «plum» qo‘yildi
+✓ Rang qiymati takrorlanmaydi: #DE8DBA
+✓ theme-color meta ham yangilanadi
+✓ Rang almashsa ham hisobotlar ochiladi
+✓ 320px · home: gorizontal surilish yo‘q (0)
+✓ 320px · tx: gorizontal surilish yo‘q (0)
+✓ 320px · ombor: gorizontal surilish yo‘q (0)
+✓ 320px · groups: gorizontal surilish yo‘q (0)
+✓ 320px · reports: gorizontal surilish yo‘q (0)
+✓ 320px · profil: gorizontal surilish yo‘q (0)
+✓ 320px · oltita yozuv bor
+✓ 320px · menyu yozuvlari kesilmagan: 
+✓ 320px · katta summalar kartochkaga sig‘adi
+✓ 360px · home: gorizontal surilish yo‘q (0)
+✓ 360px · tx: gorizontal surilish yo‘q (0)
+✓ 360px · ombor: gorizontal surilish yo‘q (0)
+✓ 360px · groups: gorizontal surilish yo‘q (0)
+✓ 360px · reports: gorizontal surilish yo‘q (0)
+✓ 360px · profil: gorizontal surilish yo‘q (0)
+✓ 360px · oltita yozuv bor
+✓ 360px · menyu yozuvlari kesilmagan: 
+✓ 360px · katta summalar kartochkaga sig‘adi
+✓ 390px · home: gorizontal surilish yo‘q (0)
+✓ 390px · tx: gorizontal surilish yo‘q (0)
+✓ 390px · ombor: gorizontal surilish yo‘q (0)
+✓ 390px · groups: gorizontal surilish yo‘q (0)
+✓ 390px · reports: gorizontal surilish yo‘q (0)
+✓ 390px · profil: gorizontal surilish yo‘q (0)
+✓ 390px · oltita yozuv bor
+✓ 390px · menyu yozuvlari kesilmagan: 
+✓ 390px · katta summalar kartochkaga sig‘adi
+✓ 460px · home: gorizontal surilish yo‘q (0)
+✓ 460px · tx: gorizontal surilish yo‘q (0)
+✓ 460px · ombor: gorizontal surilish yo‘q (0)
+✓ 460px · groups: gorizontal surilish yo‘q (0)
+✓ 460px · reports: gorizontal surilish yo‘q (0)
+✓ 460px · profil: gorizontal surilish yo‘q (0)
+✓ 460px · oltita yozuv bor
+✓ 460px · menyu yozuvlari kesilmagan: 
+✓ 460px · katta summalar kartochkaga sig‘adi
+✓ Hisobotlar ekraniga o‘tdik
+✓ Orqaga — Amaliyotlar
+✓ Yana orqaga — Asosiy
+✓ Asosiyda orqaga bosilsa chiqish so‘raladi
+✓ Mavzu va navigatsiyadan keyin ma‘lumot joyida: {"tx":2,"items":1,"stock":2,"theme":"light","open":987654321098}
+✓ Hisob ochilish qoldig‘i o‘zgarmagan
+✓ Mavzu tanlovi saqlanadi
+✓ Service worker ro‘yxatdan o‘tdi
+✓ Oflayn rejimda ilova ochiladi
+✓ Oflayn rejimda asosiy ekran chiziladi
+✓ Oflayn rejimda hisobotlar ham ishlaydi
+✓ Oflaynda JS xatosi yo‘q
+✓ JS xatosi yo‘q
+
+HAMMASI O‘TDI

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 120"><defs>
+<linearGradient id="body" x2="18%" y2="100%"><stop stop-color="#65edaa"/><stop offset=".32" stop-color="#118d60"/><stop offset="1" stop-color="#064336"/></linearGradient>
+<linearGradient id="layer" x2="0" y2="100%"><stop stop-color="#227953"/><stop offset="1" stop-color="#052a20"/></linearGradient>
+<linearGradient id="gold" x2="75%" y2="100%"><stop stop-color="#fff0ab"/><stop offset=".55" stop-color="#d9ad5f"/><stop offset="1" stop-color="#926631"/></linearGradient>
+<linearGradient id="edge" x2="60%" y2="100%"><stop stop-color="#c1f8cf"/><stop offset="1" stop-color="#148d60"/></linearGradient>
+</defs><path d="M23 33q0-10 10-12l59-6 8 18" fill="url(#layer)" stroke="url(#edge)" stroke-width="2"/><rect x="14" y="30" width="96" height="70" rx="20" fill="url(#body)" stroke="url(#edge)" stroke-width="2"/><path d="M16 49q29 17 48 18 20-2 44-18" fill="none" stroke="url(#gold)" stroke-width="3"/><path d="M23 84h26m31 0h19" fill="none" stroke="#a8ebc1" stroke-width="2" stroke-linecap="round" opacity=".5"/><path d="m64 51 15 15-15 15-15-15z" fill="url(#gold)" stroke="#fff0ab" stroke-width="1.5"/><path d="m64 59 7 7-7 7-7-7z" fill="#146548"/></svg>

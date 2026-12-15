@@ -9,7 +9,7 @@ const pg = await b.newPage({ viewport: { width: 390, height: 1500 }, hasTouch: t
                              serviceWorkers: 'block' });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 pg.on('console', m => { if (m.type() === 'error' && !/supabase|net::|Failed to load/i.test(m.text())) errs.push('console: ' + m.text()); });
-await pg.route('**/index.html*', async r0 => {
+await pg.route('**/app.*.js', async r0 => {
   const res = await r0.fetch();
   await r0.fulfill({ response: res, body: (await res.text()).replace('var SB=null, SB_UID=null,', "var SB=null, SB_UID='u1',") });
 });
@@ -59,8 +59,18 @@ const kv = async label => {
       v: bs.length ? bs[bs.length - 1].textContent : ''
     };
   }));
-  const r = rows.filter(x => x.k.trim() === label)[0];
+  // dashboard kartochkalari .kv emas: yorliq .tl span, qiymat .tv
+  const tiles = await pg.locator('.tile').evaluateAll(els => els.map(e => ({
+    k: (e.querySelector('.tl span') || {}).textContent || '',
+    v: (e.querySelector('.tv') || {}).textContent || ''
+  })));
+  const r = rows.concat(tiles).filter(x => x.k.trim() === label)[0];
   return r ? r.v.replace(/\s+/g, ' ').trim() : '(yo‘q)';
+};
+// Birlashgan hisobot endi Hisobotlar ▸ Umumiy da
+const toRep = async () => {
+  await pg.click('[data-screen="reports"]'); await pg.waitForTimeout(400);
+  await pg.click('[data-act="reptab"][data-t="all"]'); await pg.waitForTimeout(500);
 };
 
 // ================= 1. KATAKCHA BELGILANMAGAN =================
@@ -85,6 +95,7 @@ must(await kv('Sof boylik') === "−17 250 so'm", 'Sof boylik −17 250 — ayna
 await pg.screenshot({ path: (process.argv[2] || '.') + '/g-kassa.png' });
 
 // hisobotda ham: ombordan tashqari sof −69 000, guruh qarzi +51 750, jami −17 250
+await toRep();
 must(await kv('Xarajat') === "69 000 so'm", 'Ombordan tashqari xarajat 69 000: ' + await kv('Xarajat'));
 must(await kv('Sof') === "−69 000 so'm", 'Ombordan tashqari sof −69 000: ' + await kv('Sof'));
 must(await kv('Xarajat (ulushingiz)') === "17 250 so'm", 'Guruhdagi ulushim 17 250');
